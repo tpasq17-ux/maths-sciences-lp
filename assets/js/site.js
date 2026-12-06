@@ -49,9 +49,55 @@
       '.jpg" alt="" loading="lazy" width="480" height="300" onerror="this.style.visibility=\'hidden\'"></a>' +
       '<div class="corps"><div class="badges">' + badges + '</div><h3><a href="' + lien + '">' + esc(c.titre) + "</a></h3><p>" + esc(c.resume) + "</p></div>" +
       '<div class="actions"><a class="bouton principal" href="' + lien + '">Ouvrir</a>' +
-      '<a class="bouton" href="' + lien + '" download="' + fichier + '">⬇ Télécharger</a></div></article>';
+      '<a class="bouton telecharger" href="' + lien + '" download="' + fichier + '" data-id="' + c.id + '">⬇ Télécharger</a>' +
+      '<span class="nb-dl" data-id="' + c.id + '" title="Nombre de téléchargements"></span></div></article>';
   }
   function grille(cs) { return '<div class="grille">' + cs.map(carte).join("") + "</div>"; }
+
+  // ---- Compteur de téléchargements (service gratuit Abacus, sans compte ni cookie) ----
+  var ABACUS = "https://abacus.jasoncameron.dev", NS = "msl-lp-7f3k2";
+  var file = [], enCours = false, observateur = null;
+  function afficher(id, n) {
+    document.querySelectorAll('.nb-dl[data-id="' + id + '"]').forEach(function (el) {
+      el.textContent = n + " téléchargement" + (n > 1 ? "s" : "");
+    });
+  }
+  function memo(id, n) { try { sessionStorage.setItem("dl-" + id, JSON.stringify({ n: n, t: Date.now() })); } catch (e) {} }
+  function enMemoire(id) {
+    try { var x = JSON.parse(sessionStorage.getItem("dl-" + id)); if (x && Date.now() - x.t < 600000) return x.n; } catch (e) {}
+    return null;
+  }
+  // Lecture progressive (au plus 2 requêtes par seconde) pour rester sous la limite du service
+  function suivant() {
+    if (!file.length) { enCours = false; return; }
+    enCours = true;
+    var id = file.shift();
+    fetch(ABACUS + "/get/" + NS + "/" + id).then(function (r) {
+      return r.status === 404 ? { value: 0 } : r.ok ? r.json() : null;
+    }).then(function (d) { if (d) { memo(id, d.value); afficher(id, d.value); } })
+      .catch(function () {}).then(function () { setTimeout(suivant, 500); });
+  }
+  function demander(id) {
+    var n = enMemoire(id);
+    if (n !== null) { afficher(id, n); return; }
+    if (file.indexOf(id) < 0) file.push(id);
+    if (!enCours) suivant();
+  }
+  function compteurs(racine) {
+    var els = racine.querySelectorAll(".nb-dl");
+    if (!("IntersectionObserver" in window)) { els.forEach(function (el) { demander(el.dataset.id); }); return; }
+    if (!observateur) observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) { if (e.isIntersecting) { observateur.unobserve(e.target); demander(e.target.dataset.id); } });
+    }, { rootMargin: "200px" });
+    els.forEach(function (el) { observateur.observe(el); });
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a.telecharger");
+    if (!a) return;
+    var id = a.dataset.id;
+    fetch(ABACUS + "/hit/" + NS + "/" + id, { keepalive: true }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { memo(id, d.value); afficher(id, d.value); } }).catch(function () {});
+  });
 
   var zone = document.getElementById("liste");
   if (!zone) return;
@@ -83,6 +129,7 @@
         if (mob.length) html += '<div class="bloc-mobile"><h3 class="sous">📱 Versions optimisées pour mobile</h3>' + grille(mob) + "</div>";
         return html + "</section>";
       }).join("") : '<p class="vide">Aucune ressource.</p>';
+      compteurs(zone);
     };
     if (rech) rech.addEventListener("input", function () { texte = sansAccent(rech.value.trim()); rendu(); });
     rendu();
@@ -106,5 +153,6 @@
     var pool = C.contenus.slice(), choix = [];
     while (choix.length < 6 && pool.length) choix.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     zone.innerHTML = grille(choix);
+    compteurs(zone);
   }
 })();

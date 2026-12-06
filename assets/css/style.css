@@ -135,3 +135,4 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .chapitre { border-top: 2px solid var(--bord); padding-top: 0.4rem; margin-top: 1.6rem; }
 .carte .actions { align-items: center; }
 .nb-dl { font-size: 0.8rem; color: var(--discret); }
+.total-dl { font-weight: 600; color: var(--maths); margin: -0.3rem 0 0.8rem; min-height: 1.5em; }

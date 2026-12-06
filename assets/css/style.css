@@ -125,3 +125,7 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .carte .actions .bouton { border-radius: 8px; padding: 0.4rem 0.9rem; text-decoration: none; font-size: 0.9rem; }
 .carte .actions .bouton.principal { padding: 0.4rem 0.9rem; }
 .avertissement { background: #fff6e0; border-left: 4px solid #e0a100; padding: 0.6rem 0.9rem; border-radius: 0 var(--rayon) var(--rayon) 0; margin: 0 0 1.2rem; font-size: 0.95rem; }
+.mosaique { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; aspect-ratio: 16 / 9; margin: -1rem -1rem 0.8rem; }
+.mosaique img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; background: #e9ecf1; }
+.mosaique img:first-child { grid-row: 1 / 3; }
+.carte.matiere { overflow: hidden; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maths-Sciences LP : cours, exerciseurs et animations</title>
-<link rel="stylesheet" href="assets/css/style.css?v=4">
+<link rel="stylesheet" href="assets/css/style.css?v=5">
 </head>
 <body data-racine="" data-page="accueil">
 <main>
@@ -12,14 +12,16 @@
   <p class="chapo">Cours, exerciseurs et animations interactives, en libre accès et sans inscription. À projeter en classe ou à ouvrir sur téléphone.</p>
   <p class="avertissement">Ces contenus ont été générés par IA et peuvent contenir des approximations et des erreurs : gardez un esprit critique lors de leur utilisation.</p>
   <div class="grille">
-    <a class="carte matiere" href="maths/index.html"><h3>Mathématiques</h3><p>Fonctions, dérivée, logarithmes, probabilités, trigonométrie, vecteurs...</p><p class="compteur" id="n-maths"></p></a>
-    <a class="carte matiere sciences" href="sciences/index.html"><h3>Physique-chimie</h3><p>Électricité, mouvement, forces, fluides, chimie, son, lumière, Univers...</p><p class="compteur" id="n-sciences"></p></a>
-    <a class="carte matiere transversal" href="transversal/index.html"><h3>Contenus transversaux</h3><p>Ressources communes aux deux matières (unités de mesure).</p><p class="compteur" id="n-transversal"></p></a>
+    <a class="carte matiere" href="maths/index.html"><div class="mosaique" id="mosaique-maths"></div><h3>Mathématiques</h3><p>Fonctions, dérivée, logarithmes, probabilités, trigonométrie, vecteurs...</p><p class="compteur" id="n-maths"></p></a>
+    <a class="carte matiere sciences" href="sciences/index.html"><div class="mosaique" id="mosaique-sciences"></div><h3>Physique-chimie</h3><p>Électricité, mouvement, forces, fluides, chimie, son, lumière, Univers...</p><p class="compteur" id="n-sciences"></p></a>
+    <a class="carte matiere transversal" href="transversal/index.html"><div class="mosaique" id="mosaique-transversal"></div><h3>Contenus transversaux</h3><p>Ressources communes aux deux matières (unités de mesure).</p><p class="compteur" id="n-transversal"></p></a>
   </div>
+  <h2>À découvrir</h2>
+  <div id="decouvrir"></div>
   <h2>Par type de ressource</h2>
   <div id="liste"></div>
 </main>
-<script src="assets/js/catalogue.js?v=3"></script>
-<script src="assets/js/site.js?v=3"></script>
+<script src="assets/js/catalogue.js?v=5"></script>
+<script src="assets/js/site.js?v=5"></script>
 </body>
 </html>

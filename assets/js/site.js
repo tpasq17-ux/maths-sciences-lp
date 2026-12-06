@@ -175,6 +175,23 @@
       if (el) el.textContent = C.contenus.filter(function (c) { return matieresDe(c).indexOf(m) >= 0; }).length +
         " ressources · " + C.matieres[m].chapitres.length + " chapitres";
     });
+    // Mosaïque de vignettes dans les cartes matières
+    var VITRINE = {
+      maths: ["trigonometrie-cours", "probabilites-jeux-de-hasard", "derivee-pentes-vitesses"],
+      sciences: ["terre-soleil-lune-3d", "couleurs-animation-manuelle", "alternateur"],
+      transversal: ["grandeurs-unites-prefixes", "conversion-unites", "conversion-unites-mobile"]
+    };
+    Object.keys(VITRINE).forEach(function (k) {
+      var el = document.getElementById("mosaique-" + k);
+      if (el) el.innerHTML = VITRINE[k].map(function (id) { return '<img src="vignettes/' + id + '.jpg" alt="" loading="lazy">'; }).join("");
+    });
+    // À découvrir : 6 ressources tirées au hasard à chaque visite
+    var dec = document.getElementById("decouvrir");
+    if (dec) {
+      var pool = C.contenus.slice(), choix = [];
+      while (choix.length < 6 && pool.length) choix.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      dec.innerHTML = grille(choix);
+    }
     var nt = document.getElementById("n-transversal");
     if (nt) nt.textContent = C.contenus.filter(estTransversal).length + " ressources";
     zone.innerHTML = '<div class="grille">' + ORDRE_TYPES.map(function (t) {

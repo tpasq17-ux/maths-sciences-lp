@@ -129,3 +129,7 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .mosaique img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; background: #e9ecf1; }
 .mosaique img:first-child { grid-row: 1 / 3; }
 .carte.matiere { overflow: hidden; }
+.grille.deux { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+@media (min-width: 700px) { .grille.deux { grid-template-columns: 1fr 1fr; } }
+.bloc-mobile { background: #f6f0fd; border: 1px solid #e4d6f7; border-radius: var(--rayon); padding: 0.2rem 1rem 1rem; margin-top: 1.2rem; }
+.chapitre { border-top: 2px solid var(--bord); padding-top: 0.4rem; margin-top: 1.6rem; }

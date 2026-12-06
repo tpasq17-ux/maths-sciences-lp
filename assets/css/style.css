@@ -124,3 +124,4 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .carte .actions { display: flex; gap: 0.5rem; padding: 0 1rem 1rem; flex-wrap: wrap; }
 .carte .actions .bouton { border-radius: 8px; padding: 0.4rem 0.9rem; text-decoration: none; font-size: 0.9rem; }
 .carte .actions .bouton.principal { padding: 0.4rem 0.9rem; }
+.avertissement { background: #fff6e0; border-left: 4px solid #e0a100; padding: 0.6rem 0.9rem; border-radius: 0 var(--rayon) var(--rayon) 0; margin: 0 0 1.2rem; font-size: 0.95rem; }

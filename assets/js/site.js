@@ -49,7 +49,7 @@
       '.jpg" alt="" loading="lazy" width="480" height="300" onerror="this.style.visibility=\'hidden\'"></a>' +
       '<div class="corps"><div class="badges">' + badges + '</div><h3><a href="' + lien + '">' + esc(c.titre) + "</a></h3><p>" + esc(c.resume) + "</p></div>" +
       '<div class="actions"><a class="bouton principal" href="' + lien + '">Ouvrir</a>' +
-      '<a class="bouton telecharger" href="' + lien + '" download="' + fichier + '" ">⬇ Télécharger</a>'</div></article>';
+      '<a class="bouton telecharger" href="' + lien + '" download="' + fichier + '">⬇ Télécharger</a></div></article>';
   }
   function grille(cs) { return '<div class="grille">' + cs.map(carte).join("") + "</div>"; }
 

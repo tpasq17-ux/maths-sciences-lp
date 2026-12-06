@@ -852,9 +852,9 @@ window.CATALOGUE = {
     "cours",
     "simulation"
    ],
-   "chapitre": "s-matiere",
+   "chapitre": "m-logarithmes",
    "mobile": false,
-   "url": "ressources/sciences/matiere/datation-isotopique.html",
+   "url": "ressources/maths/logarithmes/datation-isotopique.html",
    "resume": "La radioactivité comme horloge."
   },
   {
@@ -896,9 +896,9 @@ window.CATALOGUE = {
    "types": [
     "simulation"
    ],
-   "chapitre": "s-solutions",
+   "chapitre": "m-logarithmes",
    "mobile": false,
-   "url": "ressources/sciences/solutions/ph-piscine.html",
+   "url": "ressources/maths/logarithmes/ph-piscine.html",
    "resume": "Pourquoi on raisonne avec le pH."
   },
   {
@@ -998,9 +998,9 @@ window.CATALOGUE = {
     "cours",
     "simulation"
    ],
-   "chapitre": "s-acoustique",
+   "chapitre": "m-logarithmes",
    "mobile": false,
-   "url": "ressources/sciences/acoustique/son-decibels.html",
+   "url": "ressources/maths/logarithmes/son-decibels.html",
    "resume": "Pourquoi une échelle logarithmique pour le son."
   },
   {
@@ -1210,9 +1210,9 @@ window.CATALOGUE = {
    "types": [
     "simulation"
    ],
-   "chapitre": "s-univers",
+   "chapitre": "m-logarithmes",
    "mobile": false,
-   "url": "ressources/sciences/univers/echelle-richter.html",
+   "url": "ressources/maths/logarithmes/echelle-richter.html",
    "resume": "Une magnitude de plus : dix fois plus d'amplitude."
   }
  ]

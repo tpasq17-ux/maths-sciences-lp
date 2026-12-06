@@ -45,11 +45,14 @@
     var badges = c.types.map(function (t) { return '<span class="badge ' + t + '">' + TYPES[t] + "</span>"; }).join("");
     if (c.mobile) badges += '<span class="badge mobile">📱 Version mobile</span>';
     if (estTransversal(c)) badges += '<span class="badge transversal">Transversal</span>';
-    var autres = (c.liens || []).length ? chapitresDe(c).map(function (id) { return titreChap[id]; }) : [];
-    var inner =
-      '<div class="badges">' + badges + "</div><h3>" + esc(c.titre) + "</h3><p>" + esc(c.resume) + "</p>" +
-      (autres.length ? "<p><small>Chapitres : " + esc(autres.join(" ; ")) + "</small></p>" : "");
-    return '<a class="carte" href="' + R + c.url + '">' + inner + "</a>";
+    var lien = R + c.url;
+    var fichier = c.url.split("/").pop();
+    return '<article class="carte">' +
+      '<a class="vignette" href="' + lien + '" tabindex="-1" aria-hidden="true"><img src="' + R + "vignettes/" + c.id +
+      '.jpg" alt="" loading="lazy" width="480" height="300" onerror="this.style.visibility=\'hidden\'"></a>' +
+      '<div class="corps"><div class="badges">' + badges + '</div><h3><a href="' + lien + '">' + esc(c.titre) + "</a></h3><p>" + esc(c.resume) + "</p></div>" +
+      '<div class="actions"><a class="bouton principal" href="' + lien + '">Ouvrir</a>' +
+      '<a class="bouton" href="' + lien + '" download="' + fichier + '">⬇ Télécharger</a></div></article>';
   }
   function grille(cs) {
     return cs.length ? '<div class="grille">' + cs.map(carte).join("") + "</div>" : '<p class="vide">Aucune ressource.</p>';
@@ -130,13 +133,16 @@
       if (filtre.groupe === "type") { zone.innerHTML = parType(cs); if (sommaire) sommaire.hidden = true; return; }
       var chs = C.matieres[page].chapitres.map(function (ch) {
         return { ch: ch, cs: cs.filter(function (c) { return chapitresDe(c).indexOf(ch.id) >= 0; }) };
-      }).filter(function (x) { return x.cs.length || !(filtre.type || filtre.mobile || filtre.texte); });
+      }).filter(function (x) { return x.cs.length; });
       if (sommaire) {
         sommaire.hidden = false;
         sommaire.innerHTML = chs.map(function (x) { return '<a href="#' + x.ch.id + '">' + esc(x.ch.titre) + " (" + x.cs.length + ")</a>"; }).join("");
       }
       zone.innerHTML = chs.length ? chs.map(function (x) {
-        return '<section class="chapitre" id="' + x.ch.id + '"><h2>' + esc(x.ch.titre) + "</h2>" + grille(x.cs) + "</section>";
+        var web = x.cs.filter(function (c) { return !c.mobile; }), mob = x.cs.filter(function (c) { return c.mobile; });
+        return '<section class="chapitre" id="' + x.ch.id + '"><h2>' + esc(x.ch.titre) + "</h2>" +
+          (web.length || !mob.length ? grille(web) : "") +
+          (mob.length ? '<h3 class="sous">📱 Versions mobiles</h3>' + grille(mob) : "") + "</section>";
       }).join("") : '<p class="vide">Aucune ressource.</p>';
     };
     barre(zone, rendu, true);

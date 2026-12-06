@@ -106,33 +106,6 @@ window.CATALOGUE = {
  },
  "contenus": [
   {
-   "id": "pourcentages-exo",
-   "titre": "Exerciseur : calculer avec les pourcentages",
-   "types": [
-    "exerciseur"
-   ],
-   "chapitre": "m-proportionnalite",
-   "liens": [],
-   "mobile": true,
-   "url": "contenus/maths/pourcentages/index.html",
-   "resume": "Taux, hausse, baisse, coefficient multiplicateur, correction immédiate."
-  },
-  {
-   "id": "loi-ohm-anim",
-   "titre": "Simulation : la loi d'Ohm",
-   "types": [
-    "simulation"
-   ],
-   "chapitre": "s-electricite",
-   "liens": [
-    "m-proportionnalite",
-    "m-fonctions"
-   ],
-   "mobile": true,
-   "url": "contenus/sciences/loi-ohm/index.html",
-   "resume": "Faire varier U et R, relever les mesures, tracer U = f(I)."
-  },
-  {
    "id": "automatismes-exerciseur-mobile",
    "titre": "Automatismes en maths : l'exerciseur",
    "types": [
@@ -199,9 +172,7 @@ window.CATALOGUE = {
     "cours"
    ],
    "chapitre": "m-derivee",
-   "liens": [
-    "m-fonctions"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/maths/derivee/derivee-cours.html",
    "resume": "Nombre dérivé, tangente, signe de la dérivée, curseurs à manipuler."
@@ -213,9 +184,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "m-derivee",
-   "liens": [
-    "m-fonctions"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/maths/derivee/derivee-exercices.html",
    "resume": "Exercices à valeurs variables avec rappel de cours."
@@ -252,9 +221,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "m-derivee",
-   "liens": [
-    "s-mouvement"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/maths/derivee/derivee-pentes-vitesses.html",
    "resume": "Mesures en direct, exerciseur et rappel de cours."
@@ -375,9 +342,7 @@ window.CATALOGUE = {
     "cours"
    ],
    "chapitre": "m-trigonometrie",
-   "liens": [
-    "s-electricite"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/maths/trigonometrie/trigonometrie-cours.html",
    "resume": "Du cercle trigonométrique à la grandeur sinusoïdale, figures à manipuler."
@@ -473,9 +438,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "m-trigonometrie",
-   "liens": [
-    "s-electricite"
-   ],
+   "liens": [],
    "mobile": true,
    "url": "ressources/maths/trigonometrie/resolution-graphique-sinus-mobile.html",
    "resume": "Résolution graphique d'équations avec un sinus."
@@ -512,10 +475,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "m-vecteurs",
-   "liens": [
-    "s-forces",
-    "s-mouvement"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/maths/vecteurs/vecteurs-deplacements-forces.html",
    "resume": "Mesures en direct, exerciseur et rappel de cours."
@@ -596,9 +556,7 @@ window.CATALOGUE = {
     "cours"
    ],
    "chapitre": "s-electricite",
-   "liens": [
-    "m-trigonometrie"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/electricite/tension-alternative-cours.html",
    "resume": "Tension continue ou alternative, lecture à l'oscilloscope."
@@ -610,9 +568,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "s-electricite",
-   "liens": [
-    "m-trigonometrie"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/electricite/tension-alternative-exercices.html",
    "resume": "Nouvelles valeurs à chaque exercice."
@@ -637,9 +593,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-electricite",
-   "liens": [
-    "m-trigonometrie"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/electricite/gbf-oscilloscope.html",
    "resume": "Régler le GBF et lire la tension à l'oscilloscope."
@@ -735,9 +689,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-mouvement",
-   "liens": [
-    "m-proportionnalite"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/mouvement/mesurer-100-metres.html",
    "resume": "On arrête le chronomètre quand on veut."
@@ -749,9 +701,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-mouvement",
-   "liens": [
-    "m-proportionnalite"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/mouvement/mesurer-100-metres-b.html",
    "resume": "On lance le chronomètre et on observe."
@@ -787,9 +737,7 @@ window.CATALOGUE = {
     "cours"
    ],
    "chapitre": "s-forces",
-   "liens": [
-    "m-vecteurs"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/forces/forces-poids-cours.html",
    "resume": "Force, action-réaction, poids, équilibres."
@@ -813,9 +761,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-forces",
-   "liens": [
-    "s-univers"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/forces/pesanteur-3d.html",
    "resume": "Le poids sur Terre, dans la chute, dans l'espace et sur les astres."
@@ -827,9 +773,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-forces",
-   "liens": [
-    "m-vecteurs"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/forces/labo-3-forces.html",
    "resume": "Table à dynamomètres avec lecture numérique."
@@ -841,9 +785,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-forces",
-   "liens": [
-    "m-vecteurs"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/forces/labo-3-forces-b.html",
    "resume": "Cadrans agrandis au survol."
@@ -855,9 +797,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-forces",
-   "liens": [
-    "m-vecteurs"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/forces/labo-3-forces-c.html",
    "resume": "Seules les indications des dynamomètres et du rapporteur."
@@ -881,9 +821,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-fluides",
-   "liens": [
-    "s-thermique"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/fluides/pression-atmosphere.html",
    "resume": "Monter en altitude à travers les couches de l'atmosphère."
@@ -907,9 +845,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-fluides",
-   "liens": [
-    "s-thermique"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/fluides/gaz-parfait.html",
    "resume": "Faire varier P, V, n et T."
@@ -995,9 +931,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-matiere",
-   "liens": [
-    "m-logarithmes"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/matiere/datation-isotopique.html",
    "resume": "La radioactivité comme horloge."
@@ -1045,9 +979,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-solutions",
-   "liens": [
-    "m-logarithmes"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/solutions/ph-piscine.html",
    "resume": "Pourquoi on raisonne avec le pH."
@@ -1109,9 +1041,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "s-solutions",
-   "liens": [
-    "s-thermique"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/solutions/raffinage-petrole.html",
    "resume": "Colonne de distillation fractionnée, animation et exercices."
@@ -1160,9 +1090,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-acoustique",
-   "liens": [
-    "m-logarithmes"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/acoustique/son-decibels.html",
    "resume": "Pourquoi une échelle logarithmique pour le son."
@@ -1211,9 +1139,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "s-acoustique",
-   "liens": [
-    "s-lumiere"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/acoustique/mesurer-avec-ondes.html",
    "resume": "Émettre, mesurer la durée de l'écho, calculer une distance."
@@ -1226,9 +1152,7 @@ window.CATALOGUE = {
     "exerciseur"
    ],
    "chapitre": "s-acoustique",
-   "liens": [
-    "s-lumiere"
-   ],
+   "liens": [],
    "mobile": true,
    "url": "ressources/sciences/acoustique/mesurer-avec-ondes-mobile.html",
    "resume": "Version téléphone."
@@ -1397,9 +1321,7 @@ window.CATALOGUE = {
     "simulation"
    ],
    "chapitre": "s-univers",
-   "liens": [
-    "m-logarithmes"
-   ],
+   "liens": [],
    "mobile": false,
    "url": "ressources/sciences/univers/echelle-richter.html",
    "resume": "Une magnitude de plus : dix fois plus d'amplitude."

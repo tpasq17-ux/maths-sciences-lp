@@ -12,19 +12,17 @@ sciences/index.html         Physique-chimie, contenus classés par chapitre
 transversal/index.html      Ressources rattachées aux deux matières (calculé automatiquement)
 types/index.html            Toutes les ressources regroupées par type (cours, exerciseur, simulation, version mobile)
 ressources/<matière>/<chapitre>/*.html   Les ressources de thierry, une page HTML chacune
-contenus/<matière>/<sujet>/index.html   Les deux exemples créés pour le prototype
+vignettes/<id>.jpg          Vignette de chaque ressource (capture de son écran d'accueil, 480 × 300)
 assets/css/style.css        Mise en forme commune (adaptée téléphone, impression)
 assets/js/catalogue.js      LA liste des chapitres et contenus (seul fichier à modifier pour classer)
 assets/js/site.js           Affichage des menus, cartes et filtres
 ```
 
-Exemples créés pour le prototype :
-- `contenus/maths/pourcentages/` : exerciseur (questions aléatoires, correction immédiate, pensé pour téléphone).
-- `contenus/sciences/loi-ohm/` : simulation de circuit, relevé de mesures et tracé de U = f(I). Rattachée aussi aux chapitres maths « Proportionnalité » et « Fonctions », donc elle apparaît dans « Transversal ».
-
 ## Classement
 
-- Par matière puis par chapitre (9 chapitres de maths, 11 de physique-chimie), sans niveau scolaire.
+- Par matière puis par chapitre, sans niveau scolaire. Maths et physique-chimie sont séparées ; seules les ressources sur les unités de mesure sont communes (page « Transversal »).
+- Dans chaque chapitre, les versions mobiles sont regroupées à part, sous les autres ressources.
+- Chaque ressource a une vignette et deux boutons : « Ouvrir » et « Télécharger » (le fichier HTML, utilisable hors ligne).
 - Par type de ressource : Cours, Exerciseur, Simulation / animation. Une ressource peut avoir plusieurs types (ex. cours + exerciseur). La mention « Version mobile » s'ajoute aux ressources conçues pour le téléphone.
 - Sur les pages Maths et Physique-chimie : recherche, filtre par type, filtre « Version mobile », et bouton « Classer par : Chapitre / Type de ressource ».
 
@@ -32,8 +30,9 @@ Exemples créés pour le prototype :
 
 1. Déposer le fichier HTML dans `ressources/<matière>/<chapitre>/` (nom sans espace ni accent, de préférence).
 2. Ajouter une entrée dans la liste `contenus` de `assets/js/catalogue.js` en copiant une entrée existante :
-   `titre`, `types` (un ou plusieurs parmi "cours", "exerciseur", "simulation"), `chapitre`, `liens` (autres chapitres, éventuellement de l'autre matière), `mobile` (true/false), `url` (chemin du fichier), `resume`.
-3. La ressource apparaît automatiquement dans son chapitre, dans « Transversal » si elle touche les deux matières, et dans les classements par type.
+   `titre`, `types` (un ou plusieurs parmi "cours", "exerciseur", "simulation"), `chapitre`, `liens` (laisser `[]` ; à remplir seulement pour une ressource commune aux deux matières), `mobile` (true/false), `url` (chemin du fichier), `resume`.
+3. Ajouter sa vignette dans `vignettes/<id>.jpg` (capture d'écran, 480 × 300 pixels). Sans vignette, la carte s'affiche quand même.
+4. La ressource apparaît automatiquement dans son chapitre, dans « Transversal » si elle touche les deux matières, et dans les classements par type.
 
 Ajouter un chapitre : une ligne dans `matieres.maths.chapitres` ou `matieres.sciences.chapitres`.
 

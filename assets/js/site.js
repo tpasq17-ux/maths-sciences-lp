@@ -72,7 +72,7 @@
     if (!file.length) { enCours = false; return; }
     enCours = true;
     var id = file.shift();
-    fetch(ABACUS + "/get/" + NS + "/" + id).then(function (r) {
+    fetch(ABACUS + "/get/" + NS + "/" + id, { cache: "no-store" }).then(function (r) {
       return r.status === 404 ? { value: 0 } : r.ok ? r.json() : null;
     }).then(function (d) { if (d) { memo(id, d.value); afficher(id, d.value); } })
       .catch(function () {}).then(function () { setTimeout(suivant, 500); });
@@ -95,7 +95,7 @@
     var a = ev.target.closest && ev.target.closest("a.telecharger");
     if (!a) return;
     var id = a.dataset.id;
-    fetch(ABACUS + "/hit/" + NS + "/" + id, { keepalive: true }).then(function (r) { return r.ok ? r.json() : null; })
+    fetch(ABACUS + "/hit/" + NS + "/" + id, { keepalive: true, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d) { memo(id, d.value); afficher(id, d.value); } }).catch(function () {});
   });
 

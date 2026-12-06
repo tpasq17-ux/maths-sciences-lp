@@ -1,0 +1,436 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Exercices d’application, logarithmes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : barre de progression collante, puis une série d'exercices ;
+   chaque exercice = rappel (bloc teinté) → énoncé à données tirées au hasard → champs → correction. */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --ink:#14213D; --muted:#566178; --line:#D3DAE6;
+  --accent:#1F4E9C; --accent-soft:#E6EEFA; --accent-ink:#FFFFFF;
+  --ok:#14703A; --ok-soft:#E3F4EA; --bad:#A33A12; --bad-soft:#FCEBE2;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1523; --surface:#161F32; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0E1523;
+  --ok:#7BD99A; --ok-soft:#14301F; --bad:#F7A98A; --bad-soft:#3A2116; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1523; --surface:#161F32; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0E1523;
+  --ok:#7BD99A; --ok-soft:#14301F; --bad:#F7A98A; --bad-soft:#3A2116; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;margin:0;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+header{padding:38px 0 16px}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font:700 clamp(28px,5vw,42px)/1.12 var(--serif);margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.score{font:600 15px var(--sans);white-space:nowrap}
+.score b{font-family:var(--mono);font-size:17px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 220px;min-width:0}
+.dots a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 12px var(--mono);text-decoration:none;color:var(--muted);border:1px solid var(--line);background:var(--surface)}
+.dots a.done{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.dots a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:600 15px var(--sans);cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.ghost{border-color:transparent;background:transparent;color:var(--accent);padding-inline:10px}
+.m{font-family:var(--serif);font-size:1.06em}
+sup,sub{line-height:0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-family:var(--serif)}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+
+article.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:22px;overflow:hidden;scroll-margin-top:84px}
+article.ex.ok{border-color:var(--ok)}
+.ex-head{display:flex;gap:12px;align-items:baseline;padding:16px 20px 10px}
+.num{font:600 14px var(--mono);color:var(--muted)}
+.ex-head h2{font:600 clamp(19px,3vw,23px)/1.25 var(--serif);margin:0;flex:1;text-wrap:balance}
+.badge{font:600 13px var(--sans);color:var(--ok);display:none}
+article.ok .badge{display:inline}
+.recall{background:var(--accent-soft);padding:12px 20px;font-size:16px}
+.recall b.t{display:block;font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.recall p{margin:0 0 6px}
+.recall p:last-child{margin:0}
+.body{padding:16px 20px 18px}
+.stmt{margin:0 0 12px}
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.q{display:flex;flex-wrap:nowrap;align-items:center;gap:8px 10px;padding:6px 10px;border-radius:8px;border:1px solid transparent}
+.q .lab{margin-right:2px;flex:0 1 auto;min-width:0}
+.q .unit,.q .mark,.q .tf{flex:none;white-space:nowrap}
+.q input[type=text]{font:500 17px var(--mono);width:7.5em;flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);min-width:0}
+.q input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.q .unit{color:var(--muted)}
+.q .mark{font:600 14px var(--sans);display:none}
+.q.right{background:var(--ok-soft);border-color:var(--ok)} .q.right .mark{display:inline;color:var(--ok)}
+.q.wrong{background:var(--bad-soft);border-color:var(--bad)} .q.wrong .mark{display:inline;color:var(--bad)}
+.tf{display:inline-flex;gap:6px}
+.tf label{border:1px solid var(--line);border-radius:7px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:15px;background:var(--bg)}
+.tf input{position:absolute;opacity:0;pointer-events:none}
+.tf label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tf label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:16px;align-items:center}
+.fb{margin-top:12px;font-weight:600;min-height:1.4em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.sol{margin-top:10px;padding:12px 16px;border:1px dashed var(--line);border-radius:8px;font-size:16px;display:none}
+.sol.show{display:block}
+.sol p{margin:0 0 6px}
+.sol p:last-child{margin:0}
+.hint{color:var(--muted);font-size:14px;margin:10px 0 0}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Mathématiques · logarithmes et exponentielles</p>
+  <h1>Exercices d’application directe</h1>
+  <p class="lead">Chaque exercice rappelle d’abord ce qu’il faut savoir, puis propose des données tirées au hasard. Réponds, clique sur « Vérifier », puis « Nouvelles données » pour recommencer avec d’autres valeurs. Calculatrice autorisée quand l’énoncé demande un arrondi.</p>
+</header>
+<div class="bar" role="region" aria-label="Progression">
+  <div class="score"><b id="score">0</b> / <span id="total"></span> réussis</div>
+  <div class="dots" id="dots"></div>
+  <button id="renew-all">Tout renouveler</button>
+</div>
+<main id="list"></main>
+<footer>Saisie des nombres : virgule ou point, fractions du type 3/4 acceptées. Les résultats arrondis sont acceptés à la tolérance indiquée dans chaque énoncé.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- utilitaires ---------- */
+var ri=function(a,b){return a+Math.floor(Math.random()*(b-a+1))};
+var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var MINUS='−';
+function fmt(x,d){if(d===undefined)d=6;var s=x.toLocaleString('fr-FR',{maximumFractionDigits:d,useGrouping:true});return s.replace(/[  ]/g,' ').replace('-',MINUS)}
+function fx(x,d){return fmt(Number(x.toFixed(d)),d).replace(/(\d)$/,'$1')}
+var sup=function(t){return '<sup>'+String(t).replace('-',MINUS)+'</sup>'};
+var sub=function(t){return '<sub>'+t+'</sub>'};
+var frac=function(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>'};
+var M=function(t){return '<span class="m">'+t+'</span>'};
+var pw=function(b,e){return b+sup(e)};
+var dec=function(x){return fmt(x,8)};
+var lg10=Math.log10;
+function divisors(n){var r=[];for(var i=2;i<n;i++)if(n%i===0)r.push(i);return r}
+function parseNum(s){
+  s=String(s).trim().replace(/[\s  ]/g,'').replace(/[−–—]/g,'-').replace(',','.');
+  if(!s)return NaN;
+  var m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m)return parseFloat(m[1])/parseFloat(m[2]);
+  if(!/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(s))return NaN;
+  return parseFloat(s);
+}
+function isRight(f,v){
+  if(f.bool)return v===f.ans;
+  if(!isFinite(v))return false;
+  var tol=Math.max(f.tol||0,(f.rel||0)*Math.abs(f.ans),1e-9*Math.max(1,Math.abs(f.ans)));
+  return Math.abs(v-f.ans)<=tol;
+}
+
+/* ---------- exercices ---------- */
+var EX=[];
+function def(title,recall,gen){EX.push({title:title,recall:recall,gen:gen})}
+var R=function(){return Array.prototype.slice.call(arguments).map(function(p){return '<p>'+p+'</p>'}).join('')};
+
+/* 1 */
+def('Logarithme d’une puissance de 10',
+  R('log(x) = a ⇔ x = 10'+sup('a')+'. En particulier log(1) = 0, log(10) = 1 et log(10'+sup('n')+') = n, y compris pour n négatif.'),
+  function(){
+    var n=ri(2,7),m=ri(2,5),k=pick([2,3,4,5,-1,-2,-3]);
+    var small='0,'+'0'.repeat(m-1)+'1';
+    var x=Math.pow(10,k);
+    return {stmt:'Calculer sans calculatrice.',
+      fields:[
+        {q:'log('+pw('10',n)+') =',ans:n,tol:0},
+        {q:'log('+small+') =',ans:-m,tol:0},
+        {q:'log(x) = '+fmt(k)+' donc x =',ans:x,tol:0}],
+      sol:'<p>log(10'+sup(n)+') = '+n+'.</p><p>'+small+' = 10'+sup(-m)+', donc son logarithme vaut '+fmt(-m)+'.</p><p>log(x) = '+fmt(k)+' ⇔ x = 10'+sup(k)+' = '+dec(x)+'.</p>'};
+  });
+
+/* 2 */
+def('Encadrer un logarithme décimal',
+  R('La fonction log est strictement croissante. Si 10'+sup('n')+' ≤ N &lt; 10'+sup('n+1')+', alors n ≤ log(N) &lt; n + 1.'),
+  function(){
+    var mant=ri(11,99)/10,k=ri(-3,4),N=Number((mant*Math.pow(10,k)).toPrecision(6));
+    var n=Math.floor(lg10(N));
+    return {stmt:'On considère N = '+fmt(N)+'.',
+      fields:[
+        {q:'Entier n tel que n ≤ log(N) &lt; n + 1 : n =',ans:n,tol:0},
+        {q:'Valeur de log(N) arrondie à 0,01 :',ans:lg10(N),tol:0.0101}],
+      sol:'<p>'+fmt(N)+' est compris entre 10'+sup(n)+' et 10'+sup(n+1)+', donc '+fmt(n)+' ≤ log(N) &lt; '+fmt(n+1)+'.</p><p>À la calculatrice : log('+fmt(N)+') ≈ '+fx(lg10(N),2)+'.</p>'};
+  });
+
+/* 3 */
+def('Écrire en fonction de ln(2), ln(3) ou ln(5)',
+  R('ln(x × y) = ln(x) + ln(y) ; ln(x ÷ y) = ln(x) − ln(y) ; ln(x'+sup('n')+') = n × ln(x) ; ln(1 ÷ x) = −ln(x).','On décompose le nombre en produit de puissances de 2, de 3 ou de 5, puis on applique les règles.'),
+  function(){
+    var t=pick(['A','B','C','D','E']),p=ri(1,4),q=ri(1,3),o=(t==='C'||t==='D')?5:3,a,b,expr,dec_;
+    var N2=Math.pow(2,p),No=Math.pow(o,q);
+    if(t==='A'||t==='C'){a=p;b=q;expr='ln('+fmt(N2*No)+')';dec_=fmt(N2*No)+' = '+pw('2',p)+' × '+pw(o,q)}
+    else if(t==='B'||t==='D'){a=p;b=-q;expr='ln('+frac(fmt(N2),fmt(No))+')';dec_=frac(fmt(N2),fmt(No))+' = '+frac(pw('2',p),pw(o,q))}
+    else{a=-p;b=-q;expr='ln('+frac('1',fmt(N2*No))+')';dec_=frac('1',fmt(N2*No))+' = '+frac('1',pw('2',p)+' × '+pw(o,q))}
+    var s=function(c,l){return (c<0?MINUS:'')+Math.abs(c)+' ln('+l+')'};
+    return {stmt:'Écrire '+M(expr)+' sous la forme a × ln(2) + b × ln('+o+'), avec a et b entiers (les coefficients peuvent être négatifs).',
+      fields:[{q:'a =',ans:a,tol:0},{q:'b =',ans:b,tol:0}],
+      sol:'<p>'+dec_+'.</p><p>Donc '+expr+' = '+s(a,2)+' '+(b<0?MINUS:'+')+' '+Math.abs(b)+' ln('+o+').</p>'};
+  });
+
+/* 4 */
+def('Regrouper en un seul logarithme',
+  R('ln(x) + ln(y) = ln(x × y) ; ln(x) − ln(y) = ln(x ÷ y) ; n × ln(x) = ln(x'+sup('n')+').'),
+  function(){
+    var T=[function(){var a=ri(2,9),b=ri(2,9);return {e:'ln('+a+') + ln('+b+')',ans:a*b,s:a+' × '+b+' = '+a*b}},
+      function(){var b=ri(2,6),k=ri(2,9),a=b*k;return {e:'ln('+a+') '+MINUS+' ln('+b+')',ans:k,s:a+' ÷ '+b+' = '+k}},
+      function(){var n=ri(2,3),a=ri(2,6);return {e:n+' ln('+a+')',ans:Math.pow(a,n),s:a+sup(n)+' = '+Math.pow(a,n)}},
+      function(){var a=ri(2,9),b=ri(2,9),d=divisors(a*b);if(!d.length)return null;var c=pick(d);return {e:'ln('+a+') + ln('+b+') '+MINUS+' ln('+c+')',ans:a*b/c,s:'('+a+' × '+b+') ÷ '+c+' = '+a*b/c}},
+      function(){var a=ri(3,9),d=divisors(a*a);if(!d.length)return null;var b=pick(d);return {e:'2 ln('+a+') '+MINUS+' ln('+b+')',ans:a*a/b,s:a+sup(2)+' ÷ '+b+' = '+a*a/b}}];
+    var idx=shuffle([0,1,2,3,4]),out=[];
+    for(var i=0;i<idx.length&&out.length<3;i++){var r=T[idx[i]]();if(r)out.push(r)}
+    return {stmt:'Écrire chaque expression sous la forme ln(N) et donner l’entier N.',
+      fields:out.map(function(r){return {q:M(r.e+' = ln(N)')+', N =',ans:r.ans,tol:0}}),
+      sol:out.map(function(r){return '<p>'+r.e+' = ln('+r.ans+') car '+r.s+'.</p>'}).join('')};
+  });
+
+/* 5 */
+def('Simplifier avec ln, log et exponentielle',
+  R('ln(e'+sup('x')+') = x et e'+sup('ln x')+' = x (x &gt; 0). De même log(10'+sup('x')+') = x et 10'+sup('log x')+' = x.','Avec les règles : ln(1 ÷ e'+sup('n')+') = −n et ln(√e) = ln(e'+sup('1/2')+') = 1/2.'),
+  function(){
+    var n=ri(2,6),m=ri(2,5),k=ri(2,9),j=ri(2,5);
+    var P=[
+      {e:'ln('+pw('e',n)+')',ans:n},{e:pw('e','ln('+k+')'),ans:k},{e:'log('+pw('10',m)+')',ans:m},
+      {e:pw('10','log('+k+')'),ans:k},{e:'ln('+frac('1',pw('e',n))+')',ans:-n},{e:'ln(√e)',ans:0.5},
+      {e:'ln('+pw('e',n)+' × '+pw('e',j)+')',ans:n+j},{e:'log('+frac('1',pw('10',m))+')',ans:-m},
+      {e:'ln(e) + ln(1)',ans:1}];
+    var ch=shuffle(P).slice(0,4);
+    return {stmt:'Donner la valeur exacte de chaque expression.',
+      fields:ch.map(function(r){return {q:M(r.e+' =')+'',ans:r.ans,tol:0}}),
+      sol:'<p>'+ch.map(function(r){return M(r.e)+' = '+fmt(r.ans)}).join(' ; ')+'.</p>'};
+  });
+
+/* 6 */
+def('Équations avec ln, log et e',
+  R('ln(x) = k ⇔ x = e'+sup('k')+'. log(x) = k ⇔ x = 10'+sup('k')+'. e'+sup('x')+' = b (b &gt; 0) ⇔ x = ln(b).'),
+  function(){
+    var n=pick([1,2,3,-1,-2]),m=pick([0.5,1.5,2.5,-0.5,3,-1.5]),k=pick([5,7,12,20,50,120]);
+    return {stmt:'Résoudre chaque équation. Arrondir au centième.',
+      fields:[
+        {q:'ln(x) = '+fmt(n)+' : x ≈',ans:Math.exp(n),tol:0.011},
+        {q:'log(x) = '+fmt(m)+' : x ≈',ans:Math.pow(10,m),tol:0.011,rel:0.002},
+        {q:pw('e','x')+' = '+k+' : x ≈',ans:Math.log(k),tol:0.011}],
+      sol:'<p>ln(x) = '+fmt(n)+' ⇔ x = e'+sup(n)+' ≈ '+fx(Math.exp(n),2)+'.</p><p>log(x) = '+fmt(m)+' ⇔ x = 10'+sup(m)+' ≈ '+fx(Math.pow(10,m),2)+'.</p><p>e'+sup('x')+' = '+k+' ⇔ x = ln('+k+') ≈ '+fx(Math.log(k),2)+'.</p>'};
+  });
+
+/* 7 */
+def('Équations du type a'+'ˣ'+' = b',
+  R('Pour a &gt; 0, a ≠ 1 et b &gt; 0 : a'+sup('x')+' = b ⇔ x = '+frac('ln(b)','ln(a)')+'.','Si b est une puissance de a, on lit directement l’exposant. Pour a'+sup('kx')+' = b : kx = '+frac('ln(b)','ln(a)')+'.'),
+  function(){
+    var a1=pick([2,3,5]),m=ri(2,5),b1=Math.pow(a1,m);
+    var a2=pick([2,3,5,7]),b2;do{b2=ri(10,300)}while(Math.round(Math.log(b2)/Math.log(a2)*1e9)%1e9===0||Math.abs(Math.log(b2)/Math.log(a2)-Math.round(Math.log(b2)/Math.log(a2)))<0.02);
+    var a3=pick([2,3,5]),k=pick([2,3]),b3=ri(20,500);
+    return {stmt:'Résoudre. Les deux dernières réponses sont à arrondir au centième.',
+      fields:[
+        {q:pw(a1,'x')+' = '+fmt(b1)+' : x =',ans:m,tol:0},
+        {q:pw(a2,'x')+' = '+b2+' : x ≈',ans:Math.log(b2)/Math.log(a2),tol:0.011},
+        {q:pw(a3,k+'x')+' = '+b3+' : x ≈',ans:Math.log(b3)/(k*Math.log(a3)),tol:0.011}],
+      sol:'<p>'+fmt(b1)+' = '+pw(a1,m)+', donc x = '+m+'.</p><p>x = ln('+b2+') ÷ ln('+a2+') ≈ '+fx(Math.log(b2)/Math.log(a2),2)+'.</p><p>'+k+'x = ln('+b3+') ÷ ln('+a3+'), donc x = ln('+b3+') ÷ ('+k+' × ln('+a3+')) ≈ '+fx(Math.log(b3)/(k*Math.log(a3)),2)+'.</p>'};
+  });
+
+/* 8 */
+def('Équations exponentielles en base e',
+  R('e'+sup('u')+' = b (b &gt; 0) ⇔ u = ln(b). Deux puissances de e sont égales si et seulement si leurs exposants sont égaux : e'+sup('u')+' = e'+sup('v')+' ⇔ u = v.'),
+  function(){
+    var a=pick([2,3,0.5,0.2,-1,-2]),b=pick([3,5,10,20,50,100]);
+    var c=pick([0.5,0.2,0.1,0.25]),r=pick([0.05,0.02,0.1]);
+    var u=ri(1,4),n=2*ri(1,4)+1+u;   // 2x + u = n, x = (n-u)/2
+    var x3=(n-u)/2;
+    return {stmt:'Résoudre. Les deux premières réponses sont à arrondir au centième.',
+      fields:[
+        {q:pw('e',(a===1?'':a===-1?MINUS:fmt(a))+'x')+' = '+b+' : x ≈',ans:Math.log(b)/a,tol:0.011},
+        {q:pw('e',MINUS+fmt(r)+' t')+' = '+fmt(c)+' : t ≈',ans:Math.log(c)/(-r),tol:0.011},
+        {q:pw('e','2x + '+u)+' = '+pw('e',n)+' : x =',ans:x3,tol:0}],
+      sol:'<p>'+(a===1?'':a===-1?MINUS:fmt(a))+'x = ln('+b+'), donc x = ln('+b+') ÷ '+fmt(a)+' ≈ '+fx(Math.log(b)/a,2)+'.</p><p>'+MINUS+fmt(r)+' t = ln('+fmt(c)+'), donc t ≈ '+fx(Math.log(c)/(-r),2)+'.</p><p>2x + '+u+' = '+n+', donc x = '+fmt(x3)+'.</p>'};
+  });
+
+/* 9 */
+def('Applications : pH, décibels, magnitude',
+  R('pH = −log([H'+sub('3')+'O'+sup('+')+']) (concentration en mol/L). Niveau sonore : L = 10 × log(I ÷ I'+sub('0')+') avec I'+sub('0')+' = 10'+sup('−12')+' W/m². Magnitude : M = log(A ÷ A'+sub('0')+').','Si une grandeur gagne 1 sur l’échelle log, sa valeur est multipliée par 10.'),
+  function(){
+    var m=pick([2,3,4,5,6]),n=pick([3,4,5,7,8]),pA=ri(2,5),pB=pA+ri(1,4),I_m=pick([2,3,5,6,8]),I_n=ri(4,8),dM=ri(1,3),M1=ri(4,6);
+    var pH=n-lg10(m),L=10*(lg10(I_m)+12-I_n);
+    return {stmt:'Répondre aux quatre questions (pH au centième, niveau sonore au dixième de dB ; pour les deux rapports, plus fort ÷ plus faible).',
+      fields:[
+        {q:'[H'+sub('3')+'O'+sup('+')+'] = '+m+' × 10'+sup(-n)+' mol/L : pH ≈',ans:pH,tol:0.011},
+        {q:'pH de A = '+pA+', pH de B = '+pB+' : A est … fois plus concentrée que B :',ans:Math.pow(10,pB-pA),tol:0},
+        {q:'I = '+I_m+' × 10'+sup(-I_n)+' W/m² : L ≈',ans:L,tol:0.11,unit:'dB'},
+        {q:'Magnitudes '+fmt(M1+dM)+' et '+fmt(M1)+' : rapport des amplitudes =',ans:Math.pow(10,dM),tol:0}],
+      sol:'<p>pH = −log('+m+' × 10'+sup(-n)+') = −(log('+m+') − '+n+') = '+n+' − log('+m+') ≈ '+fx(pH,2)+'.</p><p>Écart de pH : '+(pB-pA)+', donc rapport 10'+sup(pB-pA)+' = '+fmt(Math.pow(10,pB-pA))+'.</p><p>L = 10 × log('+I_m+' × 10'+sup(-I_n)+' ÷ 10'+sup(-12)+') = 10 × (log('+I_m+') + '+(12-I_n)+') ≈ '+fx(L,1)+' dB.</p><p>Écart de magnitude '+dM+' : amplitudes dans le rapport 10'+sup(dM)+' = '+fmt(Math.pow(10,dM))+'.</p>'};
+  });
+
+/* 10 */
+def('Évolution en pourcentage et logarithme',
+  R('Une évolution de t % par période a pour coefficient multiplicateur c = 1 + t ÷ 100 (hausse) ou c = 1 − t ÷ 100 (baisse). Après n périodes : valeur finale = valeur initiale × c'+sup('n')+'.','Pour trouver n : c'+sup('n')+' ≥ k ⇔ n ≥ ln(k) ÷ ln(c) si c &gt; 1 ; si c &lt; 1, l’inégalité change de sens quand on divise par ln(c) &lt; 0.'),
+  function(){
+    var up=Math.random()<0.6,C0,t,c,nn,tgt,need,txt,fl;
+    for(var tries=0;tries<200;tries++){
+      if(up){C0=pick([1000,1500,2000,2500,4000,5000]);t=pick([2,3,4,5,6]);c=1+t/100;tgt=pick([1.5,2]);need=Math.log(tgt)/Math.log(c)}
+      else{C0=pick([12000,15000,18000,20000,25000]);t=pick([8,10,12,15,20]);c=1-t/100;tgt=0.5;need=Math.log(tgt)/Math.log(c)}
+      if(Math.abs(need-Math.round(need))>0.06&&need<40)break;
+    }
+    nn=ri(3,8);var years=Math.ceil(need);
+    if(up){txt='Un capital de '+fmt(C0)+' € est placé à '+t+' % par an, intérêts composés.';}
+    else{txt='Un véhicule neuf de '+fmt(C0)+' € perd '+t+' % de sa valeur chaque année.';}
+    var after=C0*Math.pow(c,nn);
+    return {stmt:txt,
+      fields:[
+        {q:'Coefficient multiplicateur annuel c =',ans:c,tol:0},
+        {q:'Valeur après '+nn+' ans (à l’euro) :',ans:after,tol:1.01,unit:'€'},
+        {q:up?'Années entières pour atteindre '+fmt(C0*tgt)+' € au moins :':'Années entières pour passer sous '+fmt(C0*tgt)+' € :',ans:years,tol:0,unit:'ans'}],
+      sol:'<p>c = '+(up?'1 + '+t+' ÷ 100':'1 '+MINUS+' '+t+' ÷ 100')+' = '+fmt(c)+'.</p><p>Valeur après '+nn+' ans = '+fmt(C0)+' × '+fmt(c)+sup(nn)+' ≈ '+fx(after,0)+' €.</p><p>'+fmt(c)+sup('n')+' '+(up?'≥':'&lt;')+' '+fmt(tgt)+' ⇔ n '+(up?'≥':'&gt;')+' ln('+fmt(tgt)+') ÷ ln('+fmt(c)+') ≈ '+fx(need,2)+'. Donc '+years+' ans.</p>'};
+  });
+
+/* 11 */
+var TF=[
+  ['ln(1) = 0',true,'ln(1) = 0 car e'+sup('0')+' = 1.'],
+  ['log(1 000) = 3',true,'1 000 = 10'+sup('3')+'.'],
+  ['Pour x &gt; 0 et y &gt; 0, ln(x × y) = ln(x) + ln(y)',true,'C’est la règle du produit.'],
+  ['ln(e'+sup('2')+') = 2',true,'ln(e'+sup('n')+') = n.'],
+  ['log(0,01) = −2',true,'0,01 = 10'+sup('−2')+'.'],
+  ['La fonction ln est strictement croissante sur ]0 ; +∞[',true,'Pour tout x &gt; 0, (ln x)′ = 1/x &gt; 0.'],
+  ['Pour tout réel x, e'+sup('x')+' &gt; 0',true,'Une puissance de e est toujours strictement positive.'],
+  ['ln(8) = 3 ln(2)',true,'8 = 2'+sup('3')+' et ln(x'+sup('n')+') = n ln(x).'],
+  ['ln(1 ÷ 5) = −ln(5)',true,'ln(1 ÷ x) = −ln(x).'],
+  ['(ln x)′ = 1 ÷ x pour x &gt; 0',true,'Formule de dérivation de ln.'],
+  ['ln(a + b) = ln(a) + ln(b) pour a &gt; 0 et b &gt; 0',false,'Exemple : ln(1 + 1) = ln(2) ≈ 0,69 alors que ln(1) + ln(1) = 0.'],
+  ['ln(a × b) = ln(a) × ln(b) pour a &gt; 0 et b &gt; 0',false,'Le logarithme d’un produit est la somme des logarithmes.'],
+  ['ln(−2) existe',false,'ln n’est défini que pour x &gt; 0.'],
+  ['ln(a'+sup('2')+') = (ln a)'+sup('2')+' pour a &gt; 0',false,'ln(a'+sup('2')+') = 2 ln(a), qui diffère de (ln a)'+sup('2')+'.'],
+  ['log(2) + log(3) = log(5)',false,'log(2) + log(3) = log(6).'],
+  ['ln(5) − ln(2) = ln(3)',false,'ln(5) − ln(2) = ln(5 ÷ 2) = ln(2,5).'],
+  ['La dérivée de e'+sup('x')+' est x × e'+sup('x−1')+'',false,'(e'+sup('x')+')′ = e'+sup('x')+'.'],
+  ['log(10'+sup('3')+') = 10'+sup('3'),false,'log(10'+sup('3')+') = 3.'],
+  ['Pour tout x, 10'+sup('log x')+' = x (x &gt; 0)',true,'log et 10'+sup('x')+' sont réciproques.'],
+  ['ln(x) &lt; 0 pour 0 &lt; x &lt; 1',true,'ln(1) = 0 et ln est croissante.']
+];
+def('Vrai ou faux ?',
+  R('Retenir : ln et log ne sont définies que sur ]0 ; +∞[ ; ln(x × y) = ln x + ln y mais ln(x + y) ≠ ln x + ln y ; ln(x'+sup('n')+') = n ln x ; (ln x)′ = 1/x ; (e'+sup('x')+')′ = e'+sup('x')+'.'),
+  function(){
+    var tr=shuffle(TF.filter(function(r){return r[1]})).slice(0,3),fa=shuffle(TF.filter(function(r){return !r[1]})).slice(0,2);
+    var ch=shuffle(tr.concat(fa));
+    return {stmt:'Dire si chaque affirmation est vraie ou fausse.',
+      fields:ch.map(function(r){return {q:M(r[0]),bool:true,ans:r[1]}}),
+      sol:ch.map(function(r){return '<p><b>'+(r[1]?'Vrai.':'Faux.')+'</b> '+r[2]+'</p>'}).join('')};
+  });
+
+/* 12 */
+def('Lire un axe logarithmique',
+  R('Sur un axe logarithmique, une décade (de x à 10x) occupe toujours la même longueur L. La distance entre un repère x'+sub('0')+' et un nombre x est d = L × log(x ÷ x'+sub('0')+'). À l’inverse, x = x'+sub('0')+' × 10'+sup('d ÷ L')+'.','Le milieu de deux graduations x'+sub('1')+' et x'+sub('2')+' est la moyenne géométrique √(x'+sub('1')+' × x'+sub('2')+').'),
+  function(){
+    var L=pick([2,3,4,5]),f0=pick([1,10,100]),c=pick([2,3,4,5,6,7,8]),j=ri(0,2),f=c*Math.pow(10,j)*f0;
+    var c2=pick([2,3,4,5,6,7,8]),j2=ri(1,2),f2=c2*Math.pow(10,j2)*f0,d2=L*(j2+lg10(c2));
+    var mu=pick([1,2,5]),u=ri(0,2),s=pick([1,2]),g1=mu*Math.pow(10,u),g2=mu*Math.pow(10,u+2*s),gm=mu*Math.pow(10,u+s);
+    var d1=L*(j+lg10(c));
+    return {stmt:'Un axe logarithmique des fréquences (en Hz) a pour origine le repère '+fmt(f0)+' Hz. Une décade mesure '+L+' cm sur l’axe. Pour la deuxième question, une tolérance de 3 % est acceptée sur la fréquence.',
+      fields:[
+        {q:'Distance de '+fmt(f0)+' Hz à '+fmt(f)+' Hz (au dixième de cm) :',ans:d1,tol:0.06,unit:'cm'},
+        {q:'Point à '+fx(d2,2)+' cm de l’origine : fréquence ≈',ans:f2,rel:0.03,unit:'Hz'},
+        {q:'Milieu (en distance) de '+fmt(g1)+' Hz et '+fmt(g2)+' Hz :',ans:gm,rel:0.01,unit:'Hz'}],
+      sol:'<p>d = '+L+' × log('+fmt(f)+' ÷ '+fmt(f0)+') = '+L+' × log('+fmt(f/f0)+') ≈ '+fx(d1,2)+' cm.</p><p>x = '+fmt(f0)+' × 10'+sup(fx(d2,2)+' ÷ '+L)+' ≈ '+fmt(Math.round(f2))+' Hz.</p><p>Milieu : √('+fmt(g1)+' × '+fmt(g2)+') = '+fmt(gm)+' Hz (et non '+fmt((g1+g2)/2)+' Hz).</p>'};
+  });
+
+/* 13 */
+def('Repère semi-logarithmique',
+  R('Dans un repère semi-logarithmique, une grandeur N = N'+sub('0')+' × b'+sup('t')+' est représentée par une droite. Si N est multiplié par 10 toutes les T unités de temps, alors b = 10'+sup('1/T')+' et N(t) = N'+sub('0')+' × 10'+sup('t ÷ T')+'.','Pour atteindre un rapport R : t = T × log(R).'),
+  function(){
+    var T=pick([2,3,4,5]),mm=pick([1,2,5]),kk=ri(2,4),N0=mm*Math.pow(10,kk),j=pick([2,3]),tB=T*j,NB=N0*Math.pow(10,j);
+    var t1=ri(1,2*T),N1=N0*Math.pow(10,t1/T);
+    var cc=pick([2,3,5]),ii=ri(1,2),Rr=cc*Math.pow(10,ii),tt=T*lg10(Rr);
+    return {stmt:'Des bactéries sont comptées au cours du temps t (en heures). Sur un repère semi-logarithmique, les mesures sont alignées sur une droite passant par A(0 ; '+fmt(N0)+') et B('+tB+' ; '+fmt(NB)+'). Pour le nombre de bactéries à un instant donné, une tolérance de 3 % est acceptée.',
+      fields:[
+        {q:'Coefficient b par heure (au millième) :',ans:Math.pow(10,1/T),tol:0.0011},
+        {q:'Nombre de bactéries à t = '+t1+' h :',ans:N1,rel:0.03},
+        {q:'Temps pour multiplier N par '+fmt(Rr)+' (au 0,1 h) :',ans:tt,tol:0.06,unit:'h'}],
+      sol:'<p>Entre A et B, N est multiplié par '+fmt(Math.pow(10,j))+' en '+tB+' h, donc 10'+sup(j)+' = b'+sup(tB)+', soit b = 10'+sup('1/'+T)+' ≈ '+fx(Math.pow(10,1/T),3)+'.</p><p>N('+t1+') = '+fmt(N0)+' × 10'+sup(t1+' ÷ '+T)+' ≈ '+fmt(Math.round(N1))+'.</p><p>t = '+T+' × log('+fmt(Rr)+') ≈ '+fx(tt,2)+' h.</p>'};
+  });
+
+/* 14 */
+def('Dériver avec ln, log et exponentielle',
+  R('(e'+sup('x')+')′ = e'+sup('x')+' ; (ln x)′ = 1 ÷ x ; (log x)′ = 1 ÷ (x × ln 10), pour x &gt; 0.','Pour une constante k : (k × f)′ = k × f′. Le nombre dérivé f′(a) est la pente de la tangente au point d’abscisse a.'),
+  function(){
+    var k1=pick([2,3,5,4]),a1=pick([2,4,5,8]),k2=pick([2,3,5]),x0=pick([0,1,2]),a3=pick([1,2,5,10]);
+    var v2=k2*Math.exp(x0),v3=1/(a3*Math.log(10));
+    return {stmt:'Calculer chaque nombre dérivé. Arrondir au centième (a), au centième (b) et au millième (c).',
+      fields:[
+        {q:'f(x) = '+k1+' ln(x). f′('+a1+') =',ans:k1/a1,tol:0.011},
+        {q:'g(x) = '+k2+' e'+sup('x')+'. g′('+x0+') ≈',ans:v2,tol:0.011,rel:0.001},
+        {q:'h(x) = log(x). h′('+a3+') ≈',ans:v3,tol:0.0011}],
+      sol:'<p>f′(x) = '+k1+' ÷ x, donc f′('+a1+') = '+k1+' ÷ '+a1+' = '+fx(k1/a1,2)+'.</p><p>g′(x) = '+k2+' e'+sup('x')+', donc g′('+x0+') = '+k2+' e'+sup(x0)+' ≈ '+fx(v2,2)+'.</p><p>h′(x) = 1 ÷ (x ln 10), donc h′('+a3+') = 1 ÷ ('+a3+' × ln 10) ≈ '+fx(v3,3)+'.</p>'};
+  });
+
+/* ---------- rendu ---------- */
+var list=document.getElementById('list'),dots=document.getElementById('dots'),states=[];
+document.getElementById('total').textContent=EX.length;
+var uid=0;
+function build(i){
+  var ex=EX[i],st=states[i],inst=ex.gen();st.inst=inst;
+  var art=st.art;art.innerHTML='';
+  art.className='ex'+(st.done?' ok':'');
+  art.setAttribute('aria-labelledby','t'+i);
+  var h='<div class="ex-head"><span class="num">'+String(i+1).padStart(2,'0')+'</span><h2 id="t'+i+'">'+ex.title+'</h2><span class="badge">✓ Réussi</span></div>'+
+    '<div class="recall"><b class="t">Rappel</b>'+ex.recall+'</div><div class="body"><p class="stmt">'+inst.stmt+'</p><ol class="qs">';
+  inst.fields.forEach(function(f,k){
+    var id='f'+(++uid);f.id=id;
+    h+='<li class="q" data-k="'+k+'"><span class="lab">'+f.q+'</span>';
+    if(f.bool)h+='<span class="tf" role="radiogroup" aria-label="Réponse"><label><input type="radio" name="'+id+'" value="1">Vrai</label><label><input type="radio" name="'+id+'" value="0">Faux</label></span>';
+    else h+='<input type="text" id="'+id+'" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Réponse">'+(f.unit?'<span class="unit">'+f.unit+'</span>':'');
+    h+='<span class="mark" aria-hidden="true"></span></li>';
+  });
+  h+='</ol><div class="acts"><button class="primary" data-a="check">Vérifier</button><button data-a="sol">Voir la solution</button><button class="ghost" data-a="new">Nouvelles données</button></div>'+
+     '<div class="fb" role="status" aria-live="polite"></div><div class="sol">'+inst.sol+'</div></div>';
+  art.innerHTML=h;
+}
+function check(i,final){
+  var st=states[i],art=st.art,all=true,empty=false;
+  st.inst.fields.forEach(function(f,k){
+    var li=art.querySelectorAll('.q')[k],ok,v;
+    if(f.bool){var r=li.querySelector('input:checked');if(!r){empty=true;all=false;li.className='q';return}v=r.value==='1';ok=isRight(f,v)}
+    else{var raw=li.querySelector('input[type=text]').value;if(!raw.trim()){empty=true;all=false;li.className='q';return}v=parseNum(raw);ok=isRight(f,v)}
+    li.className='q '+(ok?'right':'wrong');li.querySelector('.mark').textContent=ok?'✓ Correct':'✗ À revoir';
+    if(!ok)all=false;
+  });
+  var fb=art.querySelector('.fb');
+  if(empty&&!all){fb.className='fb';fb.textContent='Remplis tous les champs avant de vérifier.';
+    var anyWrong=art.querySelector('.q.wrong');if(anyWrong){fb.className='fb bad';fb.textContent='Certaines réponses sont à revoir, et il reste des champs vides.'}return}
+  if(all){fb.className='fb ok';fb.textContent='Bravo, tout est juste.';if(!st.done){st.done=true;art.classList.add('ok');refresh()}}
+  else{fb.className='fb bad';fb.textContent='Une ou plusieurs réponses sont à revoir. Relis le rappel, ou ouvre la solution.'}
+}
+function refresh(){var n=states.filter(function(s){return s.done}).length;document.getElementById('score').textContent=n;
+  states.forEach(function(s,i){s.dot.className=s.done?'done':''})}
+EX.forEach(function(ex,i){
+  var art=document.createElement('article');art.id='ex'+(i+1);list.appendChild(art);
+  var a=document.createElement('a');a.href='#ex'+(i+1);a.textContent=i+1;a.setAttribute('aria-label','Exercice '+(i+1)+' : '+ex.title);dots.appendChild(a);
+  states.push({art:art,dot:a,done:false});
+  art.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var act=b.getAttribute('data-a');
+    if(act==='check')check(i);
+    if(act==='sol')art.querySelector('.sol').classList.toggle('show');
+    if(act==='new')build(i)});
+  art.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();check(i)}});
+  build(i);
+});
+refresh();
+document.getElementById('renew-all').addEventListener('click',function(){states.forEach(function(s,i){build(i)})});
+window.__EX={EX:EX,states:states,parseNum:parseNum,isRight:isRight};
+})();
+</script>
+
+</body></html>

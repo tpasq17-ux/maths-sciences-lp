@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices interactifs – Réflexion et réfraction de la lumière</title>
+<style>
+:root{--ink:#1d2733;--muted:#5d6b7a;--line:#d9e0e7;--bg:#e9edf1;--card:#fff;--accent:#c62f27;--blue:#0b64c0;--green:#14803c;--orange:#e07b00;--head:#243242;--ok:#e4f5e9;--okt:#0f5a28;--ko:#fdeadb;--kot:#8a3d00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+h1,h2,h3{line-height:1.2;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:#e8edf2}.btn.sm{padding:5px 10px;font-size:14px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=range]{accent-color:var(--accent);height:28px}
+input[type=text],select{font:inherit;padding:7px 10px;border:1px solid #b8c3ce;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+input.good{border-color:#2e9b55;background:#eaf8ef}input.bad{border-color:#d9822b;background:#fff3e6}
+.msg{margin-top:10px;padding:9px 12px;border-radius:9px;background:#f2f5f8;font-size:15px}
+.msg.good{background:var(--ok);color:var(--okt)}.msg.bad{background:var(--ko);color:var(--kot)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.i{color:var(--blue);font-weight:700}.r{color:var(--green);font-weight:700}
+svg{max-width:100%}
+.laser-glow{filter:drop-shadow(0 0 4px rgba(255,40,30,.7))}
+/*SPECIFIC_CSS*/
+
+.top{background:var(--head);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.top .in{max-width:1100px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:19px;flex:1 1 280px}
+.top h1 small{display:block;font-size:13px;color:#b9c7d6;font-weight:400}
+.top a.link{color:#fff;font-weight:600;font-size:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;max-width:420px}
+.dots a{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.15);color:#dbe5ef;display:grid;place-items:center;font-size:11px;font-weight:700;text-decoration:none}
+.dots a.ok{background:#2e9b55;color:#fff}
+.cnt{font-weight:700;font-size:15px;min-width:110px;text-align:right}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.part{margin:24px 0 12px}
+.part h2{font-size:22px}.part p{margin:2px 0;color:var(--muted)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:16px}
+.ex.ok{border-color:#2e9b55;box-shadow:0 0 0 2px #cfeedb}
+.ex header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ex .num{background:var(--head);color:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:15px}
+.ex.new .num{background:#7a3fb0}
+.ex h3{font-size:18px;flex:1}
+.ex .st{font-size:13px;font-weight:700;color:var(--muted);background:#eef1f4;border-radius:999px;padding:2px 12px}
+.ex.ok .st{background:var(--ok);color:var(--okt)}
+.stmt{margin:4px 0 10px}
+.fig{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fig>div>b{display:block;margin-bottom:4px}
+.fig svg{background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;max-width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:10px}
+.fields{margin-top:10px;display:grid;gap:8px}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.frow .lab{flex:0 1 520px}
+.frow .mk{width:22px;font-weight:800}
+.frow .mk.g{color:var(--green)}.frow .mk.b{color:var(--orange)}
+.hint{flex:1 1 100%;font-size:14px;color:var(--kot);background:#fff7ec;border-radius:8px;padding:5px 10px;margin-left:30px}
+.tools{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;font-size:14.5px}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.read{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#f1f4f7;border-radius:8px;padding:6px 10px}
+details.sol{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.solc{margin-top:8px;padding:10px 14px;background:#eef5ff;border-left:4px solid var(--blue);border-radius:6px}
+.solc p{margin:5px 0}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+.badge.a{background:#dff1ff;color:#0b4f8f}.badge.b{background:#ffe9cc;color:#8a4a00}
+.tabs{display:flex;gap:8px;margin:16px 0 0;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:2px solid var(--head);background:#fff;color:var(--head);border-radius:999px;padding:8px 18px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--head);color:#fff}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ctl input[type=range]{flex:1;min-width:180px}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <h1>Exercices interactifs<small>Réflexion et réfraction de la lumière · Seconde bac pro</small></h1>
+  <div class="dots" id="dots" aria-label="Progression"></div>
+  <div class="cnt" id="cnt">0 / 16</div>
+  <a class="link" href="reflexion-refraction-cours.html">← Retour au cours</a>
+</div></div>
+<main>
+  <div class="tabs" role="group" aria-label="Choix de la partie">
+    <button id="tabA" aria-pressed="true">Partie A · Vitesse et réflexion (1 à 5)</button>
+    <button id="tabB" aria-pressed="false">Partie B · Réfraction et réflexion totale (6 à 16)</button>
+    <button id="tabC" aria-pressed="false">Partie C · Entraînement illimité</button>
+  </div>
+  <section id="partA"><div class="part"><h2>Partie A · Vitesse de la lumière et réflexion</h2><p>Situations nouvelles, avec des valeurs tirées au hasard : clique sur « 🎲 Nouvelles valeurs » pour recommencer avec d'autres nombres.</p></div><div id="listA"></div></section>
+  <section id="partB" hidden><div class="part"><h2>Partie B · Réfraction et réflexion totale</h2><p>Bassins, vitres, prismes, fibres optiques… Les valeurs changent à chaque tirage (🎲). La correction détaillée apparaît après ta première tentative.</p></div><div id="listB"></div></section>
+  <section id="partC" hidden><div class="part"><h2>Partie C · Entraînement illimité</h2><p>Des calculs avec de nouvelles valeurs à chaque fois, pour t'entraîner autant que tu veux.</p></div><div id="listC"></div></section>
+</main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const mk=(name,attrs={},parent)=>{const e=document.createElementNS(NS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const fx=(x,d=0)=>(+x).toFixed(d).replace('.',',');
+const parseNum=s=>{s=String(s).trim().replace(/\s| /g,'').replace(',','.').replace(/[x×*]10\^?\(?(-?\d+)\)?/i,'e$1');const v=Number(s);return s===''||!isFinite(v)?NaN:v;};
+const toSvg=(svg,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function drag(svg,el,onMove,onEnd){let on=false;el.style.cursor='grab';el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId);}catch(_){}el.style.cursor='grabbing';e.preventDefault();onMove(toSvg(svg,e),e);});
+  el.addEventListener('pointermove',e=>{if(on)onMove(toSvg(svg,e),e);});
+  const end=e=>{if(!on)return;on=false;el.style.cursor='grab';onEnd&&onEnd();};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+function arrowAt(parent,x1,y1,x2,y2,t=.55,color='#e0281d',s=9){
+  const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,a=Math.atan2(y2-y1,x2-x1);
+  const p=[[0,0],[-s*1.6,-s*.6],[-s*1.6,s*.6]].map(([u,v])=>`${(x+u*Math.cos(a)-v*Math.sin(a)).toFixed(1)},${(y+u*Math.sin(a)+v*Math.cos(a)).toFixed(1)}`).join(' ');
+  return mk('polygon',{points:p,fill:color},parent);}
+/* Indices optiques du chapitre */
+const AIR={id:'air',name:'Air',n:1.00,col:'#f3f8ff'};
+const MATS=[
+ {id:'glace',name:'Glace',n:1.31,col:'#cfeeff'},{id:'alcool',name:'Alcool pur',n:1.32,col:'#d3efe6'},
+ {id:'eau',name:'Eau',n:1.33,col:'#5eb4f0'},{id:'glycerine',name:'Glycérine',n:1.47,col:'#f0cf75'},
+ {id:'verre',name:'Verre',n:1.50,col:'#8fd3c4'},{id:'plexi',name:'Plexiglas',n:1.51,col:'#c3d8f7'},
+ {id:'crown',name:'Verre crown',n:1.52,col:'#a6dcb8'},{id:'quartz',name:'Quartz',n:1.55,col:'#e1c7f4'},
+ {id:'flint1',name:'Verre flint',n:1.56,col:'#aab6ee'},{id:'cristal',name:'Cristal',n:1.60,col:'#f0b4df'},
+ {id:'flint2',name:'Verre flint',n:1.65,col:'#8f9be0'},{id:'flint3',name:'Verre flint',n:1.89,col:'#6c78d4'},
+ {id:'diamant',name:'Diamant',n:2.42,col:'#7fe3f2'}];
+const MEDIA=[AIR,...MATS];
+const medLabel=m=>`${m.name} (n = ${fx(m.n,2)})`;
+/* Fresnel (non polarisé) pour l'intensité du rayon réfléchi */
+function fresnel(n1,n2,a){const s=n1/n2*Math.sin(rad(a));if(s>=1)return 1;const c1=Math.cos(rad(a)),c2=Math.sqrt(1-s*s);
+  const rs=((n1*c1-n2*c2)/(n1*c1+n2*c2))**2,rp=((n1*c2-n2*c1)/(n1*c2+n2*c1))**2;return(rs+rp)/2;}
+
+(() => {
+'use strict';
+const mkEl = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const total = 16, doneSet = new Set();
+const sgn = x => x < 0 ? -1 : 1;
+const angDiff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+/* ============ Carte d'exercice ============ */
+const dotsBox = $('#dots');
+for (let k = 1; k <= total; k++) { const a = mkEl('a', '', k); a.href = '#ex' + k; a.dataset.n = k; a.onclick = () => { showPart(k <= 5 ? 'A' : 'B'); }; dotsBox.appendChild(a); }
+function refreshTop() { $('#cnt').textContent = `${doneSet.size} / ${total}`; $$('#dots a').forEach(a => a.classList.toggle('ok', doneSet.has(+a.dataset.n))); }
+function card(list, { n, title, stmt, sol, isNew }) {
+  const el = mkEl('article', 'ex' + (isNew ? ' new' : ''));
+  if (n) el.id = 'ex' + n;
+  el.innerHTML = `<header><span class="num">${n ? n : '★'}</span><h3>${title}</h3><span class="st">À faire</span></header><div class="stmt">${stmt}</div><div class="body"></div>${sol ? `<details class="sol" hidden><summary>Voir la correction détaillée</summary><div class="solc">${sol}</div></details>` : ''}`;
+  $(list).appendChild(el);
+  const api = {
+    el, body: $('.body', el),
+    attempt() { const d = $('details.sol', el); if (d) d.hidden = false; },
+    done() { if (el.classList.contains('ok')) return; el.classList.add('ok'); $('.st', el).textContent = '✓ Réussi'; if (n) { doneSet.add(n); refreshTop(); } const d = $('details.sol', el); if (d) { d.hidden = false; } }
+  };
+  if (n) apis[n] = api;
+  return api;
+}
+
+/* ============ Série de champs à vérifier ============ */
+function series(api, fields, { onField, after } = {}) {
+  const box = mkEl('div', 'fields'); api.body.appendChild(box);
+  const rows = fields.map((f, k) => {
+    const r = mkEl('div', 'frow');
+    const lab = mkEl('span', 'lab', f.label); const mkx = mkEl('span', 'mk', '');
+    let ctrl;
+    if (f.choices) { ctrl = mkEl('select'); ctrl.innerHTML = '<option value="">— choisis —</option>' + f.choices.map((c, i) => `<option value="${i}">${c}</option>`).join(''); }
+    else { ctrl = mkEl('input'); ctrl.type = 'text'; ctrl.setAttribute('inputmode', 'decimal'); ctrl.setAttribute('aria-label', f.aria || 'réponse'); }
+    r.append(mkx, lab, ctrl); if (f.unit) r.append(mkEl('span', '', f.unit));
+    const hint = mkEl('div', 'hint'); hint.hidden = true; r.append(hint);
+    box.appendChild(r); return { f, ctrl, mkx, hint, ok: false, tries: 0 };
+  });
+  const btn = mkEl('button', 'btn primary', 'Vérifier'); const msg = mkEl('div', 'msg'); msg.hidden = true;
+  const bar = mkEl('div', 'row'); bar.style.marginTop = '10px'; bar.appendChild(btn); api.body.appendChild(bar); api.body.appendChild(msg);
+  function evalRow(R) {
+    const { f, ctrl } = R;
+    if (f.choices) { if (ctrl.value === '') return null; return +ctrl.value === f.ans; }
+    const v = parseNum(ctrl.value); if (isNaN(v)) return null;
+    if (f.rel) return Math.abs(v - f.ans) <= f.rel * Math.abs(f.ans);
+    return Math.abs(v - f.ans) <= (f.tol ?? .5);
+  }
+  btn.onclick = () => {
+    api.attempt(); let all = true, empty = false;
+    rows.forEach(R => {
+      if (R.ok) return;
+      const e = evalRow(R);
+      if (e === null) { all = false; empty = true; R.mkx.textContent = ''; return; }
+      R.tries++;
+      if (e) { R.ok = true; R.mkx.textContent = '✓'; R.mkx.className = 'mk g'; R.ctrl.classList.remove('bad'); R.ctrl.classList.add('good'); R.ctrl.disabled = true; R.hint.hidden = true; onField && onField(rows.indexOf(R), R); }
+      else { all = false; R.mkx.textContent = '✗'; R.mkx.className = 'mk b'; R.ctrl.classList.add('bad'); if (R.f.hint) { R.hint.hidden = false; R.hint.innerHTML = '💡 ' + R.f.hint; } }
+    });
+    if (all && rows.every(R => R.ok)) { msg.hidden = false; msg.className = 'msg good'; msg.innerHTML = '✅ Tout est juste ! ' + (after || ''); api.done(); }
+    else { msg.hidden = false; msg.className = 'msg bad'; msg.textContent = empty ? 'Complète tous les champs, puis vérifie.' : 'Il reste des erreurs : lis les indices 💡 et corrige.'; }
+  };
+  box.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
+  api.rows = rows; api.btn = btn; return { rows, btn, msg };
+}
+
+/* ============ Figures de réfraction (style du chapitre) ============ */
+function refrFig({ W = 340, H = 270, rot = 0, flip = false, a1, a2, l1 = '', l2 = '', n1t = '', n2t = '', ray2 = true, lam = false }) {
+  const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, width: W });
+  const O = [W / 2, H / 2]; svg.O = O;
+  const T = (x, y) => { const fy = flip ? -y : y, c = Math.cos(rad(rot)), s = Math.sin(rad(rot)); return [O[0] + x * c - fy * s, O[1] + x * s + fy * c]; };
+  const g = mk('g', { transform: `translate(${O[0]},${O[1]}) rotate(${rot}) scale(1,${flip ? -1 : 1})` }, svg);
+  const lp = (phi, r) => [r * Math.sin(rad(phi)), -r * Math.cos(rad(phi))];
+  mk('line', { x1: -130, y1: 0, x2: 130, y2: 0, stroke: '#111', 'stroke-width': 1.8 }, g);
+  mk('line', { x1: 0, y1: -112, x2: 0, y2: 112, stroke: '#111', 'stroke-width': 1.3, 'stroke-dasharray': '6 5' }, g);
+  const R = 108, P1 = lp(-a1, R);
+  mk('line', { x1: P1[0], y1: P1[1], x2: 0, y2: 0, stroke: '#e0281d', 'stroke-width': 2.4 }, g); arrowAt(g, P1[0], P1[1], 0, 0, .5, '#e0281d', 8);
+  if (ray2) { const P2 = lp(180 - a2, R); mk('line', { x1: 0, y1: 0, x2: P2[0], y2: P2[1], stroke: '#e0281d', 'stroke-width': 2.4 }, g); arrowAt(g, 0, 0, P2[0], P2[1], .55, '#e0281d', 8); }
+  const arc = (p0, p1, r) => { const A = lp(p0, r), B = lp(p1, r); return `M${A[0]},${A[1]} A${r},${r} 0 0 ${p1 > p0 ? 1 : 0} ${B[0]},${B[1]}`; };
+  mk('path', { d: arc(0, -a1, 36), fill: 'none', stroke: '#111', 'stroke-width': 1.4 }, g);
+  if (ray2) mk('path', { d: arc(180, 180 - a2, 36), fill: 'none', stroke: '#111', 'stroke-width': 1.4 }, g);
+  const txt = (s, x, y, o = {}) => { const [tx, ty] = T(x, y); const t = mk('text', { x: tx, y: ty, 'font-size': 14, 'text-anchor': o.anchor || 'middle', 'dominant-baseline': 'central', fill: o.fill || '#222', 'font-weight': o.w || 500, 'font-family': 'system-ui,Arial,sans-serif' }, svg); t.textContent = s; };
+  const p1 = lp(-a1 / 2, 62), p2 = lp(180 - a2 / 2, 62);
+  if (l1) { if (rot === 0) txt(l1, 34, -60, { fill: '#0b64c0', w: 700 }); else txt(l1, p1[0], p1[1], { fill: '#0b64c0', w: 700 }); }
+  if (l2) { if (rot === 0) txt(l2, -34, 62, { fill: '#14803c', w: 700 }); else txt(l2, p2[0], p2[1], { fill: '#14803c', w: 700 }); }
+  const nx = rot === 0 ? 112 : 82;
+  if (n1t) txt(n1t, nx, -64, { w: 700 }); if (n2t) txt(n2t, nx, 64, { w: 700 });
+  return svg;
+}
+
+/* ============ Rapporteur pour surface horizontale (demi-disque) ============ */
+function protractor(parent, O, Rp) {
+  const g = mk('g', { 'pointer-events': 'none' }, parent);
+  const pt = (phi, r) => [O[0] + r * Math.sin(rad(phi)), O[1] - r * Math.cos(rad(phi))];
+  const A = pt(-90, Rp), B = pt(90, Rp);
+  mk('path', { d: `M${A[0]},${A[1]} A${Rp},${Rp} 0 0 1 ${B[0]},${B[1]} Z`, fill: 'rgba(255,255,255,.55)', stroke: '#6b7886', 'stroke-width': 1.2 }, g);
+  let d = '';
+  for (let p = -90; p <= 90; p++) { const len = p % 10 === 0 ? 14 : p % 5 === 0 ? 9 : 5; const a = pt(p, Rp - 1), b = pt(p, Rp - 1 - len); d += `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`; }
+  mk('path', { d, stroke: '#2a3138', 'stroke-width': .8, fill: 'none' }, g);
+  for (let p = -80; p <= 80; p += 10) { const [x, y] = pt(p, Rp - 26); const t = mk('text', { transform: `translate(${x},${y}) rotate(${p})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 10.5, 'font-weight': 600, fill: '#2a3138' }, g); t.textContent = Math.abs(p); }
+  return g;
+}
+function handle(svg, parent, color, onMove, onEnd) {
+  const g = mk('g', { class: 'hnd' }, parent);
+  mk('circle', { r: 20, fill: 'transparent' }, g); mk('circle', { r: 10, fill: color, stroke: '#fff', 'stroke-width': 3 }, g);
+  g.pos = (x, y) => g.setAttribute('transform', `translate(${x},${y})`);
+  drag(svg, g, onMove, onEnd); return g;
+}
+const rayLine = (parent, color, w = 3.2) => { const g = mk('g', { 'stroke-linecap': 'round' }, parent); const gl = mk('line', { stroke: color, 'stroke-opacity': .3, 'stroke-width': w * 3 }, g); const l = mk('line', { stroke: color, 'stroke-width': w }, g); const a = mk('g', {}, g);
+  g.set = (x1, y1, x2, y2, arrowT = .55) => { [gl, l].forEach(e => { e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x2); e.setAttribute('y2', y2); }); a.innerHTML = ''; arrowAt(a, x1, y1, x2, y2, arrowT, color, 9); }; return g; };
+
+/* ============ Outils aléatoires et cartes à valeurs variables ============ */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rstep = (a, b, s) => a + s * Math.floor(Math.random() * ((b - a) / s + 1));
+const r1 = x => Math.round(x * 10) / 10;
+const asinD = s => deg(Math.asin(s));
+const MM = id => MEDIA.find(m => m.id === id);
+const nice = x => x >= 100 ? fx(x, 0) : x >= 1 ? fx(x, 2) : fx(x, 4);
+const TX = (svg, x, y, t, o = {}) => { const e = mk('text', Object.assign({ x, y, 'font-size': 14, 'font-weight': 700, fill: '#222', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, o), svg); e.textContent = t; return e; };
+const arcPath = (O, p0, p1, r) => { const A = [O[0] + r * Math.sin(rad(p0)), O[1] - r * Math.cos(rad(p0))], B = [O[0] + r * Math.sin(rad(p1)), O[1] - r * Math.cos(rad(p1))]; return `M${A[0]},${A[1]} A${r},${r} 0 0 ${p1 > p0 ? 1 : 0} ${B[0]},${B[1]}`; };
+const ptP = (O, phi, r) => [O[0] + r * Math.sin(rad(phi)), O[1] - r * Math.cos(rad(phi))];
+const lblInc = (svg, O, i, t, dy = 55) => TX(svg, O[0] - dy * Math.tan(rad(i)) - 12, O[1] - dy, t, { fill: '#0b64c0', 'text-anchor': 'end' });
+const dashN = (svg, x1, y1, x2, y2) => mk('line', { x1, y1, x2, y2, stroke: '#222', 'stroke-width': 1.3, 'stroke-dasharray': '6 5' }, svg);
+const mkSvg = (W, H, api) => { const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, width: W }); const fig = mkEl('div', 'fig'); fig.appendChild(svg); api.body.appendChild(fig); return svg; };
+const LIST_ID = ['eau', 'glycerine', 'verre', 'quartz', 'cristal', 'flint2', 'diamant'];   // matériaux bien distincts
+const apis = {};
+
+/* Carte dont l'énoncé est regénéré avec de nouvelles valeurs : gen() -> {stmt, sol, setup(api)} */
+function vcard(list, meta, gen) {
+  const api = card(list, Object.assign({}, meta, { stmt: '', sol: '-' }));
+  const stmtEl = $('.stmt', api.el), solc = $('.solc', api.el);
+  const nb = mkEl('button', 'btn', '🎲 Nouvelles valeurs'); nb.title = 'Tirer de nouvelles valeurs au hasard';
+  $('header', api.el).insertBefore(nb, $('.st', api.el));
+  const run = () => {
+    api.body.innerHTML = ''; const det = $('details.sol', api.el); det.hidden = true; det.open = false; api.rows = null;
+    const d = gen(); stmtEl.innerHTML = d.stmt; solc.innerHTML = d.sol; d.setup(api);
+  };
+  nb.onclick = run; run(); return api;
+}
+
+/* ============================================================
+   PARTIE A : vitesse de la lumière et réflexion
+   ============================================================ */
+/* ---- Ex 1 : laser vers les astres (valeurs variables) ---- */
+vcard('#listA', { n: 1, title: 'Un signal lumineux vers les astres' }, () => {
+  const [name, d, dtxt] = pick([['la Lune', 384400, '384 400'], ['un satellite GPS', 20200, '20 200'], ['un satellite géostationnaire', 35786, '35 786'], ['le Soleil', 149.6e6, '149 600 000'], ['Mars (à sa plus courte distance)', 55.7e6, '55 700 000'], ['Jupiter (à sa plus courte distance)', 588e6, '588 000 000']]);
+  const c = 300000, t = d / c, ar = 2 * t, long = ar >= 120;
+  return {
+    stmt: `Un signal lumineux est envoyé de la Terre vers <b>${name}</b>, située à <b>${dtxt} km</b>. <span class="muted">(c = 300 000 km/s ; arrondis à 3 chiffres significatifs)</span>`,
+    sol: `<p>La lumière se propage à vitesse constante : <b>t = d ÷ c</b>.</p><p>Aller : t = ${dtxt} ÷ 300 000 = <b>${nice(t)} s</b>.</p><p>Aller-retour : 2 × ${nice(t)} = <b>${nice(ar)} s</b>.</p>${long ? `<p>En minutes : ${nice(ar)} ÷ 60 = <b>${fx(ar / 60, 1)} min</b>.</p>` : ''}`,
+    setup(api) {
+      const f = [
+        { label: 'a) Durée t du trajet aller (en s)', ans: t, rel: .02, unit: 's', hint: 't = d ÷ c avec d en km et c = 300 000 km/s. Tu peux écrire 1,28 ou 1,28e0.' },
+        { label: 'b) Durée de l\'aller-retour (en s)', ans: ar, rel: .02, unit: 's', hint: 'Le signal fait deux fois le trajet : 2 × d ÷ c.' }];
+      if (long) f.push({ label: 'c) Cette durée aller-retour en minutes (au dixième)', ans: ar / 60, rel: .02, unit: 'min', hint: '1 minute = 60 secondes.' });
+      series(api, f);
+    }
+  };
+});
+
+/* ---- Ex 2 : miroir plan (valeurs variables) ---- */
+function mirrorSvg(i, mode) {
+  const W = 380, H = 250, O = [190, 185], svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, width: W });
+  mk('rect', { x: 30, y: O[1], width: 320, height: 7, fill: '#dbe6ee', stroke: '#6c7a88' }, svg);
+  let d = ''; for (let x = 40; x < 345; x += 12) d += `M${x},${O[1] + 7}l-8,10`; mk('path', { d, stroke: '#8795a3', 'stroke-width': 1.5 }, svg);
+  dashN(svg, O[0], O[1] - 160, O[0], O[1]);
+  const P = ptP(O, -i, 150), Q = ptP(O, i, 150);
+  mk('line', { x1: P[0], y1: P[1], x2: O[0], y2: O[1], stroke: '#e0281d', 'stroke-width': 2.6 }, svg); arrowAt(svg, P[0], P[1], O[0], O[1], .5, '#e0281d', 8);
+  mk('line', { x1: O[0], y1: O[1], x2: Q[0], y2: Q[1], stroke: '#e0281d', 'stroke-width': 2.6 }, svg); arrowAt(svg, O[0], O[1], Q[0], Q[1], .55, '#e0281d', 8);
+  if (mode === 'n') {
+    mk('path', { d: arcPath(O, 0, -i, 42), fill: 'none', stroke: '#111', 'stroke-width': 1.4 }, svg);
+    const L = ptP(O, -i, 118); TX(svg, L[0] - 10, L[1], `i = ${i}°`, { fill: '#0b64c0', 'text-anchor': 'end' });
+  } else {
+    mk('path', { d: arcPath(O, -90, -i, 56), fill: 'none', stroke: '#111', 'stroke-width': 1.4 }, svg);
+    const L = ptP(O, -(90 + i) / 2, 84); TX(svg, L[0] - 30, L[1] + 4, `α = ${90 - i}°`, { fill: '#0b64c0', 'text-anchor': 'end' });
+  }
+  TX(svg, 70, 40, 'miroir plan ↓', { 'font-size': 13, fill: '#555' }); TX(svg, O[0] + 8, 36, 'normale', { 'font-size': 12, fill: '#555', 'font-weight': 500 });
+  return svg;
+}
+vcard('#listA', { n: 2, title: 'Le rayon laser et le miroir plan' }, () => {
+  const i = rstep(15, 70, 5), mode = pick(['n', 'n', 's']), al = 90 - i;
+  return {
+    stmt: mode === 'n' ? `Un laser éclaire un miroir plan. Le rayon incident fait un angle de <b>${i}°</b> avec la <b>normale</b> au miroir (voir schéma).` : `Un laser éclaire un miroir plan. Le rayon incident fait un angle de <b>${al}°</b> avec la <b>surface</b> du miroir (voir schéma). Attention : les angles de la loi de la réflexion se mesurent par rapport à la normale.`,
+    sol: mode === 'n' ? `<p>Loi de la réflexion : <b>i' = i = ${i}°</b>.</p><p>Angle entre rayon incident et rayon réfléchi : i + i' = <b>${2 * i}°</b>.</p><p>Angle entre le rayon réfléchi et la surface : 90° − ${i}° = <b>${al}°</b> (la normale est perpendiculaire au miroir).</p>` : `<p>La normale est perpendiculaire au miroir : i = 90° − ${al}° = <b>${i}°</b>.</p><p>Loi de la réflexion : i' = i = <b>${i}°</b>.</p><p>Angle entre incident et réfléchi : i + i' = <b>${2 * i}°</b>.</p>`,
+    setup(api) {
+      const fig = mkEl('div', 'fig'); fig.appendChild(mirrorSvg(i, mode)); api.body.appendChild(fig);
+      series(api, mode === 'n' ? [
+        { label: 'a) Angle de réflexion i\' (en °)', ans: i, tol: .6, unit: '°', hint: 'Loi de la réflexion : i\' = i.' },
+        { label: 'b) Angle entre le rayon incident et le rayon réfléchi (en °)', ans: 2 * i, tol: .6, unit: '°', hint: 'Cet angle contient i et i\' : additionne-les.' },
+        { label: 'c) Angle entre le rayon réfléchi et la surface du miroir (en °)', ans: al, tol: .6, unit: '°', hint: 'La normale est perpendiculaire à la surface : 90° − i\'.' }
+      ] : [
+        { label: 'a) Angle d\'incidence i (en °)', ans: i, tol: .6, unit: '°', hint: 'i se mesure avec la normale, perpendiculaire au miroir : i = 90° − α.' },
+        { label: 'b) Angle de réflexion i\' (en °)', ans: i, tol: .6, unit: '°', hint: 'Loi de la réflexion : i\' = i.' },
+        { label: 'c) Angle entre le rayon incident et le rayon réfléchi (en °)', ans: 2 * i, tol: .6, unit: '°', hint: 'Additionne i et i\'.' }
+      ]);
+    }
+  };
+});
+
+/* ---- Ex 3 : miroir tournant (valeurs variables) ---- */
+vcard('#listA', { n: 3, title: 'Le miroir qui tourne (scanner laser)' }, () => {
+  const i0 = pick([20, 30, 40]), aT = pick([10, 15, 20]), phiT = i0 + 2 * aT, aTest = pick([5, 10, 15]);
+  return {
+    stmt: `Un laser arrive toujours dans la même direction, sous l'angle de <b>${i0}°</b> avec la normale d'un miroir qui peut pivoter autour de I (principe des scanners laser et des lecteurs de codes-barres). <b>Tourne le miroir</b> avec le curseur et observe le rayon réfléchi. Une cible est placée dans la direction <b>${phiT}°</b> (mesurée depuis la verticale).`,
+    sol: `<p>Quand le miroir tourne de <b>α</b>, la normale tourne aussi de α : l'angle d'incidence change de α, l'angle de réflexion aussi. Le rayon réfléchi tourne donc de <b>2α</b>.</p><p>1) Pour α = ${aTest}° : le rayon tourne de 2 × ${aTest} = <b>${2 * aTest}°</b>.</p><p>2) Il doit tourner de ${phiT} − ${i0} = ${phiT - i0}° : le miroir doit tourner de ${phiT - i0} ÷ 2 = <b>${aT}°</b>.</p>`,
+    setup(api) {
+      const W = 560, H = 380, O = [280, 250], Rr = 200, svg = mkSvg(W, H, api);
+      const dfs = mk('defs', {}, svg), pat = mk('pattern', { id: 'h3' + Math.floor(Math.random() * 1e6), width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, dfs); mk('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#8795a3', 'stroke-width': 1.5 }, pat);
+      const p0 = ptP(O, i0, Rr); mk('line', { x1: O[0], y1: O[1], x2: p0[0], y2: p0[1], stroke: '#bbb', 'stroke-width': 2, 'stroke-dasharray': '4 6' }, svg);
+      const mg = mk('g', {}, svg); mk('rect', { x: -110, y: 0, width: 220, height: 14, fill: `url(#${pat.id})` }, mg); mk('rect', { x: -110, y: -3, width: 220, height: 4, fill: '#cfd9e1', stroke: '#6c7a88' }, mg); mk('line', { x1: 0, y1: -150, x2: 0, y2: 40, stroke: '#222', 'stroke-width': 1.3, 'stroke-dasharray': '7 5' }, mg);
+      const pin = ptP(O, -i0, 190); mk('rect', { x: -14, y: -40, width: 28, height: 44, rx: 4, fill: '#9aa7b3', stroke: '#2a3138', transform: `translate(${pin[0]},${pin[1]}) rotate(${-i0})` }, svg);
+      const rInc = rayLine(svg, '#e0281d'); rInc.set(pin[0], pin[1], O[0], O[1], .5); const rRef = rayLine(svg, '#e0281d');
+      const tp = ptP(O, phiT, Rr + 30), tg = mk('g', { transform: `translate(${tp[0]},${tp[1]})` }, svg); [20, 13, 6].forEach((r, k) => mk('circle', { r, fill: k % 2 ? '#e0281d' : '#fff', stroke: '#222' }, tg)); TX(tg, 0, 38, 'cible', { 'text-anchor': 'middle', 'font-size': 13 });
+      mk('circle', { cx: O[0], cy: O[1], r: 4, fill: '#111' }, svg); TX(svg, O[0] + 10, O[1] + 28, 'I', { 'font-size': 15 });
+      const ctl = mkEl('div', 'ctl', '<label>Rotation du miroir α : <b style="color:var(--blue)">0°</b></label><input type="range" min="-30" max="40" step="1" value="0">'); api.body.appendChild(ctl);
+      const read = mkEl('div', 'read'); api.body.appendChild(read); const val = $('b', ctl);
+      function upd(alpha) {
+        mg.setAttribute('transform', `translate(${O[0]},${O[1]}) rotate(${alpha})`);
+        const d = [Math.sin(rad(i0)), Math.cos(rad(i0))], n = [Math.sin(rad(alpha)), -Math.cos(rad(alpha))], dn = d[0] * n[0] + d[1] * n[1], r = [d[0] - 2 * dn * n[0], d[1] - 2 * dn * n[1]];
+        const phiR = deg(Math.atan2(r[0], -r[1])); rRef.set(O[0], O[1], O[0] + r[0] * Rr, O[1] + r[1] * Rr, .6);
+        val.textContent = alpha + '°'; read.innerHTML = `Miroir tourné de ${alpha}° ➜ direction du rayon réfléchi : <b>${fx(phiR, 0)}°</b> (depuis la verticale). Au départ (α = 0°) : ${i0}°.`;
+      }
+      $('input', ctl).oninput = e => upd(+e.target.value); upd(0);
+      series(api, [
+        { label: `1. Le miroir tourne de ${aTest}°. De combien tourne le rayon réfléchi ? (en °)`, ans: 2 * aTest, tol: .6, unit: '°', hint: `Mets α = ${aTest}° et compare la direction du rayon réfléchi avec celle de départ (${i0}°).` },
+        { label: `2. Quelle rotation α du miroir faut-il pour viser la cible (rayon réfléchi à ${phiT}°) ? (en °)`, ans: aT, tol: 1.2, unit: '°', hint: `Le rayon doit tourner de ${phiT - i0}° ; la rotation du miroir est deux fois plus petite.` }
+      ], { after: 'Règle à retenir : si le miroir tourne de α, le rayon réfléchi tourne de 2α.' });
+    }
+  };
+});
+
+/* ---- Ex 4 : périscope (tracé) ---- */
+/* ---- Exercice 4 : périscope ---- */
+(() => {
+  const api = card('#listA', { n: 4, title: 'Le périscope', stmt: "Un périscope est formé de deux miroirs plans inclinés à 45°. Un rayon horizontal entre par la fenêtre du haut. <b>Déplace les deux points orange</b> pour tracer le rayon après le miroir 1, puis après le miroir 2.",
+    sol: '<p>Sur chaque miroir, la normale est inclinée à 45° : l\'angle d\'incidence vaut <b>45°</b> donc i\' = 45°.</p><p>Miroir 1 : le rayon horizontal est dévié de 90° et repart <b>verticalement vers le bas</b>. Miroir 2 : il est de nouveau dévié de 90° et ressort <b>horizontalement</b>, vers la droite.</p><p>Le rayon sortant est <b>parallèle</b> au rayon entrant : l\'observateur voit dans la même direction, mais à une autre hauteur.</p>' });
+  const W = 560, H = 500, M1 = [250, 100], M2 = [250, 400];
+  const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, width: W }); const fig = mkEl('div', 'fig'); fig.appendChild(svg); api.body.appendChild(fig);
+  mk('rect', { x: 200, y: 50, width: 100, height: 400, fill: '#e3e7ea', stroke: '#6b7886', 'stroke-width': 3 }, svg);
+  mk('rect', { x: 196, y: 70, width: 8, height: 60, fill: '#fff' }, svg); mk('rect', { x: 296, y: 370, width: 8, height: 60, fill: '#fff' }, svg);
+  const mir = (c) => { mk('line', { x1: c[0] - 38, y1: c[1] - 38, x2: c[0] + 38, y2: c[1] + 38, stroke: '#3b4753', 'stroke-width': 8, 'stroke-linecap': 'round' }, svg); mk('line', { x1: c[0] - 34, y1: c[1] - 38, x2: c[0] + 38, y2: c[1] + 34, stroke: '#d4e6f4', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg); };
+  mir(M1); mir(M2);
+  mk('text', { x: 312, y: 100, 'font-size': 14, 'font-weight': 700 }, svg).textContent = 'miroir 1'; mk('text', { x: 312, y: 410, 'font-size': 14, 'font-weight': 700 }, svg).textContent = 'miroir 2'; mk('text', { x: 20, y: 90, 'font-size': 14, fill: '#555' }, svg).textContent = 'fenêtre d\'entrée';
+  const r0 = rayLine(svg, '#e0281d'); r0.set(40, M1[1], M1[0], M1[1], .45);
+  const sols = [rayLine(svg, '#14803c', 2.5), rayLine(svg, '#14803c', 2.5)]; sols.forEach(s => s.style.display = 'none');
+  const R = [{ o: M1, hx: 360, hy: 220, ok: false, dir: [0, 1] }, { o: M2, hx: 330, hy: 470, ok: false, dir: [1, 0] }];
+  R.forEach((r, k) => { r.line = rayLine(svg, '#e0281d'); r.h = handle(svg, svg, '#ffa51f', p => { if (r.ok) return; r.hx = p.x; r.hy = p.y; upd(r); }); upd(r); });
+  function upd(r) { r.line.set(r.o[0], r.o[1], r.hx, r.hy, .6); r.h.pos(r.hx, r.hy); }
+  const seg = mkEl('div', 'row'); seg.style.marginTop = '8px'; const b = mkEl('button', 'btn primary', 'Vérifier le tracé'); const msg = mkEl('div', 'msg'); msg.hidden = true; seg.appendChild(b); api.body.appendChild(seg); api.body.appendChild(msg);
+  let sr;
+  api.solve = () => { R.forEach(r => { r.hx = r.o[0] + r.dir[0] * 100; r.hy = r.o[1] + r.dir[1] * 100; upd(r); }); b.onclick(); };
+  b.onclick = () => {
+    api.attempt(); let n = 0;
+    R.forEach((r, k) => { const a = deg(Math.atan2(r.hx - r.o[0], r.hy - r.o[1])), t = deg(Math.atan2(r.dir[0], r.dir[1])); const ok = angDiff(a, t) <= 4 && Math.hypot(r.hx - r.o[0], r.hy - r.o[1]) > 40; if (ok) { n++; r.ok = true; r.h.style.display = 'none'; r.line.set(r.o[0], r.o[1], r.o[0] + r.dir[0] * (k ? 200 : 300), r.o[1] + r.dir[1] * (k ? 200 : 300), .5); } else { sols[k].style.display = 'none'; } });
+    msg.hidden = false;
+    if (n === 2) { msg.className = 'msg good'; msg.textContent = '✅ Le tracé est correct ! Maintenant, réponds aux deux questions ci-dessous.'; if (!sr) { sr = series(api, [
+      { label: 'Angle d\'incidence sur chaque miroir (en °)', ans: 45, tol: .6, unit: '°', hint: 'Le rayon est horizontal et la normale du miroir est inclinée à 45° : mesure l\'angle entre les deux.' },
+      { label: 'Le rayon qui sort du périscope est…', choices: ['parallèle au rayon qui entre (même sens)', 'perpendiculaire au rayon qui entre', 'de sens opposé au rayon qui entre'], ans: 0, hint: 'Dévié de 90° puis de 90° dans le même sens de rotation… regarde ton tracé.' }
+    ]); } }
+    else { msg.className = 'msg bad'; msg.textContent = `${n} rayon(s) sur 2 correct(s). Au miroir, trace la normale (inclinée à 45°) : l'angle d'incidence vaut 45°, donc le rayon est dévié de 90°.`; }
+  };
+})();
+
+
+/* ---- Ex 5 : catadioptre (deux miroirs perpendiculaires, valeurs variables) ---- */
+vcard('#listA', { n: 5, title: 'Le catadioptre du vélo' }, () => {
+  const i = rstep(20, 65, 5), j = 90 - i;
+  return {
+    stmt: `Un catadioptre de vélo contient des miroirs plans <b>perpendiculaires</b>. Un rayon arrive sur le premier miroir (horizontal) avec un angle d'incidence de <b>${i}°</b>, se réfléchit, puis rencontre le second miroir (vertical).`,
+    sol: `<p>1er miroir : i₁' = i₁ = <b>${i}°</b>.</p><p>Les deux miroirs sont perpendiculaires, donc leurs normales aussi : dans le triangle formé avec le coin, l'angle d'incidence sur le 2ᵉ miroir vaut <b>90° − ${i}° = ${j}°</b>.</p><p>2ᵉ miroir : i₂' = i₂ = <b>${j}°</b>.</p><p>Le rayon ressort <b>parallèle au rayon incident, mais en sens opposé</b> : c'est pourquoi le catadioptre renvoie la lumière des phares vers le conducteur.</p>`,
+    setup(api) {
+      const W = 420, H = 300, Y0 = 250, X0 = 360, hB = 120, svg = mkSvg(W, H, api);
+      const B = [X0, Y0 - hB], A = [X0 - hB * Math.tan(rad(i)), Y0], s = Math.sin(rad(i)), c = Math.cos(rad(i));
+      mk('rect', { x: 20, y: Y0, width: X0 + 10 - 20, height: 9, fill: '#cfd9e1', stroke: '#6c7a88' }, svg); mk('rect', { x: X0, y: 40, width: 9, height: Y0 - 40 + 9, fill: '#cfd9e1', stroke: '#6c7a88' }, svg);
+      TX(svg, 30, Y0 + 28, 'miroir 1', { 'font-size': 13 }); TX(svg, X0 - 78, 34, 'miroir 2', { 'font-size': 13 });
+      dashN(svg, A[0], Y0 - 110, A[0], Y0); dashN(svg, X0 - 120, B[1], X0, B[1]);
+      const L = Math.min(170, (A[1] - 15) / c, (A[0] - 10) / s), S = [A[0] - L * s, A[1] - L * c];
+      const r1_ = rayLine(svg, '#e0281d', 2.8); r1_.set(S[0], S[1], A[0], A[1], .5);
+      const r2_ = rayLine(svg, '#e0281d', 2.8); r2_.set(A[0], A[1], B[0], B[1], .55);
+      const L2 = Math.min(250, (B[1] - 15) / c, (B[0] - 10) / s), E = [B[0] - L2 * s, B[1] - L2 * c];
+      const r3_ = rayLine(svg, '#e0281d', 2.8); r3_.set(B[0], B[1], E[0], E[1], .6);
+      lblInc(svg, A, i, `i₁ = ${i}°`, 70); TX(svg, B[0] - 175, B[1] + 28, 'i₂ = ?', { fill: '#14803c' });
+      series(api, [
+        { label: 'a) Angle de réflexion i₁\' sur le miroir 1 (en °)', ans: i, tol: .6, unit: '°', hint: 'Loi de la réflexion : i₁\' = i₁.' },
+        { label: 'b) Angle d\'incidence i₂ sur le miroir 2 (en °)', ans: j, tol: .6, unit: '°', hint: 'Les deux normales sont perpendiculaires : i₂ et i₁\' sont les deux angles aigus d\'un triangle rectangle (somme 90°).' },
+        { label: 'c) Angle de réflexion i₂\' sur le miroir 2 (en °)', ans: j, tol: .6, unit: '°', hint: 'Loi de la réflexion : i₂\' = i₂.' },
+        { label: 'd) Le rayon qui ressort est…', choices: ['parallèle au rayon incident, de même sens', 'parallèle au rayon incident, de sens opposé', 'perpendiculaire au rayon incident'], ans: 1, hint: 'Regarde le schéma : le rayon repart d\'où il vient.' }
+      ]);
+    }
+  };
+});
+
+/* ============================================================
+   PARTIE B : réfraction et réflexion totale
+   ============================================================ */
+/* ---- Ex 6 : la cuve (valeurs variables) ---- */
+vcard('#listB', { n: 6, title: 'Le laser dans la cuve' }, () => {
+  const liq = MM(pick(['eau', 'alcool', 'glycerine'])), i1 = rstep(20, 65, 5), h = pick([1.5, 2.0, 2.5, 3.0]);
+  const i2 = asinD(Math.sin(rad(i1)) / liq.n), d = h * Math.tan(rad(i2));
+  return {
+    stmt: `Un technicien éclaire le fond d'un grand bassin rempli de <b>${liq.name.toLowerCase()}</b> (n = ${fx(liq.n, 2)}). Le faisceau laser arrive à la surface avec un angle d'incidence de <b>${i1}°</b>. Le bassin a une profondeur de <b>${fx(h, 2)} m</b>.`,
+    sol: `<p>a) sin i₂ = 1 × sin ${i1}° ÷ ${fx(liq.n, 2)} = ${fx(Math.sin(rad(i1)) / liq.n, 3)} ⇒ <b>i₂ = ${fx(i2, 1)}°</b>.</p><p>b) n₂ = ${fx(liq.n, 2)} &gt; n₁ = 1 : le rayon <b>se rapproche de la normale</b> (${fx(i2, 1)}° &lt; ${i1}°).</p><p>c) Triangle rectangle : d = h × tan i₂ = ${fx(h, 2)} × tan ${fx(i2, 1)}° = <b>${fx(d, 2)} m</b>.</p>`,
+    setup(api) {
+      const W = 560, H = 430, ys = 150, hh = 210, O = [220, ys], svg = mkSvg(W, H, api);
+      mk('rect', { x: 20, y: ys, width: 520, height: hh, fill: 'rgba(94,180,240,.55)', stroke: '#2a6b9c', 'stroke-width': 2 }, svg); mk('rect', { x: 20, y: ys + hh, width: 520, height: 14, fill: '#8b8f94' }, svg);
+      TX(svg, 30, 30, 'air', { 'font-weight': 500, fill: '#555' }); TX(svg, 30, ys + 28, `${liq.name.toLowerCase()} (n = ${fx(liq.n, 2)})`, { fill: '#134' });
+      dashN(svg, O[0], 20, O[0], ys + hh);
+      const E = [O[0] + hh * Math.tan(rad(i2)), ys + hh], Pin = [O[0] - 120 * Math.sin(rad(i1)), O[1] - 120 * Math.cos(rad(i1))];
+      mk('rect', { x: Pin[0] - 18, y: Pin[1] - 36, width: 26, height: 40, rx: 4, fill: '#9aa7b3', stroke: '#2a3138', transform: `rotate(${-i1} ${Pin[0]} ${Pin[1]})` }, svg);
+      const r1_ = rayLine(svg, '#e0281d'); r1_.set(Pin[0], Pin[1], O[0], O[1]); const r2_ = rayLine(svg, '#e0281d'); r2_.set(O[0], O[1], E[0], E[1], .5); r2_.style.display = 'none';
+      lblInc(svg, O, i1, `i₁ = ${i1}°`, 62); const lb = TX(svg, O[0] + 8, O[1] + 60, 'i₂', { fill: '#14803c' }); lb.style.display = 'none';
+      mk('line', { x1: 520, y1: ys, x2: 520, y2: ys + hh, stroke: '#222' }, svg); TX(svg, 508, ys + hh / 2, `h = ${fx(h, 2)} m`, { 'text-anchor': 'end', 'font-weight': 500 });
+      const dd = mk('g', { style: 'display:none' }, svg); mk('line', { x1: O[0], y1: ys + hh + 22, x2: E[0], y2: ys + hh + 22, stroke: '#d16a00', 'stroke-width': 3 }, dd); TX(dd, (O[0] + E[0]) / 2, ys + hh + 44, 'd = ?', { 'text-anchor': 'middle', fill: '#a04b00' });
+      series(api, [
+        { label: 'a) Angle de réfraction i₂ (en °, au dixième)', ans: i2, tol: .6, unit: '°', hint: `sin i₂ = n₁ × sin i₁ ÷ n₂ = sin ${i1}° ÷ ${fx(liq.n, 2)}.` },
+        { label: 'b) Le rayon réfracté…', choices: ['s\'écarte de la normale', 'se rapproche de la normale', 'n\'est pas dévié'], ans: 1, hint: 'Compare n₁ = 1 et n₂ : va-t-on vers un milieu plus ou moins réfringent ?' },
+        { label: 'c) Distance d entre le point d\'entrée (à la verticale) et le point d\'impact sur le fond (en m, au centième)', ans: d, tol: Math.max(.04, d * .03), unit: 'm', hint: 'Triangle rectangle : tan i₂ = d ÷ h donc d = h × tan i₂.' }
+      ], { onField: k => { if (k === 0) { r2_.style.display = ''; lb.style.display = ''; } if (k === 1) dd.style.display = ''; } });
+    }
+  };
+});
+
+/* ---- Ex 7 : matériaux mystères (valeurs variables) ---- */
+vcard('#listB', { n: 7, title: 'Matériaux mystères' }, () => {
+  const ids = []; while (ids.length < 2) { const k = pick(LIST_ID); if (!ids.includes(k)) ids.push(k); }
+  const data = ids.map(id => { const m = MM(id), a1 = rstep(40, 70, 5), a2 = r1(asinD(Math.sin(rad(a1)) / m.n)); return { m, a1, a2, n: Math.sin(rad(a1)) / Math.sin(rad(a2)) }; });
+  const names = LIST_ID.map(id => `${MM(id).name} (${fx(MM(id).n, 2)})`);
+  return {
+    stmt: `Un laboratoire doit identifier deux matériaux transparents. Il envoie un rayon depuis l'air et mesure les angles. Calcule l'indice n de chaque matériau, puis retrouve-le avec la <b>table des indices</b> du cours.`,
+    sol: data.map((d, k) => `<p><b>Matériau ${'AB'[k]} :</b> n = sin i₁ ÷ sin i₂ = sin ${d.a1}° ÷ sin ${fx(d.a2, 1)}° = <b>${fx(d.n, 2)}</b> ⇒ <b>${d.m.name.toLowerCase()}</b>.</p>`).join('') + '<p>Méthode : n₁ sin i₁ = n₂ sin i₂ avec n₁ = 1 donne n₂ = sin i₁ ÷ sin i₂.</p>',
+    setup(api) {
+      const g = mkEl('div', 'fig'); api.body.appendChild(g);
+      data.forEach((d, k) => { const w = mkEl('div'); w.innerHTML = `<b>Matériau ${'AB'[k]}</b>`; w.appendChild(refrFig({ W: 300, H: 250, a1: d.a1, a2: d.a2, l1: `i₁ = ${d.a1}°`, l2: `i₂ = ${fx(d.a2, 1)}°`, n1t: 'air', n2t: `matériau ${'AB'[k]}` })); g.appendChild(w); });
+      const f = []; data.forEach((d, k) => {
+        f.push({ label: `Matériau ${'AB'[k]} : indice n = `, ans: d.n, tol: d.n > 2 ? .05 : .025, hint: 'n = sin i₁ ÷ sin i₂ (l\'indice de l\'air vaut 1).' });
+        f.push({ label: `Matériau ${'AB'[k]} : c'est…`, choices: names, ans: LIST_ID.indexOf(d.m.id), hint: 'Cherche l\'indice le plus proche dans la table.' });
+      });
+      series(api, f);
+    }
+  };
+});
+
+/* ---- Ex 8 : tracer le rayon réfracté (à la souris, valeurs variables) ---- */
+vcard('#listB', { n: 8, title: 'Trace le rayon réfracté' }, () => {
+  let m1, m2, i1, i2;
+  do { m1 = pick(MEDIA); m2 = pick(MEDIA); i1 = rstep(25, 65, 5); i2 = asinD(m1.n * Math.sin(rad(i1)) / m2.n); } while (m1 === m2 || Math.abs(m1.n - m2.n) < .25 || m1.n * Math.sin(rad(i1)) / m2.n > .95 || Math.abs(i2 - i1) < 8);
+  return {
+    stmt: `Un rayon passe de <b>${m1.name.toLowerCase()}</b> (n₁ = ${fx(m1.n, 2)}) à <b>${m2.name.toLowerCase()}</b> (n₂ = ${fx(m2.n, 2)}) avec un angle d'incidence de <b>${i1}°</b>. <b>Calcule i₂</b>, puis <b>déplace le point orange</b> pour tracer le rayon réfracté.`,
+    sol: `<p>sin i₂ = n₁ × sin i₁ ÷ n₂ = ${fx(m1.n, 2)} × sin ${i1}° ÷ ${fx(m2.n, 2)} = ${fx(m1.n * Math.sin(rad(i1)) / m2.n, 3)} ⇒ <b>i₂ = ${fx(i2, 1)}°</b>.</p><p>Le rayon est dévié ${m2.n > m1.n ? 'en <b>se rapprochant</b> de la normale (le 2ᵉ milieu est plus réfringent)' : 'en <b>s\'écartant</b> de la normale (le 2ᵉ milieu est moins réfringent)'}.</p>`,
+    setup(api) {
+      const W = 440, H = 350, O = [220, 175], svg = mkSvg(W, H, api);
+      mk('rect', { x: 0, y: 0, width: W, height: O[1], fill: m1.col, 'fill-opacity': .55 }, svg); mk('rect', { x: 0, y: O[1], width: W, height: H - O[1], fill: m2.col, 'fill-opacity': .55 }, svg);
+      mk('line', { x1: 0, y1: O[1], x2: W, y2: O[1], stroke: '#111', 'stroke-width': 1.8 }, svg); dashN(svg, O[0], 10, O[0], H - 10);
+      const P = ptP(O, -i1, 150); const ri_ = rayLine(svg, '#e0281d', 2.8); ri_.set(P[0], P[1], O[0], O[1], .5);
+      TX(svg, 12, 26, `${m1.name.toLowerCase()} (n₁ = ${fx(m1.n, 2)})`, { fill: '#234' }); TX(svg, 12, H - 14, `${m2.name.toLowerCase()} (n₂ = ${fx(m2.n, 2)})`, { fill: '#234' });
+      mk('path', { d: arcPath(O, 0, -i1, 40), fill: 'none', stroke: '#111', 'stroke-width': 1.4 }, svg); lblInc(svg, O, i1, `i₁ = ${i1}°`, 62);
+      const rs = rayLine(svg, '#14803c', 2.8); rs.style.display = 'none'; let hx = O[0] + 60, hy = O[1] + 100, drawn = false, locked = false;
+      const h = handle(svg, svg, '#ffa51f', p => { if (locked) return; hx = p.x; hy = p.y; drawn = true; rs.style.display = ''; rs.set(O[0], O[1], hx, hy, .6); h.pos(hx, hy); upd(); }); h.pos(hx, hy); h.style.display = 'none';
+      const read = mkEl('div', 'read'); read.hidden = true; const b = mkEl('button', 'btn primary', 'Vérifier le tracé'); const msg = mkEl('div', 'msg'); msg.hidden = true;
+      const stepBox = mkEl('div', 'msg', 'Étape finale : place le point orange pour tracer le rayon réfracté, puis clique sur « Vérifier le tracé ».'); stepBox.hidden = true; stepBox.appendChild(document.createElement('br')); stepBox.appendChild(b);
+      api.body.appendChild(read); api.body.appendChild(stepBox); api.body.appendChild(msg);
+      const angle = () => deg(Math.atan2(hx - O[0], hy - O[1]));
+      function upd() { read.textContent = hy > O[1] ? `Angle entre ton rayon et la normale : ${fx(Math.abs(angle()), 1)}°` : 'Place le point dans le 2ᵉ milieu (en dessous de la surface).'; }
+      if (!api._done) api._done = api.done; api.done = () => { };
+      const sr = series(api, [{ label: 'Angle de réfraction i₂ = ', ans: i2, tol: .6, unit: '°', hint: 'sin i₂ = n₁ × sin i₁ ÷ n₂, puis sin⁻¹ à la calculatrice (en degrés).' }], { onField: () => { h.style.display = ''; stepBox.hidden = false; read.hidden = false; upd(); } });
+      const finish = () => { api._done(); const st = $('.st', api.el); st.textContent = '✓ Réussi'; api.el.classList.add('ok'); doneSet.add(8); refreshTop(); const dd = $('details.sol', api.el); dd.hidden = false; };
+      b.onclick = () => {
+        msg.hidden = false; const a = angle();
+        if (drawn && hy > O[1] + 20 && hx > O[0] && Math.abs(a - i2) <= 3.5) { msg.className = 'msg good'; msg.textContent = `✅ Bien tracé : ton rayon fait ${fx(a, 1)}° avec la normale (attendu ${fx(i2, 1)}°).`; locked = true; h.style.display = 'none'; rs.set(O[0], O[1], O[0] + 140 * Math.sin(rad(i2)), O[1] + 140 * Math.cos(rad(i2)), .6); finish(); }
+        else { msg.className = 'msg bad'; msg.textContent = hy <= O[1] ? 'Le rayon réfracté continue dans le 2ᵉ milieu, sous la surface.' : hx <= O[0] ? 'Le rayon réfracté reste de l\'autre côté de la normale que le rayon incident.' : `Pas tout à fait : ton angle est ${fx(Math.abs(a), 1)}°, il devrait valoir i₂ = ${fx(i2, 1)}°.`; }
+      };
+      api.solve = () => { sr.rows[0].ctrl.value = fx(i2, 1); sr.btn.click(); hx = O[0] + 100 * Math.sin(rad(i2)); hy = O[1] + 100 * Math.cos(rad(i2)); drawn = true; b.onclick(); };
+    }
+  };
+});
+
+/* ---- Ex 9 : vitesse de la lumière (valeurs variables) ---- */
+vcard('#listB', { n: 9, title: 'La course de la lumière' }, () => {
+  const ids = ['eau', 'verre', 'quartz', 'cristal', 'flint2', 'diamant']; let a, b; do { a = MM(pick(ids)); b = MM(pick(ids)); } while (a === b);
+  const u = MM(pick(['eau', 'glycerine', 'verre', 'quartz', 'cristal', 'diamant'])), vu = Math.round(300 / u.n) / 100, nu = 3 / vu;
+  const L = pick([5, 10, 20, 50]), nf = pick([1.46, 1.48, 1.50]), tf = L * nf * 1000 / 300;
+  const names = LIST_ID.map(id => `${MM(id).name} (${fx(MM(id).n, 2)})`);
+  return {
+    stmt: `La vitesse de la lumière dans un milieu d'indice n est <b>v = c ÷ n</b> avec c = 3,00 × 10⁸ m/s. Lance la course pour voir la lumière aller plus ou moins vite dans trois milieux, puis calcule.`,
+    sol: `<p>a) v = c ÷ n = 3,00 × 10⁸ ÷ ${fx(a.n, 2)} = <b>${fx(3 / a.n, 2)} × 10⁸ m/s</b>.</p><p>b) v = 3,00 × 10⁸ ÷ ${fx(b.n, 2)} = <b>${fx(3 / b.n, 2)} × 10⁸ m/s</b>.</p><p>c) n = c ÷ v = 3,00 ÷ ${fx(vu, 2)} = <b>${fx(nu, 2)}</b>, d) c'est ${u.name.toLowerCase()}.</p><p>e) v = 3,00 × 10⁸ ÷ ${fx(nf, 2)} = ${fx(3 / nf, 2)} × 10⁸ m/s ; t = d ÷ v = ${L * 1000} ÷ ${fx(3 / nf, 2)} × 10⁸ = <b>${fx(tf, 1)} µs</b>.</p>`,
+    setup(api) {
+      const W = 560, H = 160, lanes = [['Air', 1.00, '#f3f8ff'], [a.name, a.n, a.col], [b.name, b.n, b.col]], svg = mkSvg(W, H, api), dots = [];
+      lanes.forEach(([nm, n, col], k) => { const y = 14 + k * 46; mk('rect', { x: 100, y, width: 440, height: 34, rx: 6, fill: col, stroke: '#9aa7b3' }, svg); TX(svg, 10, y + 22, nm, { stroke: 'none' }); TX(svg, 536, y + 22, 'n = ' + fx(n, 2), { 'font-size': 12, 'text-anchor': 'end', fill: '#456', 'font-weight': 500, stroke: 'none' }); dots.push({ d: mk('circle', { cx: 116, cy: y + 17, r: 10, fill: '#ff3b2f', stroke: '#fff', 'stroke-width': 2 }, svg), n }); });
+      const bt = mkEl('button', 'btn', '▶ Lancer la course'); const row = mkEl('div', 'row'); row.style.margin = '8px 0'; row.appendChild(bt); api.body.appendChild(row);
+      let raf = 0; bt.onclick = () => { cancelAnimationFrame(raf); const t0 = performance.now(), T = 2600; const step = t => { const e = Math.min(1, (t - t0) / T); dots.forEach(({ d, n }) => d.setAttribute('cx', 116 + Math.min(1, e / n) * 408)); if (e < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
+      series(api, [
+        { label: `a) Vitesse de la lumière dans ${a.name.toLowerCase()} (n = ${fx(a.n, 2)}), en × 10⁸ m/s`, ans: 3 / a.n, tol: .02, unit: '× 10⁸ m/s', hint: 'v = c ÷ n = 3,00 ÷ n (en × 10⁸ m/s).' },
+        { label: `b) Vitesse de la lumière dans ${b.name.toLowerCase()} (n = ${fx(b.n, 2)}), en × 10⁸ m/s`, ans: 3 / b.n, tol: .02, unit: '× 10⁸ m/s', hint: 'v = 3,00 ÷ n.' },
+        { label: `c) Dans un milieu inconnu, la lumière va à ${fx(vu, 2)} × 10⁸ m/s. Quel est son indice n ?`, ans: nu, tol: .03, hint: 'n = c ÷ v = 3,00 ÷ v (v en × 10⁸ m/s).' },
+        { label: 'd) Quel est ce milieu ? (table des indices)', choices: names, ans: LIST_ID.indexOf(u.id), hint: 'Cherche l\'indice le plus proche de celui que tu viens de calculer.' },
+        { label: `e) Une fibre optique de ${L} km a un indice n = ${fx(nf, 2)}. Combien de temps la lumière met-elle pour la parcourir ? (en µs)`, ans: tf, tol: Math.max(.6, tf * .012), unit: 'µs', hint: `v = c ÷ n puis t = d ÷ v avec d = ${L * 1000} m. 1 µs = 10⁻⁶ s.` }
+      ]);
+    }
+  };
+});
+
+/* ---- Ex 10 : traversée de deux couches (valeurs variables) ---- */
+vcard('#listB', { n: 10, title: 'Deux couches transparentes' }, () => {
+  const mA = MM(pick(['eau', 'glycerine', 'verre', 'quartz'])); let mB; do { mB = MM(pick(['eau', 'glycerine', 'verre', 'quartz', 'cristal', 'diamant'])); } while (mB === mA);
+  const i1 = pick([30, 40, 50, 60]), s1 = Math.sin(rad(i1)), i2 = asinD(s1 / mA.n), i3 = asinD(s1 / mB.n);
+  return {
+    stmt: `Un rayon lumineux venant de l'air arrive avec un angle d'incidence de <b>${i1}°</b> sur un empilement de deux couches transparentes à faces parallèles : d'abord <b>${mA.name.toLowerCase()}</b> (n = ${fx(mA.n, 2)}), puis <b>${mB.name.toLowerCase()}</b> (n = ${fx(mB.n, 2)}).`,
+    sol: `<p>1ʳᵉ interface (air → ${mA.name.toLowerCase()}) : sin i₂ = sin ${i1}° ÷ ${fx(mA.n, 2)} = ${fx(s1 / mA.n, 3)} ⇒ <b>i₂ = ${fx(i2, 1)}°</b>.</p><p>Les interfaces sont parallèles : l'angle d'incidence sur la 2ᵉ interface vaut i₂. ${fx(mA.n, 2)} × sin ${fx(i2, 1)}° = ${fx(mB.n, 2)} × sin i₃ ⇒ <b>i₃ = ${fx(i3, 1)}°</b>.</p><p>On remarque : n₂ sin i₂ = n₃ sin i₃ = sin i₁. Le résultat final <b>ne dépend pas de la couche intermédiaire</b> : sin i₃ = sin ${i1}° ÷ ${fx(mB.n, 2)}.</p>`,
+    setup(api) {
+      const W = 560, H = 380, y1 = 140, y2 = 235, y3 = 330, x0 = 240, svg = mkSvg(W, H, api);
+      mk('rect', { x: 20, y: y1, width: 520, height: y2 - y1, fill: mA.col, 'fill-opacity': .6, stroke: '#7b8a96' }, svg); mk('rect', { x: 20, y: y2, width: 520, height: y3 - y2, fill: mB.col, 'fill-opacity': .6, stroke: '#7b8a96' }, svg);
+      TX(svg, 30, 30, 'air (n = 1)', { 'font-weight': 500, fill: '#555' }); TX(svg, 30, y1 + 22, `${mA.name.toLowerCase()} (n = ${fx(mA.n, 2)})`, { fill: '#134' }); TX(svg, 30, y2 + 22, `${mB.name.toLowerCase()} (n = ${fx(mB.n, 2)})`, { fill: '#134' });
+      const O1 = [x0, y1], O2 = [x0 + (y2 - y1) * Math.tan(rad(i2)), y2], O3 = [O2[0] + (y3 - y2) * Math.tan(rad(i3)), y3];
+      dashN(svg, O1[0], y1 - 70, O1[0], y2 - 10); dashN(svg, O2[0], y2 - 60, O2[0], y3 - 10);
+      const P = ptP(O1, -i1, 120); const s0 = rayLine(svg, '#e0281d', 2.8); s0.set(P[0], P[1], O1[0], O1[1], .5);
+      const sa = rayLine(svg, '#e0281d', 2.8), sb = rayLine(svg, '#e0281d', 2.8); sa.set(O1[0], O1[1], O2[0], O2[1], .5); sb.set(O2[0], O2[1], O3[0], O3[1], .5); sa.style.display = sb.style.display = 'none';
+      lblInc(svg, O1, i1, `i₁ = ${i1}°`, 50); const l2 = TX(svg, O1[0] + 8, y1 + 70, 'i₂', { fill: '#14803c' }), l3 = TX(svg, O2[0] + 8, y2 + 70, 'i₃', { fill: '#14803c' }); l2.style.display = l3.style.display = 'none';
+      series(api, [
+        { label: 'a) Angle de réfraction i₂ dans la 1ʳᵉ couche (en °, au dixième)', ans: i2, tol: .6, unit: '°', hint: `sin i₂ = sin i₁ ÷ ${fx(mA.n, 2)}.` },
+        { label: 'b) Angle de réfraction i₃ dans la 2ᵉ couche (en °, au dixième)', ans: i3, tol: .6, unit: '°', hint: `Les faces sont parallèles : l'angle d'incidence sur la 2ᵉ interface est i₂. ${fx(mA.n, 2)} × sin i₂ = ${fx(mB.n, 2)} × sin i₃.` },
+        { label: 'c) Pour trouver i₃, la valeur de l\'indice de la couche du milieu est…', choices: ['indispensable', 'inutile : sin i₃ = sin i₁ ÷ n₃ suffit'], ans: 1, hint: 'Compare n₂ × sin i₂ et sin i₁.' }
+      ], { onField: k => { if (k === 0) { sa.style.display = ''; l2.style.display = ''; } if (k === 1) { sb.style.display = ''; l3.style.display = ''; } } });
+    }
+  };
+});
+
+/* ---- Ex 11 : lame à faces parallèles (valeurs variables) ---- */
+vcard('#listB', { n: 11, title: 'Le rayon qui traverse une vitre' }, () => {
+  const m = MM(pick(['verre', 'plexi', 'crown', 'quartz'])), i1 = pick([30, 40, 50, 60]), e = pick([4, 6, 8, 10, 12]);
+  const i2 = asinD(Math.sin(rad(i1)) / m.n), dl = e * Math.sin(rad(i1 - i2)) / Math.cos(rad(i2));
+  return {
+    stmt: `Un rayon lumineux arrive sur une vitre (${m.name.toLowerCase()}, indice <b>${fx(m.n, 2)}</b>, faces parallèles, épaisseur <b>e = ${e} mm</b>) avec un angle d'incidence de <b>${i1}°</b>. Complète sa marche, observe le trajet et conclus.`,
+    sol: `<p>1ʳᵉ face : sin i₂ = sin ${i1}° ÷ ${fx(m.n, 2)} = ${fx(Math.sin(rad(i1)) / m.n, 3)} ⇒ <b>i₂ = ${fx(i2, 1)}°</b>.</p><p>2ᵉ face : les normales sont parallèles, donc l'angle d'incidence dans le verre vaut aussi <b>i₃ = ${fx(i2, 1)}°</b>.</p><p>À la sortie : ${fx(m.n, 2)} × sin ${fx(i2, 1)}° = 1 × sin i₄ ⇒ <b>i₄ = ${i1}°</b>.</p><p><b>Conclusion :</b> le rayon émergent est <b>parallèle</b> au rayon incident, mais <b>décalé</b> de d = e × sin(i₁ − i₂) ÷ cos i₂ = ${e} × sin(${fx(i1 - i2, 1)}°) ÷ cos ${fx(i2, 1)}° = <b>${fx(dl, 2)} mm</b>.</p>`,
+    setup(api) {
+      const W = 560, H = 430, y1 = 170, y2 = 290, O1 = [250, 170], svg = mkSvg(W, H, api);
+      mk('rect', { x: 20, y: y1, width: 520, height: y2 - y1, fill: m.col, 'fill-opacity': .6, stroke: '#2a6a5c', 'stroke-width': 2 }, svg);
+      TX(svg, 30, 30, 'air (n = 1)', { 'font-weight': 500, fill: '#555' }); TX(svg, 30, 235, `${m.name.toLowerCase()} (n = ${fx(m.n, 2)})`, { fill: '#235' }); TX(svg, 30, 400, 'air (n = 1)', { 'font-weight': 500, fill: '#555' });
+      mk('line', { x1: 548, y1: y1, x2: 548, y2: y2, stroke: '#222', 'stroke-width': 1.5 }, svg); TX(svg, 540, 235, `e = ${e} mm`, { 'text-anchor': 'end', 'font-weight': 500 });
+      const O2 = [O1[0] + (y2 - y1) * Math.tan(rad(i2)), y2]; dashN(svg, O1[0], y1 - 80, O1[0], y1 + 80); dashN(svg, O2[0], y2 - 80, O2[0], y2 + 80);
+      const seg = (a, b, show) => { const g = rayLine(svg, '#e0281d', 3); g.set(a[0], a[1], b[0], b[1], .55); g.style.display = show ? '' : 'none'; return g; };
+      const Pin = [O1[0] - 140 * Math.sin(rad(i1)), O1[1] - 140 * Math.cos(rad(i1))];
+      seg(Pin, O1, true); const s1 = seg(O1, O2, false), s2 = seg(O2, [O2[0] + 120 * Math.sin(rad(i1)), O2[1] + 120 * Math.cos(rad(i1))], false);
+      const par = mk('line', { x1: O2[0], y1: O2[1], x2: O2[0] - 150 * Math.sin(rad(i1)), y2: O2[1] - 150 * Math.cos(rad(i1)), stroke: '#aaa', 'stroke-dasharray': '3 6', 'stroke-width': 1.5 }, svg); par.style.display = 'none';
+      const lab = (x, y, t, c) => { const q = TX(svg, x, y, t, { fill: c }); q.style.display = 'none'; return q; };
+      lblInc(svg, O1, i1, `i₁ = ${i1}°`, 40); const lb = lab(O1[0] + 8, O1[1] + 50, 'i₂', '#14803c'), lc = lab(O2[0] - 60, O2[1] - 32, 'i₃', '#14803c'), ld = lab(O2[0] + 8, O2[1] + 50, 'i₄', '#0b64c0');
+      series(api, [
+        { label: '1. Angle de réfraction i₂ dans le verre (en °, au dixième)', ans: i2, tol: .6, unit: '°', hint: `sin i₂ = n₁ × sin i₁ ÷ n₂ = sin ${i1}° ÷ ${fx(m.n, 2)}.` },
+        { label: '2. Angle d\'incidence i₃ sur la 2ᵉ face (en °)', ans: i2, tol: .6, unit: '°', hint: 'Les deux faces sont parallèles : les normales sont parallèles, donc i₃ = i₂.' },
+        { label: '3. Angle de sortie i₄ dans l\'air (en °)', ans: i1, tol: .6, unit: '°', hint: `${fx(m.n, 2)} × sin i₃ = 1 × sin i₄ : calcule sin i₄.` },
+        { label: '4. Le rayon émergent est…', choices: ['parallèle au rayon incident et décalé', 'perpendiculaire au rayon incident', 'dans le prolongement exact du rayon incident', 'réfléchi totalement'], ans: 0, hint: 'Compare i₄ à i₁.' },
+        { label: '5. Décalage latéral d entre le rayon émergent et le prolongement du rayon incident (en mm, au centième) — d = e × sin(i₁ − i₂) ÷ cos i₂', ans: dl, tol: Math.max(.08, dl * .04), unit: 'mm', hint: `Calcule sin(i₁ − i₂) avec i₁ − i₂ = ${fx(i1 - i2, 1)}°, puis divise par cos i₂.` }
+      ], { onField: k => { if (k === 0) { s1.style.display = ''; lb.style.display = ''; } if (k === 1) lc.style.display = ''; if (k === 2) { s2.style.display = ''; ld.style.display = ''; } if (k === 3) par.style.display = ''; } });
+    }
+  };
+});
+
+/* ---- Ex 12 : ce que voit le poisson (valeurs variables) ---- */
+vcard('#listB', { n: 12, title: 'Ce que voit le poisson' }, () => {
+  const h = pick([1.5, 2.0, 2.5, 3.0, 4.0]), lam = asinD(1 / 1.33), th = pick([35, 42, 55, 65]), tir = th > lam, r = h * Math.tan(rad(lam));
+  return {
+    stmt: `Un poisson nage à <b>${fx(h, 1)} m</b> sous la surface calme d'un lac et regarde vers le haut. Les rayons qui arrivent sur la surface depuis l'eau (n = 1,33) ne sortent dans l'air (n = 1) que si l'angle d'incidence est assez petit.`,
+    sol: `<p>a) sin λ = n₂ ÷ n₁ = 1 ÷ 1,33 = 0,752 ⇒ <b>λ = ${fx(lam, 1)}°</b>.</p><p>b) À ${th}° ${tir ? '&gt;' : '&lt;'} λ : ${tir ? 'il n\'y a pas de rayon réfracté, c\'est une <b>réflexion totale</b> : la surface se comporte comme un miroir.' : 'le rayon est <b>réfracté</b> : il sort dans l\'air en s\'écartant de la normale.'}</p><p>c) Le poisson voit le ciel à travers un disque de rayon r = h × tan λ = ${fx(h, 1)} × tan ${fx(lam, 1)}° = <b>${fx(r, 1)} m</b>. En dehors de ce disque, il voit le fond du lac réfléchi.</p>`,
+    setup(api) {
+      const W = 560, H = 360, ys = 70, F = [280, 270], rp = 200 * Math.tan(rad(lam)), svg = mkSvg(W, H, api);
+      mk('rect', { x: 0, y: ys, width: W, height: H - ys, fill: 'rgba(94,180,240,.5)' }, svg); mk('line', { x1: 0, y1: ys, x2: W, y2: ys, stroke: '#2a6b9c', 'stroke-width': 3 }, svg);
+      TX(svg, 10, 30, 'air (n = 1)', { 'font-weight': 500, fill: '#555' }); TX(svg, 10, ys + 24, 'eau (n = 1,33)', { fill: '#134' });
+      const cone = mk('polygon', { points: `${F} ${F[0] - rp},${ys} ${F[0] + rp},${ys}`, fill: 'rgba(255,230,120,.45)', stroke: '#c9a100', 'stroke-dasharray': '5 5' }, svg); cone.style.display = 'none';
+      const fish = mk('g', { transform: `translate(${F[0]},${F[1]})` }, svg); mk('ellipse', { rx: 26, ry: 13, fill: '#f08a3c', stroke: '#8a4300', 'stroke-width': 2 }, fish); mk('polygon', { points: '-24,0 -42,-12 -42,12', fill: '#f08a3c', stroke: '#8a4300', 'stroke-width': 2 }, fish); mk('circle', { cx: 14, cy: -3, r: 3, fill: '#111' }, fish);
+      dashN(svg, F[0], F[1] - 16, F[0], ys); mk('line', { x1: 40, y1: ys, x2: 40, y2: F[1], stroke: '#222' }, svg); TX(svg, 48, (ys + F[1]) / 2, `h = ${fx(h, 1)} m`, { 'font-weight': 500 });
+      const lm = mk('g', { style: 'display:none' }, svg); mk('line', { x1: F[0] - rp, y1: ys - 14, x2: F[0] + rp, y2: ys - 14, stroke: '#a04b00', 'stroke-width': 3 }, lm); TX(lm, F[0], ys - 22, 'disque lumineux de rayon r = ?', { 'text-anchor': 'middle', fill: '#a04b00' });
+      series(api, [
+        { label: 'a) Angle limite λ eau → air (en °, au dixième)', ans: lam, tol: .6, unit: '°', hint: 'sin λ = n₂ ÷ n₁ = 1 ÷ 1,33.' },
+        { label: `b) Un rayon arrive sur la surface depuis l'eau avec i₁ = ${th}°. Que se passe-t-il ?`, choices: ['Il sort dans l\'air en s\'écartant de la normale', 'Réflexion totale : il reste dans l\'eau', 'Il sort sans être dévié'], ans: tir ? 1 : 0, hint: 'Compare cet angle à l\'angle limite trouvé en a).' },
+        { label: 'c) Rayon r du disque de la surface par lequel le poisson voit le ciel (en m, au dixième)', ans: r, tol: Math.max(.08, r * .035), unit: 'm', hint: 'Triangle rectangle : tan λ = r ÷ h donc r = h × tan λ.' }
+      ], { onField: k => { if (k === 0 || k === 2) cone.style.display = ''; if (k === 2) lm.style.display = ''; } });
+    }
+  };
+});
+
+/* ---- Ex 13 : tri de situations (valeurs variables) ---- */
+vcard('#listB', { n: 13, title: 'Réfraction ou réflexion totale ?' }, () => {
+  let rows;
+  do {
+    rows = []; for (let k = 0; k < 4; k++) { let m1, m2; do { m1 = pick(MEDIA); m2 = pick(MEDIA); } while (m1 === m2 || Math.abs(m1.n - m2.n) < .1); const a = rstep(20, 80, 5), s = m1.n / m2.n * Math.sin(rad(a)); rows.push({ m1, m2, a, tir: s > 1, i2: s > 1 ? NaN : asinD(s), lam: m1.n > m2.n ? asinD(m2.n / m1.n) : NaN }); }
+  } while (rows.filter(r => r.tir).length < 1 || rows.filter(r => r.tir).length > 3);
+  const first = rows.find(r => !r.tir), L = 'abcd';
+  return {
+    stmt: `Dans chacune des quatre situations, la lumière passe d'un milieu 1 à un milieu 2. Indique si le rayon est <b>réfracté</b> ou s'il y a <b>réflexion totale</b>. (Pense à l'angle limite quand n₁ &gt; n₂.)`,
+    sol: rows.map((r, k) => `<p><b>(${L[k]})</b> ${r.m1.name} → ${r.m2.name}, ${r.a}° : ` + (r.m1.n <= r.m2.n ? `n₁ ≤ n₂ : <b>toujours réfracté</b> (pas d'angle limite). i₂ = ${fx(r.i2, 1)}°.` : `λ = sin⁻¹(${fx(r.m2.n, 2)} ÷ ${fx(r.m1.n, 2)}) = ${fx(r.lam, 1)}° ; ${r.a}° ${r.tir ? '&gt;' : '&lt;'} λ ⇒ <b>${r.tir ? 'réflexion totale' : 'réfraction'}</b>${r.tir ? '' : ` (i₂ = ${fx(r.i2, 1)}°)`}.`) + '</p>').join('') + `<p>Pour la première situation réfractée : i₂ = <b>${fx(first.i2, 1)}°</b>.</p>`,
+    setup(api) {
+      const f = rows.map((r, k) => ({ label: `(${L[k]}) ${r.m1.name} (n₁ = ${fx(r.m1.n, 2)}) → ${r.m2.name} (n₂ = ${fx(r.m2.n, 2)}), angle d'incidence ${r.a}°`, choices: ['Réfraction', 'Réflexion totale'], ans: r.tir ? 1 : 0, hint: r.m1.n <= r.m2.n ? 'Quand la lumière va vers un milieu plus réfringent, la réflexion totale est impossible.' : `Calcule λ : sin λ = n₂ ÷ n₁ = ${fx(r.m2.n, 2)} ÷ ${fx(r.m1.n, 2)}, puis compare à ${r.a}°.` }));
+      f.push({ label: `Pour la situation (${L[rows.indexOf(first)]}) (la première qui est réfractée), calcule l'angle de réfraction i₂ (en °, au dixième)`, ans: first.i2, tol: .6, unit: '°', hint: 'n₁ sin i₁ = n₂ sin i₂.' });
+      series(api, f);
+    }
+  };
+});
+
+/* ---- Ex 14 : le diamant brille (valeurs variables) ---- */
+vcard('#listB', { n: 14, title: 'Pourquoi le diamant brille-t-il ?' }, () => {
+  const pr = pick([['diamant', 'verre'], ['flint3', 'crown'], ['diamant', 'cristal'], ['flint2', 'eau']]), A = MM(pr[0]), B = MM(pr[1]);
+  const lA = asinD(1 / A.n), lB = asinD(1 / B.n), a = ri(Math.ceil(lA) + 1, Math.floor(lB) - 1);
+  return {
+    stmt: `Un bijoutier compare du <b>${A.name.toLowerCase()}</b> (n = ${fx(A.n, 2)}) et du <b>${B.name.toLowerCase()}</b> (n = ${fx(B.n, 2)}). Dans les deux cas, la lumière passe du matériau vers l'air. Fais varier l'angle d'incidence sur les deux schémas, puis calcule.`,
+    sol: `<p>a) ${A.name} : sin λ = 1 ÷ ${fx(A.n, 2)} = ${fx(1 / A.n, 3)} ⇒ <b>λ = ${fx(lA, 1)}°</b>.</p><p>b) ${B.name} : sin λ = 1 ÷ ${fx(B.n, 2)} = ${fx(1 / B.n, 3)} ⇒ <b>λ = ${fx(lB, 1)}°</b>.</p><p>c) À ${a}° dans ${A.name.toLowerCase()} : ${a}° &gt; ${fx(lA, 1)}° ⇒ <b>réflexion totale</b>. d) À ${a}° dans ${B.name.toLowerCase()} : ${a}° &lt; ${fx(lB, 1)}° ⇒ <b>le rayon sort</b>.</p><p>Plus l'indice est grand, plus l'angle limite est petit : la lumière est piégée plus souvent dans le matériau le plus réfringent, ressort par le dessus et le fait « briller ».</p>`,
+    setup(api) {
+      const W = 300, H = 280, O = [150, 140], wrap = mkEl('div', 'fig'); api.body.appendChild(wrap);
+      const panels = [A, B].map(m => {
+        const d = mkEl('div'); d.innerHTML = `<b>${m.name} (n = ${fx(m.n, 2)})</b>`; const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, width: W }); d.appendChild(svg); wrap.appendChild(d);
+        mk('rect', { x: 0, y: 0, width: W, height: O[1], fill: m.col, 'fill-opacity': .6 }, svg); mk('rect', { x: 0, y: O[1], width: W, height: H - O[1], fill: '#f3f8ff' }, svg); mk('line', { x1: 0, y1: O[1], x2: W, y2: O[1], stroke: '#334', 'stroke-width': 2 }, svg); dashN(svg, O[0], 10, O[0], H - 10);
+        TX(svg, 8, 22, m.name.toLowerCase(), { 'font-size': 13 }); TX(svg, 8, H - 10, 'air', { 'font-size': 13 });
+        const ri_ = rayLine(svg, '#e0281d', 2.6), rr = rayLine(svg, '#e0281d', 2.6), rt = rayLine(svg, '#e0281d', 2.6); const st = mkEl('div', 'read'); st.style.marginTop = '4px'; d.appendChild(st); return { n: m.n, ri: ri_, rr, rt, st };
+      });
+      const ctl = mkEl('div', 'ctl', `<label>Angle d'incidence : <b style="color:var(--blue)">20°</b></label><input type="range" min="0" max="80" step="1" value="20">`); api.body.appendChild(ctl);
+      function upd(x) {
+        $('b', ctl).textContent = x + '°';
+        panels.forEach(p => { const s = p.n * Math.sin(rad(x)), tir = s > 1, P = ptP(O, -x, 120); p.ri.set(P[0], P[1], O[0], O[1], .5); const Q = ptP(O, x, 120); p.rr.set(O[0], O[1], Q[0], Q[1], .6); p.rr.style.opacity = tir ? 1 : .35;
+          if (!tir) { const i2 = asinD(s), T2 = ptP(O, 180 - i2, 120); p.rt.set(O[0], O[1], T2[0], T2[1], .6); p.rt.style.display = ''; p.st.textContent = `Le rayon sort (i₂ = ${fx(i2, 1)}°)`; } else { p.rt.style.display = 'none'; p.st.textContent = 'Réflexion totale'; } });
+      }
+      $('input', ctl).oninput = e => upd(+e.target.value); upd(20);
+      series(api, [
+        { label: `a) Angle limite du ${A.name.toLowerCase()} vers l'air (en °)`, ans: lA, tol: .6, unit: '°', hint: `sin λ = 1 ÷ ${fx(A.n, 2)}.` },
+        { label: `b) Angle limite du ${B.name.toLowerCase()} vers l'air (en °)`, ans: lB, tol: .6, unit: '°', hint: `sin λ = 1 ÷ ${fx(B.n, 2)}.` },
+        { label: `c) Un rayon arrive à ${a}° dans le ${A.name.toLowerCase()}…`, choices: ['il sort dans l\'air', 'réflexion totale'], ans: 1, hint: `Compare ${a}° à λ du ${A.name.toLowerCase()}.` },
+        { label: `d) Un rayon arrive à ${a}° dans le ${B.name.toLowerCase()}…`, choices: ['il sort dans l\'air', 'réflexion totale'], ans: 0, hint: `Compare ${a}° à λ du ${B.name.toLowerCase()}.` },
+        { label: 'e) Plus l\'indice du matériau est grand, plus l\'angle limite est…', choices: ['grand', 'petit', 'toujours le même'], ans: 1, hint: 'Compare tes résultats a) et b).' }
+      ]);
+    }
+  };
+});
+
+/* ---- Ex 15 : prisme à réflexion totale, dans l'air ou dans l'eau (valeurs variables) ---- */
+vcard('#listB', { n: 15, title: 'Le prisme dans l\'air ou dans l\'eau' }, () => {
+  const p = MM(pick(['verre', 'crown', 'flint2'])), med = pick([{ nm: 'air', n: 1, col: null }, { nm: 'eau', n: 1.33, col: 'rgba(94,180,240,.28)' }]);
+  const lam = asinD(med.n / p.n), tir = 45 > lam, s2 = p.n * Math.sin(rad(45)) / med.n, i2 = tir ? NaN : asinD(s2);
+  return {
+    stmt: `Un rayon horizontal arrive <b>perpendiculairement</b> à la face verticale d'un prisme en ${p.name.toLowerCase()} (n = ${fx(p.n, 2)}) dont la section est un triangle rectangle isocèle. Le prisme est plongé dans <b>${med.nm === 'air' ? 'l\'air (n = 1)' : 'l\'eau (n = 1,33)'}</b>. Étudie ce qui se passe sur l'hypoténuse.`,
+    sol: `<p>Sur la face verticale, le rayon arrive le long de la normale : il n'est pas dévié.</p><p>Sur l'hypoténuse (inclinée à 45°), l'angle d'incidence est <b>45°</b>.</p><p>λ = sin⁻¹(${fx(med.n, 2)} ÷ ${fx(p.n, 2)}) = <b>${fx(lam, 1)}°</b>.</p>` + (tir ? `<p>45° &gt; ${fx(lam, 1)}° : <b>réflexion totale</b>. Le rayon est dévié de 90° et repart <b>verticalement vers le bas</b>.</p>` : `<p>45° &lt; ${fx(lam, 1)}° : pas de réflexion totale, le rayon <b>sort</b> du prisme. ${fx(p.n, 2)} × sin 45° = ${fx(med.n, 2)} × sin i₂ ⇒ sin i₂ = ${fx(s2, 3)} ⇒ <b>i₂ = ${fx(i2, 1)}°</b>.</p>`),
+    setup(api) {
+      const W = 560, H = 430, T = [150, 70], BL = [150, 340], BR = [420, 340], svg = mkSvg(W, H, api);
+      if (med.col) mk('rect', { x: 0, y: 0, width: W, height: H, fill: med.col }, svg);
+      mk('polygon', { points: `${T} ${BL} ${BR}`, fill: p.col, 'fill-opacity': .7, stroke: '#2a6a5c', 'stroke-width': 2.5 }, svg);
+      TX(svg, 232, 322, `${p.name.toLowerCase()} (n = ${fx(p.n, 2)})`, { fill: '#235', 'font-size': 14 }); TX(svg, 24, 36, med.nm === 'air' ? 'air (n = 1)' : 'eau (n = 1,33)', { 'font-weight': 500, fill: '#345' });
+      const P1 = [150, 170], P2 = [250, 170], N = [Math.SQRT1_2, -Math.SQRT1_2];
+      dashN(svg, P2[0] - N[0] * 60, P2[1] - N[1] * 60, P2[0] + N[0] * 70, P2[1] + N[1] * 70);
+      const seg = (a, b, col = '#e0281d') => { const g = rayLine(svg, col, 3); g.set(a[0], a[1], b[0], b[1], .55); return g; };
+      seg([30, 170], P2); const out = tir ? seg(P2, [250, 410]) : (() => { const r = p.n / med.n, c = Math.SQRT1_2, k = Math.sqrt(1 - r * r * (1 - c * c)) - r * c, t = [r + k * N[0], k * N[1]]; return seg(P2, [P2[0] + 200 * t[0], P2[1] + 200 * t[1]]); })(); out.style.display = 'none';
+      TX(svg, P2[0] + 40, P2[1] - 56, 'i = 45°', { fill: '#0b64c0' });
+      const f = [
+        { label: '1. Angle d\'incidence sur l\'hypoténuse (en °)', ans: 45, tol: .6, unit: '°', hint: 'L\'hypoténuse est inclinée à 45° : la normale aussi, par rapport au rayon horizontal.' },
+        { label: `2. Angle limite ${p.name.toLowerCase()} → ${med.nm} (en °, au dixième)`, ans: lam, tol: .6, unit: '°', hint: `sin λ = n₂ ÷ n₁ = ${fx(med.n, 2)} ÷ ${fx(p.n, 2)}.` },
+        { label: '3. Sur l\'hypoténuse, il y a…', choices: ['réfraction : le rayon sort du prisme', 'réflexion totale'], ans: tir ? 1 : 0, hint: 'Compare l\'angle d\'incidence (question 1) à λ (question 2).' }];
+      f.push(tir ? { label: '4. Après l\'hypoténuse, le rayon repart…', choices: ['verticalement vers le haut', 'verticalement vers le bas', 'horizontalement vers la droite'], ans: 1, hint: 'i = i\' = 45° : le rayon tourne de 90°.' }
+        : { label: '4. Angle de réfraction i₂ dans le milieu extérieur (en °, au dixième)', ans: i2, tol: .6, unit: '°', hint: `${fx(p.n, 2)} × sin 45° = ${fx(med.n, 2)} × sin i₂.` });
+      series(api, f, { onField: k => { if (k === 2) out.style.display = ''; } });
+    }
+  };
+});
+
+/* ---- Ex 16 : fibre optique (valeurs variables) ---- */
+vcard('#listB', { n: 16, title: 'La fibre optique' }, () => {
+  const n1 = pick([1.46, 1.48, 1.50, 1.52]), n2 = Math.round((n1 - pick([.02, .03, .04])) * 100) / 100;
+  const lam = asinD(n2 / n1), thB = Math.min(88, Math.ceil(lam) + ri(2, 6)), thC = Math.floor(lam) - ri(5, 15);
+  return {
+    stmt: `Une fibre optique est formée d'un <b>cœur</b> en verre (n₁ = ${fx(n1, 2)}) entouré d'une <b>gaine</b> (n₂ = ${fx(n2, 2)}). La lumière reste dans le cœur grâce à la réflexion totale. Joue avec l'angle d'incidence θ sur la paroi (angle avec la normale à la paroi), puis réponds.`,
+    sol: `<p>a) sin λ = n₂ ÷ n₁ = ${fx(n2, 2)} ÷ ${fx(n1, 2)} = ${fx(n2 / n1, 4)} ⇒ <b>λ = ${fx(lam, 1)}°</b>.</p><p>b) θ = ${thB}° &gt; λ : <b>réflexion totale</b>, la lumière est guidée.</p><p>c) θ = ${thC}° &lt; λ : une partie de la lumière <b>passe dans la gaine</b> et est perdue.</p><p>Les rayons guidés sont ceux qui arrivent très « en rasant » la paroi, presque parallèles à l'axe de la fibre.</p>`,
+    setup(api) {
+      const W = 560, H = 360, CY = 200, svg = mkSvg(W, H, api);
+      mk('rect', { x: 0, y: 0, width: W, height: CY, fill: '#dbe8f5' }, svg); mk('rect', { x: 0, y: CY, width: W, height: H - CY, fill: '#eef4fb' }, svg); mk('line', { x1: 0, y1: CY, x2: W, y2: CY, stroke: '#334', 'stroke-width': 2 }, svg);
+      TX(svg, 12, 28, `Cœur du verre (n₁ = ${fx(n1, 2)})`, { fill: '#234' }); TX(svg, 12, H - 14, `Gaine (n₂ = ${fx(n2, 2)})`, { fill: '#234' });
+      const O = [W / 2, CY]; dashN(svg, O[0], 20, O[0], H - 20);
+      const ri_ = rayLine(svg, '#e0281d'), rr = rayLine(svg, '#e0281d'), rt = rayLine(svg, '#e0281d'), lab = TX(svg, 0, 0, '', { 'font-size': 15, fill: '#0b64c0' });
+      const ctl = mkEl('div', 'ctl', `<label>Angle d'incidence θ : <b style="color:var(--blue)">60°</b></label><input type="range" min="30" max="89" step="1" value="60">`); api.body.appendChild(ctl); const read = mkEl('div', 'read'); api.body.appendChild(read);
+      function upd(th) {
+        const s = n1 / n2 * Math.sin(rad(th)), tir = s > 1, i2 = tir ? 0 : asinD(s), P = ptP(O, -th, 190); ri_.set(P[0], P[1], O[0], O[1], .5); const Q = ptP(O, th, 190); rr.set(O[0], O[1], Q[0], Q[1], .6); rr.style.opacity = tir ? 1 : Math.min(1, .25 + .75 * Math.sqrt(fresnel(n1, n2, th)));
+        if (!tir) { const T2 = ptP(O, 180 - i2, 190); rt.set(O[0], O[1], T2[0], T2[1], .6); rt.style.display = ''; } else rt.style.display = 'none';
+        const lp = ptP(O, -th / 2, 70); lab.setAttribute('x', lp[0] - 40); lab.setAttribute('y', lp[1]); lab.textContent = 'θ = ' + th + '°'; $('b', ctl).textContent = th + '°';
+        read.innerHTML = tir ? '<span class="badge b">Réflexion totale</span> la lumière reste dans le cœur : elle est <b>guidée</b>.' : `<span class="badge a">Réfraction</span> une partie de la lumière passe dans la gaine (i₂ = ${fx(i2, 1)}°) : elle est <b>perdue</b>.`;
+      }
+      $('input', ctl).oninput = e => upd(+e.target.value); upd(60);
+      series(api, [
+        { label: 'a) Angle limite λ cœur → gaine (en °, au dixième)', ans: lam, tol: .5, unit: '°', hint: `sin λ = n₂ ÷ n₁ = ${fx(n2, 2)} ÷ ${fx(n1, 2)}. Utilise sin⁻¹ avec toutes les décimales.` },
+        { label: `b) Un rayon arrive sur la paroi avec θ = ${thB}° : il est…`, choices: ['guidé dans le cœur', 'perdu dans la gaine'], ans: 0, hint: 'Compare θ à λ.' },
+        { label: `c) Un rayon arrive sur la paroi avec θ = ${thC}° : il est…`, choices: ['guidé dans le cœur', 'perdu dans la gaine'], ans: 1, hint: 'Compare θ à λ.' }
+      ]);
+    }
+  };
+});
+
+/* ============================================================
+   PARTIE C : générateur d'entraînement
+   ============================================================ */
+(() => {
+  const api = card('#listC', { title: 'Générateur de calculs', stmt: 'Choisis un type de calcul. De nouvelles valeurs sont tirées au hasard à chaque question.' });
+  const body = api.body; $('.st', api.el).textContent = 'Entraînement';
+  const ctl = mkEl('div', 'ctl', '<label>Type : <select id="gt"><option value="i2">Calculer i₂ (n₁, n₂ et i₁ connus)</option><option value="n2">Calculer n₂ (n₁, i₁ et i₂ connus)</option><option value="lam">Calculer l\'angle limite λ</option></select></label><button class="btn primary" id="gn">Nouvelle question</button>'); body.appendChild(ctl);
+  const q = mkEl('div', 'stmt'); q.style.fontSize = '17px'; body.appendChild(q);
+  const fig = mkEl('div', 'fig'); body.appendChild(fig);
+  const row = mkEl('div', 'frow'); row.innerHTML = '<span id="glab">Ta réponse : </span><input type="text" id="gin" inputmode="decimal" aria-label="réponse"> <span id="gun">°</span> <button class="btn primary" id="gck">Vérifier</button> <span id="gscore" class="muted" style="margin-left:12px"></span>'; body.appendChild(row);
+  const msg = mkEl('div', 'msg'); msg.hidden = true; body.appendChild(msg);
+  let cur = null, ok = 0, ko = 0; const pick = a => a[Math.floor(Math.random() * a.length)];
+  const mats = MEDIA;
+  function gen() {
+    const t = $('#gt', ctl).value; msg.hidden = true; $('#gin', body).value = ''; $('#gin', body).className = ''; fig.innerHTML = '';
+    if (t === 'i2') {
+      let m1, m2, a, s; do { m1 = pick(mats); m2 = pick(mats); a = 10 * (1 + Math.floor(Math.random() * 8)); s = m1.n / m2.n * Math.sin(rad(a)); } while (m1 === m2 || s >= .98);
+      const i2 = deg(Math.asin(s)); cur = { ans: i2, tol: .6, unit: '°', exp: `sin i₂ = ${fx(m1.n, 2)} × sin ${a}° ÷ ${fx(m2.n, 2)} = ${fx(s, 3)} ⇒ i₂ = ${fx(i2, 1)}°` };
+      q.innerHTML = `La lumière passe de <b>${m1.name}</b> (n₁ = ${fx(m1.n, 2)}) à <b>${m2.name}</b> (n₂ = ${fx(m2.n, 2)}) avec i₁ = <b>${a}°</b>. Calcule i₂ (en °, au dixième).`; $('#glab').textContent = 'i₂ = '; $('#gun').textContent = '°';
+      fig.appendChild(refrFig({ W: 280, H: 230, a1: a, a2: i2, l1: `i₁ = ${a}°`, l2: 'i₂ = ?', n1t: `n₁ = ${fx(m1.n, 2)}`, n2t: `n₂ = ${fx(m2.n, 2)}` }));
+    } else if (t === 'n2') {
+      let n1 = pick([1, 1, 1.33, 1.5]), n2, a, b; do { n2 = pick(mats).n; a = 10 * (1 + Math.floor(Math.random() * 7)); const s = n1 / n2 * Math.sin(rad(a)); b = Math.round(deg(Math.asin(Math.min(.97, s))) * 10) / 10; } while (n2 === n1);
+      const nn = n1 * Math.sin(rad(a)) / Math.sin(rad(b)); cur = { ans: nn, tol: .03, unit: '', exp: `n₂ = n₁ × sin i₁ ÷ sin i₂ = ${fx(n1, 2)} × sin ${a}° ÷ sin ${fx(b, 1)}° = ${fx(nn, 2)}` };
+      q.innerHTML = `Un rayon passe d'un milieu d'indice n₁ = ${fx(n1, 2)} à un milieu inconnu. On mesure i₁ = <b>${a}°</b> et i₂ = <b>${fx(b, 1)}°</b>. Calcule n₂ (au centième).`; $('#glab').textContent = 'n₂ = '; $('#gun').textContent = '';
+      fig.appendChild(refrFig({ W: 280, H: 230, a1: a, a2: b, l1: `i₁ = ${a}°`, l2: `i₂ = ${fx(b, 1)}°`, n1t: `n₁ = ${fx(n1, 2)}`, n2t: 'n₂ = ?' }));
+    } else {
+      let m1, m2; do { m1 = pick(mats); m2 = pick(mats); } while (m1.n <= m2.n);
+      const l = deg(Math.asin(m2.n / m1.n)); cur = { ans: l, tol: .6, unit: '°', exp: `sin λ = ${fx(m2.n, 2)} ÷ ${fx(m1.n, 2)} = ${fx(m2.n / m1.n, 3)} ⇒ λ = ${fx(l, 1)}°` };
+      q.innerHTML = `La lumière passe de <b>${m1.name}</b> (n₁ = ${fx(m1.n, 2)}) vers <b>${m2.name}</b> (n₂ = ${fx(m2.n, 2)}). Calcule l'angle limite λ (en °, au dixième).`; $('#glab').textContent = 'λ = '; $('#gun').textContent = '°';
+      fig.appendChild(refrFig({ W: 280, H: 230, a1: l, a2: 90, l1: 'λ', n1t: `n₁ = ${fx(m1.n, 2)}`, n2t: `n₂ = ${fx(m2.n, 2)}` }));
+    }
+  }
+  const check = () => { const v = parseNum($('#gin', body).value); msg.hidden = false; if (isNaN(v)) { msg.className = 'msg bad'; msg.textContent = 'Écris un nombre.'; return; }
+    if (Math.abs(v - cur.ans) <= cur.tol) { ok++; msg.className = 'msg good'; msg.innerHTML = '✅ Juste ! ' + cur.exp; $('#gin', body).className = 'good'; } else { ko++; msg.className = 'msg bad'; msg.innerHTML = 'Pas tout à fait. Correction : ' + cur.exp; $('#gin', body).className = 'bad'; }
+    $('#gscore', body).textContent = `Score : ${ok} juste(s) / ${ok + ko}`; };
+  $('#gck', body).onclick = check; $('#gin', body).addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  $('#gn', ctl).onclick = gen; $('#gt', ctl).onchange = gen; gen();
+})();
+/* ============ Onglets ============ */
+function showPart(p) {
+  ['A', 'B', 'C'].forEach(k => { $('#part' + k).hidden = k !== p; $('#tab' + k).setAttribute('aria-pressed', k === p); });
+}
+['A', 'B', 'C'].forEach(k => $('#tab' + k).onclick = () => { showPart(k); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+window.addEventListener('hashchange', () => { const m = location.hash.match(/#ex(\d+)/); if (m) showPart(+m[1] <= 5 ? 'A' : 'B'); });
+refreshTop();
+window.__exo = { doneSet, apis };
+})();
+</script>
+</body>
+</html>

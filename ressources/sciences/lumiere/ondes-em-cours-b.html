@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les ondes électromagnétiques : le cours animé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Direction : un cours en six étapes. La frise du haut suit le spectre (du bleu au rouge), chaque étape explique une notion
+   avec une animation à manipuler. Fond nuit, accent propre à chaque étape. */
+:root {
+  --bg: #090d1a;
+  --panel: #0f1630;
+  --ink: #eaeefb;
+  --muted: #9aa5c6;
+  --line: #243050;
+  --accent: #52d6ff;
+  --display: "Syne", "Arial Narrow", sans-serif;
+  --body: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(900px 480px at 88% -8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(700px 420px at -5% 105%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; transition: background .6s;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 26px 16px 40px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 4.6vw, 2.8rem); line-height: 1.02; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+h1 em { font-style: normal; background: linear-gradient(90deg, #a96bff, #52a8ff, #3fd37a, #ffd23c, #ff7a3c, #ff5a6a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 68ch; }
+
+.railbox { overflow-x: auto; padding: 4px 0 6px; }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); min-width: 640px; position: relative; }
+.rail::before { content: ""; position: absolute; top: 10px; height: 5px; left: calc(100% / 12); right: calc(100% / 12); border-radius: 3px;
+  background: linear-gradient(90deg, #52d6ff, #8fe388, #d28bff, #ffd23c, #ff9f43, #ff6b9a); opacity: .55; }
+.node { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 3px; width: 100%; padding: 0 2px 4px; position: relative; z-index: 1; text-align: center; }
+.node .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--c); transition: transform .25s, box-shadow .25s; }
+.node.on .dot { transform: scale(1.3); box-shadow: 0 0 0 3px #fff, 0 0 18px 4px var(--c); }
+.node .date { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.node .nm { font-weight: 700; font-size: .9rem; }
+.node.on .date, .node.on .nm { color: var(--c); }
+.node:hover .dot { transform: scale(1.18); }
+.node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.viz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; box-shadow: 0 20px 50px -30px #000; }
+canvas { display: block; width: 100%; aspect-ratio: 640 / 400; border-radius: 10px; background: #080e22; touch-action: pan-y; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.live { margin: 0; font-family: var(--mono); font-size: .78rem; color: var(--muted); min-height: 1.4em; }
+.hint { margin: 0; font-size: .86rem; color: var(--muted); }
+.vfoot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+button { font: inherit; font-weight: 600; font-size: .9rem; color: var(--ink); background: #18233f; border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.solid { background: var(--accent); border-color: var(--accent); color: #0a0f1e; font-weight: 800; }
+button.small { padding: 4px 10px; font-size: .8rem; white-space: nowrap; }
+button[aria-pressed="true"].tog { background: var(--accent); border-color: var(--accent); color: #0a0f1e; font-weight: 800; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.field { display: grid; gap: 2px; min-width: 210px; flex: 1 1 210px; }
+.field label { font-size: .82rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+.qbox { flex: 1 1 100%; display: grid; gap: 8px; }
+.qq { margin: 0; font-weight: 700; }
+.fb { margin: 0; font-size: .9rem; min-height: 1.4em; }
+.fb.ok { color: #7be39a; } .fb.ko { color: #ff8a8a; }
+.qbox .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.info { display: grid; gap: 14px; }
+.info .tag { font-family: var(--mono); font-size: .8rem; color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
+.info h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.35rem, 2.8vw, 1.8rem); line-height: 1.12; margin: 2px 0 0; text-wrap: balance; }
+.info .who { margin: 0; color: var(--muted); font-size: .9rem; font-family: var(--mono); }
+.info .idea { margin: 0; font-size: 1.02rem; }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.points li { padding-left: 22px; position: relative; font-size: .95rem; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.limit { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: .98rem; }
+.limit b { display: block; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.limit span { font-family: var(--mono); font-size: .92rem; }
+.navrow { display: flex; gap: 10px; justify-content: space-between; }
+.swap > * { animation: rise .45s both; }
+.swap > *:nth-child(2) { animation-delay: .04s; } .swap > *:nth-child(3) { animation-delay: .08s; }
+.swap > *:nth-child(4) { animation-delay: .12s; } .swap > *:nth-child(5) { animation-delay: .16s; } .swap > *:nth-child(6) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+footer { color: var(--muted); font-size: .82rem; }
+sup { font-size: .68em; line-height: 0; vertical-align: .45em; }
+@media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .swap > * { animation: none; } body { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Les ondes <em>électromagnétiques</em></h1>
+    <p class="sub">Un cours en six étapes : à chaque étape, une notion expliquée simplement et une animation à manipuler. Commence par l'étape 1, puis avance avec le bouton « suivant » ou les flèches du clavier. La dernière étape propose un petit quiz.</p>
+  </header>
+
+  <div class="railbox"><ol class="rail" id="rail" aria-label="Étapes du cours"></ol></div>
+
+  <div class="stage">
+    <section class="viz" aria-label="Animation de l'étape">
+      <canvas id="cv" role="img" aria-label="Animation de l'étape en cours"></canvas>
+      <div class="ctrl" id="ctrl"></div>
+      <p class="live" id="live"></p>
+      <div class="vfoot">
+        <p class="hint" id="hint"></p>
+        <button class="small" id="pause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+
+    <section class="info swap" id="info" aria-live="polite">
+      <div class="tag" id="tag"></div>
+      <div><h2 id="title"></h2><p class="who" id="who"></p></div>
+      <p class="idea" id="idea"></p>
+      <ul class="points" id="points"></ul>
+      <div class="limit"><b>À retenir</b><span id="limit"></span></div>
+      <div class="navrow">
+        <button id="prev" type="button">← Précédent</button>
+        <button id="next" class="solid" type="button">Suivant →</button>
+      </div>
+    </section>
+  </div>
+  <footer id="foot">Animations simplifiées : une onde lumineuse oscille environ 10¹⁵ fois par seconde, on la ralentit donc d'un facteur 10¹⁵ pour la voir. Rappels : c = 3×10⁸ m/s · 1 nm = 10⁻⁹ m · 1 fs = 10⁻¹⁵ s.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2, W = 640, H = 400;
+  var FONT = 'Manrope, system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+  var INK = "#eaeefb", MUTED = "#9aa5c6";
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var fr = function (v, d) { return v.toFixed(d).replace(".", ",").replace("-", "−"); };
+  var hexA = function (h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; };
+  var rgbS = function (c, a) { return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + (a === undefined ? 1 : a) + ")"; };
+  var mix = function (a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
+  var C = 3e8;
+
+  function supS(n) { return String(n).replace(/[-0-9]/g, function (d) { return d === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(+d); }); }
+  function sciN(x, d) {
+    var e = Math.floor(Math.log(x) / Math.LN10 + 1e-9), m = x / Math.pow(10, e);
+    m = Math.round(m * Math.pow(10, d)) / Math.pow(10, d); if (m >= 10) { m /= 10; e++; }
+    return fr(m, d) + "×10" + supS(e);
+  }
+  function nice(v) { return v >= 100 ? String(Math.round(v)) : v >= 10 ? fr(v, 1) : fr(v, 2); }
+  function lamStr(e) {
+    var m = Math.pow(10, e);
+    if (m < 1e-9) return nice(m * 1e12) + " pm";
+    if (m < 1e-6) return nice(m * 1e9) + " nm";
+    if (m < 1e-3) return nice(m * 1e6) + " µm";
+    if (m < 1) return nice(m * 1e3) + " mm";
+    if (m < 1e3) return nice(m) + " m";
+    return nice(m / 1e3) + " km";
+  }
+
+  /* longueur d'onde (nm) -> couleur */
+  function wl2rgb(w) {
+    var r = 0, g = 0, b = 0, f;
+    if (w < 440) { r = -(w - 440) / 60; b = 1; } else if (w < 490) { g = (w - 440) / 50; b = 1; }
+    else if (w < 510) { g = 1; b = -(w - 510) / 20; } else if (w < 580) { r = (w - 510) / 70; g = 1; }
+    else if (w < 645) { r = 1; g = -(w - 645) / 65; } else { r = 1; }
+    if (w < 420) f = .3 + .7 * (w - 380) / 40; else if (w <= 700) f = 1; else f = Math.max(.3, .3 + .7 * (780 - w) / 80);
+    return [Math.round(255 * Math.pow(Math.max(0, r * f), .8)), Math.round(255 * Math.pow(Math.max(0, g * f), .8)), Math.round(255 * Math.pow(Math.max(0, b * f), .8))];
+  }
+  var COLS = [{ n: "violet", lo: 400, hi: 461 }, { n: "bleu", lo: 461, hi: 500 }, { n: "vert", lo: 500, hi: 577 }, { n: "jaune", lo: 577, hi: 597 }, { n: "orange", lo: 597, hi: 625 }, { n: "rouge", lo: 625, hi: 801 }];
+  function colorOf(nm) { for (var i = 0; i < COLS.length; i++) if (nm >= COLS[i].lo && nm < COLS[i].hi) return COLS[i].n; return null; }
+  function visCol(nm) { return rgbS(wl2rgb(clamp(nm, 380, 780)), 1); }
+
+  var cv = document.getElementById("cv"), g = cv.getContext("2d");
+  var ctrl = document.getElementById("ctrl"), liveEl = document.getElementById("live");
+  var S = 1, ACC = "#52d6ff", tNow = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var paused = reduce;
+
+  /* ---------- Outils de dessin ---------- */
+  var SUPM = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "−" };
+  var SUPRE = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g;
+  function supHtml(str) { return String(str).replace(SUPRE, function (m) { return "<sup>" + m.split("").map(function (ch) { return SUPM[ch]; }).join("") + "</sup>"; }); }
+  function T(s, x, y, o) {
+    o = o || {};
+    var sz = Math.max(o.s || 14, 11 / S), wt = (o.w || 500), fam = o.f || FONT;
+    g.fillStyle = o.c || INK; g.textBaseline = o.b || "alphabetic";
+    if (!SUPRE.test(s)) { SUPRE.lastIndex = 0; g.font = wt + " " + sz + "px " + fam; g.textAlign = o.a || "left"; g.fillText(s, x, y); return; }
+    SUPRE.lastIndex = 0;
+    var runs = [], last = 0, m, tw = 0;
+    while ((m = SUPRE.exec(s))) {
+      if (m.index > last) runs.push({ t: s.slice(last, m.index), sup: false });
+      runs.push({ t: m[0].split("").map(function (ch) { return SUPM[ch]; }).join(""), sup: true }); last = m.index + m[0].length;
+    }
+    if (last < s.length) runs.push({ t: s.slice(last), sup: false });
+    runs.forEach(function (r) { g.font = wt + " " + (r.sup ? sz * .68 : sz) + "px " + fam; r.w = g.measureText(r.t).width; tw += r.w; });
+    var cx = (o.a === "center") ? x - tw / 2 : (o.a === "right") ? x - tw : x;
+    g.textAlign = "left";
+    runs.forEach(function (r) { g.font = wt + " " + (r.sup ? sz * .68 : sz) + "px " + fam; g.fillText(r.t, cx, r.sup ? y - sz * .4 : y); cx += r.w; });
+  }
+  function wrapT(s, x, y, maxW, lh, o) {
+    o = o || {};
+    g.font = (o.w || 500) + " " + Math.max(o.s || 14, 11 / S) + "px " + FONT;
+    var ws = s.split(" "), line = "", yy = y;
+    for (var i = 0; i < ws.length; i++) {
+      var t = line ? line + " " + ws[i] : ws[i];
+      if (g.measureText(t).width > maxW && line) { T(line, x, yy, o); line = ws[i]; yy += lh; } else line = t;
+    }
+    T(line, x, yy, o);
+    return yy;
+  }
+  function rr(x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function glow(x, y, r, col, a) {
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, hexA(col, a)); gr.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function glowC(x, y, r, c, a) {
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, rgbS(c, a)); gr.addColorStop(1, rgbS(c, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function ball(x, y, r, c1, c2) {
+    var gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r);
+    gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function line(x0, y0, x1, y1, col, w, dash) {
+    g.strokeStyle = col; g.lineWidth = w || 1; if (dash) g.setLineDash(dash);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (dash) g.setLineDash([]);
+  }
+  function arrow(x0, y0, x1, y1, col, w, hd) {
+    var a = Math.atan2(y1 - y0, x1 - x0); hd = hd || 8;
+    line(x0, y0, x1, y1, col, w);
+    g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1);
+    g.lineTo(x1 - hd * Math.cos(a - .4), y1 - hd * Math.sin(a - .4)); g.lineTo(x1 - hd * Math.cos(a + .4), y1 - hd * Math.sin(a + .4)); g.closePath(); g.fill();
+  }
+  function bracket(xa, xb, y, col, label, ly) {
+    line(xa, y, xb, y, col, 2); line(xa, y - 5, xa, y + 5, col, 2); line(xb, y - 5, xb, y + 5, col, 2);
+    T(label, (xa + xb) / 2, ly, { s: 14, w: 800, c: col, a: "center", f: MONO });
+  }
+  function pill(s, cx, cy, col, txt) {
+    g.font = "700 " + Math.max(13, 11 / S) + "px " + FONT;
+    var w = g.measureText(s).width + 18;
+    rr(cx - w / 2, cy - 11, w, 22, 11); g.fillStyle = col; g.fill();
+    T(s, cx, cy + .5, { s: 13, w: 800, c: txt || "#0a0f1e", a: "center", b: "middle" });
+  }
+
+  /* ---------- Contrôles ---------- */
+  function btn(label, fn, cls) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (cls) b.className = cls; b.addEventListener("click", fn); return b;
+  }
+  function slider(label, min, max, step, val, fmt, cb) {
+    var w = document.createElement("div"); w.className = "field";
+    var id = "s" + Math.random().toString(36).slice(2, 7);
+    w.innerHTML = '<label for="' + id + '">' + label + ' <output></output></label><input id="' + id + '" type="range">';
+    var inp = w.querySelector("input"), out = w.querySelector("output");
+    inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    function upd() { out.textContent = fmt(+inp.value); }
+    inp.addEventListener("input", function () { upd(); cb(+inp.value); });
+    upd();
+    return { el: w, inp: inp, set: function (v) { inp.value = v; upd(); } };
+  }
+  var lastLive = "";
+  function live(s) { if (s !== lastLive) { liveEl.innerHTML = supHtml(s); lastLive = s; } }
+
+  /* ---------- Domaines du spectre (échelle log10 des longueurs d'onde en m) ---------- */
+  var L10 = function (x) { return Math.log(x) / Math.LN10; };
+  var DOMS = [
+    { n: "Rayons gamma", s: "γ", b: "γ", lo: -13, hi: -11, col: "#b58cff", ap: "radioactivité, traitements médicaux, astronomie" },
+    { n: "Rayons X", s: "X", b: "X", lo: -11, hi: -8, col: "#6f8fff", ap: "radiographie, scanner, contrôle des bagages" },
+    { n: "Ultraviolets (UV)", s: "UV", b: "UV", lo: -8, hi: L10(4e-7), col: "#a96bff", ap: "bronzage, désinfection, lampes à UV" },
+    { n: "Visible", s: "", b: "Visible", lo: L10(4e-7), hi: L10(8e-7), col: "#3fd37a", ap: "le rayonnement que l'œil humain détecte" },
+    { n: "Infrarouges (IR)", s: "IR", b: "IR", lo: L10(8e-7), hi: -3, col: "#ff5d6c", ap: "télécommande, caméra thermique, chauffage" },
+    { n: "Ondes radioélectriques", s: "", b: "Radio", lo: -3, hi: 5, col: "#7a8cb8", ap: "radio, TV, Wi-Fi, téléphone, radar, IRM, micro-ondes" }
+  ];
+  function domOf(e) { for (var i = 0; i < DOMS.length; i++) if (e >= DOMS[i].lo && e < DOMS[i].hi) return DOMS[i]; return DOMS[DOMS.length - 1]; }
+  var REFS = [
+    { e: -15, n: "un noyau d'atome" }, { e: -10, n: "un atome" }, { e: -7, n: "un virus" }, { e: -6, n: "une bactérie" }, { e: -5, n: "une cellule" },
+    { e: -4.15, n: "l'épaisseur d'un cheveu" }, { e: -3, n: "une tête d'épingle" }, { e: .23, n: "un être humain" }, { e: 2, n: "un terrain de football" }
+  ];
+  function cmpText(e) {
+    var best = null, bd = 99, lo = null, hi = null, i;
+    for (i = 0; i < REFS.length; i++) {
+      var d = Math.abs(e - REFS[i].e); if (d < bd) { bd = d; best = REFS[i]; }
+      if (REFS[i].e <= e) lo = REFS[i]; else if (!hi) hi = REFS[i];
+    }
+    if (bd < .4) return "du même ordre de grandeur que " + best.n;
+    if (!lo) return "plus petite que " + hi.n;
+    if (!hi) return "plus grande que " + lo.n;
+    return "entre " + lo.n + " et " + hi.n;
+  }
+  var SX0 = 30, SX1 = 610, E0 = -13, E1 = 5;
+  function xsE(e) { return SX0 + (e - E0) / (E1 - E0) * (SX1 - SX0); }
+  function ribbon(y, h, labels) {
+    DOMS.forEach(function (d) {
+      var x0 = xsE(d.lo), x1 = xsE(d.hi);
+      if (d.n === "Visible") {
+        var gr = g.createLinearGradient(x0, 0, x1, 0);
+        for (var k = 0; k <= 8; k++) gr.addColorStop(k / 8, rgbS(wl2rgb(400 + k * 50)));
+        g.fillStyle = gr;
+      } else g.fillStyle = d.col;
+      g.fillRect(x0, y, x1 - x0, h);
+      g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(x0, y, 1.5, h);
+      if (d.n === "Visible") return;
+      var lab = d.n; g.font = "700 13px " + FONT;
+      if (g.measureText(lab).width + 8 > x1 - x0) lab = d.s || d.b;
+      if (g.measureText(lab).width + 6 > x1 - x0) lab = "";
+      if (labels) T(lab, (x0 + x1) / 2, y + h / 2 + 5, { s: 13, w: 800, c: "#fff", a: "center" });
+    });
+  }
+
+  /* =====================================================================
+     1. Une onde électromagnétique
+     ===================================================================== */
+  function sceneOnde(c) {
+    var showE = true, showB = true;
+    var bE = btn("Champ électrique E", function () { showE = !showE; bE.setAttribute("aria-pressed", showE); }, "tog small");
+    var bB = btn("Champ magnétique B", function () { showB = !showB; bB.setAttribute("aria-pressed", showB); }, "tog small");
+    bE.setAttribute("aria-pressed", "true"); bB.setAttribute("aria-pressed", "true");
+    c.appendChild(bE); c.appendChild(bB);
+    var X0 = 74, X1 = 616, AY = 200, LP = 200, A = 78, KB = [.62, .5], CE = "#52d6ff", CB = "#ff9f43";
+    return {
+      hint: "Un champ électrique E (bleu) et un champ magnétique B (orange) oscillent ensemble, à angle droit l'un de l'autre et de la direction de propagation.",
+      update: function () {},
+      draw: function () {
+        var ph0 = tNow * 2.6, k = TAU / LP, x;
+        T("Une charge qui oscille émet une onde", 24, 28, { s: 15, w: 700 });
+        // antenne
+        line(40, AY - 66, 40, AY + 66, "#5d6b93", 5);
+        ball(40, AY - 40 * Math.cos(ph0), 11, "#ff9c9c", "#d63c3c");
+        ball(40, AY + 40 * Math.cos(ph0), 11, "#9cc4ff", "#3c6fd6");
+        T("+", 40, AY - 40 * Math.cos(ph0) + 5, { s: 15, w: 800, c: "#fff", a: "center" });
+        T("−", 40, AY + 40 * Math.cos(ph0) + 5, { s: 15, w: 800, c: "#fff", a: "center" });
+        T("antenne", 40, AY + 92, { s: 12, c: MUTED, a: "center" });
+        // axe de propagation
+        arrow(58, AY, 626, AY, "rgba(180,195,235,.55)", 1.6, 9);
+        function amp(xx) { return ease((xx - X0) / 80); }
+        function pt(xx, kind) {
+          var v = A * amp(xx) * Math.cos(k * (xx - X0) - ph0);
+          return kind === "E" ? [xx, AY - v] : [xx + v * .72 * KB[0], AY + v * .72 * KB[1]];
+        }
+        function plane(kind, col) {
+          g.beginPath(); g.moveTo(X0, AY);
+          for (x = X0; x <= X1; x += 3) { var p = pt(x, kind); g.lineTo(p[0], p[1]); }
+          g.lineTo(X1, AY); g.closePath(); g.fillStyle = hexA(col, .13); g.fill();
+          g.strokeStyle = col; g.lineWidth = 3; g.lineJoin = "round"; g.beginPath();
+          for (x = X0; x <= X1; x += 3) { var q = pt(x, kind); if (x === X0) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); }
+          g.stroke();
+          for (x = X0 + 6; x < X1; x += 22) {
+            var p2 = pt(x, kind);
+            if (Math.abs(p2[0] - x) + Math.abs(p2[1] - AY) > 5) arrow(x, AY, p2[0], p2[1], col, 1.6, 7);
+          }
+        }
+        if (showB) plane("B", CB);
+        if (showE) plane("E", CE);
+        // légende
+        line(40, 372, 66, 372, CE, 3); T("champ électrique E", 72, 376, { s: 13, c: CE, w: 700 });
+        line(236, 372, 262, 372, CB, 3); T("champ magnétique B", 268, 376, { s: 13, c: CB, w: 700 });
+        arrow(446, 372, 478, 372, "rgba(180,195,235,.8)", 2, 8); T("propagation", 486, 376, { s: 13, c: MUTED, w: 700 });
+        T("Pas besoin de matière : l'onde traverse le vide.", 24, 52, { s: 13, c: MUTED });
+        live("Vitesse dans le vide : c = 3×10⁸ m/s = 300 000 km/s");
+      }
+    };
+  }
+
+  /* =====================================================================
+     2. λ, T et c : une onde qui avance, un chrono
+     ===================================================================== */
+  function sceneGrandeurs(c) {
+    var lam = 560, state = "wait", tStart = 0, tStop = 0, prevN = null, flash = 0, CN = 300, Pn = 200;
+    function reset() { state = "wait"; prevN = null; }
+    var sl = slider("Longueur d'onde λ", 400, 750, 5, lam, function (v) { return v + " nm"; }, function (v) { lam = v; reset(); });
+    c.appendChild(sl.el); c.appendChild(btn("Mesurer T", reset, "solid small"));
+    var PX0 = 60, PX1 = 620;
+    var sx = function (nm) { return PX0 + nm / 1600 * (PX1 - PX0); };
+    return {
+      hint: "Clique sur « Mesurer T » : le chrono démarre quand une crête passe devant le détecteur et s'arrête à la crête suivante. Pendant ce temps, l'onde a avancé de λ.",
+      update: function (dt) {
+        var phi = (CN * tNow - Pn) / lam, n = Math.floor(phi);
+        flash = Math.max(0, flash - dt);
+        if (prevN === null) prevN = n;
+        if (n > prevN) {
+          var tc = (n * lam + Pn) / CN; flash = .4;
+          if (state === "wait") { state = "run"; tStart = tc; } else if (state === "run") { state = "done"; tStop = tc; }
+          prevN = n;
+        }
+      },
+      draw: function () {
+        var t = tNow, Tf = lam / CN, col = rgbS(wl2rgb(lam)), i, n;
+        var cy = 118, am = 48, ay = 208;
+        T("Une onde qui avance, vue à l'instant t", 24, 20, { s: 13, w: 700 });
+        line(PX0, cy, PX1, cy, "rgba(150,165,205,.25)", 1);
+        line(PX0, ay, PX1, ay, "#9aa5c6", 1.5);
+        for (i = 0; i <= 1600; i += 100) { line(sx(i), ay, sx(i), ay + (i % 200 ? 4 : 8), "#9aa5c6", 1.5); if (i % 200 === 0) T(String(i), sx(i), ay + 22, { s: 12, c: MUTED, a: "center" }); }
+        T("x (nm)", 6, ay + 4, { s: 12, c: MUTED });
+        g.strokeStyle = col; g.lineWidth = 3.5; g.lineJoin = "round"; g.beginPath();
+        for (n = 0; n <= 200; n++) {
+          var xn = n * 8, y = cy - am * Math.cos(TAU * (xn - CN * t) / lam);
+          if (n === 0) g.moveTo(sx(xn), y); else g.lineTo(sx(xn), y);
+        }
+        g.stroke();
+        // longueur d'onde : deux crêtes successives
+        var xa = ((CN * t) % lam + lam) % lam, xb = xa + lam;
+        [xa, xb].forEach(function (xx) { line(sx(xx), cy - am, sx(xx), cy - am - 10, INK, 1.5, [3, 3]); g.fillStyle = INK; g.beginPath(); g.arc(sx(xx), cy - am, 4, 0, TAU); g.fill(); });
+        bracket(sx(xa), sx(xb), cy - am - 12, INK, "λ = " + lam + " nm", cy - am - 20);
+        // détecteur
+        var px = sx(Pn);
+        line(px, 40, px, ay, "rgba(255,255,255,.55)", 1.5, [5, 4]);
+        T("détecteur", px, 36, { s: 12, c: MUTED, a: "center", w: 600 });
+        if (flash > 0) glowC(px, cy - am, 34, wl2rgb(lam), flash / .4);
+        // crête suivie et distance parcourue
+        var dist = 0;
+        if (state !== "wait") {
+          var xc = Pn + CN * (t - tStart); dist = state === "done" ? lam : Math.min(lam, xc - Pn);
+          var ya = cy + am + 14;
+          arrow(px, ya, sx(Pn + dist), ya, ACC, 2.5, 8);
+          if (xc <= 1600) {
+            line(sx(xc), cy - am, sx(xc), ya, "rgba(255,255,255,.35)", 1, [3, 3]);
+            g.fillStyle = "#fff"; g.beginPath(); g.arc(sx(xc), cy - am, 6, 0, TAU); g.fill(); g.strokeStyle = ACC; g.lineWidth = 2; g.stroke();
+          }
+          T("distance parcourue par la crête : d = " + nice(dist) + " nm", px, ya + 18, { s: 12, w: 700, c: ACC });
+        }
+        // chrono
+        var ct = state === "wait" ? 0 : state === "run" ? Math.min(Tf, t - tStart) : Tf;
+        rr(24, 262, 200, 64, 12); g.fillStyle = state === "done" ? hexA(ACC, .18) : "rgba(255,255,255,.06)"; g.fill();
+        g.strokeStyle = state === "done" ? ACC : "rgba(150,165,205,.35)"; g.lineWidth = 1.5; g.stroke();
+        T("CHRONO", 36, 281, { s: 11, c: MUTED, w: 700 });
+        T(fr(ct, 2) + " fs", 36, 312, { s: 26, w: 800, f: MONO, c: state === "done" ? ACC : INK });
+        T(state === "wait" ? "attend une crête…" : state === "run" ? "en cours…" : "durée entre 2 crêtes = T", 232, 300, { s: 13, c: MUTED, w: 600 });
+        // relation
+        if (state === "done") {
+          T("c = λ ÷ T = " + lam + " nm ÷ " + fr(Tf, 2) + " fs", 24, 354, { s: 14, c: ACC, w: 700, f: MONO });
+          T("= " + nice(lam / Tf) + " nm/fs = 3×10⁸ m/s", 24, 374, { s: 14, c: ACC, w: 700, f: MONO });
+          T("f = 1 ÷ T = " + sciN(1 / (Tf * 1e-15), 2) + " Hz", 24, 394, { s: 13, w: 700, f: MONO });
+        } else {
+          T("c = λ ÷ T   (vitesse = distance ÷ durée)", 24, 354, { s: 14, c: MUTED, w: 700, f: MONO });
+          T("Lance la mesure pour mesurer T et vérifier.", 24, 376, { s: 13, c: MUTED });
+        }
+        live("En une période T, l'onde avance d'une longueur d'onde λ.");
+      }
+    };
+  }
+
+  /* =====================================================================
+     3. Le spectre
+     ===================================================================== */
+  function sceneSpectre(c) {
+    var e = L10(5.5e-7), drag = false;
+    var sl = slider("Longueur d'onde λ (échelle log)", -13, 5, .01, e, function (v) { return lamStr(v); }, function (v) { e = v; });
+    c.appendChild(sl.el);
+    var bx = document.createElement("div"); bx.className = "btns";
+    [["γ", -12.5], ["X", -9.5], ["UV", -7.5], ["Visible", L10(5.5e-7)], ["IR", -4.5], ["Radio", 0]].forEach(function (p) {
+      bx.appendChild(btn(p[0], function () { e = p[1]; sl.set(e); }, "small"));
+    });
+    c.appendChild(bx);
+    function setX(x) { e = clamp(E0 + (x - SX0) / (SX1 - SX0) * (E1 - E0), E0, E1); sl.set(e); }
+    var SIZE = [[-10, "atome"], [-7, "virus"], [-6, "bactérie"], [-5, "cellule"], [-4.15, "cheveu"], [-3, "épingle"], [.23, "humain"], [2, "stade"]];
+    return {
+      hint: "Fais glisser le curseur (ou le trait sur le schéma) : le domaine, la fréquence et un repère de taille se mettent à jour.",
+      update: function () {},
+      down: function (x, y) { if (y < 215) { drag = true; setX(x); } },
+      move: function (x) { if (drag) setX(x); },
+      up: function () { drag = false; },
+      draw: function () {
+        var d = domOf(e), m = Math.pow(10, e), f = C / m, i;
+        // ruban
+        ribbon(60, 44, true);
+        var vx0 = xsE(DOMS[3].lo), vx1 = xsE(DOMS[3].hi);
+        line((vx0 + vx1) / 2, 60, (vx0 + vx1) / 2, 46, INK, 1); line((vx0 + vx1) / 2, 46, vx0 - 6, 46, INK, 1);
+        T("visible", vx0 - 9, 50, { s: 13, w: 700, a: "right" });
+        // axe
+        line(SX0, 114, SX1, 114, "#9aa5c6", 1.5);
+        for (i = E0; i <= E1; i++) {
+          var lab = { "-12": "1 pm", "-9": "1 nm", "-6": "1 µm", "-3": "1 mm", "0": "1 m", "3": "1 km" }[String(i)];
+          line(xsE(i), 114, xsE(i), 114 + (lab ? 9 : 5), "#9aa5c6", 1.5);
+          if (lab) T(lab, xsE(i), 134, { s: 12, w: 700, a: "center" });
+        }
+        // repères de taille
+        SIZE.forEach(function (s, k) {
+          var yy = k % 2 ? 176 : 158;
+          line(xsE(s[0]), 118, xsE(s[0]), yy - 12, "rgba(154,165,198,.35)", 1, [2, 3]);
+          g.fillStyle = "#ffd23c"; g.beginPath(); g.arc(xsE(s[0]), 118, 2.5, 0, TAU); g.fill();
+          T(s[1], xsE(s[0]), yy, { s: 11, c: "#ffd88a", a: "center" });
+        });
+        // curseur
+        var cx = xsE(e);
+        line(cx, 52, cx, 118, ACC, 2.5);
+        g.fillStyle = ACC; g.beginPath(); g.moveTo(cx, 118); g.lineTo(cx - 6, 128); g.lineTo(cx + 6, 128); g.closePath(); g.fill();
+        pill(lamStr(e), clamp(cx, 50, 590), 28, ACC);
+        // infos
+        var col = d.n === "Visible" ? visCol(m * 1e9) : d.col;
+        g.font = "800 " + Math.max(14, 11 / S) + "px " + FONT;
+        var pw = g.measureText(d.n).width + 22;
+        rr(24, 196, pw, 26, 13); g.fillStyle = col; g.fill();
+        T(d.n, 24 + pw / 2, 214, { s: 14, w: 800, c: "#0a0f1e", a: "center" });
+        if (d.n === "Visible") { var cn = colorOf(m * 1e9); if (cn) T("couleur : " + cn, 24 + pw + 12, 214, { s: 14, w: 700, c: col }); }
+        T("λ = " + lamStr(e) + " = " + sciN(m, 2) + " m", 24, 246, { s: 14, w: 700, f: MONO });
+        T("f = c ÷ λ = " + sciN(f, 2) + " Hz     T = " + sciN(1 / f, 2) + " s", 24, 268, { s: 14, w: 700, f: MONO, c: ACC });
+        var y2 = wrapT("λ est " + cmpText(e) + ".", 24, 296, 590, 18, { s: 14, c: "#ffd88a", w: 600 });
+        wrapT("Utilisations : " + d.ap + ".", 24, y2 + 22, 590, 18, { s: 13, c: MUTED });
+        // onde d'illustration
+        var sp = 1 + (5 - e) * .32, ph = tNow * sp * 3, N = 6, per = (SX1 - SX0) / N;
+        g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+        for (i = 0; i <= 290; i++) {
+          var xx = SX0 + i * 2, yv = 376 + 12 * Math.sin(TAU * (xx - SX0) / per - ph);
+          if (i === 0) g.moveTo(xx, yv); else g.lineTo(xx, yv);
+        }
+        g.stroke();
+        live("Plus λ est petite, plus f est grande (l'onde oscille plus vite).");
+      }
+    };
+  }
+
+  /* =====================================================================
+     4. Le visible : prisme
+     ===================================================================== */
+  function scenePrisme(c) {
+    var lam = 550;
+    var sl = slider("Longueur d'onde λ", 300, 900, 1, lam, function (v) { return v + " nm"; }, function (v) { lam = v; });
+    c.appendChild(sl.el);
+    var bx = document.createElement("div"); bx.className = "btns";
+    [["Violet", 420], ["Bleu", 470], ["Vert", 540], ["Jaune", 585], ["Rouge", 680]].forEach(function (p) {
+      bx.appendChild(btn(p[0], function () { lam = p[1]; sl.set(lam); }, "small"));
+    });
+    c.appendChild(bx);
+    var OX = 266, OY = 222, SXs = 560;
+    function ang(l) { return (1.5 + (900 - l) / 600 * 22) * Math.PI / 180; }
+    function yS(l) { return OY + Math.tan(ang(l)) * (SXs - OX); }
+    return {
+      hint: "Le prisme dévie chaque longueur d'onde d'un angle différent : le violet est le plus dévié, le rouge le moins. Les UV et IR sont déviés aussi, mais invisibles.",
+      update: function () {},
+      draw: function () {
+        var l, i, sel = wl2rgb(clamp(lam, 380, 780)), vis = lam >= 400 && lam <= 800;
+        // faisceau blanc
+        glow(120, 218, 60, "#ffffff", .12);
+        line(30, 218, 207, 218, "rgba(255,255,255,.95)", 6);
+        line(30, 218, 207, 218, "rgba(255,255,255,.35)", 12);
+        T("lumière blanche", 30, 200, { s: 13, w: 700 });
+        T("(toutes les couleurs mélangées)", 30, 244, { s: 11, c: MUTED });
+        // prisme
+        g.beginPath(); g.moveTo(230, 150); g.lineTo(290, 270); g.lineTo(190, 270); g.closePath();
+        var pg = g.createLinearGradient(190, 150, 290, 270); pg.addColorStop(0, "rgba(190,220,255,.30)"); pg.addColorStop(1, "rgba(120,160,255,.12)");
+        g.fillStyle = pg; g.fill(); g.strokeStyle = "rgba(210,228,255,.75)"; g.lineWidth = 2; g.stroke();
+        line(207, 218, OX, OY, "rgba(255,255,255,.6)", 3);
+        T("prisme", 240, 292, { s: 13, c: MUTED, a: "center" });
+        // rayons
+        for (l = 300; l <= 900; l += 3) {
+          var inv = l < 400 || l > 800, ey = yS(l);
+          if (inv && l % 15) continue;
+          g.strokeStyle = inv ? "rgba(160,170,200,.22)" : rgbS(wl2rgb(l), .5); g.lineWidth = inv ? 1 : 1.6;
+          g.beginPath(); g.moveTo(OX, OY); g.lineTo(SXs, ey); g.stroke();
+        }
+        // écran
+        line(SXs, 214, SXs, 372, "rgba(180,195,235,.5)", 2);
+        for (l = 400; l <= 800; l += 2) { g.fillStyle = rgbS(wl2rgb(l)); g.fillRect(SXs + 1, yS(l) - 1, 12, 2.4); }
+        T("écran", SXs + 4, 206, { s: 12, c: MUTED });
+        T("UV", SXs + 20, yS(300) + 8, { s: 12, c: "#a58bff", w: 700 });
+        T("IR", SXs + 20, yS(900) - 2, { s: 12, c: "#ff7a7a", w: 700 });
+        T("violet", SXs + 20, yS(410) + 4, { s: 12, c: "#a98bff", w: 700 });
+        T("rouge", SXs + 20, yS(790) + 4, { s: 12, c: "#ff6b6b", w: 700 });
+        // rayon choisi
+        var ey2 = yS(lam), dx = SXs - OX, dy = ey2 - OY, len = Math.sqrt(dx * dx + dy * dy);
+        var rc = vis ? sel : [180, 190, 215];
+        glowC(SXs, ey2, 26, rc, .7);
+        g.strokeStyle = rgbS(rc, .95); g.lineWidth = 4; if (!vis) g.setLineDash([6, 5]);
+        g.beginPath(); g.moveTo(OX, OY); g.lineTo(SXs, ey2); g.stroke(); g.setLineDash([]);
+        for (i = 0; i < 6; i++) {
+          var s = ((tNow * 140 + i * len / 6) % len) / len;
+          g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(OX + dx * s, OY + dy * s, 3, 0, TAU); g.fill();
+        }
+        // lecture
+        var nm = vis ? (colorOf(lam) || "") : (lam < 400 ? "ultraviolet (invisible)" : "infrarouge (invisible)");
+        var f = C / (lam * 1e-9);
+        rr(24, 330, 400, 56, 12); g.fillStyle = "rgba(255,255,255,.06)"; g.fill();
+        g.fillStyle = rgbS(rc); g.fillRect(24, 330, 6, 56);
+        T("λ = " + lam + " nm   ·   " + nm, 42, 354, { s: 15, w: 800, c: vis ? rgbS(sel) : INK });
+        T("f = c ÷ λ = " + sciN(f, 2) + " Hz", 42, 376, { s: 13, f: MONO, c: MUTED });
+        live("400 nm (violet) → 800 nm (rouge) : le visible ne couvre que cet intervalle.");
+      }
+    };
+  }
+
+  /* =====================================================================
+     5. L'œil
+     ===================================================================== */
+  var VT = { 400: .0004, 410: .0012, 420: .004, 430: .0116, 440: .023, 450: .038, 460: .06, 470: .091, 480: .139, 490: .208, 500: .323, 510: .503, 520: .71, 530: .862, 540: .954, 550: .995, 555: 1, 560: .995, 570: .952, 580: .87, 590: .757, 600: .631, 610: .503, 620: .381, 630: .265, 640: .175, 650: .107, 660: .061, 670: .032, 680: .017, 690: .0082, 700: .0041, 710: .0021, 720: .00105, 730: .00052, 740: .00025, 750: .00012, 760: .00006, 770: .00003, 780: .000015, 790: .000007, 800: .000004 };
+  var VK = Object.keys(VT).map(Number).sort(function (a, b) { return a - b; });
+  function Vf(nm) {
+    if (nm <= 400) return VT[400]; if (nm >= 800) return VT[800];
+    for (var i = 0; i < VK.length - 1; i++) if (nm >= VK[i] && nm <= VK[i + 1]) return VT[VK[i]] + (VT[VK[i + 1]] - VT[VK[i]]) * (nm - VK[i]) / (VK[i + 1] - VK[i]);
+    return 0;
+  }
+  function sceneOeil(c) {
+    var lam = 450, sweep = false, drag = false;
+    var sl = slider("Longueur d'onde λ", 400, 750, 1, lam, function (v) { return Math.round(v) + " nm"; }, function (v) { lam = v; sweep = false; bs.textContent = "Balayer le spectre"; });
+    var bs = btn("Balayer le spectre", function () { sweep = !sweep; bs.textContent = sweep ? "Arrêter" : "Balayer le spectre"; }, "solid small");
+    c.appendChild(sl.el); c.appendChild(bs);
+    var L = 56, R = 620, TOP = 64, BOT = 268;
+    var px = function (nm) { return L + (nm - 400) / 400 * (R - L); };
+    var py = function (v) { return BOT - v * (BOT - TOP); };
+    function setX(x) { lam = clamp(Math.round(400 + (x - L) / (R - L) * 400), 400, 750); sl.set(lam); sweep = false; bs.textContent = "Balayer le spectre"; }
+    return {
+      hint: "Fais glisser sur la courbe : la barre du bas montre la luminosité perçue pour une puissance lumineuse identique.",
+      update: function (dt) { if (sweep) { lam += dt * 45; if (lam > 750) lam = 400; sl.set(Math.round(lam)); } },
+      down: function (x, y) { if (y < 300) { drag = true; setX(x); } },
+      move: function (x) { if (drag) setX(x); },
+      up: function () { drag = false; },
+      draw: function () {
+        var i, nm, v = Vf(lam), col = wl2rgb(lam), lr = Math.round(lam);
+        T("Sensibilité de l'œil (vision de jour)", 24, 24, { s: 15, w: 700 });
+        // grille
+        [0, .5, 1].forEach(function (u) { line(L, py(u), R, py(u), "rgba(150,165,205,.22)", 1); T(fr(u, 1), L - 8, py(u) + 4, { s: 12, c: MUTED, a: "right" }); });
+        T("V", 24, TOP - 8, { s: 14, w: 800, c: INK });
+        // remplissage coloré
+        for (i = 0; i < R - L; i += 2) {
+          nm = 400 + i / (R - L) * 400; var yt = py(Vf(nm));
+          g.fillStyle = rgbS(wl2rgb(nm), .85); g.fillRect(L + i, yt, 2.2, BOT - yt);
+        }
+        g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.lineJoin = "round"; g.beginPath();
+        for (i = 0; i <= 400; i += 2) { var q = i === 0 ? "moveTo" : "lineTo"; g[q](px(400 + i), py(Vf(400 + i))); }
+        g.stroke();
+        // axe
+        line(L, BOT, R, BOT, "#9aa5c6", 1.5);
+        for (nm = 400; nm <= 800; nm += 10) { line(px(nm), BOT, px(nm), BOT + (nm % 50 ? 4 : 8), "#9aa5c6", 1.5); if (nm % 50 === 0) T(String(nm), px(nm), BOT + 22, { s: 12, c: MUTED, a: "center" }); }
+        T("λ (nm)", 24, BOT + 38, { s: 12, c: MUTED });
+        // maximum
+        line(px(555), py(1), px(555), BOT, "rgba(255,255,255,.7)", 1.5, [5, 4]);
+        pill("maximum : 555 nm", clamp(px(555), 90, 560), 44, "#ffffff");
+        // curseur
+        line(px(lam), TOP - 4, px(lam), BOT, ACC, 2, [4, 3]);
+        glowC(px(lam), py(v), 16, col, .8); g.fillStyle = "#fff"; g.beginPath(); g.arc(px(lam), py(v), 6, 0, TAU); g.fill(); g.strokeStyle = ACC; g.lineWidth = 2; g.stroke();
+        // barres
+        var bx = 236, bw = 330;
+        T("Puissance reçue (la même)", 24, 318, { s: 13, w: 600 });
+        rr(bx, 305, bw, 18, 5); g.fillStyle = rgbS(col); g.fill();
+        T("100 %", bx + bw + 10, 319, { s: 13, w: 700, f: MONO, c: MUTED });
+        T("Luminosité perçue", 24, 350, { s: 13, w: 600 });
+        rr(bx, 337, bw, 18, 5); g.fillStyle = "rgba(255,255,255,.08)"; g.fill();
+        if (v > .002) { rr(bx, 337, Math.max(6, bw * v), 18, 5); g.fillStyle = rgbS(col); g.fill(); }
+        T(v >= .1 ? Math.round(v * 100) + " %" : fr(v * 100, v < .01 ? 2 : 1) + " %", bx + bw + 10, 351, { s: 13, w: 700, f: MONO, c: ACC });
+        g.fillStyle = rgbS(col); g.fillRect(24, 374, 12, 12);
+        T("λ = " + lr + " nm (" + (colorOf(lam) || "") + ")   V = " + fr(v, 3), 44, 385, { s: 13, w: 700, f: MONO, c: INK });
+        live("À puissance égale, le jaune-vert paraît le plus lumineux.");
+      }
+    };
+  }
+
+  /* =====================================================================
+     6. Bilan et quiz
+     ===================================================================== */
+  function sceneBilan(c) {
+    var Q = [
+      { q: "Une onde a une période T = 2 fs (2×10⁻¹⁵ s). Quelle est sa fréquence ?", o: ["5×10¹⁴ Hz", "2×10¹⁵ Hz", "2×10⁻¹⁵ Hz"], a: 0, e: "f = 1 ÷ T = 1 ÷ (2×10⁻¹⁵) = 5×10¹⁴ Hz." },
+      { q: "Pour T = 1,5×10⁻¹⁵ s, quelle est la longueur d'onde dans le vide ?", o: ["45 nm", "450 nm", "4,5 µm"], a: 1, e: "λ = c × T = 3×10⁸ × 1,5×10⁻¹⁵ = 4,5×10⁻⁷ m = 450 nm." },
+      { q: "Quel rayonnement a la plus petite longueur d'onde ?", o: ["Les infrarouges", "Les ondes radio", "Les rayons gamma"], a: 2, e: "Les rayons gamma sont à l'extrémité du spectre où λ est la plus petite." },
+      { q: "Dans quel domaine se trouve une onde de longueur d'onde 10 µm ?", o: ["Visible", "Infrarouge", "Ondes radio"], a: 1, e: "10 µm = 10⁻⁵ m : entre 800 nm et 1 mm, donc infrarouge." },
+      { q: "À quelle longueur d'onde l'œil est-il le plus sensible ?", o: ["555 nm (jaune-vert)", "450 nm (bleu)", "650 nm (rouge)"], a: 0, e: "La courbe de sensibilité passe par son maximum vers 555 nm." },
+      { q: "Dans le vide, une onde radio va … que la lumière visible.", o: ["plus vite", "moins vite", "aussi vite"], a: 2, e: "Toutes les ondes électromagnétiques vont à c = 3×10⁸ m/s dans le vide." }
+    ];
+    var i = 0, score = 0, done = 0, answered = false;
+    var box = document.createElement("div"); box.className = "qbox";
+    var qEl = document.createElement("p"); qEl.className = "qq";
+    var opts = document.createElement("div"); opts.className = "opts";
+    var fb = document.createElement("p"); fb.className = "fb";
+    var nx = btn("Question suivante →", function () {
+      if (i < Q.length - 1) { i++; show(); } else { finish(); }
+    }, "solid small"); nx.style.display = "none";
+    box.appendChild(qEl); box.appendChild(opts); box.appendChild(fb); box.appendChild(nx); c.appendChild(box);
+    function show() {
+      qEl.innerHTML = supHtml((i + 1) + "/" + Q.length + " · " + Q[i].q); opts.textContent = ""; fb.textContent = ""; fb.className = "fb"; nx.style.display = "none"; answered = false;
+      Q[i].o.forEach(function (t, k) { { var bb = btn("", function () { answer(k); }, "small"); bb.innerHTML = supHtml(t); opts.appendChild(bb); } });
+    }
+    function answer(k) {
+      if (answered) return; answered = true; done++;
+      var ok = k === Q[i].a; if (ok) score++;
+      fb.className = "fb " + (ok ? "ok" : "ko"); fb.innerHTML = supHtml((ok ? "✓ Exact. " : "✗ Pas tout à fait. ") + Q[i].e);
+      Array.prototype.forEach.call(opts.children, function (b, n) { b.disabled = true; if (n === Q[i].a) b.style.borderColor = "#7be39a"; else if (n === k) b.style.borderColor = "#ff8a8a"; });
+      nx.textContent = i < Q.length - 1 ? "Question suivante →" : "Voir le score"; nx.style.display = "";
+    }
+    function finish() {
+      qEl.textContent = "Score : " + score + " / " + Q.length + (score === Q.length ? " : bravo !" : score >= 4 ? " : bien joué." : " : relis les étapes et recommence.");
+      opts.textContent = ""; fb.textContent = ""; fb.className = "fb"; nx.style.display = "none";
+      opts.appendChild(btn("Recommencer", function () { i = 0; score = 0; done = 0; show(); }, "solid small"));
+    }
+    show();
+    return {
+      hint: "Deux ondes de même vitesse c : celle de petite λ oscille plus vite en un point donné (f plus grande).",
+      update: function () {},
+      draw: function () {
+        var cards = [["f = 1 ÷ T", "Hz ; s"], ["λ = c × T", "m ; m/s ; s"], ["λ = c ÷ f", "m ; m/s ; Hz"]], k;
+        cards.forEach(function (cd, n) {
+          var x = 24 + n * 201;
+          rr(x, 18, 190, 78, 12); g.fillStyle = "rgba(255,255,255,.06)"; g.fill(); g.strokeStyle = hexA(ACC, .5); g.lineWidth = 1.5; g.stroke();
+          T(cd[0], x + 95, 62, { s: 26, w: 800, f: MONO, c: ACC, a: "center" });
+          T(cd[1], x + 95, 84, { s: 12, c: MUTED, a: "center" });
+        });
+        T("c = 3×10⁸ m/s dans le vide", 24, 120, { s: 13, w: 700, c: MUTED });
+        T("Score : " + score + " / " + done, 616, 120, { s: 13, w: 700, c: MUTED, a: "right", f: MONO });
+        ribbon(134, 36, true);
+        var vx0 = xsE(DOMS[3].lo), vx1 = xsE(DOMS[3].hi);
+        line((vx0 + vx1) / 2, 134, (vx0 + vx1) / 2, 124, INK, 1);
+        T("◀ λ petite · f grande", SX0, 192, { s: 12, c: MUTED, w: 600 });
+        T("λ grande · f petite ▶", SX1, 192, { s: 12, c: MUTED, w: 600, a: "right" });
+        // deux ondes de même vitesse
+        var v = 90, waves = [{ y: 252, lam: 44, col: "#c0a2ff", lab: "λ petite → f grande" }, { y: 330, lam: 132, col: "#ff7b7b", lab: "λ grande → f petite" }];
+        waves.forEach(function (w) {
+          line(40, w.y, 610, w.y, "rgba(150,165,205,.2)", 1);
+          g.strokeStyle = w.col; g.lineWidth = 3.2; g.beginPath();
+          for (k = 0; k <= 285; k++) { var xx = 40 + k * 2, yy = w.y - 22 * Math.sin(TAU * ((xx - 40) - v * tNow) / w.lam); if (k === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy); }
+          g.stroke();
+          var dy = w.y - 22 * Math.sin(TAU * ((560 - 40) - v * tNow) / w.lam);
+          line(560, w.y + 30, 560, w.y - 30, "rgba(255,255,255,.25)", 1, [3, 3]);
+          glowC(560, dy, 14, w.lam < 100 ? [170, 130, 255] : [255, 100, 100], .7); g.fillStyle = "#fff"; g.beginPath(); g.arc(560, dy, 5, 0, TAU); g.fill();
+          T(w.lab, 40, w.y - 32, { s: 12, w: 700, c: w.col });
+        });
+        arrow(560, 372, 600, 372, MUTED, 2, 7); T("même vitesse c", 552, 376, { s: 12, c: MUTED, a: "right", w: 600 });
+        live("Le point blanc oscille plus souvent sur l'onde de petite longueur d'onde.");
+      }
+    };
+  }
+
+  /* ---------- Données des étapes ---------- */
+  var ST = [
+    { id: "onde", rail: "Étape 1", name: "Une onde", col: "#52d6ff", make: sceneOnde,
+      tag: "Qu'est-ce que c'est ?", who: "Lumière, radio, rayons X : même nature",
+      title: "Une onde électromagnétique : un champ qui se propage",
+      idea: "Une charge électrique qui oscille (comme dans une antenne) perturbe le champ électrique et le champ magnétique autour d'elle. Cette perturbation se propage de proche en proche : c'est une onde électromagnétique.",
+      points: ["Elle transporte de l'énergie, mais pas de matière.", "Elle n'a pas besoin de milieu : la lumière du Soleil traverse le vide de l'espace.", "Dans le vide, sa vitesse est c = 3×10⁸ m/s : environ 8 minutes pour venir du Soleil.", "Lumière, ondes radio, rayons X… sont de même nature : seule la longueur d'onde change."],
+      ex: "Onde EM = oscillation couplée de E et B, de vitesse c dans le vide." },
+    { id: "grandeurs", rail: "Étape 2", name: "λ, T, c", col: "#8fe388", make: sceneGrandeurs,
+      tag: "Mesurer une onde", who: "Longueur d'onde, période, vitesse",
+      title: "Une onde qui avance : λ, T et c",
+      idea: "Une onde qui se propage garde sa forme en avançant. La distance entre deux crêtes est sa longueur d'onde λ (sa dimension dans l'espace). La durée qui sépare le passage de deux crêtes successives devant un détecteur est sa période T (sa dimension dans le temps).",
+      points: ["λ s'exprime en mètres (en nanomètres pour la lumière : 1 nm = 10⁻⁹ m).", "T s'exprime en secondes (en femtosecondes pour la lumière : 1 fs = 10⁻¹⁵ s).", "En une période, l'onde avance d'une longueur d'onde : sa vitesse est c = λ ÷ T (vitesse = distance ÷ durée).", "La fréquence f = 1 ÷ T est le nombre d'oscillations par seconde, en hertz (Hz)."],
+      ex: "c = λ ÷ T   ;   λ = c × T   ;   f = 1 ÷ T" },
+    { id: "spectre", rail: "Étape 3", name: "Le spectre", col: "#d28bff", make: sceneSpectre,
+      tag: "Classer les ondes", who: "De moins d'un picomètre à plusieurs kilomètres",
+      title: "Le spectre : de la radio aux rayons gamma",
+      idea: "On classe les ondes électromagnétiques selon leur longueur d'onde. Comme elles s'étendent sur une immense plage de valeurs, on utilise une échelle logarithmique : chaque graduation vaut 10 fois la précédente.",
+      points: ["λ petite, f grande : rayons gamma, rayons X, ultraviolets.", "λ grande, f petite : infrarouges et ondes radio.", "Le visible n'occupe qu'une toute petite part du spectre : de 400 à 800 nm.", "Chaque domaine a ses usages : radiographie (X), bronzage (UV), télécommande (IR), radio et téléphone (ondes radio)."],
+      ex: "Plus λ est petite, plus f est grande. Visible : de 400 nm à 800 nm." },
+    { id: "visible", rail: "Étape 4", name: "Le visible", col: "#ffd23c", make: scenePrisme,
+      tag: "La lumière et les couleurs", who: "Dispersion de la lumière par un prisme",
+      title: "La lumière blanche est un mélange de couleurs",
+      idea: "La lumière blanche contient des ondes de longueurs d'onde différentes. Un prisme les dévie chacune d'un angle différent : le violet est le plus dévié, le rouge le moins. À chaque couleur correspond une longueur d'onde.",
+      points: ["Violet vers 400 nm, rouge vers 800 nm : ce sont les bornes du visible.", "Au-delà du violet : les UV. Au-delà du rouge : les IR. Le prisme les dévie aussi, mais l'œil ne les voit pas.", "Une lumière d'une seule longueur d'onde (un laser) est dite monochromatique.", "La couleur est une sensation de l'œil ; c'est λ qui se mesure."],
+      ex: "Une couleur ↔ une longueur d'onde : du violet (400 nm) au rouge (800 nm)." },
+    { id: "oeil", rail: "Étape 5", name: "L'œil", col: "#ff9f43", make: sceneOeil,
+      tag: "Voir la lumière", who: "Sensibilité spectrale de l'œil humain",
+      title: "L'œil ne voit pas toutes les couleurs aussi bien",
+      idea: "La courbe de sensibilité donne, pour chaque longueur d'onde, l'efficacité lumineuse relative V de l'œil : à puissance égale, certaines couleurs paraissent beaucoup plus lumineuses que d'autres.",
+      points: ["Le maximum se situe vers 555 nm (jaune-vert), où V = 1.", "Un faisceau violet ou rouge de même puissance paraît bien plus faible.", "Au-delà de 700 nm environ, la sensibilité est presque nulle.", "C'est pourquoi les vêtements de sécurité sont souvent jaune-vert fluo."],
+      ex: "Sensibilité maximale à λ ≈ 555 nm, soit f = c ÷ λ ≈ 5,4×10¹⁴ Hz." },
+    { id: "bilan", rail: "Étape 6", name: "Bilan", col: "#ff6b9a", make: sceneBilan,
+      tag: "Bilan et quiz", who: "Les trois relations et le classement à connaître",
+      title: "À retenir, puis teste-toi",
+      idea: "Trois relations et un classement suffisent pour tout le chapitre. Répondez aux six questions sous l'animation : chaque réponse est expliquée.",
+      points: ["Les ondes électromagnétiques se propagent dans le vide à c = 3×10⁸ m/s.", "f = 1 ÷ T et λ = c × T = c ÷ f.", "Du plus petit λ au plus grand : γ, X, UV, visible, IR, ondes radio.", "L'œil est le plus sensible vers 555 nm."],
+      ex: "λ = c × T = c ÷ f ; f = 1 ÷ T ; visible : 400 à 800 nm." }
+  ];
+
+  /* ---------- Interface ---------- */
+  var footEl = document.getElementById("foot"); footEl.innerHTML = supHtml(footEl.textContent);
+  var railEl = document.getElementById("rail"), info = document.getElementById("info");
+  var el = {
+    tag: document.getElementById("tag"), title: document.getElementById("title"), who: document.getElementById("who"),
+    idea: document.getElementById("idea"), points: document.getElementById("points"), limit: document.getElementById("limit"),
+    prev: document.getElementById("prev"), next: document.getElementById("next"), hint: document.getElementById("hint"), pause: document.getElementById("pause")
+  };
+  var cur = -1, scene = null, nodes = [];
+  ST.forEach(function (e, i) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.className = "node"; b.type = "button"; b.style.setProperty("--c", e.col);
+    b.innerHTML = '<span class="dot"></span><span class="date"></span><span class="nm"></span>';
+    b.querySelector(".date").textContent = e.rail; b.querySelector(".nm").textContent = e.name;
+    b.addEventListener("click", function () { go(i); });
+    li.appendChild(b); railEl.appendChild(li); nodes.push(b);
+  });
+
+  function go(i) {
+    if (i < 0 || i >= ST.length) return;
+    cur = i; var E = ST[i];
+    ACC = E.col; document.documentElement.style.setProperty("--accent", ACC);
+    ctrl.textContent = ""; lastLive = "x"; live(""); tNow = 0;
+    scene = E.make(ctrl);
+    el.hint.innerHTML = supHtml(scene.hint || "");
+    el.tag.textContent = "Étape " + (i + 1) + " sur " + ST.length + " · " + E.tag;
+    el.title.innerHTML = supHtml(E.title); el.who.innerHTML = supHtml(E.who); el.idea.innerHTML = supHtml(E.idea);
+    el.points.textContent = "";
+    E.points.forEach(function (p) { var li = document.createElement("li"); li.innerHTML = supHtml(p); el.points.appendChild(li); });
+    el.limit.innerHTML = supHtml(E.ex);
+    el.prev.disabled = i === 0; el.prev.style.opacity = i === 0 ? .4 : 1;
+    el.next.disabled = i === ST.length - 1; el.next.style.opacity = i === ST.length - 1 ? .4 : 1;
+    el.prev.textContent = i === 0 ? "← Précédent" : "← " + ST[i - 1].name;
+    el.next.textContent = i === ST.length - 1 ? "Suivant →" : ST[i + 1].name + " →";
+    nodes.forEach(function (n, k) { n.classList.toggle("on", k === i); if (k === i) n.setAttribute("aria-current", "step"); else n.removeAttribute("aria-current"); });
+    info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
+    var box = railEl.parentNode, on = nodes[i];
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
+    try { if (location.hash.slice(1) !== E.id) location.hash = E.id; } catch (err) {}
+  }
+  el.prev.addEventListener("click", function () { go(cur - 1); });
+  el.next.addEventListener("click", function () { go(cur + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT" && e.target.type === "range") return;
+    if (e.key === "ArrowRight") go(Math.min(cur + 1, ST.length - 1)); else if (e.key === "ArrowLeft") go(Math.max(cur - 1, 0));
+  });
+  window.addEventListener("hashchange", function () {
+    var i = ST.findIndex(function (e) { return e.id === location.hash.slice(1); });
+    if (i >= 0 && i !== cur) go(i);
+  });
+  el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused));
+  el.pause.addEventListener("click", function () { paused = !paused; el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused)); });
+  ctrl.addEventListener("pointerdown", function () { if (paused && !reduce) { paused = false; el.pause.textContent = "Pause"; el.pause.setAttribute("aria-pressed", "false"); } });
+
+  /* pointeur sur le canevas (coordonnées logiques 640×400) */
+  function lp(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+  cv.addEventListener("pointerdown", function (e) { if (scene && scene.down) { var p = lp(e); scene.down(p[0], p[1]); if (scene.move) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} } } });
+  cv.addEventListener("pointermove", function (e) { if (scene && scene.move) { var p = lp(e); scene.move(p[0], p[1]); } });
+  var pup = function () { if (scene && scene.up) scene.up(); };
+  cv.addEventListener("pointerup", pup); cv.addEventListener("pointercancel", pup);
+
+  function resize() {
+    var w = cv.clientWidth || 640, d = window.devicePixelRatio || 1;
+    var pw = Math.round(w * d), ph = Math.round(w * H / W * d);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    S = w / W; g.setTransform(d * S, 0, 0, d * S, 0, 0);
+  }
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05); last = now;
+    resize();
+    if (!paused) tNow += dt;
+    g.clearRect(0, 0, W, H);
+    if (scene) { if (!paused) scene.update(dt); scene.draw(); }
+    requestAnimationFrame(frame);
+  }
+  var start = ST.findIndex(function (e) { return e.id === location.hash.slice(1); });
+  go(start >= 0 ? start : 0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

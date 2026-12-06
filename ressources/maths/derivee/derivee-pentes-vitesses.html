@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La dérivée : pentes, vitesses, optimisation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ac2:#1F4E79;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+.card h2{margin:0 0 4px;font-size:21px;color:var(--ac2)}.card .lead{margin:0 0 10px;color:var(--mu)}
+canvas#cv{display:block;width:100%;height:470px;border-radius:12px;border:1px solid var(--ln);background:#fff;touch-action:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;padding:10px 14px;background:#fafbff;border:1px solid var(--ln);border-radius:12px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14.5px}.ctl input[type=range]{width:140px}.ctl b{min-width:3em;display:inline-block;text-align:right}
+.btn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ac2);background:#fff;color:var(--ac2);padding:8px 14px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--ac2);color:#fff;font-weight:700}.btn.on{background:#dfe9fb}
+.two{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:.3em 0}
+.rd{font-variant-numeric:tabular-nums;line-height:1.75}.rd .u{color:#1F4E79}.rd .v{color:#1f8a4c}.rd .s{color:#c62828}.rd .o{color:#c25b00}
+.hint{color:var(--mu);font-size:14px}
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:6px;padding:6px 14px;margin:6px 0 12px}.rap summary{cursor:pointer;font-weight:700;color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}.rap p{margin:.3em 0}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fld label{flex:1 1 330px;min-width:200px}
+.fld input,.fld select{font:inherit;font-size:17px;padding:5px 8px;border:2px solid #8ea4c0;border-radius:8px;width:9em}.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:var(--ko);background:#fdecea}
+.fld .u{min-width:3em;color:var(--mu)}.fld .mk{font-weight:700;min-width:1.2em}.fld .h{flex-basis:100%;font-size:13.5px;color:#8e1f20}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fb{margin-top:8px;font-weight:700}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:6px}.corr p{margin:.3em 0}
+.fig{text-align:center;margin:8px 0}.fig svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--ln);border-radius:10px}
+sub{font-size:.7em}
+</style>
+</head>
+<body>
+<header><h1>📈 La dérivée : pentes, vitesses, optimisation</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card" id="demo">
+ <div id="intro"></div>
+ <canvas id="cv"></canvas>
+ <div class="ctl" id="ctl"></div>
+ <div class="two"><div class="box"><h3>Mesures en direct</h3><div class="rd" id="read"></div></div><div class="box" id="idea"></div></div>
+</section>
+<section class="card" id="exo">
+ <h2 id="exh">Exerciseur</h2>
+ <details class="rap" open><summary>Rappel de cours</summary><div id="rap"></div></details>
+ <div id="eint" class="lead"></div><div class="fig" id="fig"></div>
+ <div class="fields" id="fields"></div>
+ <div class="bar"><button class="btn main" id="ver">✔ Vérifier</button><button class="btn" id="cor">Voir la correction</button><button class="btn" id="nw">🎲 Nouvelles valeurs</button></div>
+ <div class="fb" id="fb" aria-live="polite"></div><div class="corr" id="corr" hidden></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R={ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)]};
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const fm=(x,d=2)=>String(+(+x).toFixed(d)).replace('.',',').replace('-','−');
+const cv=$('#cv'),V={W:0,H:0};
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}V.W=w;V.H=h;const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return c}
+function mk(x,y,w,h){const P={x,y,w,h,v:[0,1,0,1]};P.set=v=>{P.v=v;return P};P.X=t=>P.x+(t-P.v[0])/(P.v[1]-P.v[0])*P.w;P.Y=t=>P.y+P.h-(t-P.v[2])/(P.v[3]-P.v[2])*P.h;P.ix=p=>P.v[0]+(p-P.x)/P.w*(P.v[1]-P.v[0]);P.iy=p=>P.v[2]+(P.y+P.h-p)/P.h*(P.v[3]-P.v[2]);return P}
+function panels(n,top=0){const H=V.H-top-30,pad=10;if(n===1)return[mk(46,top+8,V.W-46-pad,H-8)];const sw=(V.W-pad-14)/2;return[mk(46,top+8,sw-46,H-8),mk(sw+14+46,top+8,sw-46-4,H-8)]}
+function nice(r){const s=r/6,p=Math.pow(10,Math.floor(Math.log10(s))),m=s/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function ticks(a,b){const st=nice(b-a),o=[];for(let t=Math.ceil(a/st-1e-9)*st;t<=b+1e-9;t+=st)o.push(+t.toFixed(10));return o}
+function axes(c,P,o={}){c.save();c.fillStyle='#fff';c.fillRect(P.x,P.y,P.w,P.h);c.beginPath();c.rect(P.x,P.y,P.w,P.h);c.clip();c.lineWidth=1;c.strokeStyle='#e6ebf5';c.beginPath();ticks(P.v[0],P.v[1]).forEach(t=>{c.moveTo(P.X(t),P.y);c.lineTo(P.X(t),P.y+P.h)});ticks(P.v[2],P.v[3]).forEach(t=>{c.moveTo(P.x,P.Y(t));c.lineTo(P.x+P.w,P.Y(t))});c.stroke();
+ c.strokeStyle='#8795ab';c.lineWidth=1.6;c.beginPath();if(P.v[2]<0&&P.v[3]>0){c.moveTo(P.x,P.Y(0));c.lineTo(P.x+P.w,P.Y(0))}if(P.v[0]<0&&P.v[1]>0){c.moveTo(P.X(0),P.y);c.lineTo(P.X(0),P.y+P.h)}c.stroke();c.restore();
+ c.fillStyle='#6b7893';c.font='11px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='top';ticks(P.v[0],P.v[1]).forEach(t=>c.fillText(String(+t.toFixed(6)).replace('.',','),P.X(t),P.y+P.h+4));c.textAlign='right';c.textBaseline='middle';ticks(P.v[2],P.v[3]).forEach(t=>c.fillText(String(+t.toFixed(6)).replace('.',','),P.x-5,P.Y(t)));
+ c.strokeStyle='#b7c2d6';c.lineWidth=1;c.strokeRect(P.x+.5,P.y+.5,P.w-1,P.h-1);if(o.t){c.font='700 14px Space Grotesk,sans-serif';c.fillStyle='#1F4E79';c.textAlign='left';c.textBaseline='top';c.fillText(o.t,P.x+8,P.y+6)}
+ if(o.xl){c.font='italic 12px Space Grotesk,sans-serif';c.fillStyle='#5d6b88';c.textAlign='right';c.textBaseline='bottom';c.fillText(o.xl,P.x+P.w-6,P.y+P.h-4)}}
+function clipP(c,P,fn){c.save();c.beginPath();c.rect(P.x,P.y,P.w,P.h);c.clip();fn();c.restore()}
+function curve(c,P,f,col,w=2.5,a,b,dash){clipP(c,P,()=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';if(dash)c.setLineDash(dash);c.beginPath();let st=false;a=a??P.v[0];b=b??P.v[1];for(let i=0;i<=360;i++){const x=a+(b-a)*i/360,y=f(x);if(!isFinite(y)){st=false;continue}st?c.lineTo(P.X(x),P.Y(y)):c.moveTo(P.X(x),P.Y(y));st=true}c.stroke()})}
+function sline(c,P,x0,y0,m,col,w=2,dash,a,b){clipP(c,P,()=>{a=a??P.v[0];b=b??P.v[1];c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(P.X(a),P.Y(y0+m*(a-x0)));c.lineTo(P.X(b),P.Y(y0+m*(b-x0)));c.stroke()})}
+function seg(c,P,x0,y0,x1,y1,col,w=1.6,dash){clipP(c,P,()=>{c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(P.X(x0),P.Y(y0));c.lineTo(P.X(x1),P.Y(y1));c.stroke()})}
+function pt(c,P,x,y,r,fill,stroke='#1b2438'){c.beginPath();c.arc(P.X(x),P.Y(y),r,0,7);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
+function tx(c,t,x,y,col='#1b2438',f='700 14px Space Grotesk,sans-serif',al='center'){c.save();c.fillStyle=col;c.font=f;c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y);c.restore()}
+let dragging=false;
+function pp(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{if(DEMOS[cur].drag){dragging=true;cv.setPointerCapture(e.pointerId);DEMOS[cur].drag(...pp(e))}});
+cv.addEventListener('pointermove',e=>{if(dragging)DEMOS[cur].drag(...pp(e))});
+const endD=()=>{dragging=false};cv.addEventListener('pointerup',endD);cv.addEventListener('pointercancel',endD);
+/* courbe SVG pour les exercices */
+function curveSVG(f,v,items,W=540,H=300){const L=44,B=26,T=10,Rr=10,X=x=>L+(x-v[0])/(v[1]-v[0])*(W-L-Rr),Y=y=>H-B-(y-v[2])/(v[3]-v[2])*(H-B-T);let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Space Grotesk,sans-serif"><defs><clipPath id="cl"><rect x="${L}" y="${T}" width="${W-L-Rr}" height="${H-B-T}"/></clipPath></defs>`;
+ ticks(v[0],v[1]).forEach(t=>s+=`<line x1="${X(t)}" y1="${T}" x2="${X(t)}" y2="${H-B}" stroke="#e6ebf5"/><text x="${X(t)}" y="${H-B+14}" font-size="11" fill="#6b7893" text-anchor="middle">${String(+t.toFixed(5)).replace('.',',')}</text>`);
+ ticks(v[2],v[3]).forEach(t=>s+=`<line x1="${L}" y1="${Y(t)}" x2="${W-Rr}" y2="${Y(t)}" stroke="#e6ebf5"/><text x="${L-5}" y="${Y(t)+4}" font-size="11" fill="#6b7893" text-anchor="end">${String(+t.toFixed(5)).replace('.',',')}</text>`);
+ s+=`<rect x="${L}" y="${T}" width="${W-L-Rr}" height="${H-B-T}" fill="none" stroke="#b7c2d6"/><g clip-path="url(#cl)">`;
+ items.forEach(it=>{if(it.t==='ln')s+=`<line x1="${X(v[0])}" y1="${Y(it.y0+it.m*(v[0]-it.x0))}" x2="${X(v[1])}" y2="${Y(it.y0+it.m*(v[1]-it.x0))}" stroke="${it.c}" stroke-width="2.2" ${it.d?'stroke-dasharray="6 4"':''}/>`});
+ let d='';for(let i=0;i<=200;i++){const x=v[0]+(v[1]-v[0])*i/200,y=f(x);if(isFinite(y))d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+ s+=`<path d="${d}" fill="none" stroke="#1F4E79" stroke-width="3"/></g>`;
+ items.forEach(it=>{if(it.t==='pt')s+=`<circle cx="${X(it.x)}" cy="${Y(it.y)}" r="5" fill="${it.c||'#c62828'}"/><text x="${X(it.x)+8}" y="${Y(it.y)-8}" font-size="14" font-weight="700" fill="${it.c||'#c62828'}">${it.n}</text>`});
+ if(items.xl)s+=`<text x="${W-Rr-4}" y="${H-B-5}" font-size="12" font-style="italic" fill="#5d6b88" text-anchor="end">${items.xl}</text>`;return s+'</svg>'}
+const FN=[
+{n:'x²',tx:'f(x) = x²',f:x=>x*x,d:x=>2*x,v:[-4,4,-2,10],x0:1,lo:-3.5,hi:3.5},
+{n:'x³ − 3x',tx:'f(x) = x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,v:[-3,3,-5,5],x0:.5,lo:-2.6,hi:2.6},
+{n:'√x',tx:'f(x) = √x',f:Math.sqrt,d:x=>.5/Math.sqrt(x),v:[0,9,-1,4],x0:4,lo:.5,hi:8},
+{n:'1/x',tx:'f(x) = 1/x',f:x=>1/x,d:x=>-1/(x*x),v:[0,5,-1,5],x0:2,lo:.5,hi:4.5}];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const DEMOS=[
+/* 1. de la sécante à la tangente */
+(()=>{const S={k:0,x0:1,s:20,play:false,A:null};const H=()=>2*Math.pow(.0025,S.s/100);
+ return{ctl:FN.map((F,i)=>`<button class="btn d1b" data-k="${i}">f(x) = ${F.n}</button>`).join('')+`<label>h <input type="range" id="d1s" min="0" max="100" value="20"></label><button class="btn main" id="d1p">▶ Faire tendre h vers 0</button><span class="hint">Glisse sur la courbe pour déplacer le point.</span>`,
+ idea:`<h3>L'idée</h3><p>Une <b>sécante</b> relie deux points de la courbe : (x₀ ; f(x₀)) et (x₀+h ; f(x₀+h)). Sa pente est le <b>taux d'accroissement</b> τ(h) = [f(x₀+h) − f(x₀)] / h.</p><p>Fais diminuer h : la sécante se stabilise et sa pente se rapproche d'une valeur limite. La <b>tangente</b> est justement <b>définie</b> comme cette position limite de la sécante, et la valeur limite de la pente est le <b>nombre dérivé</b> f′(x₀).</p>`,
+ bind(){$$('.d1b').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;S.x0=FN[S.k].x0});$('#d1s').oninput=e=>{S.play=false;S.s=+e.target.value};$('#d1p').onclick=()=>{S.s=0;S.play=!S.play}},
+ drag(px){const A=S.A;if(!A||px>A.x+A.w+6)return;S.x0=cl(A.ix(px),FN[S.k].lo,FN[S.k].hi)},
+ update(dt){if(S.play){S.s+=dt*18;if(S.s>=100){S.s=100;S.play=false}}$('#d1s').value=S.s;$('#d1p').textContent=S.play?'⏸ Pause':'▶ Faire tendre h vers 0';$$('.d1b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.k))},
+ draw(c){const F=FN[S.k],[A,B]=panels(2);S.A=A;A.set(F.v);const x0=S.x0,y0=F.f(x0),h=H(),y1=F.f(x0+h),m=(y1-y0)/h,d=F.d(x0);
+  axes(c,A,{t:F.tx});curve(c,A,F.f,'#1F4E79',3);sline(c,A,x0,y0,m,'#e8912a',3);seg(c,A,x0,y0,x0+h,y0,'#999',1.5,[4,3]);seg(c,A,x0+h,y0,x0+h,y1,'#999',1.5,[4,3]);pt(c,A,x0,y0,7,'#fff','#1F4E79');pt(c,A,x0+h,y1,6,'#e8912a');
+  const hy=Math.abs(y1-y0)*.75+1e-9,ym=(y0+y1)/2;B.set([x0-.4*h,x0+1.6*h,ym-hy,ym+hy]);axes(c,B,{t:'Vue agrandie : la fenêtre se resserre avec h'});
+  curve(c,B,F.f,'#1F4E79',3);sline(c,B,x0,y0,m,'#e8912a',3);seg(c,B,x0,y0,x0+h,y0,'#777',1.6,[4,3]);seg(c,B,x0+h,y0,x0+h,y1,'#777',1.6,[4,3]);
+  pt(c,B,x0,y0,7,'#fff','#1F4E79');pt(c,B,x0+h,y1,6,'#e8912a');tx(c,'h',B.X(x0+h/2),B.Y(y0)+(y1>=y0?14:-14),'#555','italic 700 14px Space Grotesk,sans-serif');tx(c,'Δy',B.X(x0+h)+14,B.Y((y0+y1)/2),'#555','italic 700 14px Space Grotesk,sans-serif');
+  tx(c,'pente de la sécante = Δy/h = '+fm(m,4),B.x+10,B.y+B.h-14,'#e8912a','700 13px Space Grotesk,sans-serif','left')},
+ read(){const F=FN[S.k],x0=S.x0,h=H(),y0=F.f(x0),m=(F.f(x0+h)-y0)/h;return `x₀ = ${fm(x0,2)} &nbsp; f(x₀) = ${fm(y0,3)}<br>h = <b>${fm(h,3)}</b> &nbsp; f(x₀+h) = ${fm(F.f(x0+h),3)}<br><span class="o">τ(h) = ${fm(m,4)}</span> (pente de la sécante)`}}})(),
+/* 2. vitesse instantanée */
+(()=>{const SC=[{n:'Voiture qui démarre',x:t=>1.5*t*t,v:t=>3*t,a:()=>3,T:5,xm:40,vm:16,e:'x(t) = 1,5 t²',d:'x′(t) = 3t'},{n:'Freinage',x:t=>20*t-2.5*t*t,v:t=>20-5*t,a:()=>-5,T:4,xm:42,vm:22,e:'x(t) = 20t − 2,5 t²',d:'x′(t) = 20 − 5t'},{n:'Chute libre',x:t=>4.9*t*t,v:t=>9.8*t,a:()=>9.8,T:3,xm:48,vm:32,e:'x(t) = 4,9 t²',d:'x′(t) = 9,8 t'}];
+ const S={k:0,t:0,play:false,A:null};
+ return{ctl:SC.map((s,i)=>`<button class="btn d2b" data-k="${i}">${s.n}</button>`).join('')+`<button class="btn main" id="d2p">▶ Lancer</button><label>temps <input type="range" id="d2t" min="0" max="1000" value="0"></label>`,
+ idea:`<h3>L'idée</h3><p>La <b>vitesse instantanée</b> est la dérivée de la position : v(t) = x′(t). C'est la pente de la tangente à la courbe x(t) — exactement ce que mesure le compteur d'une voiture.</p><p>En dérivant encore, v′(t) = x″(t) est l'<b>accélération</b>. Sur la courbe de droite, la pente de v(t) est l'accélération.</p>`,
+ bind(){$$('.d2b').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;S.t=0;S.play=false});$('#d2p').onclick=()=>{const s=SC[S.k];if(S.t>=s.T)S.t=0;S.play=!S.play};$('#d2t').oninput=e=>{S.play=false;S.t=e.target.value/1000*SC[S.k].T}},
+ drag(px){const A=S.A;if(!A||px>A.x+A.w+6)return;S.play=false;S.t=cl(A.ix(px),0,SC[S.k].T)},
+ update(dt){const s=SC[S.k];if(S.play){S.t+=dt;if(S.t>=s.T){S.t=s.T;S.play=false}}$('#d2t').value=Math.round(S.t/s.T*1000);$('#d2p').textContent=S.play?'⏸ Pause':'▶ Lancer';$$('.d2b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.k))},
+ draw(c){const s=SC[S.k],t=S.t,top=84,[A,B]=panels(2,top);S.A=A;A.set([0,s.T,0,s.xm]);B.set([0,s.T,0,s.vm]);
+  c.fillStyle='#f3f6fb';c.fillRect(46,6,V.W-56,66);c.strokeStyle='#9aa7bd';c.lineWidth=3;c.beginPath();c.moveTo(56,58);c.lineTo(V.W-20,58);c.stroke();const x0=70,wd=V.W-x0-60,cx=x0+s.x(t)/s.xm*wd;
+  for(let i=0;i<=4;i++){const X=x0+i/4*wd;c.fillStyle='#6b7893';c.fillRect(X-1,58,2,6);tx(c,fm(i/4*s.xm,0)+' m',X,72,'#6b7893','11px Space Grotesk,sans-serif')}
+  c.fillStyle='#e8912a';c.strokeStyle='#1b2438';c.lineWidth=2;c.beginPath();c.roundRect(cx-22,28,44,20,6);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(cx-6,31,16,9);c.fillStyle='#1b2438';[-13,13].forEach(o=>{c.beginPath();c.arc(cx+o,50,5,0,7);c.fill()});
+  const v=s.v(t),sp=Math.min(60,Math.abs(v)*3);c.strokeStyle='#c62828';c.fillStyle='#c62828';c.lineWidth=3;c.beginPath();c.moveTo(cx+24,38);c.lineTo(cx+24+sp,38);c.stroke();if(sp>4){c.beginPath();c.moveTo(cx+26+sp,38);c.lineTo(cx+16+sp,32);c.lineTo(cx+16+sp,44);c.fill()}
+  axes(c,A,{t:'position x(t) (m)',xl:'t (s)'});curve(c,A,s.x,'#1F4E79',3,0,s.T);sline(c,A,t,s.x(t),s.v(t),'#c62828',2.2,[7,5]);pt(c,A,t,s.x(t),7,'#ffc857');
+  axes(c,B,{t:'vitesse v(t) = x′(t) (m/s)',xl:'t (s)'});curve(c,B,s.v,'#c62828',3,0,s.T);sline(c,B,t,s.v(t),s.a(t),'#7a3fb3',2,[7,5]);seg(c,B,t,0,t,s.v(t),'#999',1.4,[4,3]);pt(c,B,t,s.v(t),7,'#ffc857')},
+ read(){const s=SC[S.k],t=S.t;return `${s.e} &nbsp; ${s.d}<br>t = ${fm(t)} s &nbsp; x = ${fm(s.x(t))} m<br><span class="s"><b>v = x′(t)</b> = ${fm(s.v(t))} m/s = ${fm(s.v(t)*3.6,1)} km/h</span><br><span style="color:#7a3fb3"><b>a = v′(t)</b> = ${fm(s.a(t))} m/s²</span>`}}})(),
+/* 3. sens de variation */
+(()=>{const P=[{n:'x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,v:[-3,3,-5,5],vd:[-4,10],z:[-1,1],e:'f(x) = x³ − 3x',ed:'f′(x) = 3x² − 3'},{n:'−x² + 4x + 1',f:x=>-x*x+4*x+1,d:x=>-2*x+4,v:[-1,5,-3,7],vd:[-6,6],z:[2],e:'f(x) = −x² + 4x + 1',ed:'f′(x) = −2x + 4'},{n:'x⁴/4 − x²',f:x=>x**4/4-x*x,d:x=>x**3-2*x,v:[-2.6,2.6,-2,3],vd:[-5,6],z:[-Math.SQRT2,0,Math.SQRT2],e:'f(x) = x⁴/4 − x²',ed:'f′(x) = x³ − 2x'}];
+ const S={k:0,x:-2,play:false,A:null};
+ return{ctl:P.map((p,i)=>`<button class="btn d3b" data-k="${i}">${p.n}</button>`).join('')+`<button class="btn main" id="d3p">▶ Parcourir</button><label>x <input type="range" id="d3x" min="0" max="1000" value="0"></label>`,
+ idea:`<h3>L'idée</h3><p>Le <b>signe de f′</b> donne le sens de variation de f : si f′(x) &gt; 0, la tangente monte et f est <b>croissante</b> ; si f′(x) &lt; 0, f est <b>décroissante</b>.</p><p>Quand f′ s'annule en changeant de signe, la courbe passe par un <b>maximum</b> ou un <b>minimum</b> local : tangente horizontale.</p>`,
+ bind(){$$('.d3b').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;S.x=P[S.k].v[0]+.3;S.play=false});$('#d3p').onclick=()=>{const p=P[S.k];if(S.x>=p.v[1]-.05)S.x=p.v[0]+.05;S.play=!S.play};$('#d3x').oninput=e=>{const p=P[S.k];S.play=false;S.x=p.v[0]+e.target.value/1000*(p.v[1]-p.v[0])}},
+ drag(px){const A=S.A;if(!A||px>A.x+A.w+6)return;S.play=false;S.x=cl(A.ix(px),A.v[0],A.v[1])},
+ update(dt){const p=P[S.k];if(S.play){S.x+=dt*(p.v[1]-p.v[0])/7;if(S.x>=p.v[1]){S.x=p.v[1];S.play=false}}$('#d3x').value=Math.round((S.x-p.v[0])/(p.v[1]-p.v[0])*1000);$('#d3p').textContent=S.play?'⏸ Pause':'▶ Parcourir';$$('.d3b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.k))},
+ draw(c){const p=P[S.k],[A,B]=panels(2);S.A=A;A.set(p.v);B.set([p.v[0],p.v[1],p.vd[0],p.vd[1]]);axes(c,A,{t:p.e});axes(c,B,{t:p.ed});
+  clipP(c,B,()=>{for(let X=B.x;X<B.x+B.w;X+=2){const x=B.ix(X),y=p.d(x);c.fillStyle=y>=0?'rgba(31,157,85,.16)':'rgba(214,57,58,.16)';const y0=B.Y(0),y1=B.Y(y);c.fillRect(X,Math.min(y0,y1),2,Math.abs(y1-y0))}});
+  clipP(c,A,()=>{const n=240;c.lineWidth=3.5;c.lineCap='round';for(let i=0;i<n;i++){const x0=p.v[0]+(p.v[1]-p.v[0])*i/n,x1=p.v[0]+(p.v[1]-p.v[0])*(i+1)/n;c.strokeStyle=p.d((x0+x1)/2)>=0?'#1f9d55':'#d6393a';c.beginPath();c.moveTo(A.X(x0),A.Y(p.f(x0)));c.lineTo(A.X(x1),A.Y(p.f(x1)));c.stroke()}});
+  curve(c,B,p.d,'#333',2.5);p.z.forEach(z=>{seg(c,A,z,A.v[2],z,A.v[3],'#9aa7bd',1.4,[5,4]);seg(c,B,z,B.v[2],z,B.v[3],'#9aa7bd',1.4,[5,4]);pt(c,A,z,p.f(z),6,'#fff','#7a3fb3');pt(c,B,z,0,5,'#7a3fb3','#7a3fb3');const mx=p.d(z-.01)>0&&p.d(z+.01)<0,mn=p.d(z-.01)<0&&p.d(z+.01)>0;if(mx||mn)tx(c,mx?'max':'min',A.X(z),A.Y(p.f(z))+(mx?-14:16),'#7a3fb3')});
+  const x=S.x,y=p.f(x),d=p.d(x),col=d>=0?'#1f9d55':'#d6393a';sline(c,A,x,y,d,col,2.2,[6,4],x-.7,x+.7);pt(c,A,x,y,7,'#ffc857');seg(c,B,x,0,x,d,col,2,[4,3]);pt(c,B,x,d,7,'#ffc857');
+  tx(c,Math.abs(d)<.02?'tangente horizontale':d>0?'f′ > 0 : f croissante ↗':'f′ < 0 : f décroissante ↘',A.x+A.w/2,A.y+A.h-14,col,'700 15px Space Grotesk,sans-serif')},
+ read(){const p=P[S.k],x=S.x,d=p.d(x);return `${p.e}<br>${p.ed}<br>x = ${fm(x,2)} &nbsp; f(x) = ${fm(p.f(x),2)}<br><span class="${d>=0?'v':'s'}"><b>f′(x)</b> = ${fm(d,2)} ${Math.abs(d)<.02?'→ extremum possible':d>0?'&gt; 0 → f croissante':'&lt; 0 → f décroissante'}</span>`}}})(),
+/* 4. optimisation : enclos */
+(()=>{const S={L:40,x:5,play:false,A:null,go:false};const Af=(x,L)=>x*(L-2*x);
+ return{ctl:`<label>grillage L <input type="range" id="d4l" min="20" max="60" step="4" value="40"><b id="d4lv">40 m</b></label><label>x <input type="range" id="d4x" min="0" max="1000" value="250"></label><button class="btn main" id="d4p">▶ Balayer</button><button class="btn" id="d4m">🎯 Aller au maximum</button>`,
+ idea:`<h3>L'idée</h3><p>On dispose de L mètres de grillage pour clôturer un enclos rectangulaire adossé à un mur. Avec x la profondeur, l'aire est <b>A(x) = x(L − 2x)</b>.</p><p>L'aire est maximale quand la tangente est <b>horizontale</b> : A′(x) = L − 4x = 0, soit x = L/4. Avant, A′ &gt; 0 (l'aire augmente) ; après, A′ &lt; 0 (elle diminue). Dériver permet de <b>trouver le meilleur choix</b>.</p>`,
+ bind(){$('#d4l').oninput=e=>{S.L=+e.target.value;$('#d4lv').textContent=S.L+' m';S.x=Math.min(S.x,S.L/2)};$('#d4x').oninput=e=>{S.play=false;S.go=false;S.x=e.target.value/1000*S.L/2};$('#d4p').onclick=()=>{S.go=false;if(S.x>=S.L/2-.05)S.x=0;S.play=!S.play};$('#d4m').onclick=()=>{S.play=false;S.go=true}},
+ drag(px){const A=S.A;if(!A||px<A.x)return;S.play=false;S.go=false;S.x=cl(A.ix(px),0,S.L/2)},
+ update(dt){const L=S.L;if(S.play){S.x+=dt*L/12;if(S.x>=L/2){S.x=L/2;S.play=false}}if(S.go){const t=L/4,dd=t-S.x;if(Math.abs(dd)<.05){S.x=t;S.go=false}else S.x+=dd*Math.min(1,dt*4)}$('#d4x').value=Math.round(S.x/(L/2)*1000);$('#d4lv').textContent=L+' m';$('#d4p').textContent=S.play?'⏸ Pause':'▶ Balayer'},
+ draw(c){const L=S.L,x=S.x,[,B]=panels(2),sw=(V.W-24)/2,rx=10,rw=sw-6,ry=8,rh=V.H-38;const Pr=panels(2)[0];S.A=B;B.set([0,L/2,0,L*L/8*1.15]);
+  c.fillStyle='#fafbff';c.fillRect(rx,ry,rw,rh);c.strokeStyle='#b7c2d6';c.strokeRect(rx+.5,ry+.5,rw-1,rh-1);tx(c,'Vue de dessus de l\'enclos',rx+10,ry+16,'#1F4E79','700 14px Space Grotesk,sans-serif','left');
+  const s=Math.min((rw-60)/L,(rh-90)/(L/2)),wy=ry+rh-26,cxm=rx+rw/2,w=(L-2*x)*s,dep=x*s;c.fillStyle='#8b8f99';c.fillRect(rx+10,wy,rw-20,12);c.fillStyle='#fff';tx(c,'mur',rx+34,wy+6,'#fff','700 11px Space Grotesk,sans-serif');
+  c.fillStyle='rgba(120,190,110,.55)';c.fillRect(cxm-w/2,wy-dep,w,dep);c.strokeStyle='#8a5a1e';c.lineWidth=3.5;c.setLineDash([8,4]);c.beginPath();c.moveTo(cxm-w/2,wy);c.lineTo(cxm-w/2,wy-dep);c.lineTo(cxm+w/2,wy-dep);c.lineTo(cxm+w/2,wy);c.stroke();c.setLineDash([]);
+  if(dep>16)tx(c,'x = '+fm(x,1)+' m',cxm-w/2-8,wy-dep/2,'#8a5a1e','700 13px Space Grotesk,sans-serif','right');if(w>40)tx(c,'L − 2x = '+fm(L-2*x,1)+' m',cxm,wy-dep-12,'#8a5a1e','700 13px Space Grotesk,sans-serif');if(w>60&&dep>26)tx(c,'A = '+fm(Af(x,L),1)+' m²',cxm,wy-dep/2,'#1b4d1b','700 15px Space Grotesk,sans-serif');
+  axes(c,B,{t:'aire A(x) en m²',xl:'x (m)'});curve(c,B,t=>Af(t,L),'#1F4E79',3);const d=L-4*x,col=Math.abs(d)<.05?'#7a3fb3':d>0?'#1f9d55':'#d6393a';sline(c,B,x,Af(x,L),d,col,2.2,[6,4]);seg(c,B,L/4,0,L/4,Af(L/4,L),'#7a3fb3',1.4,[5,4]);pt(c,B,L/4,Af(L/4,L),6,'#fff','#7a3fb3');tx(c,'maximum',B.X(L/4),B.Y(Af(L/4,L))-14,'#7a3fb3');pt(c,B,x,Af(x,L),7,'#ffc857')},
+ read(){const L=S.L,x=S.x,d=L-4*x;return `L = ${L} m ; A(x) = x(L − 2x) = −2x² + ${L}x<br>x = ${fm(x,2)} m &nbsp; A(x) = <b>${fm(Af(x,L),1)} m²</b><br><span class="${d>=0.05?'v':d<=-.05?'s':'u'}"><b>A′(x) = L − 4x</b> = ${fm(d,2)} ${Math.abs(d)<.05?'→ tangente horizontale : maximum !':d>0?'&gt; 0 : l\'aire augmente':'&lt; 0 : l\'aire diminue'}</span><br>maximum théorique : x = L/4 = ${L/4} m, A = L²/8 = ${L*L/8} m²`}}})(),
+/* 5. coût marginal et bénéfice */
+(()=>{const S={q:3,p:16,A:null};const C=q=>q*q+4*q+20,Cm=q=>2*q+4;
+ return{ctl:`<label>production q <input type="range" id="d5q" min="0" max="9" step="0.5" value="3"><b id="d5qv">3</b></label><label>prix de vente p <input type="range" id="d5p" min="8" max="22" step="2" value="16"><b id="d5pv">16</b></label>`,
+ idea:`<h3>L'idée</h3><p>Une usine produit q milliers de pièces pour un coût C(q) en k€. Le <b>coût marginal</b> C′(q) mesure ce que coûte la production d'<b>une unité de plus</b> : C(q+1) − C(q) ≈ C′(q).</p><p>Le bénéfice B(q) = p·q − C(q) est maximal quand B′(q) = 0, c'est-à-dire quand le <b>coût marginal égale le prix</b> : C′(q) = p.</p>`,
+ bind(){$('#d5q').oninput=e=>S.q=+e.target.value;$('#d5p').oninput=e=>S.p=+e.target.value},
+ drag(px){const A=S.A;if(!A||px>A.x+A.w+6)return;S.q=cl(Math.round(A.ix(px)*2)/2,0,9)},
+ update(){$('#d5q').value=S.q;$('#d5qv').textContent=S.q;$('#d5pv').textContent=S.p},
+ draw(c){const[A,B]=panels(2),q=S.q,p=S.p;S.A=A;A.set([0,10,0,170]);B.set([0,10,0,26]);axes(c,A,{t:'coût C(q) = q² + 4q + 20 (k€)',xl:'q (milliers)'});curve(c,A,C,'#1F4E79',3);sline(c,A,0,0,p,'#1f9d55',2.5,[1,0]);tx(c,'recette p·q',A.X(8.3),A.Y(p*8.3)+16,'#1f9d55','700 13px Space Grotesk,sans-serif');
+  const qs=(p-4)/2;if(qs>=0&&qs<=10){seg(c,A,qs,C(qs),qs,p*qs,'#7a3fb3',3);pt(c,A,qs,C(qs),5,'#7a3fb3','#7a3fb3');tx(c,'bénéfice max',A.X(qs),A.Y(p*qs)-12,'#7a3fb3','700 12px Space Grotesk,sans-serif')}
+  sline(c,A,q,C(q),Cm(q),'#c62828',2,[6,4]);seg(c,A,q,C(q),q+1,C(q),'#999',1.6,[4,3]);seg(c,A,q+1,C(q),q+1,C(q+1),'#e8912a',3);pt(c,A,q,C(q),7,'#ffc857');pt(c,A,q+1,C(q+1),5,'#e8912a');
+  axes(c,B,{t:'coût marginal C′(q) = 2q + 4',xl:'q (milliers)'});clipP(c,B,()=>{c.fillStyle='rgba(232,145,42,.35)';c.fillRect(B.X(q),B.Y(C(q+1)-C(q)),B.X(q+1)-B.X(q),B.Y(0)-B.Y(C(q+1)-C(q)))});curve(c,B,Cm,'#c62828',3);sline(c,B,0,p,0,'#1f9d55',2.2,[6,4]);tx(c,'prix p',B.X(9),B.Y(p)-10,'#1f9d55','700 13px Space Grotesk,sans-serif');pt(c,B,q,Cm(q),7,'#ffc857');if(qs>=0&&qs<=10)pt(c,B,qs,p,6,'#fff','#7a3fb3')},
+ read(){const q=S.q,p=S.p,qs=(p-4)/2;return `q = ${q} milliers : C(q) = ${fm(C(q),1)} k€<br><span class="s"><b>C′(q)</b> = ${fm(Cm(q),1)} k€ par millier</span><br><span class="o">C(q+1) − C(q) = ${fm(C(q+1)-C(q),1)} k€</span> (valeur exacte du millier suivant)<br>B(q) = p·q − C(q) = ${fm(p*q-C(q),1)} k€ ; <b>B′(q) = p − C′(q)</b> = ${fm(p-Cm(q),1)}<br>bénéfice maximal pour q = ${fm(qs,1)} (là où C′(q) = p)`}}})(),
+/* 6. loupe : approximation affine */
+(()=>{const S={k:2,x0:4,z:60,A:null};const zw=()=>3*Math.pow(.007,S.z/100);
+ return{ctl:[0,2,3].map(i=>`<button class="btn d6b" data-k="${i}">f(x) = ${FN[i].n}</button>`).join('')+`<label>zoom <input type="range" id="d6z" min="0" max="100" value="60"></label><span class="hint">Glisse sur la courbe de gauche pour choisir x₀.</span>`,
+ idea:`<h3>L'idée</h3><p>En zoomant sur la courbe, elle <b>se confond avec sa tangente</b> : c'est la dérivabilité. Près de x₀, f(x₀ + h) ≈ <b>f(x₀) + f′(x₀)·h</b> (approximation affine).</p><p>Plus on zoome (h petit), plus l'erreur devient <b>négligeable devant h</b> : on peut calculer approximativement √101 sans calculatrice !</p>`,
+ bind(){$$('.d6b').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;S.x0=FN[S.k].x0});$('#d6z').oninput=e=>S.z=+e.target.value},
+ drag(px){const A=S.A;if(!A||px>A.x+A.w+6)return;S.x0=cl(A.ix(px),FN[S.k].lo,FN[S.k].hi)},
+ update(){$$('.d6b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.k))},
+ draw(c){const F=FN[S.k],[A,B]=panels(2),x0=S.x0,y0=F.f(x0),d=F.d(x0),w=zw(),hy=w*B.h/B.w,h=w*.6;S.A=A;A.set(F.v);B.set([x0-w,x0+w,y0-hy,y0+hy]);
+  axes(c,A,{t:F.tx});curve(c,A,F.f,'#1F4E79',3);sline(c,A,x0,y0,d,'#c62828',1.8,[7,5]);clipP(c,A,()=>{c.strokeStyle='#7a3fb3';c.lineWidth=2;c.strokeRect(A.X(x0-w),A.Y(y0+hy),A.X(x0+w)-A.X(x0-w),A.Y(y0-hy)-A.Y(y0+hy))});pt(c,A,x0,y0,6,'#fff','#1F4E79');
+  axes(c,B,{t:'loupe (même échelle sur les deux axes)'});curve(c,B,F.f,'#1F4E79',3.5);sline(c,B,x0,y0,d,'#c62828',2,[7,5]);const ap=y0+d*h,ex=F.f(x0+h);seg(c,B,x0+h,ap,x0+h,ex,'#e8912a',4);pt(c,B,x0+h,ap,5,'#c62828','#c62828');pt(c,B,x0+h,ex,5,'#1F4E79','#1F4E79');pt(c,B,x0,y0,6,'#fff','#1F4E79');tx(c,'écart (erreur)',B.X(x0+h)+8,(B.Y(ap)+B.Y(ex))/2-14,'#c25b00','700 12px Space Grotesk,sans-serif','left')},
+ read(){const F=FN[S.k],x0=S.x0,w=zw(),h=w*.6,ex=F.f(x0+h),ap=F.f(x0)+F.d(x0)*h;return `x₀ = ${fm(x0,2)} ; h = ${fm(h,4)}<br>valeur exacte f(x₀+h) = ${fm(ex,5)}<br><span class="s">approximation f(x₀) + f′(x₀)·h = ${fm(ap,5)}</span><br><span class="o">erreur = ${fm(Math.abs(ex-ap),6)}</span> &nbsp; erreur / h = ${fm(Math.abs(ex-ap)/h,5)} → 0`}}})()
+];
+let cur=0;
+const TITLES=[['De la sécante à la tangente','Le nombre dérivé est la limite du taux d\'accroissement.'],['Vitesse instantanée','La dérivée de la position est la vitesse ; celle de la vitesse, l\'accélération.'],['Sens de variation','Le signe de f′ donne les variations de f et repère les extremums.'],['Optimisation : un enclos','Trouver le maximum en annulant la dérivée.'],['Coût marginal et bénéfice','Interpréter la dérivée en économie.'],['La loupe : approximation affine','Près d\'un point, une courbe ressemble à sa tangente.']];
+const NAMES=['Tangente','Vitesse','Variations','Optimisation','Économie','Approximation'],STARS=['★★','★★','★★★','★★★','★★★','★★★'];
+const NORM='';
+const sg=(v,d=0)=>fm(v,d);
+function pl(a,b,c){let s=(a===1?'':a)+'x²';if(b)s+=(b>0?' + ':' − ')+(Math.abs(b)===1?'':Math.abs(b))+'x';if(c)s+=(c>0?' + ':' − ')+Math.abs(c);return s}
+function ex1(){const a=R.ri(1,3),b=R.ri(-4,4),c=R.ri(-3,3),x0=R.ri(-2,3),h=R.pick([1,.5,.1]),f=x=>a*x*x+b*x+c,y0=f(x0),tau=(f(x0+h)-y0)/h,d=2*a*x0+b,p=y0-d*x0;
+ return{intro:`Soit f(x) = ${pl(a,b,c)}. On s'intéresse au point d'abscisse x₀ = ${x0} et on prend h = ${fm(h)}.`,fig:curveSVG(f,[-4,5,Math.min(-4,f(0)-4),Math.max(14,f(4))],[{t:'pt',x:x0,y:y0,n:'M'}]),
+ fields:[{l:'f(x₀)',a:y0},{l:'Taux d\'accroissement τ = [f(x₀+h) − f(x₀)] / h',a:tau,tol:.011,hn:v=>Math.abs(v-d)<.011?'Tu as donné f′(x₀). Ici on demande le taux pour h = '+fm(h)+' (h ≠ 0).':''},{l:'Nombre dérivé f′(x₀)',a:d,hn:v=>Math.abs(v-tau)<.011?'C\'est le taux pour h non nul. Le nombre dérivé correspond à h → 0 : dérive 2ax + b.':''},{l:'Ordonnée à l\'origine p de la tangente y = f′(x₀)·x + p',a:p}],
+ corr:`f(${x0}) = ${fm(y0,2)}.<br>τ = [f(${fm(x0+h)}) − f(${x0})] / ${fm(h)} = [${fm(f(x0+h),3)} − ${fm(y0,2)}] / ${fm(h)} = ${fm(tau,3)}.<br>f′(x) = ${2*a}x + ${fm(b,0)}, donc f′(${x0}) = ${fm(d,0)} (on remarque τ = f′(x₀) + a·h : τ tend vers f′(x₀) quand h → 0).<br>La tangente a pour équation y = ${fm(d,0)}(x − ${x0}) + ${fm(y0,2)}, soit p = ${fm(y0,2)} − ${fm(d,0)} × ${x0} = ${fm(p,2)}.`}}
+function ex2(){const a=R.pick([1,2,3]),b=R.pick([0,2,4,6]),t0=R.ri(1,3),x=t=>a*t*t+b*t,v=2*a*t0+b;
+ return{intro:`Un scooter démarre : sa position (en mètres) est x(t) = ${a===1?'':a}t² ${b?'+ '+b+'t':''} où t est en secondes. On cherche son état à l'instant t₀ = ${t0} s.`,fig:curveSVG(x,[0,4,0,x(4)*1.05],[{t:'ln',x0:t0,y0:x(t0),m:v,c:'#c62828',d:1},{t:'pt',x:t0,y:x(t0),n:'t₀'}]),
+ fields:[{l:'Position x(t₀)',a:x(t0),u:'m'},{l:'Vitesse v(t₀) = x′(t₀)',a:v,u:'m/s'},{l:'La même vitesse en km/h',a:v*3.6,tol:.06,u:'km/h',hn:q=>Math.abs(q-v)<.06?'N\'oublie pas la conversion : × 3,6.':''},{l:'Accélération a = v′(t) (constante)',a:2*a,u:'m/s²'}],
+ corr:`x(${t0}) = ${a}×${t0}² + ${b}×${t0} = ${x(t0)} m.<br>x′(t) = ${2*a}t + ${b}, donc v(${t0}) = ${v} m/s = ${v} × 3,6 = ${fm(v*3.6,1)} km/h.<br>v′(t) = ${2*a} : accélération constante de ${2*a} m/s².`}}
+function ex3(){const m=R.pick([1,2]),c=R.ri(-3,3),f=x=>x**3-3*m*m*x+c;
+ return{intro:`Soit f(x) = x³ − ${3*m*m}x ${c?(c>0?'+ ':'− ')+Math.abs(c):''}. On donne sa dérivée f′(x) = 3x² − ${3*m*m} = 3(x − ${m})(x + ${m}).`,fig:curveSVG(f,[-3.2,3.2,-8+c,8+c],[]),
+ fields:[{l:'Abscisse du maximum local de f',a:-m},{l:'Valeur de ce maximum',a:2*m**3+c},{l:'Abscisse du minimum local de f',a:m},{l:'Valeur de ce minimum',a:-2*m**3+c},{l:'Sur l\'intervalle ]'+(-m)+' ; '+m+'[, f est…',a:'décroissante',sel:['croissante','décroissante']}],
+ corr:`f′(x) = 3(x − ${m})(x + ${m}) est positive à l'extérieur des racines ${-m} et ${m}, négative entre elles : f croît sur ]−∞ ; ${-m}[, décroît sur ]${-m} ; ${m}[, croît sur ]${m} ; +∞[.<br>Maximum local en x = ${-m} : f(${-m}) = ${2*m**3+c}. Minimum local en x = ${m} : f(${m}) = ${-2*m**3+c}.`}}
+function ex4(){const L=R.pick([24,32,40,48,60]),x1=R.ri(1,L/4-1),A=x=>x*(L-2*x);
+ return{intro:`Avec ${L} m de grillage, on clôture un enclos rectangulaire adossé à un mur (pas de grillage le long du mur). Si x est la profondeur, l'aire est A(x) = x(${L} − 2x) = −2x² + ${L}x, avec 0 ≤ x ≤ ${L/2}.`,fig:curveSVG(A,[0,L/2,0,L*L/8*1.15],[]),
+ fields:[{l:'A′(x₁) pour x₁ = '+x1+' (A′(x) = −4x + '+L+')',a:L-4*x1,hn:v=>v===-4*x1?'N\'oublie pas le terme constant L = '+L+' dans A′(x).':''},{l:'Valeur de x qui annule A′(x)',a:L/4,u:'m'},{l:'Longueur du côté parallèle au mur, L − 2x',a:L/2,u:'m'},{l:'Aire maximale',a:L*L/8,u:'m²'},{l:'Sur [0 ; '+L/4+'], A est…',a:'croissante',sel:['croissante','décroissante']}],
+ corr:`A′(x) = −4x + ${L}. A′(${x1}) = ${L-4*x1} > 0.<br>A′(x) = 0 ⇔ x = ${L}/4 = ${L/4} m. A′ est positive avant, négative après : A est maximale en x = ${L/4}.<br>Côté parallèle = ${L} − 2×${L/4} = ${L/2} m. Aire max = ${L/4} × ${L/2} = ${L*L/8} m².`}}
+function ex5(){const b=R.pick([2,4,6]),c=R.pick([10,20,30,40]),q0=R.ri(2,8),qo=R.ri(3,8),p=b+2*qo,C=q=>q*q+b*q+c;
+ return{intro:`Le coût de production (en k€) de q milliers de pièces est C(q) = q² + ${b}q + ${c}. Chaque millier est vendu ${p} k€, donc B(q) = ${p}q − C(q).`,fig:curveSVG(C,[0,10,0,C(10)*1.05],[{t:'ln',x0:0,y0:0,m:p,c:'#1f9d55'},{t:'pt',x:q0,y:C(q0),n:'q₀'}]),
+ fields:[{l:'Coût C('+q0+')',a:C(q0),u:'k€'},{l:'Coût marginal C′('+q0+') (dérive q² + '+b+'q + '+c+')',a:2*q0+b,u:'k€/millier'},{l:'Surcoût exact C('+(q0+1)+') − C('+q0+')',a:C(q0+1)-C(q0),u:'k€',hn:v=>v===2*q0+b?'Calcule bien C('+(q0+1)+') − C('+q0+') : la valeur n\'est pas exactement C′.':''},{l:'Production q qui maximise le bénéfice (B′(q) = 0)',a:qo,u:'milliers'}],
+ corr:`C(${q0}) = ${q0}² + ${b}×${q0} + ${c} = ${C(q0)} k€.<br>C′(q) = 2q + ${b}, donc C′(${q0}) = ${2*q0+b} k€ par millier.<br>C(${q0+1}) − C(${q0}) = ${C(q0+1)} − ${C(q0)} = ${C(q0+1)-C(q0)} k€ (proche de C′(${q0}), écart de 1).<br>B′(q) = ${p} − (2q + ${b}) = 0 ⇔ q = ${qo} : le coût marginal égale le prix.`}}
+function ex6(){const x0=R.pick([4,9,16,25,36,49,64,81,100]),h=R.pick([1,2,-1,3,-2]),r=Math.sqrt(x0),d=1/(2*r),ap=r+h*d,re=Math.sqrt(x0+h);
+ return{intro:`On veut une valeur approchée de √${x0+h} avec f(x) = √x et x₀ = ${x0} (h = ${h}). Arrondis à 10⁻⁴.`,fig:'',
+ fields:[{l:'f(x₀) = √'+x0,a:r,tol:.0002},{l:'f′(x₀) = 1/(2√x₀)',a:d,tol:.00011},{l:'Approximation affine f(x₀) + f′(x₀)·h',a:ap,tol:.00022},{l:'Valeur donnée par la calculatrice : √'+(x0+h),a:re,tol:.00011},{l:'Écart |valeur exacte − approximation|',a:Math.abs(re-ap),tol:.0003}],
+ corr:`f(x₀) = √${x0} = ${r}.<br>f′(x) = 1/(2√x), donc f′(${x0}) = 1/${2*r} ≈ ${fm(d,4)}.<br>√${x0+h} ≈ ${r} + (${h}) × ${fm(d,4)} ≈ ${fm(ap,4)}.<br>La calculatrice donne ${fm(re,4)} : écart ≈ ${fm(Math.abs(re-ap),5)}, très petit devant h.`}}
+const GEN=[ex1,ex2,ex3,ex4,ex5,ex6];
+const RAP=[`<ul><li>Taux d'accroissement : τ(h) = [f(x₀+h) − f(x₀)] / h.</li><li>f′(x₀) = limite de τ(h) quand h → 0 = pente de la tangente.</li><li>Tangente : y = f′(x₀)(x − x₀) + f(x₀).</li><li>(ax² + bx + c)′ = 2ax + b.</li></ul>`,`<ul><li>v(t) = x′(t) ; a(t) = v′(t).</li><li>(at² + bt)′ = 2at + b.</li><li>1 m/s = 3,6 km/h.</li></ul>`,`<ul><li>f′ &gt; 0 ⇒ f croissante ; f′ &lt; 0 ⇒ f décroissante.</li><li>Un extremum local apparaît quand f′ s'annule <b>en changeant de signe</b>.</li><li>(x³)′ = 3x² ; (ax)′ = a.</li></ul>`,`<ul><li>Pour optimiser : écrire la fonction, la dériver, résoudre f′ = 0, étudier le signe.</li><li>(−2x² + Lx)′ = −4x + L.</li></ul>`,`<ul><li>Coût marginal : C′(q) ≈ C(q+1) − C(q).</li><li>Bénéfice B = recette − coût, maximal si B′ = 0.</li><li>(q² + bq + c)′ = 2q + b.</li></ul>`,`<ul><li>Approximation affine : f(x₀+h) ≈ f(x₀) + f′(x₀)·h pour h petit.</li><li>(√x)′ = 1/(2√x).</li></ul>`];
+const solved=new Set();let X=null;
+const num=s=>{s=String(s).trim().replace(/\s/g,'').replace('−','-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+function buildTabs(){$('#tabs').innerHTML=NAMES.map((n,i)=>`<button class="tab${i===cur?' on':''}${solved.has(i)?' done':''}" data-i="${i}"><b>${i+1}. ${n}</b><small>${STARS[i]}</small></button>`).join('');$$('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));$('#score').innerHTML=`Exercices réussis : <b>${solved.size} / ${NAMES.length}</b>`}
+function newEx(){X=GEN[cur]();$('#eint').innerHTML=X.intro;$('#fig').innerHTML=X.fig;$('#fb').textContent='';$('#fb').className='fb';$('#corr').hidden=true;
+ $('#fields').innerHTML=X.fields.map((f,i)=>`<div class="fld"><label for="f${i}">${f.l}</label>${f.sel?`<select id="f${i}"><option value="">—</option>${f.sel.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="f${i}" inputmode="decimal" autocomplete="off">`}<span class="u">${f.u||''}</span><span class="mk" id="k${i}"></span><div class="h" id="h${i}" hidden></div></div>`).join('')}
+function go(i){cur=i;const D=DEMOS[cur];$('#intro').innerHTML=`<h2>${i+1}. ${TITLES[i][0]}</h2><p class="lead">${TITLES[i][1]}</p>`;$('#ctl').innerHTML=D.ctl;D.bind();$('#idea').innerHTML=D.idea;$('#exh').textContent='Exerciseur — '+NAMES[i];$('#rap').innerHTML=RAP[i];$('#read').dataset.l='';newEx();buildTabs()}
+function verify(){let ok=0;X.fields.forEach((f,i)=>{const el=$('#f'+i),k=$('#k'+i),h=$('#h'+i);let good;h.hidden=true;if(f.sel)good=el.value===f.a;else{const v=num(el.value),t=f.tol||.01;good=!isNaN(v)&&Math.abs(v-f.a)<=t+1e-9;if(!good){let m='';if(isNaN(v)){if(el.value.trim())m='Écris un nombre (virgule acceptée).'}else if(f.hn)m=f.hn(v);if(!m&&f.a!==0&&Math.abs(v+f.a)<=t+1e-9)m='Attention au signe.';if(m){h.textContent=m;h.hidden=false}}}
+  el.classList.toggle('ok',good);el.classList.toggle('ko',!good);k.textContent=good?'✓':'✗';k.style.color=good?'#1f9d55':'#d6393a';if(good)ok++});
+ const n=X.fields.length,fb=$('#fb');if(ok===n){fb.textContent='🎉 Bravo, tout est correct !';fb.className='fb g';if(!solved.has(cur)){solved.add(cur);buildTabs()}}else{fb.textContent=`${ok} réponse(s) correcte(s) sur ${n}. Corrige celles marquées ✗.`;fb.className='fb '+(ok?'o':'r')}}
+$('#ver').onclick=verify;$('#nw').onclick=newEx;$('#cor').onclick=()=>{const c=$('#corr');c.innerHTML='<b>Correction</b><p>'+X.corr+'</p>';c.hidden=false};
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const c=fit(),D=DEMOS[cur];c.fillStyle='#fff';c.fillRect(0,0,V.W,V.H);D.update(dt);D.draw(c);const r=D.read();if($('#read').dataset.l!==r){$('#read').innerHTML=r;$('#read').dataset.l=r}requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

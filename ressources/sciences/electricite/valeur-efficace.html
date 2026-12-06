@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Pourquoi la valeur efficace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--surface:#fff;--surface-2:#faf8f4;--ink:#1a1a1a;--ink-dim:#68645c;--line:#ddd8cc;--accent:#2f6f6b;--accent-ink:#17403d;--accent-soft:#e4efed;--good:#3f8a52;--good-soft:#e6f3ea;--bad:#b5432f;--bad-soft:#fbe9e5;--grid:#1a6b8a;--trace:#9b1c1c;--trace2:#1f4e9a;--scr:#fff;
+--font-display:'Fraunces',Georgia,serif;--font-body:'IBM Plex Sans',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1210;--surface:#171b19;--surface-2:#1c201e;--ink:#eceae4;--ink-dim:#9a978e;--line:#2d322f;--accent:#5fcfc4;--accent-ink:#bfe9e3;--accent-soft:#1c2e2b;--good:#6fcf85;--good-soft:#1c3024;--bad:#ff8b70;--bad-soft:#33221d;--grid:#4fb3d4;--trace:#ff7b7b;--trace2:#7aa7ff;--scr:#0c1412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1210;--surface:#171b19;--surface-2:#1c201e;--ink:#eceae4;--ink-dim:#9a978e;--line:#2d322f;--accent:#5fcfc4;--accent-ink:#bfe9e3;--accent-soft:#1c2e2b;--good:#6fcf85;--good-soft:#1c3024;--bad:#ff8b70;--bad-soft:#33221d;--grid:#4fb3d4;--trace:#ff7b7b;--trace2:#7aa7ff;--scr:#0c1412;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-block:26px 70px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
+h1{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,5vw,42px);margin:6px 0 8px;text-wrap:balance;line-height:1.15}
+h2{font-family:var(--font-display);font-weight:600;font-size:24px;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--ink-dim);max-width:60ch}
+section{border-top:2px solid var(--accent);padding-top:18px;margin-top:34px}
+.num{font-family:var(--font-mono);color:var(--accent);font-size:13px;letter-spacing:.1em}
+p{max-width:68ch}
+b.k{color:var(--accent-ink)}
+.retenir,.example{border-radius:10px;padding:14px 18px;margin:18px 0}
+.retenir{background:var(--accent-soft);border:1.5px solid var(--accent)}
+.retenir h3,.example h3{margin:0 0 6px;font-size:13px;font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.retenir ul{margin:0;padding-left:20px}.retenir li{margin:4px 0}
+.example{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
+.formula{font-family:var(--font-display);font-size:22px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;font-size:.85em}
+.frac>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:16px 0;text-align:center}
+.figure figcaption{font-size:13px;color:var(--ink-dim);margin-top:6px}
+canvas{max-width:100%;height:auto;background:var(--scr);border-radius:6px;display:block;margin:0 auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}
+th{background:var(--accent);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.table-wrap{overflow-x:auto;border-radius:8px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;margin-top:12px;text-align:left}
+.controls label{font-size:13px;color:var(--ink-dim);display:flex;flex-direction:column;gap:2px}
+.controls output{font-family:var(--font-mono);color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=text]{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.readout{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-family:var(--font-mono);font-size:14px;justify-content:center}
+.readout span{background:var(--accent-soft);color:var(--accent-ink);padding:4px 10px;border-radius:6px}
+.themebtn{float:right;font:inherit;font-size:13px;background:var(--surface);color:var(--ink-dim);border:1px solid var(--line);border-radius:20px;padding:4px 12px;cursor:pointer}
+/* exercices */
+.scorebar{position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:5;margin:18px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.scorebar .sc{font-family:var(--font-mono);font-weight:600;color:var(--accent-ink)}
+.bar{flex:1;min-width:80px;height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+.card header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.card header .n{font-family:var(--font-mono);background:var(--accent);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px}
+.card header h2{font-size:19px;margin:0;flex:1}
+.item{margin:14px 0}.item .q{margin-bottom:6px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 14px}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.numeric-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.numeric-row input{width:130px;font-family:var(--font-mono)}
+.unit{color:var(--ink-dim);font-family:var(--font-mono)}
+.ok{border-color:var(--good)!important;background:var(--good-soft)!important}
+.ko{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+.fb{font-size:14px;margin-top:5px;max-width:70ch}.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.res{font-family:var(--font-mono);font-size:14px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 10px}
+.steps button{flex:1;min-width:170px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
+.steps button b{font-family:var(--font-mono);color:var(--accent);margin-right:6px}
+.steps button.on{border-color:var(--accent);background:var(--accent-soft)}
+.story{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:4px 18px 10px;margin-bottom:6px}
+.story h2{font-size:20px;margin:12px 0 6px}
+[hidden]{display:none!important}
+.lbl{font-size:13px;color:var(--ink-dim);margin:10px 0 4px;text-align:left}
+.figure canvas{width:100%}
+</style></head><body><div class="wrap">
+<button class="themebtn" id="tb">Thème clair / sombre</button>
+<div class="eyebrow">Électricité · Tension alternative</div>
+<h1>Pourquoi la valeur efficace ?</h1>
+<p class="sub">Une tension alternative change tout le temps. Comment la caractériser par une seule valeur ? Trois étapes pour comprendre.</p>
+
+<nav class="steps" id="steps">
+ <button data-s="1" class="on"><b>1</b> Pas la moyenne</button>
+ <button data-s="2"><b>2</b> Pas la valeur max</button>
+ <button data-s="3"><b>3</b> L'équivalent en continu</button>
+</nav>
+<div class="story" id="story"></div>
+
+<figure class="figure">
+ <div id="heatWrap"><div class="lbl">Deux radiateurs identiques (résistance R = 10 Ω)</div><canvas id="gH"></canvas></div>
+ <div class="lbl">Tension <b>u(t)</b> en volts</div><canvas id="gU"></canvas>
+ <div id="pwrWrap"><div class="lbl">Puissance reçue par la résistance <b>p(t) = u²/R</b> (R = 10 Ω)</div><canvas id="gP"></canvas></div>
+ <div class="controls">
+  <label><span>Tension alternative : valeur max U<sub>m</sub></span> <output id="oUm"></output><input type="range" id="sUm" min="2" max="20" step="1" value="10"></label>
+  <label id="lblDc"><span>Tension continue U<sub>c</sub></span> <output id="oDc"></output><input type="range" id="sDc" min="0" max="20" step="0.1" value="10"></label>
+ </div>
+ <div class="actions"><button class="btn ghost" id="play">⏸ Pause</button><button class="btn ghost" id="rnd">Nouvelle valeur de U<sub>m</sub></button><button class="btn" id="rev">Montrer la solution</button></div>
+ <div class="readout" id="ro"></div>
+</figure>
+<div id="result" class="retenir" hidden></div>
+</div><script>
+const nf=(x,d=2)=>{let s=(+x).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',')};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawScope(cv,traces,tb,vc,opt={}){
+  const W=640,H=512,d=2;cv.width=W*d;cv.height=H*d;cv.style.width='min(100%,'+W+'px)';
+  const g=cv.getContext('2d');g.scale(d,d);g.fillStyle=css('--scr');g.fillRect(0,0,W,H);
+  const gc=css('--grid'),dx=W/10,dy=H/8;
+  g.strokeStyle=gc;g.lineWidth=1;g.setLineDash([4,4]);
+  for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*dx,0);g.lineTo(i*dx,H);g.stroke()}
+  for(let j=1;j<8;j++){g.beginPath();g.moveTo(0,j*dy);g.lineTo(W,j*dy);g.stroke()}
+  g.setLineDash([]);g.lineWidth=2;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+  g.lineWidth=1;g.beginPath();
+  for(let i=0;i<=50;i++){const x=i*W/50;g.moveTo(x,H/2-4);g.lineTo(x,H/2+4)}
+  for(let j=0;j<=40;j++){const y=j*H/40;g.moveTo(W/2-4,y);g.lineTo(W/2+4,y)}
+  g.stroke();g.lineWidth=2.5;g.strokeRect(1,1,W-2,H-2);
+  traces.forEach(t=>{g.strokeStyle=t.col||css('--trace');g.lineWidth=3;g.beginPath();
+    for(let px=0;px<=W;px+=.5){const ms=px/dx*tb;const v=t.Um*Math.sin(2*Math.PI*t.f*ms/1000);const y=H/2-v/vc*dy;px?g.lineTo(px,y):g.moveTo(px,y)}g.stroke();
+    if(t.name){g.fillStyle=t.col;g.font='bold 18px sans-serif';g.fillText(t.name,t.lx||12,t.ly||26)}});
+  if(opt.dc!==undefined){g.strokeStyle=css('--trace');g.lineWidth=3;const y=H/2-opt.dc/vc*dy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+}
+function theme(){const b=document.getElementById('tb');if(!b)return;b.onclick=()=>{const dk=matchMedia('(prefers-color-scheme:dark)').matches;const cur=document.documentElement.dataset.theme||(dk?'dark':'light');document.documentElement.dataset.theme=cur==='dark'?'light':'dark';window.dispatchEvent(new Event('themechg'))}}
+const S={1:{t:`<h2>Étape 1 — Pourquoi pas la valeur moyenne ?</h2><p>Pour une tension continue, la valeur moyenne est la tension elle-même. Mais pour une tension alternative, les parties positives et négatives se compensent exactement : <b>la moyenne sur une période est toujours 0 V</b>, quelle que soit l'amplitude. Elle ne dit rien sur « la force » du signal. Augmente U<sub>m</sub> : la moyenne ne bouge pas !</p>`},
+2:{t:`<h2>Étape 2 — Pourquoi pas la valeur maximale ?</h2><p>Ce qui compte pour un récepteur (radiateur, lampe), c'est l'énergie reçue : <b>p = u²/R</b>. Observe : la tension alternative n'atteint U<sub>m</sub> qu'à des instants très brefs, le reste du temps elle est plus faible (et passe par 0). Compare avec une tension <b>continue égale à U<sub>m</sub></b> : elle chauffe bien plus ! La valeur max <i>surestime</i> l'effet de la tension alternative.</p>`},
+3:{t:`<h2>Étape 3 — Trouver l'équivalent en continu</h2><p><b>Défi :</b> règle la tension continue U<sub>c</sub> pour que les deux radiateurs chauffent <b>exactement pareil</b> (même température). Cette tension continue « équivalente » s'appelle la <b>valeur efficace</b> de la tension alternative. Regarde les températures et la puissance moyenne.</p>`}};
+let step=1,Um=10,Udc=10,t=0,run=true,last=0,found=false,okT=0;
+const R=10,TD=2,W=TD/2,PS=400/R;
+let Tac=0,Tdc=0,buf=[],bsum=0,bn=0;
+function reset(){buf=[];bsum=0;const n=Math.round(W/0.016);for(let i=0;i!=n;i++)buf.push(Um*Um/R/2);bsum=buf.reduce((a,b)=>a+b,0);Tac=Um*Um/R/2;Tdc=Udc*Udc/R;found=false;okT=0;result.hidden=true}
+const $=id=>document.getElementById(id);
+function setStep(s){step=s;document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));$('story').innerHTML=S[s].t;
+  sUm.step=s===3?'0.1':'1';if(s!==3)Um=Math.round(Um);sUm.value=Um;$('pwrWrap').hidden=s===1;$('heatWrap').hidden=s===1;$('lblDc').hidden=s===1;$('rnd').hidden=s!==3;$('rev').hidden=s!==3;
+  if(s===2){Udc=Um;$('sDc').value=Udc;$('sDc').disabled=true}else{$('sDc').disabled=false}
+  if(s===3){Udc=Math.round(Um*0.5*10)/10;$('sDc').value=Udc}
+  result.hidden=true;found=false;okT=0;reset();size();ro()}
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>setStep(+b.dataset.s));
+sUm.oninput=()=>{Um=+sUm.value;if(step===2){Udc=Um;sDc.value=Udc}reset();ro()};
+sDc.oninput=()=>{Udc=+sDc.value;found=false;okT=0;result.hidden=true;ro()};
+play.onclick=()=>{run=!run;play.textContent=run?'⏸ Pause':'▶ Lecture'};
+rnd.onclick=()=>{const l=[6,8,10,12,14,16,20].filter(v=>v!==Um);Um=l[Math.floor(Math.random()*l.length)];sUm.value=Um;Udc=Math.round(Um*0.5*10)/10;sDc.value=Udc;reset();ro()};
+rev.onclick=()=>{Udc=Math.round(Um/Math.SQRT2*10)/10;sDc.value=Udc;reveal()};
+function ro(){oUm.textContent=nf(Um)+' V';oDc.textContent=nf(Udc)+' V';
+  const pm=Um*Um/R/2,pdc=Udc*Udc/R;
+  let h=`<span>moyenne de u sur une période = 0 V</span>`;
+  if(step>1)h+=`<span>P<sub>moy</sub> (alternatif) = ${nf(pm,1)} W</span><span>P (continu) = ${nf(pdc,1)} W</span>`;
+  ro_.innerHTML=h}
+const ro_=$('ro');
+function reveal(){found=true;const Ue=Um/Math.SQRT2;result.hidden=false;
+ result.innerHTML=`<h3>Valeur efficace</h3><ul><li>Pour chauffer pareil, la tension continue doit valoir <b>U<sub>c</sub> = ${nf(Um/Math.SQRT2,1)} V</b>, soit <b>U<sub>m</sub> / √2</b> (≈ 0,707 × ${nf(Um)} V).</li><li>Pourquoi ? p = u²/R = (U<sub>m</sub>² / R) × sin²(ωt). En moyenne, sin² vaut ½ : la puissance moyenne est <b>U<sub>m</sub>² / (2R)</b>. Une tension continue U donne U²/R. L'égalité des puissances donne <b>U² = U<sub>m</sub>²/2</b>.</li><li>La <b>valeur efficace</b> U = U<sub>m</sub> / √2 est la valeur de la tension continue qui produit le même effet de chauffage. C'est celle que lit un voltmètre en position AC, et c'est pourquoi on annonce « 230 V » pour le secteur (valeur max ≈ 325 V).</li></ul>`}
+let cv={},ctx={};
+['gU','gP','gH'].forEach(i=>{cv[i]=$(i)});
+const CH={gU:250,gP:105,gH:380};
+function size(){}
+function lb(g,s,x,y,col,al){g.font='bold 13px sans-serif';const w=g.measureText(s).width;const xx=al==='r'?x-w:x;g.fillStyle=css('--scr');g.globalAlpha=.85;g.fillRect(xx-3,y-14,w+6,19);g.globalAlpha=1;g.fillStyle=col;g.fillText(s,xx,y)}
+function C(){return{bg:css('--scr'),g:css('--grid'),ink:css('--ink'),dim:css('--ink-dim'),r:css('--trace'),b:css('--trace2'),acc:css('--accent'),good:css('--good'),line:css('--line')}}
+function prep(id,w,h){const c=cv[id];const d=2;c.width=w*d;c.height=h*d;c.style.width='100%';c.style.maxWidth=w+'px';c.style.aspectRatio=w+'/'+h;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
+function axes(g,k,w,h,ymax,unit){g.fillStyle=k.bg;g.fillRect(0,0,w,h);g.strokeStyle=k.g;g.lineWidth=1;g.setLineDash([4,4]);
+  for(let i=1;i!=8;i++){g.beginPath();g.moveTo(i*w/8,0);g.lineTo(i*w/8,h);g.stroke()}
+  g.setLineDash([]);g.lineWidth=2;g.strokeRect(1,1,w-2,h-2)}
+function drawU(){const w=760,h=step===1?250:115,g=prep('gU',w,h),k=C(),ym=22;axes(g,k,w,h,ym);
+  const y=v=>h/2-v/ym*h/2,tw=2*TD,x=s=>(s-(t-tw))/tw*w;
+  g.strokeStyle=k.g;g.lineWidth=2;g.beginPath();g.moveTo(0,y(0));g.lineTo(w,y(0));g.stroke();
+  g.fillStyle=k.dim;g.font='12px sans-serif';[-20,-10,10,20].forEach(v=>g.fillText(v,5,y(v)-3));
+  if(step===1){ // aires + / -
+    g.globalAlpha=.25;for(let px=0;px<=w;px+=2){const s=t-tw+px/w*tw,v=Um*Math.sin(2*Math.PI*s/TD);g.fillStyle=v>0?k.r:k.b;g.fillRect(px,Math.min(y(0),y(v)),2,Math.abs(y(v)-y(0)))}g.globalAlpha=1}
+  g.strokeStyle=k.r;g.lineWidth=3;g.beginPath();for(let px=0;px<=w;px+=2){const s=t-tw+px/w*tw,v=Um*Math.sin(2*Math.PI*s/TD);px?g.lineTo(px,y(v)):g.moveTo(px,y(v))}g.stroke();
+  if(step===1){g.strokeStyle=k.good;g.lineWidth=3;g.setLineDash([8,5]);g.beginPath();g.moveTo(0,y(0));g.lineTo(w,y(0));g.stroke();g.setLineDash([]);lb(g,'moyenne de u = 0 V',w-8,y(0)-8,k.good,'r');
+    g.fillStyle=k.r;g.fillText('+',w*0.1,y(Um*0.5));g.fillStyle=k.b;g.fillText('−',w*0.1,y(-Um*0.5)+14)}
+  else{ g.strokeStyle=k.r;g.lineWidth=1.5;g.setLineDash([6,5]);[Um,-Um].forEach(v=>{g.beginPath();g.moveTo(0,y(v));g.lineTo(w,y(v));g.stroke()});g.setLineDash([]);g.fillStyle=k.r;g.font='bold 13px sans-serif';g.fillText('Uₘ = '+nf(Um)+' V',w-110,y(Um)-5);
+    g.strokeStyle=k.b;g.lineWidth=3;g.beginPath();g.moveTo(0,y(Udc));g.lineTo(w,y(Udc));g.stroke();g.fillStyle=k.b;g.fillText('tension continue Uc = '+nf(Udc)+' V',10,y(Udc)-6)}}
+function drawP(){if(step===1)return;const w=760,h=CH.gP,g=prep('gP',w,h),k=C(),pm=Um*Um/R,pymax=Math.max(pm,Udc*Udc/R,20)*1.1;axes(g,k,w,h);
+  const y=p=>h-8-p/pymax*(h-16),tw=2*TD;
+  g.fillStyle=k.dim;g.font='12px sans-serif';g.fillText('p (W)',5,14);
+  g.globalAlpha=.22;g.fillStyle=k.r;g.beginPath();g.moveTo(0,y(0));for(let px=0;px<=w;px+=2){const s=t-tw+px/w*tw,v=Um*Math.sin(2*Math.PI*s/TD);g.lineTo(px,y(v*v/R))}g.lineTo(w,y(0));g.fill();g.globalAlpha=1;
+  g.strokeStyle=k.r;g.lineWidth=3;g.beginPath();for(let px=0;px<=w;px+=2){const s=t-tw+px/w*tw,v=Um*Math.sin(2*Math.PI*s/TD);px?g.lineTo(px,y(v*v/R)):g.moveTo(px,y(v*v/R))}g.stroke();
+  g.strokeStyle=k.good;g.lineWidth=2.5;g.setLineDash([8,5]);g.beginPath();g.moveTo(0,y(pm/2));g.lineTo(w,y(pm/2));g.stroke();g.setLineDash([]);lb(g,'puissance moyenne = '+nf(pm/2,1)+' W  (la moitié du maximum '+nf(pm,1)+' W)',10,y(pm/2)-6,k.good);
+  g.strokeStyle=k.b;g.lineWidth=3;g.beginPath();g.moveTo(0,y(Udc*Udc/R));g.lineTo(w,y(Udc*Udc/R));g.stroke();lb(g,'continu : '+nf(Udc*Udc/R,1)+' W',w-8,y(Udc*Udc/R)+18,k.b,'r')}
+function heater(g,k,x0,w,h,p,Tp,lab,sym,col){
+  const a=Math.min(1,p/PS*1.6);g.textAlign='center';g.fillStyle=k.ink;g.font='bold 19px sans-serif';g.fillText(lab,x0+w/2,28);
+  g.font='bold 44px sans-serif';g.fillStyle=col;g.fillText(sym,x0+36,h/2+20);g.textAlign='left';
+  const zx=x0+70,zw=170,n=10,cy=h/2;
+  const gr=g.createRadialGradient(zx+zw/2,cy,10,zx+zw/2,cy,150);gr.addColorStop(0,'rgba(255,140,30,'+(.75*a)+')');gr.addColorStop(1,'rgba(255,140,30,0)');g.fillStyle=gr;g.fillRect(zx-60,cy-130,zw+120,260);
+  g.save();g.shadowColor='rgba(255,120,0,'+a+')';g.shadowBlur=36*a;
+  g.strokeStyle='rgb('+(Math.round(110+145*a))+','+(Math.round(110-40*a+40*a*a))+','+(Math.round(110-100*a))+')';g.lineWidth=10;g.lineJoin='round';g.beginPath();
+  g.moveTo(zx-30,cy);g.lineTo(zx,cy);for(let i=0;i!=n;i++){g.lineTo(zx+(i+.5)*zw/n,cy+(i%2?30:-30))}g.lineTo(zx+zw,cy);g.lineTo(zx+zw+30,cy);g.stroke();g.restore();
+  g.fillStyle=k.dim;g.font='14px sans-serif';g.textAlign='center';g.fillText('p = '+nf(p,1)+' W',zx+zw/2,cy+78);g.textAlign='left';
+  const tx=x0+w-78,ty=48,th=h-118,tw=32;g.strokeStyle=k.ink;g.lineWidth=2.5;g.strokeRect(tx,ty,tw,th);
+  const frac=Math.min(1,Tp/22);const fh=th*frac;const gr2=g.createLinearGradient(0,ty+th,0,ty);gr2.addColorStop(0,'#e0a030');gr2.addColorStop(1,'#d03020');g.fillStyle=gr2;g.fillRect(tx+1.5,ty+th-fh,tw-3,fh);
+  g.fillStyle=k.ink;g.font='bold 20px sans-serif';g.textAlign='center';g.fillText((20+Tp*8).toFixed(0)+' °C',tx+tw/2,ty+th+28);g.textAlign='left'}
+function drawH(){if(step===1)return;const w=760,h=CH.gH,g=prep('gH',w,h),k=C();g.fillStyle=k.bg;g.fillRect(0,0,w,h);
+  const u=Um*Math.sin(2*Math.PI*t/TD);
+  heater(g,k,0,w/2,h,u*u/R,Tac,'Tension alternative','~',C().r);
+  heater(g,k,w/2,w/2,h,Udc*Udc/R,Tdc,'Tension continue','=',C().b);
+  g.strokeStyle=k.line;g.lineWidth=2;g.beginPath();g.moveTo(w/2,10);g.lineTo(w/2,h-10);g.stroke();
+  if(step===3){const e=(Tdc-Tac)/Math.max(Tac,.01)*100;const ok=Math.abs(e)<2.5;g.textAlign='center';g.font='bold 19px sans-serif';g.fillStyle=ok?k.good:k.dim;
+   g.fillText(ok?'Même chauffage !':(e>0?'La continue chauffe PLUS ('+nf(Math.abs(e),0)+' %)':'La continue chauffe MOINS ('+nf(Math.abs(e),0)+' %)'),w/2,h-8);g.textAlign='left'}
+  else{g.textAlign='center';g.font='bold 18px sans-serif';g.fillStyle=C().dim;g.fillText('Même valeur Uₘ : la continue chauffe 2 fois plus',w/2,h-8);g.textAlign='left'}}
+function frame(ts){let dt=(ts-last)/1000;last=ts;dt=Math.max(0,Math.min(dt,.05));
+  if(run){t+=dt;const u=Um*Math.sin(2*Math.PI*t/TD),p=u*u/R;buf.push(p);bsum+=p-buf.shift();const pav=bsum/buf.length;Tac+=(pav-Tac)*dt/1.0;Tdc+=(Udc*Udc/R-Tdc)*dt/1.0;
+   if(step===3&&!found){const ok=Math.abs(Udc*Udc-Um*Um/2)<0.04*Um*Um/2;okT=ok?okT+dt:0;if(okT>2.5)reveal()}}
+  drawU();drawP();drawH();requestAnimationFrame(frame)}
+theme();setStep(1);requestAnimationFrame(t0=>{last=t0;frame(t0)});
+</script></body></html>

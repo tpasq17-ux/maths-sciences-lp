@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices – Les forces et le poids</title>
+<style>
+:root{--t:#1b8a9b;--td:#0f6471;--tl:#e6f4f6;--r:#c00000;--ok:#2e7d32;--ko:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fafafa;color:#222;line-height:1.5}
+header{background:var(--t);color:#fff;padding:20px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:1.4rem}
+header .sc{background:#fff;color:var(--td);border-radius:16px;padding:4px 14px;font-weight:bold}
+main{max-width:860px;margin:auto;padding:14px 16px 60px}
+.ex{background:#fff;border:1px solid #ccd;border-radius:10px;padding:12px 16px;margin:16px 0}
+.ex.done{border-color:var(--ok);box-shadow:0 0 0 2px #d9f2dc}
+.ex h2{color:var(--r);font-size:1.05rem;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.ex h2 .tag{font-size:.78rem;color:#555;font-weight:normal}
+.q{margin:8px 0}
+input[type=text]{width:90px;padding:5px;font-size:1rem;border:1.5px solid #999;border-radius:5px;text-align:right}
+select{padding:5px;font-size:.95rem;border:1.5px solid #999;border-radius:5px;max-width:100%}
+input.ok,select.ok{border-color:var(--ok);background:#eaf7ec}
+input.ko,select.ko{border-color:var(--ko);background:#fdecec}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{background:var(--t);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:.9rem}
+button.sec{background:#fff;color:var(--td);border:1.5px solid var(--t)}
+button:hover{opacity:.9}
+.fb{margin-top:8px;font-size:.92rem}
+.sol{background:#fff8e1;border:1px solid #e6d28a;border-radius:6px;padding:8px 12px;margin-top:8px;display:none;font-size:.92rem}
+.data{background:#f2f2f2;border:1.5px solid #333;border-radius:3px;padding:6px 12px;margin:6px 0;display:inline-block}
+table.t{border-collapse:collapse;margin:6px 0}
+table.t td,table.t th{border:1px solid #444;padding:5px 8px;font-size:.92rem;text-align:left}
+table.t th{background:var(--tl)}
+.fig{float:right;margin:0 0 6px 12px;background:#fff;border:1px solid #ddd;border-radius:6px}
+.clr{clear:both}
+svg text{font-family:Arial,sans-serif}
+.v{position:relative;display:inline-block;font-weight:bold;line-height:1}
+.v::after{content:"→";position:absolute;left:0;top:-.72em;font-size:.72em;font-weight:normal;line-height:1}
+</style>
+</head>
+<body>
+<header><h1>Exercices – Les forces et le poids</h1><div class="sc" id="score">0 / 0 réussi</div></header>
+<main>
+<p>Chaque énoncé est <b>tiré au hasard</b> : clique sur « Nouvel énoncé » pour t'entraîner avec d'autres valeurs. Utilise la virgule ou le point pour les décimales.</p>
+<div style="text-align:right"><button class="sec" onclick="regenAll()">↻ Tout régénérer</button></div>
+<div id="list"></div>
+</main>
+
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f=(x,d=2)=>{let v=Math.round(x*Math.pow(10,d))/Math.pow(10,d);return String(v).replace('.',',')};
+const rad=d=>d*Math.PI/180;
+function vlab(x,y,lab,col){
+  const SUBS={'₁':'1','₂':'2','₃':'3'};
+  const L=lab[0];let sub=lab.slice(1).replace(/^[_ ]/,'').split('').map(c=>SUBS[c]||c).join('');
+  let s=`<text x="${x}" y="${y}" fill="${col}" font-size="13" font-weight="bold">${L}`+(sub?`<tspan font-size="9" dy="3">${sub}</tspan>`:'')+`</text>`;
+  s+=`<line x1="${x-1}" y1="${y-14}" x2="${x+9}" y2="${y-14}" stroke="${col}" stroke-width="1.4"/><polygon points="${x+10},${y-14} ${x+6},${y-17} ${x+6},${y-11}" fill="${col}"/>`;
+  return s;}
+const V=(l,sub)=>`<span class="v">${l}</span>`+(sub?`<sub>${sub}</sub>`:'');
+function arrow(x1,y1,x2,y2,col,w,lab,dx,dy){
+  const a=Math.atan2(y2-y1,x2-x1),h=9;
+  let s=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w||3}"/>`;
+  s+=`<polygon points="${x2},${y2} ${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} ${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}" fill="${col}"/>`;
+  if(lab)s+=vlab(x2+(dx||6),y2+(dy||-6),lab,col);
+  return s;
+}
+const ASTRES=[['la Lune',1.6],['Mars',3.7],['Vénus',8.9],['Saturne',10.4],['Jupiter',24.8],['la Terre',9.8]];
+
+/* Chaque exercice : gen() -> {text(html), fields:[{id,label,unit,ans,tol?}|{id,label,sel:[...],ans}], sol(html)} */
+const EXS=[
+{title:"Poids d'une personne",tag:"P = m × g",gen(){
+ const m=R(45,110),g=10;
+ return{text:`Un homme a une masse de <b>${m} kg</b>. Calculer son poids sur Terre (on prendra g ≈ ${g} N/kg).`,
+  fields:[{id:'P',label:'P =',unit:'N',ans:m*g}],
+  sol:`P = m × g = ${m} × ${g} = <b>${m*g} N</b>`};}},
+{title:"Retrouver la masse",tag:"m = P ÷ g",gen(){
+ const m=R(3,95),g=10,P=m*g;
+ return{text:`Une valise a un poids de <b>${P} N</b> sur Terre (g ≈ ${g} N/kg). Quelle est sa masse ?`,
+  fields:[{id:'m',label:'m =',unit:'kg',ans:m}],
+  sol:`P = m × g donc m = P ÷ g = ${P} ÷ ${g} = <b>${m} kg</b>`};}},
+{title:"Le poids sur un autre astre",tag:"P = m × g",gen(){
+ const a=pick(ASTRES.slice(0,5)),m=R(50,95);
+ return{text:`Sur <b>${a[0]}</b>, l'intensité de la pesanteur est g = <b>${f(a[1],1)} N/kg</b>. Un astronaute équipé a une masse de <b>${m} kg</b>.<br>Calculer son poids sur ${a[0]}, puis son poids sur Terre (g ≈ 10 N/kg).`,
+  fields:[{id:'P1',label:`Poids sur ${a[0]} :`,unit:'N',ans:m*a[1]},{id:'P2',label:'Poids sur Terre :',unit:'N',ans:m*10}],
+  sol:`Sur ${a[0]} : P = ${m} × ${f(a[1],1)} = <b>${f(m*a[1],1)} N</b><br>Sur Terre : P = ${m} × 10 = <b>${m*10} N</b><br><i>Sa masse reste ${m} kg partout.</i>`};}},
+{title:"Intensité de la pesanteur",tag:"g = P ÷ m",gen(){
+ const a=pick(ASTRES.slice(0,5)),m=pick([20,40,50,80,100,125]);
+ const P=Math.round(m*a[1]*10)/10;
+ return{text:`Sur une planète inconnue, un objet de masse <b>${m} kg</b> a un poids de <b>${f(P,1)} N</b>.<br>Calculer l'intensité g de la pesanteur sur cette planète.`,
+  fields:[{id:'g',label:'g =',unit:'N/kg',ans:P/m}],
+  sol:`P = m × g donc g = P ÷ m = ${f(P,1)} ÷ ${m} = <b>${f(P/m,3)} N/kg</b>`};}},
+{title:"Attention aux unités !",tag:"conversion g → kg",gen(){
+ const mg=pick([150,200,250,400,500,750,800]),kg=mg/1000;
+ return{text:`Un paquet de farine a une masse de <b>${mg} g</b>. Quel est son poids sur Terre (g ≈ 10 N/kg) ?<br><small>Pense à convertir la masse en kilogrammes.</small>`,
+  fields:[{id:'m',label:'m =',unit:'kg',ans:kg},{id:'P',label:'P =',unit:'N',ans:kg*10}],
+  sol:`${mg} g = ${f(kg,3)} kg<br>P = ${f(kg,3)} × 10 = <b>${f(kg*10,2)} N</b>`};}},
+{title:"Caractéristiques du poids",tag:"direction · sens · point · valeur",gen(){
+ const m=R(2,40);
+ return{text:`Une caisse de <b>${m} kg</b> est posée sur le sol. Complète les caractéristiques de son poids <span class="v">P</span> (g ≈ 10 N/kg).`,
+  fields:[
+   {id:'d',label:"Droite d'action :",sel:['','verticale','horizontale','oblique'],ans:'verticale'},
+   {id:'s',label:'Sens :',sel:['','vers le bas','vers le haut','vers la droite'],ans:'vers le bas'},
+   {id:'a',label:"Point d'application :",sel:['',"centre de gravité G","le sol","le bord de la caisse"],ans:'centre de gravité G'},
+   {id:'v',label:'Valeur :',unit:'N',ans:m*10}],
+  sol:`Droite d'action : verticale · Sens : vers le bas · Point d'application : G · Valeur : ${m} × 10 = <b>${m*10} N</b>`};}},
+{title:"Solide suspendu à un fil (2 forces)",tag:"équilibre à 2 forces",gen(){
+ const m=pick([0.5,1,2,3,5,8]),P=m*10;
+ const svg=`<svg class="fig" width="150" height="170" viewBox="0 0 150 170"><line x1="20" y1="10" x2="130" y2="10" stroke="#333" stroke-width="4"/><line x1="75" y1="10" x2="75" y2="80" stroke="#555" stroke-width="2"/><rect x="50" y="80" width="50" height="50" fill="#8ec1d6" stroke="#333"/><circle cx="75" cy="105" r="3"/>`+arrow(75,105,75,160,'#c00000',3,'P',6,4)+arrow(75,80,75,35,'#1b8a9b',3,'T',6,4)+`</svg>`;
+ return{text:`${svg}Un solide de masse <b>${f(m,1)} kg</b> est suspendu à un fil et reste immobile (g ≈ 10 N/kg). Il est soumis à son poids <span class="v">P</span> et à la tension <span class="v">T</span> du fil.`,
+  fields:[
+   {id:'P',label:'Poids P =',unit:'N',ans:P},
+   {id:'s',label:'Sens de la tension <span class="v">T</span> :',sel:['','vers le haut','vers le bas'],ans:'vers le haut'},
+   {id:'T',label:'Valeur de T =',unit:'N',ans:P}],
+  sol:`P = ${f(m,1)} × 10 = ${f(P,1)} N.<br>Le solide est en équilibre : T a la même droite d'action (verticale), un sens opposé (vers le haut) et la même valeur que P : <b>T = ${f(P,1)} N</b>`};}},
+{title:"Équilibre : oui ou non ?",tag:"2 forces · justifier",gen(){
+ const v=R(2,9)*10, sc=pick(['eq','val','sens','droite']);
+ let F2=v,sens='opposés',droite='la même droite d\'action';
+ if(sc==='val')F2=v+pick([10,20,-10]);
+ if(sc==='sens')sens='le même sens';
+ if(sc==='droite')droite='deux droites d\'action différentes (parallèles)';
+ const ans=sc==='eq'?'oui':'non';
+ const why={eq:'aucune (équilibre)',val:'les valeurs ne sont pas égales',sens:'les sens ne sont pas opposés',droite:"les droites d'action sont différentes"}[sc];
+ return{text:`Un solide est soumis à deux forces <span class="v">F</span><sub>1</sub> et <span class="v">F</span><sub>2</sub> :<br><div class="data">Valeur de <span class="v">F</span><sub>1</sub> : <b>${v} N</b> · valeur de <span class="v">F</span><sub>2</sub> : <b>${F2} N</b><br>Elles ont <b>${droite}</b> et <b>${sens==='opposés'?'des sens opposés':'le même sens'}</b>.</div>`,
+  fields:[
+   {id:'eq',label:'Le solide est-il en équilibre ?',sel:['','oui','non'],ans:ans},
+   {id:'w',label:'Condition non respectée :',sel:['','aucune (équilibre)','les valeurs ne sont pas égales','les sens ne sont pas opposés',"les droites d'action sont différentes"],ans:why}],
+  sol:`Il faut 3 conditions : même droite d'action, sens opposés, valeurs égales. Ici : <b>${ans==='oui'?'les 3 conditions sont respectées':why}</b>.`};}},
+{title:"Échelle d'une force",tag:"longueur de la flèche",gen(){
+ const sc=pick([2,5,10,20,50,100]),k=pick([2,3,4,5,6,8]),F=sc*k;
+ const L2=pick([1.5,2.5,3,3.5,4]),F2=sc*L2;
+ return{text:`On représente les forces avec l'échelle : <b>1 cm pour ${sc} N</b>.<br>a) Quelle longueur de flèche pour une force de <b>${F} N</b> ?<br>b) Une flèche mesure <b>${f(L2,1)} cm</b> : quelle est la valeur de la force ?`,
+  fields:[{id:'L',label:'a) Longueur =',unit:'cm',ans:k},{id:'F',label:'b) Force =',unit:'N',ans:F2}],
+  sol:`a) ${F} ÷ ${sc} = <b>${k} cm</b><br>b) ${f(L2,1)} × ${sc} = <b>${f(F2,1)} N</b>`};}},
+{title:"Trois forces : le triangle rectangle",tag:"dynamique fermé · Pythagore",gen(){
+ const [a,b,c]=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]),k=pick([5,10,20]);
+ const P=a*k,F=b*k,T=c*k;
+ const svg=`<svg class="fig" width="210" height="170" viewBox="0 0 210 170"><line x1="20" y1="10" x2="150" y2="10" stroke="#333" stroke-width="4"/><line x1="70" y1="10" x2="140" y2="110" stroke="#555" stroke-width="2"/><circle cx="140" cy="110" r="12" fill="#8a8a3a" stroke="#333"/>`+arrow(140,110,140,160,'#c00000',3,'P',6,4)+arrow(152,110,188,110,'#2e7d32',3,'F',-14,-8)+arrow(140,110,112,70,'#1b8a9b',3,'T',-20,-2)+`</svg>`;
+ return{text:`${svg}Une boule, suspendue à un fil, est maintenue en équilibre par une force horizontale <span class="v">F</span> (exercée par un aimant).<br>Son poids <span class="v">P</span> a pour valeur <b>P = ${P} N</b> et la force horizontale <span class="v">F</span> a pour valeur <b>F = ${F} N</b>.<br>Les 3 forces forment un triangle rectangle (<span class="v">P</span> ⟂ <span class="v">F</span>). Calculer la valeur T de la tension <span class="v">T</span> du fil.<br><small>Indice : T² = P² + F²</small>`,
+  fields:[{id:'T',label:'T =',unit:'N',ans:T}],
+  sol:`T² = P² + F² = ${P}² + ${F}² = ${P*P} + ${F*F} = ${P*P+F*F}<br>T = √${P*P+F*F} = <b>${T} N</b>`};}},
+{title:"Boule et aimant (angle)",tag:"3 forces · trigonométrie",gen(){
+ const al=pick([30,45]),P=pick([1,2,3,4,5]);
+ const F=P*Math.tan(rad(al)),T=P/Math.cos(rad(al));
+ const svg=`<svg class="fig" width="200" height="170" viewBox="0 0 200 170"><line x1="100" y1="10" x2="100" y2="160" stroke="#999" stroke-dasharray="4"/><line x1="100" y1="10" x2="${100+130*Math.sin(rad(al))}" y2="${10+130*Math.cos(rad(al))}" stroke="#555" stroke-width="2"/><circle cx="${100+130*Math.sin(rad(al))}" cy="${10+130*Math.cos(rad(al))}" r="10" fill="#8a8a3a" stroke="#333"/><text x="106" y="40" font-size="12">${al}°</text><rect x="${100+130*Math.sin(rad(al))+50}" y="${10+130*Math.cos(rad(al))-8}" width="30" height="16" fill="#999" stroke="#333"/></svg>`;
+ return{text:`${svg}Une boule de fer de poids <b>P = ${P} N</b> (<span class="v">P</span>) est suspendue à un fil. Un aimant la attire horizontalement : le fil fait un angle de <b>${al}°</b> avec la verticale et la boule est en équilibre.<br>Avec le dynamique des forces (triangle rectangle) : <br>F = P × tan(${al}°) et T = P ÷ cos(${al}°).<br>Calculer F et T (arrondir au centième).`,
+  fields:[{id:'F',label:'Valeur de <span class="v">F</span> (aimant) =',unit:'N',ans:F},{id:'T',label:'Valeur de <span class="v">T</span> (fil) =',unit:'N',ans:T}],
+  sol:`F = ${P} × tan(${al}°) = <b>${f(F,2)} N</b><br>T = ${P} ÷ cos(${al}°) = <b>${f(T,2)} N</b>`};}}
+];
+
+const state=[];
+function num(s){return parseFloat(String(s).replace(',','.').replace(/\s/g,''))}
+function render(i,regen=true){
+  if(regen)state[i]={data:EXS[i].gen(),ok:state[i]?state[i].ok:false,wasOk:false};
+  const E=EXS[i],d=state[i].data;
+  const el=document.getElementById('ex'+i);
+  state[i].ok=false;el.classList.remove('done');
+  let h=`<h2><span>Exercice ${i+1} – ${E.title}</span><span class="tag">${E.tag}</span></h2><div class="q">${d.text}</div><div class="clr"></div>`;
+  d.fields.forEach(fl=>{
+    h+=`<div class="q">${fl.label} `;
+    if(fl.sel)h+=`<select id="e${i}_${fl.id}">${fl.sel.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    else h+=`<input type="text" inputmode="decimal" id="e${i}_${fl.id}" autocomplete="off"> ${fl.unit||''}`;
+    h+=`</div>`;
+  });
+  h+=`<div class="bar"><button onclick="check(${i})">Vérifier</button><button class="sec" onclick="showSol(${i})">Solution</button><button class="sec" onclick="render(${i})">Nouvel énoncé</button></div><div class="fb" id="fb${i}"></div><div class="sol" id="sol${i}">${d.sol}</div>`;
+  el.innerHTML=h;
+  updateScore();
+}
+function check(i){
+  const d=state[i].data;let good=0;
+  d.fields.forEach(fl=>{
+    const e=document.getElementById(`e${i}_${fl.id}`);let ok=false;
+    if(fl.sel)ok=e.value===fl.ans;
+    else{const v=num(e.value);const tol=Math.max(Math.abs(fl.ans)*0.015,0.011);ok=!isNaN(v)&&Math.abs(v-fl.ans)<=tol;}
+    e.classList.remove('ok','ko');e.classList.add(ok?'ok':'ko');if(ok)good++;
+  });
+  const fb=document.getElementById('fb'+i);
+  const all=good===d.fields.length;
+  fb.innerHTML=all?'✅ <b>Bravo !</b>':`❌ ${good} réponse(s) juste(s) sur ${d.fields.length}. Réessaie ou consulte la solution.`;
+  fb.style.color=all?'var(--ok)':'var(--ko)';
+  state[i].ok=all;
+  document.getElementById('ex'+i).classList.toggle('done',all);
+  updateScore();
+}
+function showSol(i){document.getElementById('sol'+i).style.display='block'}
+function updateScore(){
+  const n=state.filter(s=>s&&s.ok).length;
+  document.getElementById('score').textContent=n+' / '+EXS.length+' réussi'+(n>1?'s':'');
+}
+function regenAll(){EXS.forEach((_,i)=>render(i))}
+const list=document.getElementById('list');
+EXS.forEach((_,i)=>{const d=document.createElement('div');d.className='ex';d.id='ex'+i;list.appendChild(d);render(i)});
+</script>
+</body>
+</html>

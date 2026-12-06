@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours : décrire le mouvement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : sommaire, puis cinq parties de cours numérotées, chacune avec définitions, schéma et exemple chiffré. */
+:root{
+  --paper:#f3f6fa; --card:#ffffff; --ink:#12263f; --muted:#52647c; --line:#d3dce8;
+  --a:#0b7f86; --b:#e0560f; --def:#e8f4f5; --ex:#fdf1e9;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.55}
+.page{max-width:900px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:22px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+h1{font-family:var(--font-display);font-size:clamp(32px,5.5vw,46px);line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+.lead{margin:0;max-width:62ch;color:var(--muted)}
+h2{font-family:var(--font-display);font-size:26px;line-height:1.15;margin:0 0 10px;text-wrap:balance;display:flex;gap:12px;align-items:baseline}
+h2 .n{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:18px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{padding:7px 14px;border:1.5px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;background:#fff}
+.toc a:hover{border-color:var(--a);color:var(--a)}
+a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.def{background:var(--def);border-left:5px solid var(--a);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;max-width:68ch}
+.def b.t{display:block;color:var(--a);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.exemple{background:var(--ex);border-left:5px solid var(--b);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;max-width:68ch;font-variant-numeric:tabular-nums}
+.exemple b.t{display:block;color:var(--b);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.formule{font-family:var(--font-display);font-size:24px;font-weight:700;text-align:center;padding:8px 0;letter-spacing:.01em}
+.fig{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:#fbfdff;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{padding:8px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+figure{margin:0}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:10px 0;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf0f7}
+.tw{overflow-x:auto}
+.mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.mv div{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.mv b{display:block;margin-bottom:4px}
+.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.bilan div{border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px;font-variant-numeric:tabular-nums}
+.bilan b{display:block;font-size:19px}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.exp a{display:block;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);background:#fff}
+.exp a:hover{border-color:var(--a)}
+.exp a b{display:block;color:var(--a)}
+.exp a span{font-size:15px;color:var(--muted)}
+sup,sub{line-height:0}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Mécanique</div>
+    <h1>Décrire le mouvement</h1>
+    <p class="lead">Référentiel, trajectoire, vitesse, rotation : tout ce qu'il faut savoir pour décrire et mesurer le mouvement d'un objet.</p>
+  </header>
+
+  <nav class="card" aria-label="Sommaire">
+    <div class="toc">
+      <a href="#referentiel">1 · Système et référentiel</a>
+      <a href="#mouvements">2 · Quelques mouvements</a>
+      <a href="#vitesse">3 · Vitesse moyenne</a>
+      <a href="#rotation">4 · Solide en rotation</a>
+      <a href="#transmission">5 · Transmission du mouvement</a>
+      <a href="#bilan">Ce qu'il faut retenir</a>
+    </div>
+  </nav>
+
+  <!-- 1 -->
+  <section class="card" id="referentiel">
+    <h2><span class="n">1</span> Système et référentiel</h2>
+    <p>Le mouvement d'une voiture n'est pas le même pour l'observateur debout au bord de la route, pour le cycliste qui la double et pour le conducteur. Le mouvement dépend de l'observateur.</p>
+    <div class="def"><b class="t">Définition</b>Le <b>système</b> est l'objet dont on étudie le mouvement. Le <b>référentiel</b> est constitué de l'observateur et de sa position, auxquels on associe un axe gradué fixe par rapport à lui et un chronomètre.</div>
+    <p>Avant d'étudier le mouvement d'un objet, il faut donc préciser :</p>
+    <ul>
+      <li>l'objet étudié ;</li>
+      <li>l'observateur et sa position (le référentiel) ;</li>
+      <li>pour effectuer des mesures : un axe gradué, fixe par rapport à l'observateur, et un chronomètre.</li>
+    </ul>
+    <div class="def"><b class="t">À retenir</b>Un objet est <b>immobile</b> dans un référentiel si sa position, mesurée sur l'axe, ne change pas au cours du temps. Sinon, il est <b>en mouvement</b> dans ce référentiel.</div>
+    <div class="exemple"><b class="t">Exemple : une voiture roule à 80 km/h sur une route rectiligne</b>
+      <div class="tw"><table>
+        <thead><tr><th>Objet</th><th>Observateur au bord de la route</th><th>Passager dans la voiture</th><th>Caméra fixée sur la roue</th></tr></thead>
+        <tbody>
+          <tr><td>Un siège</td><td>en mouvement</td><td>immobile</td><td>en mouvement</td></tr>
+          <tr><td>Une roue</td><td>en mouvement</td><td>en mouvement (elle tourne)</td><td>immobile</td></tr>
+          <tr><td>Un arbre</td><td>immobile</td><td>en mouvement</td><td>en mouvement</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="mouvements">
+    <h2><span class="n">2</span> Quelques mouvements</h2>
+    <p>La <b>trajectoire</b> est l'ensemble des positions successives occupées par l'objet dans le référentiel choisi. On enregistre ces positions à intervalles de temps égaux : c'est la chronophotographie.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 800 320" role="img" aria-label="Trois enregistrements : points régulièrement espacés sur une droite, points de plus en plus espacés sur une droite, points régulièrement espacés sur un cercle">
+        <rect width="800" height="320" fill="#fbfdff"/>
+        <g font-family="Source Sans 3, system-ui, sans-serif" font-size="14" fill="#12263f">
+          <text x="14" y="26" font-weight="700">Rectiligne uniforme</text>
+          <line x1="20" y1="60" x2="780" y2="60" stroke="#c4cfdd" stroke-width="2"/>
+          <g fill="#e0560f"><circle cx="40" cy="60" r="8"/><circle cx="130" cy="60" r="8"/><circle cx="220" cy="60" r="8"/><circle cx="310" cy="60" r="8"/><circle cx="400" cy="60" r="8"/><circle cx="490" cy="60" r="8"/><circle cx="580" cy="60" r="8"/><circle cx="670" cy="60" r="8"/></g>
+          <text x="14" y="106" font-weight="700">Rectiligne uniformément accéléré</text>
+          <line x1="20" y1="140" x2="780" y2="140" stroke="#c4cfdd" stroke-width="2"/>
+          <g fill="#e0560f"><circle cx="40" cy="140" r="8"/><circle cx="62" cy="140" r="8"/><circle cx="100" cy="140" r="8"/><circle cx="154" cy="140" r="8"/><circle cx="224" cy="140" r="8"/><circle cx="310" cy="140" r="8"/><circle cx="412" cy="140" r="8"/><circle cx="530" cy="140" r="8"/><circle cx="664" cy="140" r="8"/></g>
+          <text x="14" y="192" font-weight="700">Circulaire uniforme</text>
+          <circle cx="400" cy="256" r="48" fill="none" stroke="#c4cfdd" stroke-width="2" stroke-dasharray="5 5"/>
+          <g fill="#e0560f"><circle cx="448" cy="256" r="7"/><circle cx="434" cy="290" r="7"/><circle cx="400" cy="304" r="7"/><circle cx="366" cy="290" r="7"/><circle cx="352" cy="256" r="7"/><circle cx="366" cy="222" r="7"/><circle cx="400" cy="208" r="7"/><circle cx="434" cy="222" r="7"/></g>
+          <text x="470" y="262" fill="#52647c">points régulièrement espacés sur un cercle</text>
+        </g>
+      </svg>
+      <figcaption>Entre deux points voisins, la durée est toujours la même.</figcaption>
+    </figure>
+    <div class="mv">
+      <div><b>Rectiligne uniforme</b>La trajectoire est une droite. L'objet parcourt des distances égales pendant des durées égales : sa vitesse est constante.</div>
+      <div><b>Rectiligne uniformément accéléré</b>La trajectoire est une droite. L'objet parcourt des distances de plus en plus grandes pendant des durées égales : sa vitesse augmente.</div>
+      <div><b>Circulaire uniforme</b>La trajectoire est un cercle. L'objet parcourt des distances égales pendant des durées égales.</div>
+    </div>
+    <div class="def"><b class="t">Pour qualifier un mouvement</b>On donne deux informations : la forme de la trajectoire (<b>rectiligne</b> ou <b>circulaire</b>) et l'évolution de la vitesse (<b>uniforme</b> si elle est constante, <b>varié</b> si elle change).</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="vitesse">
+    <h2><span class="n">3</span> Vitesse moyenne</h2>
+    <div class="def"><b class="t">Définition</b>La vitesse moyenne d'un objet est le rapport de la distance parcourue par la durée du parcours.</div>
+    <div class="formule">v = d ÷ t</div>
+    <p>La distance d s'exprime en mètres (m), la durée t en secondes (s) et la vitesse v en mètres par seconde (m/s). On utilise aussi le kilomètre par heure (km/h).</p>
+    <figure class="fig">
+      <svg viewBox="0 0 800 140" role="img" aria-label="Conversion entre m/s et km/h : multiplier par 3,6 pour passer de m/s à km/h, diviser par 3,6 dans l'autre sens">
+        <rect width="800" height="140" fill="#fbfdff"/>
+        <g font-family="Source Sans 3, system-ui, sans-serif" fill="#12263f">
+          <rect x="60" y="45" width="190" height="50" rx="10" fill="#fff" stroke="#12263f" stroke-width="2"/>
+          <text x="155" y="77" text-anchor="middle" font-size="22" font-weight="700">v en m/s</text>
+          <rect x="550" y="45" width="190" height="50" rx="10" fill="#fff" stroke="#12263f" stroke-width="2"/>
+          <text x="645" y="77" text-anchor="middle" font-size="22" font-weight="700">v en km/h</text>
+          <path d="M255 58 H540" stroke="#0b7f86" stroke-width="3" fill="none"/><path d="M540 58 l-12 -7 v14 z" transform="translate(0,0)" fill="#0b7f86"/>
+          <text x="400" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#0b7f86">× 3,6</text>
+          <path d="M545 84 H260" stroke="#e0560f" stroke-width="3" fill="none"/><path d="M260 84 l12 -7 v14 z" fill="#e0560f"/>
+          <text x="400" y="116" text-anchor="middle" font-size="22" font-weight="700" fill="#e0560f">÷ 3,6</text>
+        </g>
+      </svg>
+      <figcaption>1 m/s = 3,6 km/h car 1 km = 1000 m et 1 h = 3600 s.</figcaption>
+    </figure>
+    <div class="exemple"><b class="t">Exemple 1 : Usain Bolt, 100 m en 9,58 s</b>
+      v = d ÷ t = 100 ÷ 9,58 ≈ 10,4 m/s<br>v ≈ 10,4 × 3,6 ≈ 37,6 km/h</div>
+    <div class="exemple"><b class="t">Exemple 2 : un avion de chasse à Mach 2 pendant 10 s (Mach 1 = 1224 km/h)</b>
+      v = 2 × 1224 = 2448 km/h, soit 2448 ÷ 3,6 = 680 m/s<br>d = v × t = 680 × 10 = 6800 m</div>
+    <p>On peut retrouver une distance ou une durée avec la même relation : <b>d = v × t</b> et <b>t = d ÷ v</b>, à condition d'utiliser des unités cohérentes (m, s, m/s).</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="rotation">
+    <h2><span class="n">4</span> Solide en rotation</h2>
+    <div class="def"><b class="t">Fréquence de rotation</b>La fréquence de rotation <b>n</b> est le nombre de tours effectués en une seconde par l'objet en rotation. Elle s'exprime en tours par seconde (tr/s).</div>
+    <p>On l'exprime souvent en tours par minute : pour passer de tr/min à tr/s, on divise par 60. La durée d'un tour est la période <b>T = 1 ÷ n</b>.</p>
+    <div class="exemple"><b class="t">Exemple : un disque de meuleuse effectue 10 000 tours par minute</b>
+      n = 10 000 ÷ 60 ≈ 167 tr/s, et T = 1 ÷ 167 = 0,006 s</div>
+    <h3>Vitesse linéaire</h3>
+    <p>La vitesse d'avancement d'une voiture dépend de la fréquence de rotation de ses roues et de leur rayon. En un tour, la roue avance d'une longueur égale à son périmètre 2πR. Avec une fréquence de rotation n, le déplacement est 2πR × n en une seconde.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 800 210" role="img" aria-label="Une roue de rayon R qui fait un tour avance d'une distance égale à son périmètre">
+        <rect width="800" height="210" fill="#fbfdff"/>
+        <g font-family="Source Sans 3, system-ui, sans-serif" fill="#12263f" font-size="18">
+          <line x1="30" y1="170" x2="770" y2="170" stroke="#12263f" stroke-width="2"/>
+          <circle cx="110" cy="110" r="60" fill="#e8eef6" stroke="#4a5d78" stroke-width="3"/>
+          <line x1="110" y1="110" x2="110" y2="170" stroke="#0b7f86" stroke-width="3"/><text x="118" y="146" fill="#0b7f86" font-weight="700">R</text>
+          <circle cx="110" cy="170" r="6" fill="#e0560f"/>
+          <circle cx="110" cy="110" r="5" fill="#12263f"/>
+          <circle cx="110" cy="110" r="60" fill="none" stroke="none"/>
+          <path d="M110 190 H487" stroke="#e0560f" stroke-width="3"/><path d="M110 184 v12 M487 184 v12" stroke="#e0560f" stroke-width="3"/>
+          <text x="298" y="206" text-anchor="middle" fill="#e0560f" font-weight="700">un tour : distance 2πR</text>
+          <circle cx="487" cy="110" r="60" fill="#e8eef6" stroke="#4a5d78" stroke-width="3" opacity=".55"/>
+          <circle cx="487" cy="170" r="6" fill="#e0560f"/>
+          <path d="M175 110 H415" stroke="#52647c" stroke-width="2" stroke-dasharray="6 5"/><path d="M415 110 l-10 -6 v12 z" fill="#52647c"/>
+          <text x="300" y="98" text-anchor="middle" fill="#52647c">la roue avance</text>
+        </g>
+      </svg>
+      <figcaption>Un tour de roue fait avancer le véhicule d'une longueur égale au périmètre de la roue.</figcaption>
+    </figure>
+    <div class="def"><b class="t">Vitesse linéaire</b>Vitesse d'un point du bord d'un solide en rotation (ou du véhicule qui roule sans glisser).</div>
+    <div class="formule">v = 2π × R × n</div>
+    <p>avec v en m/s, R en mètres, n en tr/s. Avec le diamètre D = 2R, on obtient v = π × D × n.</p>
+    <div class="exemple"><b class="t">Exemple : un vélo, roues de rayon 35 cm, tournant à 3 tr/s</b>
+      v = 2π × 0,35 × 3 ≈ 6,6 m/s, soit 6,6 × 3,6 ≈ 23,8 km/h</div>
+    <div class="exemple"><b class="t">Exemple inverse : une voiture à 130 km/h, roues de diamètre 540 mm</b>
+      v = 130 ÷ 3,6 ≈ 36,1 m/s<br>Un tour de roue : π × 0,54 ≈ 1,70 m<br>n = v ÷ (π × D) = 36,1 ÷ 1,70 ≈ 21,3 tr/s, soit environ 1277 tr/min</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="transmission">
+    <h2><span class="n">5</span> Transmission d'un mouvement de rotation</h2>
+    <h3>Poulies et courroie</h3>
+    <p>Une courroie relie deux poulies. Elle ne glisse pas : tous ses points ont la même vitesse linéaire, et elle l'impose au bord des deux poulies.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 800 230" role="img" aria-label="Deux poulies de diamètres différents reliées par une courroie">
+        <rect width="800" height="230" fill="#fbfdff"/>
+        <g font-family="Source Sans 3, system-ui, sans-serif" fill="#12263f" font-size="18">
+          <line x1="194.3" y1="66.2" x2="567.8" y2="30.4" stroke="#12263f" stroke-width="3"/>
+          <line x1="194.3" y1="153.8" x2="567.8" y2="189.6" stroke="#12263f" stroke-width="3"/>
+          <circle cx="190" cy="110" r="44" fill="#e8eef6" stroke="#4a5d78" stroke-width="3"/>
+          <circle cx="560" cy="110" r="80" fill="#e8eef6" stroke="#4a5d78" stroke-width="3"/>
+          <circle cx="190" cy="110" r="5"/><circle cx="560" cy="110" r="5"/>
+          <path d="M165 110 a25 25 0 1 1 25 25" fill="none" stroke="#0b7f86" stroke-width="3"/><path d="M190 135 l-10 -6 v12 z" fill="#0b7f86" transform="rotate(0)"/>
+          <path d="M520 110 a40 40 0 1 1 40 40" fill="none" stroke="#e0560f" stroke-width="3"/><path d="M560 150 l-10 -6 v12 z" fill="#e0560f"/>
+          <text x="190" y="40" text-anchor="middle" font-weight="700" fill="#0b7f86">poulie 1</text>
+          <text x="190" y="210" text-anchor="middle">diamètre d₁, fréquence n₁</text>
+          <text x="560" y="224" text-anchor="middle">diamètre d₂, fréquence n₂</text>
+          <text x="740" y="110" text-anchor="middle" font-weight="700" fill="#e0560f">poulie 2</text>
+        </g>
+      </svg>
+      <figcaption>La petite poulie tourne plus vite que la grande.</figcaption>
+    </figure>
+    <div class="formule">π × d₁ × n₁ = π × d₂ × n₂ &nbsp;donc&nbsp; n₂ = n₁ × d₁ ÷ d₂</div>
+    <div class="exemple"><b class="t">Exemple : poulie 1 de diamètre 5 cm à 1100 tr/min, poulie 2 de diamètre 10 cm</b>
+      n₁ = 1100 ÷ 60 ≈ 18,3 tr/s<br>vitesse de la courroie : v = π × 0,05 × 18,3 ≈ 2,9 m/s<br>n₂ = 18,3 × 5 ÷ 10 ≈ 9,2 tr/s : la grande poulie tourne deux fois moins vite.</div>
+    <h3>Du moteur aux roues d'une voiture</h3>
+    <p>La fréquence de rotation du moteur est divisée par le rapport de la boîte de vitesses, puis par le rapport du pont. Les roues tournent donc moins vite que le moteur. Les roues entraînent la voiture, dont on calcule la vitesse linéaire avec v = π × D × n.</p>
+    <div class="exemple"><b class="t">Exemple : régime moteur 2500 tr/min, rapport de boîte 1,3 (3ᵉ vitesse), rapport de pont 3,3, roues de diamètre 0,6 m</b>
+      2500 ÷ 1,3 ≈ 1923 tr/min, puis 1923 ÷ 3,3 ≈ 583 tr/min pour les roues<br>583 ÷ 60 ≈ 9,72 tr/s<br>v = 9,72 × π × 0,6 ≈ 18,3 m/s, soit environ 65,9 km/h</div>
+  </section>
+
+  <!-- bilan -->
+  <section class="card" id="bilan">
+    <h2>Ce qu'il faut retenir</h2>
+    <div class="bilan">
+      <div><b>Référentiel</b>objet étudié + observateur + axe gradué + chronomètre</div>
+      <div><b>Mouvements</b>rectiligne ou circulaire ; uniforme ou varié</div>
+      <div><b>v = d ÷ t</b>m/s ; × 3,6 pour km/h</div>
+      <div><b>n</b>tr/s ; tr/min ÷ 60 ; T = 1 ÷ n</div>
+      <div><b>v = 2πRn</b>vitesse linéaire d'un point du bord</div>
+      <div><b>n₂ = n₁ × d₁ ÷ d₂</b>poulies reliées par une courroie</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Pour expérimenter">
+    <h2>Pour expérimenter</h2>
+    <div class="exp">
+      <a href="https://claude.ai/artifact/5CHsuB57cdFLHP7JsJmET4"><b>Le référentiel</b><span>Change d'observateur et regarde le mouvement.</span></a>
+      <a href="https://claude.ai/artifact/6Tpjh1H71p3Wg4xtFBWrsp"><b>Les trois mouvements</b><span>Chronophotographie, distances et vitesses moyennes.</span></a>
+      <a href="https://claude.ai/artifact/LcsjmH5744gekdNaUpB6Pu"><b>Mesurer sur 100 mètres</b><span>Mesure des distances avec le chronomètre.</span></a>
+      <a href="https://claude.ai/artifact/PZWBR5R4hnmTbdX8L9dVpy"><b>Fréquence de rotation</b><span>Compte les tours et calcule n.</span></a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Mesurer avec des ondes (mobile)</title>
+<style>
+
+
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.sam svg { width: 56px; height: 56px; }
+.lv .au { font-size: .78rem; }
+h2 { font-size: 1.15rem; margin: 4px 0 2px; }
+.seg { display: flex; gap: 5px; margin: 0 0 10px; }
+.seg i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.seg i.d { background: var(--ok); } .seg i.c { background: var(--accent); }
+
+canvas { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+#scene { height: 235px; background: #eef6ff; } #scope { height: 120px; margin-top: 6px; background: #0e1a2b; }
+.ctl { display: flex; gap: 10px; align-items: center; margin: 8px 0 2px; } .ctl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+#ro { color: var(--muted); font-size: .85rem; min-height: 1.2em; font-variant-numeric: tabular-nums; }
+.box { background: #121a33; border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; margin: 8px 0; font-size: .9rem; }
+.box table { width: 100%; border-collapse: collapse; } .box td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .box tr:last-child td { border: 0; } .box td:last-child { text-align: right; font-weight: 800; padding-left: 10px; white-space: nowrap; }
+.meas { color: #ffb454; }
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 4px; }
+.qn { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.qt { font-size: 1.08rem; font-weight: 700; margin: 4px 0 8px; }
+.ans { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.ans input { width: 9em; font: inherit; font-size: 1.4rem; font-weight: 800; text-align: center; padding: 8px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #0a0f1e; color: var(--ink); }
+.ans input:focus { outline: none; border-color: var(--accent); } .ans .u { font-size: 1.1rem; font-weight: 700; color: var(--muted); }
+.yn { flex: 1; font-size: 1.2rem; font-weight: 800; min-height: 54px; }
+.fbx { border-radius: 14px; padding: 10px 14px; margin-top: 10px; border: 2px solid; font-size: .95rem; } .fbx h3 { margin: 0 0 3px; font-size: 1.05rem; }
+.fbx.ok { background: #0f2a1d; border-color: var(--ok); } .fbx.ko { background: #2d1519; border-color: var(--ko); } .fbx.wa { background: #2c2610; border-color: #e6b43a; } .fbx.in { background: #14234a; border-color: #6f8bd8; }
+.hintbox { margin: 6px 0; padding: 7px 12px; }
+.row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .row button { flex: 1 1 auto; }
+.res { text-align: center; padding: 14px 6px; } .bigst { font-size: 2.6rem; letter-spacing: 6px; color: #4a5683; margin: 4px 0; } .bigst b { color: #ffd23c; font-weight: 400; }
+.tip { color: var(--muted); font-size: .82rem; margin: 4px 0 6px; }
+sub { font-size: .7em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+
+var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+var sig = function (x, n) { return +(+x).toPrecision(n); }, fmt = function (x, n) { return String(sig(x, n || 3)).replace(".", ","); };
+function rand(a) { return a[Math.floor(Math.random() * a.length)]; }
+var UN = { s: { n: "s", f: 1 }, ms: { n: "ms", f: 1e-3 }, us: { n: "µs", f: 1e-6 }, ns: { n: "ns", f: 1e-9 } };
+var SUBS = ["₁", "₂", "₃"], DPR = Math.min(2, window.devicePixelRatio || 1), FONT = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+
+/* ---------- dessin ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function pulse(c, x, y, ang, col, al, sz) { c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = "round"; c.strokeStyle = col;
+  for (var k = 0; k < 3; k++) { c.globalAlpha = al * (1 - .28 * k); c.lineWidth = 4 - k * .8; var R = sz * 1.2; c.beginPath(); c.arc(-R - k * sz * .42, 0, R, -.5, .5); c.stroke(); } c.restore(); }
+function glow(c, x, y, r, col, al) { c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore(); }
+function arrow2(c, x0, y0, x1, y1, txt, col) { c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.6; c.setLineDash([]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  var a = Math.atan2(y1 - y0, x1 - x0); [[x0, y0, a + Math.PI], [x1, y1, a]].forEach(function (p) { var x = p[0], y = p[1], t = p[2]; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 9 * Math.cos(t - .4), y - 9 * Math.sin(t - .4)); c.lineTo(x - 9 * Math.cos(t + .4), y - 9 * Math.sin(t + .4)); c.closePath(); c.fill(); });
+  c.font = "700 14px " + FONT; c.textAlign = "center"; c.textBaseline = "bottom"; var mx = (x0 + x1) / 2, my = (y0 + y1) / 2; c.fillStyle = "rgba(255,255,255,.92)"; var w = c.measureText(txt).width + 10; c.fillRect(mx - w / 2, my - 20, w, 20); c.fillStyle = "#1b2438"; c.fillText(txt, mx, my - 3); c.restore(); }
+function label(c, t, x, y, col, al) { c.save(); c.font = "600 12px " + FONT; c.fillStyle = col || "#1b2438"; c.textAlign = al || "center"; c.textBaseline = "middle"; c.fillText(t, x, y); c.restore(); }
+function sky(c, W, H, h, a, b) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a || "#bfe0ff"); g.addColorStop(1, b || "#eef8ff"); c.fillStyle = g; c.fillRect(0, 0, W, h); }
+var SCN = {
+echo: { path: function (W, H) { return [.12 * W + 18, .78 * H - 46, .86 * W, .78 * H - 46]; },
+ bg: function (c, W, H, P, S) { var gy = .78 * H; sky(c, W, H, gy); c.fillStyle = "#7bb26b"; c.fillRect(0, gy, W, H - gy); c.fillStyle = "#5f9a52"; c.fillRect(0, gy, W, 5);
+  var xc = S.x1; c.fillStyle = "#8b8f98"; c.beginPath(); c.moveTo(xc, gy); c.lineTo(xc - 5, .55 * H); c.lineTo(xc + 9, .34 * H); c.lineTo(xc, .2 * H); c.lineTo(W, .12 * H); c.lineTo(W, gy); c.closePath(); c.fill();
+  c.strokeStyle = "#6d717a"; c.lineWidth = 2; for (var k = 1; k < 6; k++) { c.beginPath(); c.moveTo(xc + 4, gy - k * .1 * H); c.lineTo(W, gy - k * .1 * H - 8); c.stroke(); }
+  var px = .12 * W; c.fillStyle = "#e8b894"; c.beginPath(); c.arc(px, gy - 54, 10, 0, 7); c.fill(); c.fillStyle = "#2f6df6"; rr(c, px - 9, gy - 42, 18, 28, 6); c.fill(); c.strokeStyle = "#2a3350"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(px - 4, gy - 14); c.lineTo(px - 6, gy); c.moveTo(px + 4, gy - 14); c.lineTo(px + 6, gy); c.moveTo(px + 8, gy - 36); c.lineTo(px + 18, gy - 46); c.stroke();
+  label(c, "falaise", (xc + W) / 2 + 3, .28 * H, "#fff"); arrow2(c, S.x0, gy + .1 * H, xc, gy + .1 * H, "d = ?", "#b4580a"); } },
+son: { path: function (W, H) { return [.5 * W, .30 * H, .5 * W, .9 * H]; },
+ bg: function (c, W, H, P, S) { var y0 = S.y0, y1 = S.y1; sky(c, W, H, y0, "#cfe8ff", "#f1f9ff"); var g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, "#5aa8e6"); g.addColorStop(1, "#14508c"); c.fillStyle = g; c.fillRect(0, y0, W, H - y0);
+  c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.moveTo(S.x0, y0 + 4); c.lineTo(S.x0 - .17 * W, y1); c.lineTo(S.x0 + .17 * W, y1); c.closePath(); c.fill();
+  c.fillStyle = "#d9c48f"; c.beginPath(); c.moveTo(0, H); for (var x = 0; x <= W; x += 10) c.lineTo(x, y1 + 6 * Math.sin((x - S.x0) / 40) + (Math.abs(x - S.x0) > .3 * W ? -10 : 0)); c.lineTo(W, H); c.closePath(); c.fill();
+  var bx = S.x0; c.fillStyle = "#c9372c"; c.beginPath(); c.moveTo(bx - 70, y0 - 18); c.lineTo(bx + 70, y0 - 18); c.lineTo(bx + 48, y0 + 3); c.lineTo(bx - 48, y0 + 3); c.closePath(); c.fill(); c.fillStyle = "#fff"; rr(c, bx - 28, y0 - 42, 42, 24, 4); c.fill(); c.fillStyle = "#8cc8f2"; c.fillRect(bx - 22, y0 - 37, 12, 9); c.fillRect(bx - 6, y0 - 37, 12, 9); c.fillStyle = "#333"; c.fillRect(bx + 28, y0 - 56, 3, 38);
+  c.fillStyle = "#222"; rr(c, bx - 9, y0 + 3, 18, 6, 3); c.fill();
+  var fish = function (x, y, s, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, 16 * s, 7 * s, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x + 14 * s, y); c.lineTo(x + 25 * s, y - 8 * s); c.lineTo(x + 25 * s, y + 8 * s); c.closePath(); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x - 8 * s, y - 2 * s, 2 * s, 0, 7); c.fill(); };
+  var f = S.map(P.refl[0].d); [[-80, -12], [-52, 14], [-26, -4], [0, 0], [36, -14], [66, 10]].forEach(function (a, i) { fish(f.x + a[0], f.y + a[1], i == 3 ? 1.1 : .75, i == 3 ? "#ffd54a" : "#f7d98b"); });
+  arrow2(c, S.x0 + .3 * W, y0, S.x0 + .3 * W, y1, "p = ?", "#fff"); } },
+eco: { path: function (W, H) { return [.5 * W, .30 * H, .5 * W, .96 * H]; },
+ bg: function (c, W, H, P, S) { c.fillStyle = "#fde9d6"; c.fillRect(0, 0, W, H); var bx0 = .2 * W, bw = .6 * W; c.fillStyle = "#f1c3a0"; rr(c, bx0, .27 * H, bw, H * .9, 26); c.fill(); c.fillStyle = "#e8b189"; c.fillRect(bx0, .27 * H, bw, .03 * H);
+  var a = S.map(P.refl[0].d), b = S.map(P.refl[1].d); c.fillStyle = "rgba(176,64,64,.55)"; c.strokeStyle = "rgba(120,30,30,.8)"; c.lineWidth = 2; c.beginPath(); c.ellipse(S.x0, (a.y + b.y) / 2, .15 * W, (b.y - a.y) / 2, 0, 0, 7); c.fill(); c.stroke();
+  label(c, "organe", S.x0 + .15 * W + 28, (a.y + b.y) / 2, "#7a2323");
+  c.fillStyle = "#7ed6df"; c.fillRect(S.x0 - 40, S.y0 - 4, 80, 6); c.fillStyle = "#4a5568"; rr(c, S.x0 - 38, .1 * H, 76, .14 * H, 8); c.fill(); c.fillStyle = "#2d3748"; rr(c, S.x0 - 24, .04 * H, 48, .07 * H, 6); c.fill(); c.fillStyle = "#cbd5e0"; c.fillRect(S.x0 - 38, .22 * H, 76, 4);
+  c.strokeStyle = "#4a5568"; c.lineWidth = 4; c.beginPath(); c.moveTo(S.x0, .04 * H); c.quadraticCurveTo(S.x0 + 40, .0, S.x0 + .24 * W, .05 * H); c.stroke();
+  label(c, "sonde", S.x0 - 62, .17 * H, "#2d3748"); label(c, "gel", S.x0 + 56, S.y0 + 8, "#0a6c78"); } },
+par: { path: function (W, H) { return [.38 * W, .6 * H, .86 * W, .6 * H]; },
+ bg: function (c, W, H, P, S) { var ry = .78 * H; sky(c, W, H, ry, "#d8ecff", "#f3faff"); c.fillStyle = "#6b7280"; c.fillRect(0, ry, W, H - ry); c.fillStyle = "#e5e7eb"; for (var x = 10; x < W; x += 80) c.fillRect(x, ry + .1 * H, 40, 5);
+  var wx = S.x1; c.fillStyle = "#b4533c"; c.fillRect(wx, .2 * H, W - wx, ry - .2 * H); c.strokeStyle = "#8f3f2c"; c.lineWidth = 2; for (var y = .2 * H; y < ry; y += 24) { c.beginPath(); c.moveTo(wx, y); c.lineTo(W, y); c.stroke(); for (var x2 = wx + ((y / 24 | 0) % 2 ? 18 : 0); x2 < W; x2 += 36) { c.beginPath(); c.moveTo(x2, y); c.lineTo(x2, y + 24); c.stroke(); } }
+  var cx = .05 * W, cr = S.x0; c.fillStyle = "#2f6df6"; rr(c, cx, .5 * H, cr - cx, .2 * H, 16); c.fill(); c.fillStyle = "#2552bd"; rr(c, cx + .07 * W, .36 * H, (cr - cx) * .55, .16 * H, 14); c.fill(); c.fillStyle = "#bfe0ff"; rr(c, cx + .08 * W, .385 * H, (cr - cx) * .5, .11 * H, 8); c.fill();
+  [cx + .06 * W, cr - .07 * W].forEach(function (x) { c.fillStyle = "#222"; c.beginPath(); c.arc(x, .7 * H, .05 * H, 0, 7); c.fill(); c.fillStyle = "#aaa"; c.beginPath(); c.arc(x, .7 * H, .022 * H, 0, 7); c.fill(); });
+  c.fillStyle = "#111"; c.beginPath(); c.arc(cr, S.y0, 6, 0, 7); c.fill(); label(c, "capteur", cr - 24, .47 * H, "#fff"); label(c, "mur", wx + 36, .3 * H, "#fff"); arrow2(c, cr, ry + .1 * H, wx, ry + .1 * H, "d = ?", "#fff"); } },
+cnd: { path: function (W, H) { return [.5 * W, .28 * H, .5 * W, .88 * H]; },
+ bg: function (c, W, H, P, S) { c.fillStyle = "#eef2f8"; c.fillRect(0, 0, W, H); var g = c.createLinearGradient(0, S.y0, 0, S.y1); g.addColorStop(0, "#cfd6e0"); g.addColorStop(1, "#9aa5b5"); c.fillStyle = g; c.fillRect(.08 * W, S.y0, .84 * W, S.y1 - S.y0); c.strokeStyle = "#6b7688"; c.lineWidth = 2; c.strokeRect(.08 * W, S.y0, .84 * W, S.y1 - S.y0);
+  var d = S.map(P.refl[0].d); c.fillStyle = "#2a2f3a"; c.beginPath(); c.ellipse(d.x + 4, d.y, 16, 5, .25, 0, 7); c.fill(); c.strokeStyle = "#2a2f3a"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(d.x - 12, d.y + 3); c.lineTo(d.x - 26, d.y + 9); c.moveTo(d.x + 20, d.y - 2); c.lineTo(d.x + 34, d.y - 8); c.stroke();
+  c.fillStyle = "#4a5568"; rr(c, S.x0 - 34, .08 * H, 68, .17 * H, 8); c.fill(); c.fillStyle = "#2d3748"; rr(c, S.x0 - 22, .02 * H, 44, .07 * H, 6); c.fill(); c.fillStyle = "#7ed6df"; c.fillRect(S.x0 - 34, S.y0 - 4, 68, 5);
+  label(c, "sonde", S.x0 - 58, .17 * H, "#2d3748"); label(c, "pièce en acier", .22 * W, (S.y0 + S.y1) / 2, "#3b4558"); label(c, "face arrière", .78 * W, S.y1 - 12, "#3b4558");
+  arrow2(c, .86 * W, S.y0, .86 * W, S.y1, "e = ?", "#b4580a"); } },
+rad: { path: function (W, H) { return [.15 * W, .6 * H, .74 * W, .6 * H]; },
+ bg: function (c, W, H, P, S) { var ry = .7 * H; sky(c, W, H, ry, "#bcdcf7", "#eef7ff"); c.fillStyle = "#9ccf86"; c.fillRect(0, ry - .06 * H, W, .06 * H); c.fillStyle = "#5d6470"; c.fillRect(0, ry, W, H - ry); c.fillStyle = "#f3f4f6"; for (var x = 10; x < W; x += 90) c.fillRect(x, ry + .13 * H, 46, 5); c.fillStyle = "#fff"; c.fillRect(0, ry + .01 * H, W, 3);
+  var rx = .07 * W; c.strokeStyle = "#444"; c.lineWidth = 3; c.beginPath(); c.moveTo(rx, ry - .02 * H); c.lineTo(rx - 12, ry + .05 * H); c.moveTo(rx, ry - .02 * H); c.lineTo(rx + 12, ry + .05 * H); c.moveTo(rx, ry - .02 * H); c.lineTo(rx, ry - .12 * H); c.stroke();
+  c.fillStyle = "#2d3748"; rr(c, rx - 4, ry - .2 * H, .065 * W, .1 * H, 6); c.fill(); c.fillStyle = "#e2e8f0"; c.beginPath(); c.arc(rx + .045 * W, ry - .15 * H, .026 * H * 2, 0, 7); c.fill(); label(c, "radar", rx + 12, ry - .26 * H, "#1b2438");
+  var sx = .3 * W, sy = ry - .2 * H; c.fillStyle = "#777"; c.fillRect(sx - 2, sy, 4, .2 * H + .04 * H); c.fillStyle = "#fff"; c.strokeStyle = "#d62828"; c.lineWidth = 6; c.beginPath(); c.arc(sx, sy - .1 * H, .1 * H, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = "#111"; c.font = "700 " + Math.round(.1 * H) + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(P.limit), sx, sy - .1 * H + 2);
+  var d = P.view.d, fx = S.map(d).x, L = .2 * W, gy = ry + .07 * H, h = .12 * H; c.fillStyle = "#d62828"; rr(c, fx, gy - h, L, h, 14); c.fill(); c.fillStyle = "#a31d1d"; rr(c, fx + L * .3, gy - h - .07 * H, L * .5, .09 * H, 12); c.fill(); c.fillStyle = "#bfe0ff"; rr(c, fx + L * .33, gy - h - .055 * H, L * .44, .065 * H, 8); c.fill();
+  [fx + L * .2, fx + L * .8].forEach(function (x) { c.fillStyle = "#111"; c.beginPath(); c.arc(x, gy, .04 * H, 0, 7); c.fill(); c.fillStyle = "#aaa"; c.beginPath(); c.arc(x, gy, .017 * H, 0, 7); c.fill(); });
+  c.fillStyle = "#ffe066"; c.beginPath(); c.arc(fx + 4, gy - h * .55, 4, 0, 7); c.fill();
+  var k = P.view.k; if (k >= 0) arrow2(c, S.x0, ry + .28 * H, fx, ry + .28 * H, "d" + (P.shots.length > 1 ? ["₁", "₂"][k] : "") + " = ?", "#fff"); else label(c, "1 s plus tard…", (S.x0 + fx) / 2, ry + .22 * H, "#fff"); } }
+};
+
+/* ---------- exercices (valeurs choisies pour des calculs simples) ---------- */
+function Q(txt, u, ans, sol, hint, o) { return Object.assign({ txt: txt, u: u, ans: sig(ans, 10), sol: sol, hint: hint, tol: .02 }, o || {}); }
+var SC = [
+{ tab: "Écho", tU: "s", dig: 3, col: ["#2f6df6", "#f08a1c"], scene: "echo", title: "L'écho d'une falaise",
+ intro: "Un randonneur crie face à une falaise et entend son écho : le son fait un <b>aller-retour</b>. Lance l'émission et lis la durée Δt.",
+ gen: function () { var v = 340, t = rand([.4, .6, .8, 1, 1.2, 1.5, 2]), d = v * t / 2;
+  return { v: v, refl: [{ t: t, label: "falaise" }], giv: [["Célérité du son", "v = 340 m/s"]], qs: [
+   Q("Quel trajet total le son a-t-il parcouru (aller et retour) ?", "m", v * t, "d<sub>tot</sub> = v × Δt = 340 × " + fmt(t) + " = " + fmt(v * t) + " m", "Trajet = <b>v × Δt</b>", { total: 1 }),
+   Q("Quelle est la distance jusqu'à la falaise ?", "m", d, "d = " + fmt(v * t) + " / 2 = " + fmt(d) + " m", "Le trajet total est un aller-retour : <b>d = trajet ÷ 2</b>", { half: 1 }),
+   Q("À partir de quelle distance entend-on l'écho séparé du cri ? (il faut Δt ≥ 0,1 s)", "m", 17, "d = 340 × 0,1 / 2 = 17 m", "<b>d = v × Δt / 2</b>", { half: 1 })] }; } },
+{ tab: "Sondeur", tU: "ms", dig: 3, col: ["#ffffff", "#ffd54a"], scene: "son", title: "Le sondeur d'un bateau",
+ intro: "Le sondeur envoie des ultrasons vers le fond. L'écho du <b>banc de poissons</b> revient en premier, puis celui du <b>fond</b>.",
+ gen: function () { var v = 1500, a = rand([20, 40, 60, 80]), b = a + rand([40, 60, 80, 100]), t1 = a * 1e-3, t2 = b * 1e-3, p1 = v * t1 / 2, p2 = v * t2 / 2;
+  return { v: v, refl: [{ t: t1, label: "banc de poissons" }, { t: t2, label: "fond marin" }], giv: [["Célérité dans l'eau", "v = 1500 m/s"]], qs: [
+   Q("Profondeur du banc de poissons ?", "m", p1, "p<sub>1</sub> = v × Δt<sub>1</sub> / 2 = 1500 × " + fmt(t1) + " / 2 = " + fmt(p1) + " m", "<b>p = v × Δt / 2</b> (Δt en secondes : 40 ms = 0,040 s)", { half: 1 }),
+   Q("Profondeur du fond marin ?", "m", p2, "p<sub>2</sub> = 1500 × " + fmt(t2) + " / 2 = " + fmt(p2) + " m", "<b>p = v × Δt / 2</b>", { half: 1 }),
+   Q("Quelle distance sépare le banc de poissons du fond ?", "m", p2 - p1, "p<sub>2</sub> − p<sub>1</sub> = " + fmt(p2) + " − " + fmt(p1) + " = " + fmt(p2 - p1) + " m", "Fais la <b>différence</b> des deux profondeurs.")] }; } },
+{ tab: "Échographie", tU: "us", dig: 3, col: ["#1f7a8c", "#e8590c"], scene: "eco", title: "Échographie d'un organe",
+ intro: "La sonde envoie des ultrasons. On lit l'écho de la <b>paroi avant</b> de l'organe, puis celui de sa <b>paroi arrière</b> (1 µs = 10⁻⁶ s).",
+ gen: function () { var v = 1500, a = rand([20, 40, 60]), b = a + rand([20, 40, 60, 80]), t1 = a * 1e-6, t2 = b * 1e-6, d1 = v * t1 / 2 * 100, d2 = v * t2 / 2 * 100;
+  return { v: v, refl: [{ t: t1, label: "paroi avant" }, { t: t2, label: "paroi arrière" }], giv: [["Célérité dans les tissus (arrondie)", "v = 1500 m/s"]], qs: [
+   Q("Profondeur de la paroi avant ?", "cm", d1, "d<sub>1</sub> = 1500 × " + fmt(t1 * 1e6) + "×10⁻⁶ / 2 = " + fmt(d1 / 100, 3) + " m = " + fmt(d1) + " cm", "<b>d = v × Δt / 2</b>, puis convertis en cm (1 m = 100 cm).", { half: 1 }),
+   Q("Profondeur de la paroi arrière ?", "cm", d2, "d<sub>2</sub> = 1500 × " + fmt(t2 * 1e6) + "×10⁻⁶ / 2 = " + fmt(d2 / 100, 3) + " m = " + fmt(d2) + " cm", "<b>d = v × Δt / 2</b>, en cm.", { half: 1 }),
+   Q("Quelle est l'épaisseur de l'organe ?", "cm", d2 - d1, "e = d<sub>2</sub> − d<sub>1</sub> = " + fmt(d2) + " − " + fmt(d1) + " = " + fmt(d2 - d1) + " cm", "<b>Différence</b> des deux profondeurs.")] }; } },
+{ tab: "Capteur de recul", tU: "ms", dig: 3, col: ["#ffffff", "#ffd54a"], scene: "par", title: "Le capteur de recul",
+ intro: "Les capteurs de recul émettent des ultrasons. Le son revient du mur : Δt permet de calculer la distance.",
+ gen: function () { var v = 340, a = rand([2, 4, 6, 8, 10, 12]), t = a * 1e-3, d = v * t / 2;
+  return { v: v, refl: [{ t: t, label: "mur" }], giv: [["Célérité du son", "v = 340 m/s"], ["Fréquence du capteur", "f = 40 kHz"]], qs: [
+   Q("Quelle est la distance entre le capteur et le mur ?", "m", d, "d = 340 × " + fmt(t) + " / 2 = " + fmt(d) + " m", "<b>d = v × Δt / 2</b> (Δt en secondes : 4 ms = 0,004 s)", { half: 1 }),
+   Q("L'alarme sonne si l'obstacle est à 0,34 m. Quelle durée Δt correspond à cette distance ?", "ms", 2, "Δt = 2d / v = 2 × 0,34 / 340 = 0,002 s = 2 ms", "<b>Δt = 2 × d / v</b>, puis convertis en ms (1 s = 1000 ms).", { }),
+   Q("Quelle est la longueur d'onde des ultrasons (f = 40 kHz) ?", "mm", 8.5, "λ = v / f = 340 / 40 000 = 0,0085 m = 8,5 mm", "<b>λ = v / f</b>, avec f = 40 000 Hz, puis convertis en mm.")] }; } },
+{ tab: "Contrôle d'une pièce", tU: "us", dig: 3, col: ["#2f6df6", "#e8590c"], scene: "cnd", title: "Défaut dans une pièce d'acier",
+ intro: "On sonde une pièce d'acier sans la casser : une <b>fissure</b> interne renvoie un écho avant celui de la <b>face arrière</b>.",
+ gen: function () { var v = 6000, a = rand([5, 10, 15]), b = a + rand([5, 10, 15]), t1 = a * 1e-6, t2 = b * 1e-6, x = v * t1 / 2 * 1e3, e = v * t2 / 2 * 1e3;
+  return { v: v, refl: [{ t: t1, label: "défaut" }, { t: t2, label: "face arrière" }], giv: [["Célérité dans l'acier", "v = 6000 m/s"]], qs: [
+   Q("À quelle profondeur se trouve le défaut ?", "mm", x, "x = 6000 × " + fmt(t1 * 1e6) + "×10⁻⁶ / 2 = " + fmt(x / 1e3, 3) + " m = " + fmt(x) + " mm", "<b>x = v × Δt / 2</b>, puis convertis en mm (1 m = 1000 mm).", { half: 1 }),
+   Q("Quelle est l'épaisseur de la pièce ?", "mm", e, "e = 6000 × " + fmt(t2 * 1e6) + "×10⁻⁶ / 2 = " + fmt(e / 1e3, 3) + " m = " + fmt(e) + " mm", "<b>e = v × Δt / 2</b> avec l'écho de la face arrière.", { half: 1 }),
+   Q("Quelle distance sépare le défaut de la face arrière ?", "mm", e - x, "e − x = " + fmt(e) + " − " + fmt(x) + " = " + fmt(e - x) + " mm", "<b>Différence</b> des deux profondeurs.")] }; } },
+{ tab: "Radar routier", tU: "ns", dig: 3, col: ["#8e44ad", "#e67e22"], scene: "rad", title: "Le radar routier",
+ intro: "Le radar émet des <b>ondes radio</b> (célérité c). Il mesure deux distances, à <b>1 s</b> d'intervalle, pour calculer la vitesse de la voiture.",
+ gen: function () { var c = 3e8, L = rand([50, 80, 90, 110]), a = rand([400, 500, 600]), dd = rand([100, 150, 200]), b = a - dd, t1 = a * 1e-9, t2 = b * 1e-9, d1 = c * t1 / 2, d2 = c * t2 / 2, sp = d1 - d2, kmh = sp * 3.6;
+  return { v: c, limit: L, shots: [{ refl: [{ t: t1, label: "voiture, mesure 1" }] }, { refl: [{ t: t2, label: "voiture, mesure 2" }] }], giv: [["Célérité des ondes radio", "c = 3,00×10⁸ m/s"], ["Durée entre les 2 mesures", "τ = 1 s"]], qs: [
+   Q("Distance de la voiture à la 1ʳᵉ mesure ?", "m", d1, "d<sub>1</sub> = c × Δt<sub>1</sub> / 2 = 3×10⁸ × " + fmt(t1 * 1e9) + "×10⁻⁹ / 2 = " + fmt(d1) + " m", "<b>d = c × Δt / 2</b> (1 ns = 10⁻⁹ s)", { half: 1 }),
+   Q("Distance de la voiture à la 2ᵉ mesure ?", "m", d2, "d<sub>2</sub> = 3×10⁸ × " + fmt(t2 * 1e9) + "×10⁻⁹ / 2 = " + fmt(d2) + " m", "<b>d = c × Δt / 2</b>", { half: 1 }),
+   Q("Avec d₁ = " + fmt(d1) + " m et d₂ = " + fmt(d2) + " m, quelle est la vitesse de la voiture ?", "m/s", sp, "v = (d<sub>1</sub> − d<sub>2</sub>) / τ = (" + fmt(d1) + " − " + fmt(d2) + ") / 1 = " + fmt(sp) + " m/s", "<b>v = (d₁ − d₂) ÷ τ</b>, avec τ = 1 s"),
+   Q("Convertis " + fmt(sp) + " m/s en km/h.", "km/h", kmh, fmt(sp) + " × 3,6 = " + fmt(kmh) + " km/h", "Multiplie par <b>3,6</b>"),
+   { txt: "La limitation est de " + L + " km/h. La voiture roule à " + fmt(kmh) + " km/h. Est-elle en excès de vitesse ?", u: "", type: "yn", ans: kmh > L ? 1 : 0, tol: 0, hint: "Compare " + fmt(kmh) + " km/h à " + L + " km/h.", sol: fmt(kmh) + " km/h " + (kmh > L ? ">" : "<") + " " + L + " km/h : <b>" + (kmh > L ? "oui, excès de vitesse" : "non, pas d'excès") + "</b>." }] }; } }
+];
+var LV = [
+  { n: "Écho et sondeur", ico: "1", h: 200, ex: [0, 1], au: "Écho d'une falaise, sondeur de bateau", mode: "live", intro: "Bienvenue ! Une onde qui rebondit permet de mesurer une distance. Ici, je te donne la <b>formule</b> à chaque question." },
+  { n: "Ultrasons du quotidien", ico: "2", h: 160, ex: [2, 3], au: "Échographie, capteur de recul", mode: "aid", intro: "Ici, la formule est à la demande : bouton « Principe » (il coûte une demi-étoile de la question)." },
+  { n: "Mesures de pros", ico: "3", h: 340, ex: [4, 5], au: "Contrôle d'une pièce, radar routier", mode: "none", intro: "Plus d'aide : tu connais le principe. Retiens que l'onde fait un <b>aller-retour</b> !" }
+];
+
+/* ---------- état et moteur ---------- */
+var KEY = "ondes-v1", mem = null;
+function load() { try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || { stars: [0, 0, 0] }; }
+function save() { mem = P0; try { localStorage.setItem(KEY, JSON.stringify(P0)); } catch (e) {} }
+var P0 = load(); if (!P0.stars || P0.stars.length !== 3) P0 = { stars: [0, 0, 0] };
+function unlocked(i) { return i === 0 || P0.stars[i - 1] >= 1 || P0.all; }
+function stars(n) { var s = ""; for (var i = 0; i < 3; i++) s += i < n ? "<b>★</b>" : "★"; return s; }
+var app = $("#app"), S = null, E = null, last = 0, raf = 0;
+
+function fresh(si) { var sc = SC[si], P = sc.gen(); if (!P.shots) P.shots = [{ refl: P.refl }];
+  P.shots.forEach(function (sh) { sh.refl.forEach(function (r) { r.d = P.v * r.t / 2; }); sh.tlast = Math.max.apply(null, sh.refl.map(function (r) { return r.t; })); });
+  P.dmax = Math.max.apply(null, P.shots.map(function (sh) { return Math.max.apply(null, sh.refl.map(function (r) { return r.d; })); }));
+  P.tlast = Math.max.apply(null, P.shots.map(function (sh) { return sh.tlast; })); P.TT = P.shots.length > 1 ? 2.25 : 1;
+  P.view = { d: P.shots[0].refl[0].d, k: 0 }; P.refl = P.shots[0].refl;
+  return { sc: sc, P: P, T: 0, run: false, measured: false, tmax: P.tlast * 1.12 }; }
+function sstate(s) { var P = s.P, T = s.T; if (P.shots.length < 2) return { k: 0, t: T * s.tmax, mv: 0 };
+  if (T < 1) return { k: 0, t: T * s.tmax, mv: 0 }; if (T < 1.25) return { k: -1, t: s.tmax, mv: (T - 1) / .25 }; return { k: 1, t: Math.min(1, T - 1.25) * s.tmax, mv: 1 }; }
+function mkS(W, H) { var P = E.P, p = SCN[E.sc.scene].path(W, H), x0 = p[0], y0 = p[1], x1 = p[2], y1 = p[3], L = P.dmax;
+  return { x0: x0, y0: y0, x1: x1, y1: y1, map: function (s) { return { x: x0 + (x1 - x0) * s / L, y: y0 + (y1 - y0) * s / L }; }, ang: Math.atan2(y1 - y0, x1 - x0) }; }
+function sizeCanvas(c) { var w = c.clientWidth, h = c.clientHeight; if (c.width !== w * DPR || c.height !== h * DPR) { c.width = w * DPR; c.height = h * DPR; } var x = c.getContext("2d"); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [x, w, h]; }
+function drawScene() { var a = sizeCanvas($("#scene")), c = a[0], W = a[1], H = a[2], sc = E.sc, s = E, P = s.P, S2 = mkS(W, H), q = sstate(s); c.clearRect(0, 0, W, H);
+  var k = Math.max(0, q.k); P.refl = P.shots[k].refl; var e = P.shots.length > 1 ? (q.k < 0 ? q.mv * q.mv * (3 - 2 * q.mv) : 0) : 0;
+  P.view = { k: q.k, d: P.shots.length > 1 ? (q.k < 0 ? P.shots[0].refl[0].d + (P.shots[1].refl[0].d - P.shots[0].refl[0].d) * e : P.shots[q.k].refl[0].d) : P.refl[0].d };
+  SCN[sc.scene].bg(c, W, H, P, S2); if (q.k < 0) return;
+  var t = q.t, v = P.v, sz = Math.max(16, Math.min(26, W / 16)), co = sc.col[0], ce = sc.col[1], tm = s.tmax;
+  if (t < .06 * tm) glow(c, S2.x0, S2.y0, 10 + t / tm * 400, co, 1 - t / (.06 * tm));
+  if (v * t <= P.view.d + 1e-9 || P.shots.length < 2 && v * t <= P.dmax) { var p = S2.map(v * t); if (t <= P.tlast) pulse(c, p.x, p.y, S2.ang, co, 1, sz); }
+  P.refl.forEach(function (r) { var u = t - r.t / 2; if (u >= 0) { var qq = r.d - v * u; if (qq > 0) { var p2 = S2.map(qq); pulse(c, p2.x, p2.y, S2.ang + Math.PI, ce, .9, sz); }
+    if (u < .08 * tm) { var p3 = S2.map(r.d); glow(c, p3.x, p3.y, 8 + u / tm * 250, ce, 1 - u / (.08 * tm)); }
+    if (t >= r.t) { var p4 = S2.map(0), kk = t - r.t; if (kk < .06 * tm) glow(c, p4.x, p4.y, 6 + kk / tm * 300, ce, 1 - kk / (.06 * tm)); } } }); }
+function nice(x) { var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e; }
+function drawScope() { var a = sizeCanvas($("#scope")), c = a[0], W = a[1], H = a[2], sc = E.sc, s = E, P = s.P, q = sstate(s), k0 = Math.max(0, q.k), un = UN[sc.tU], L = 34, R = 10, T = 10, B = 22, pw = W - L - R, ph = H - T - B, mid = T + ph / 2;
+  c.fillStyle = "#0e1a2b"; c.fillRect(0, 0, W, H); var tm = s.tmax, X = function (t) { return L + pw * t / tm; }, step = nice(tm / un.f / 5) * un.f;
+  c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1; c.font = "11px " + FONT; c.fillStyle = "#9fb0cc"; c.textAlign = "center";
+  for (var k = 0; k * step <= tm * 1.0001; k++) { var x = X(k * step); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke(); c.fillText(fmt(k * step / un.f, 3), x, H - 8); }
+  c.beginPath(); c.moveTo(L, mid); c.lineTo(W - R, mid); c.stroke(); c.textAlign = "right"; c.fillText("0", L - 5, mid + 4); c.fillStyle = "#cfe0ff"; c.textAlign = "left"; c.fillText("t (" + un.n + ")", L + 2, H - 8 - 12 + 12 - 0);
+  P.refl = P.shots[k0].refl; var wp = tm * .014, pk = [{ t: 0, a: 1 }].concat(P.refl.map(function (r, i) { return { t: r.t, a: .85 - .2 * i }; }));
+  var y = function (u) { return pk.reduce(function (acc, p) { var z = u - p.t - wp * 1.6; return acc + p.a * Math.exp(-z * z / (2 * Math.pow(wp * .55, 2))) * Math.sin(z * 2 * Math.PI / (wp / 3.4)); }, 0); };
+  c.lineWidth = 1.6; c.strokeStyle = "#6fe3a1"; c.beginPath(); var lim = Math.min(q.t, tm), first = true;
+  for (var px = 0; px <= pw; px += .5) { var u = px / pw * tm; if (u > lim) break; var yy = mid - ph * .42 * y(u); if (first) { c.moveTo(L + px, yy); first = false; } else c.lineTo(L + px, yy); } c.stroke();
+  label(c, "émission", X(wp * 1.6) + 18, T + 6, "#6fe3a1");
+  P.refl.forEach(function (r, i) { if (q.t >= r.t) { var x2 = X(r.t); c.save(); c.strokeStyle = "#ffb454"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x2, T + 14); c.lineTo(x2, T + ph); c.stroke(); c.restore();
+    var sy = P.shots.length > 1 ? SUBS[k0] : P.refl.length > 1 ? SUBS[i] : "", right = x2 > W - 120; label(c, "Δt" + sy + " = " + fmt(r.t / un.f, sc.dig) + " " + un.n, x2 + (right ? -5 : 5), T + 8 + (i % 2) * 14, "#ffd9a0", right ? "right" : "left"); } });
+  c.strokeStyle = "#fff"; c.globalAlpha = .55; c.beginPath(); c.moveTo(X(q.t), T); c.lineTo(X(q.t), T + ph); c.stroke(); c.globalAlpha = 1; }
+function updateRO() { var s = E, un = UN[s.sc.tU], q = sstate(s), P = s.P; $("#ro").textContent = (P.shots.length > 1 ? (q.k < 0 ? "déplacement" : "mesure " + (q.k + 1) + " · ") : "") + (q.k < 0 ? "" : "t = " + fmt(q.t / un.f, 3) + " " + un.n); $("#scr").value = Math.round(1000 * s.T / P.TT); }
+function chk() { var q = sstate(E), P = E.P; if (q.k === P.shots.length - 1 && q.t >= P.shots[q.k].tlast && !E.measured) { E.measured = true; buildData(); } }
+function loop(ts) { if (!E || !$("#scene")) { raf = 0; return; } var dt = Math.min(.05, (ts - last) / 1000); last = ts;
+  if (E.run) { E.T += dt / 5.5; chk(); if (E.T >= E.P.TT) { E.T = E.P.TT; E.run = false; setGo(); } }
+  drawScene(); drawScope(); updateRO(); raf = requestAnimationFrame(loop); }
+function setGo() { var b = $("#go"); if (b) b.textContent = E.run ? "⏸ Pause" : (E.T > 0 && E.T < E.P.TT ? "▶ Reprendre" : E.T >= E.P.TT ? "↺ Rejouer" : "▶ Émettre"); }
+
+/* ---------- écrans ---------- */
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+function home() { E = null; S = null; var tot = P0.stars.reduce(function (a, b) { return a + b; }, 0), h = '<div class="top"><h1>Mesurer <em>avec des ondes</em></h1><span class="sp"></span><span class="tot">★ ' + tot + " / 9</span></div>";
+  h += pytSay("happy", "Salut, c'est <b>Pyt</b> ! Un écho, un sonar, une échographie, un radar : tous mesurent une <b>distance</b> grâce au temps d'un aller-retour. Choisis un niveau !");
+  LV.forEach(function (L, i) { var u = unlocked(i); h += '<button class="lv' + (u ? "" : " lock") + '" data-lv="' + i + '" style="--h:' + L.h + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.au + '</span></span><span class="st">' + stars(P0.stars[i]) + "</span></button>"; });
+  h += '<div class="foot"><button class="ghost" id="unl">Tout débloquer</button><button class="ghost" id="rst">Remise à zéro</button></div>';
+  app.innerHTML = h; $$("[data-lv]").forEach(function (b) { b.onclick = function () { startLevel(+b.dataset.lv); }; });
+  $("#unl").onclick = function () { P0.all = true; save(); home(); };
+  var r = $("#rst"); r.onclick = function () { if (r.dataset.s) { P0 = { stars: [0, 0, 0] }; save(); home(); } else { r.dataset.s = 1; r.textContent = "Sûr ? Appuie encore"; } }; }
+function startLevel(li) { S = { li: li, k: 0, pts: [], q: 0 }; exo(); }
+function exo() { var L = LV[S.li]; E = fresh(L.ex[S.k]); S.q = 0; S.qp = []; var sc = E.sc;
+  var h = '<div class="top" style="--h:' + L.h + '"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.k + 1) + " / " + L.ex.length + "</span></div>";
+  h += '<div class="seg" style="--h:' + L.h + '">' + L.ex.map(function (_, i) { return '<i class="' + (i < S.k ? "d" : i === S.k ? "c" : "") + '"></i>'; }).join("") + "</div>";
+  h += '<div style="--h:' + L.h + '">' + pytSay("think", (S.k === 0 ? L.intro + "<br><br>" : "") + "<b>" + sc.title + "</b><br>" + sc.intro) + "</div>";
+  h += '<canvas id="scene"></canvas><canvas id="scope"></canvas><div class="ctl" style="--h:' + L.h + '"><button class="main" id="go">▶ Émettre</button><input type="range" id="scr" min="0" max="1000" value="0" aria-label="temps"></div><div id="ro"></div>';
+  h += '<div class="box" id="data"></div><div id="qa" style="--h:' + L.h + '"></div>';
+  app.innerHTML = h; window.scrollTo(0, 0); $("#bk").onclick = home;
+  $("#go").onclick = function () { if (E.run) E.run = false; else { if (E.T >= E.P.TT) E.T = 0; E.run = true; } setGo(); };
+  $("#scr").oninput = function (e) { E.run = false; E.T = e.target.value / 1000 * E.P.TT; chk(); setGo(); };
+  buildData(); question(); setGo(); last = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
+function buildData() { var sc = E.sc, un = UN[sc.tU], P = E.P; if (!$("#data")) return; var h = "<table>";
+  P.giv.forEach(function (g) { h += "<tr><td>" + g[0] + "</td><td>" + g[1] + "</td></tr>"; });
+  P.shots.forEach(function (sh, k) { sh.refl.forEach(function (r, i) { var sy = P.shots.length > 1 ? SUBS[k] : sh.refl.length > 1 ? SUBS[i] : ""; h += "<tr><td>Durée mesurée Δt" + sy + ' <span style="color:var(--muted)">(' + r.label + ')</span></td><td class="meas">' + (E.measured ? fmt(r.t / un.f, sc.dig) + " " + un.n : "à mesurer") + "</td></tr>"; }); });
+  $("#data").innerHTML = h + "</table>" + (E.measured ? "" : '<div class="tip">▶ Lance l\'émission pour faire la mesure.</div>'); }
+function question() { var L = LV[S.li], q = E.P.qs[S.q], n = E.P.qs.length; S.p = 1; S.tries = 0; S.done = false;
+  var h = '<div class="qcard"><div class="qn">Question ' + (S.q + 1) + " / " + n + '</div><div class="qt">' + q.txt + "</div>";
+  if (L.mode === "live") h += '<div class="fbx in hintbox">' + q.hint + "</div>";
+  h += '<div class="ans">' + (q.type === "yn" ? '<button class="yn" data-v="1">Oui</button><button class="yn" data-v="0">Non</button>' : '<input type="text" inputmode="decimal" autocomplete="off" id="in" aria-label="réponse"><span class="u">' + q.u + "</span>") + '</div><div id="fb"></div><div class="row">' + (q.type === "yn" ? "" : '<button class="main" id="val">✔ Valider</button>') + (L.mode === "aid" ? '<button id="hint">💡 Principe</button>' : "") + '<button id="sol" hidden>💡 Correction</button></div></div>';
+  $("#qa").innerHTML = h;
+  var inp = $("#in"); if (inp) { inp.onkeydown = function (e) { if (e.key === "Enter") validate(); }; inp.oninput = function () { $("#fb").innerHTML = ""; }; }
+  if ($("#val")) $("#val").onclick = function () { validate(); };
+  $$(".yn").forEach(function (b) { b.onclick = function () { validate(b.dataset.v); }; });
+  if ($("#hint")) $("#hint").onclick = function () { if (!S.hinted) { S.hinted = true; S.p = Math.min(S.p, .5); } fb("in", "<h3>💡 Principe</h3>" + q.hint); };
+  $("#sol").onclick = showSol; S.hinted = false; }
+function fb(cls, html) { $("#fb").innerHTML = '<div class="fbx ' + cls + '">' + html + "</div>"; }
+function endQ(ok) { S.done = true; S.qp.push(S.p); var n = E.P.qs.length, last = S.q === n - 1, row = $(".row");
+  row.innerHTML = '<button class="main" id="nx">' + (last ? (S.k === LV[S.li].ex.length - 1 ? "Voir mon résultat →" : "Exercice suivant →") : "Question suivante →") + "</button>";
+  $("#nx").onclick = function () { if (!last) { S.q++; question(); $("#qa").scrollIntoView({ block: "start" }); return; } S.pts.push(S.qp.reduce(function (a, b) { return a + b; }, 0) / n); S.k++; if (S.k >= LV[S.li].ex.length) result(); else exo(); }; }
+function validate(yn) { if (S.done) return; var q = E.P.qs[S.q];
+  if (!E.measured) { fb("wa", "<h3>⚠️ Fais d'abord la mesure</h3>Lance l'émission (▶ Émettre) jusqu'au retour de l'écho pour lire Δt."); return; }
+  var raw, v, ok = false, msg = "";
+  if (q.type === "yn") { raw = yn; ok = +raw === q.ans; if (!ok) msg = q.hint; }
+  else { raw = $("#in").value.trim().replace(/\s/g, "").replace(",", "."); v = parseFloat(raw); if (raw === "" || isNaN(v)) { fb("wa", "<h3>⚠️ Saisis un nombre</h3>Par exemple : 12,5"); return; }
+    var r = function (x) { return Math.abs(v - x) / Math.abs(x); }, a = q.ans; ok = r(a) <= q.tol;
+    if (!ok) { if (q.half && r(2 * a) < .05) msg = "Tu as oublié que l'onde fait un <b>aller-retour</b> : il faut diviser par 2."; else if (q.total && r(a / 2) < .05) msg = "Ici on demande le trajet <b>total</b> (aller et retour) : ne divise pas par 2."; else if ([1e3, 1e-3, 100, .01, 10, .1, 1e6, 1e-6].some(function (k) { return r(a * k) < .04; })) msg = "Vérifie les <b>unités</b> et les puissances de 10 (réponse attendue en " + q.u + ")."; else msg = "Résultat incorrect : revois la formule et les valeurs utilisées (réponse en " + q.u + ")."; } }
+  if (ok) { fb("ok", "<h3>✓ Juste !</h3>" + q.sol); endQ(); }
+  else { S.tries++; S.p = Math.max(0, Math.min(S.p, 1 - .5 * S.tries)); fb("ko", "<h3>✗ Pas tout à fait</h3>" + msg); if (S.tries >= 2) $("#sol").hidden = false; } }
+function showSol() { var q = E.P.qs[S.q]; S.p = 0; fb("in", "<h3>💡 Correction</h3>" + q.sol + "<br>Cette question ne rapporte pas de point."); endQ(); }
+function result() { E = null; var L = LV[S.li], tot = S.pts.reduce(function (a, b) { return a + b; }, 0), max = L.ex.length, r = tot / max, st = r >= .8 ? 3 : r >= .5 ? 2 : 1;
+  if (st > P0.stars[S.li]) P0.stars[S.li] = st; save();
+  var lastL = S.li === LV.length - 1, h = '<div class="top"><button class="back ghost" id="bk">← Niveaux</button></div><div class="res" style="--h:' + L.h + '">' + pytSay(st === 3 ? "wow" : st === 2 ? "happy" : "oops", st === 3 ? "<b>Parfait !</b> Tu mesures comme un pro." : st === 2 ? "<b>Très bien !</b> Encore un peu d'entraînement pour les 3 étoiles." : "<b>Niveau validé.</b> Refais-le pour décrocher plus d'étoiles !") + '<div class="bigst">' + stars(st) + "</div><div>" + Math.round(r * 100) + " % de réussite</div></div>";
+  h += '<div class="row"><button id="again">↺ Rejouer</button>' + (!lastL ? '<button class="main" id="next" style="--h:' + LV[S.li + 1].h + '">Niveau suivant →</button>' : "") + "</div>";
+  app.innerHTML = h; $("#bk").onclick = home; $("#again").onclick = function () { startLevel(S.li); }; if ($("#next")) $("#next").onclick = function () { startLevel(S.li + 1); }; window.scrollTo(0, 0); }
+window.__O = { SC: SC, LV: LV, E: function () { return E; }, S: function () { return S; } };
+home();
+
+})();
+</script>
+</body>
+</html>

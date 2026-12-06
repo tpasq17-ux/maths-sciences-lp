@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Statistique sans calculatrice : l'exerciseur</title>
+<style>
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.dots i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.dots i.on { background: var(--accent); } .dots i.ok { background: var(--ok); } .dots i.ko { background: var(--ko); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, #121a33); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.chip.g { background: #2a2250; color: #cdb8ff; border-color: #5a4a9a; }
+.chip.f { background: #1d3a2a; color: #8fe6ad; border-color: #2f6b49; }
+.qt { font-size: 1.12rem; font-weight: 600; margin: 4px 0 10px; }
+.qt sup, .opt sup, .fb sup, .meth sup { font-size: .7em; line-height: 0; }
+.fig { display: block; width: 100%; max-width: 340px; margin: 6px auto 10px; touch-action: manipulation; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .95em; }
+.fr i { font-style: normal; padding: 0 4px; } .fr i:first-child { border-bottom: 2px solid currentColor; }
+.meth { background: #16254a; border: 1px dashed #3b5aa8; border-radius: 12px; padding: 8px 12px 8px 10px; margin: 8px 0 12px; font-size: .92rem; }
+.meth b { color: #8fb4ff; display: block; margin-bottom: 2px; }
+.meth ol { margin: 4px 0 2px 18px; padding: 0; }
+.data { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.data span { background: #1a2447; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+table.tb { border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.tb th, .tb td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+.tb th { background: #1a2447; font-weight: 700; }
+.ans { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.ans label { color: var(--muted); font-size: .9rem; }
+.ans input { width: 7.5em; min-width: 0; flex: 0 1 7.5em; font: inherit; font-size: 1.25rem; font-weight: 700; text-align: center; padding: 10px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #0e1630; color: var(--ink); }
+.ans input:focus { outline: none; border-color: var(--accent); }
+.ans .u { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+.ans input { width: 6.2em; flex-basis: 6.2em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.opts.one { grid-template-columns: 1fr; }
+.opt { min-height: 54px; font-size: 1.02rem; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; }
+.opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #121a33); }
+.opt.good { border-color: var(--ok); background: #153524; }
+.opt.bad { border-color: var(--ko); background: #3a1a1f; }
+.go { width: 100%; margin-top: 4px; min-height: 52px; font-size: 1.05rem; }
+.fbk { margin-top: 12px; border-radius: 14px; padding: 12px; border: 1px solid; }
+.fbk.ok { background: #12301f; border-color: #2f6b49; } .fbk.ko { background: #34181d; border-color: #7a3640; }
+.fbk h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.fbk.ok h3 { color: var(--ok); } .fbk.ko h3 { color: var(--ko); }
+.corr { margin: 6px 0 4px; padding-left: 18px; font-size: .95rem; } .corr li { margin: 2px 0; }
+.rep { margin-top: 6px; font-weight: 800; }
+.rep span { color: var(--ok); }
+/* résultat */
+.res { text-align: center; }
+.stars { font-size: 3rem; letter-spacing: 6px; margin: 4px 0; }
+.stars span { display: inline-block; color: #3a456e; transform: scale(.4); opacity: 0; animation: pop .5s forwards; }
+.stars span.on { color: #ffd23c; text-shadow: 0 0 18px rgba(255,210,60,.6); }
+@keyframes pop { to { transform: scale(1); opacity: 1; } }
+.score { font-size: 1.1rem; color: var(--muted); margin-bottom: 10px; }
+.rbtn { display: grid; gap: 8px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .stars span { animation-duration: .01s; } }
+.tabfig { display: block; width: 100%; max-width: 340px; margin: 6px auto 8px; }
+.minis { text-align: center; margin: 4px 0; } .tl { margin: 4px 0 2px; } .tl b { font-size: .8rem; color: var(--muted); }
+.ctxt { color: var(--muted); font-size: .92rem; display: block; margin-bottom: 4px; }
+.tb th, .tb td { white-space: nowrap; padding: 5px 5px; font-size: .84rem; } .tb { max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+/* ===================== Outils ===================== */
+var ri = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+var pick = function (a) { return a[ri(0, a.length - 1)]; };
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = ri(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fix(x) { return parseFloat(x.toPrecision(12)); }
+function nf(n) { n = fix(+n); var s = String(n); if (s.indexOf("e") > -1) s = n.toFixed(6); var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, " "); return p.join(",").replace(/^-/, "−"); }
+function fr(n, d) { return '<span class="fr"><i>' + n + '</i><i>' + d + '</i></span>'; }
+function sup(s) { return "<sup>" + s + "</sup>"; }
+function esc(s) { return String(s); }
+var SUPD = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+function pw10(k) { return "10" + sup(k < 0 ? "−" + (-k) : k); }
+function mcq(q, good, bad, ex) {
+  var seen = {}; seen[good] = 1; var w = [];
+  bad.forEach(function (b) { if (!seen[b]) { seen[b] = 1; w.push(b); } });
+  var opts = shuffle([good].concat(shuffle(w).slice(0, 3))), o = { t: "mcq", q: q, opts: opts, ok: opts.indexOf(good), ans: good };
+  for (var k in ex) o[k] = ex[k]; return o;
+}
+function numQ(q, ans, unit, ex) { var o = { t: "num", q: q, ans: fix(ans), unit: unit || "" }; for (var k in ex) o[k] = ex[k]; return o; }
+function table(rows, head) {
+  var s = '<table class="tb">'; rows.forEach(function (r, i) { s += "<tr>" + r.map(function (c, j) { return (j === 0 && head ? "<th>" : "<td>") + c + (j === 0 && head ? "</th>" : "</td>"); }).join("") + "</tr>"; });
+  return s + "</table>";
+}
+function dataChips(arr) { return '<div class="data">' + arr.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>"; }
+
+/* ===================== Figures (SVG) ===================== */
+function svgOpen(w, h, label) { return '<svg class="fig" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + (label || "figure") + '">'; }
+function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif">' + t + "</text>"; }
+function ln(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || "#9aa5c6") + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + ' stroke-linecap="round"/>'; }
+
+/* ===================== Statistique sans calculatrice ===================== */
+var DIF = 1;
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function asc(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+function sumA(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+function medS(s) { var N = s.length; return N % 2 ? s[(N - 1) / 2] : (s[N / 2 - 1] + s[N / 2]) / 2; }
+function qS(s, p) { return s[Math.ceil(p * s.length - 1e-9) - 1]; }
+function comp(N, k, mn) { var a = []; for (var i = 0; i < k; i++) a.push(mn); var r = N - k * mn; while (r > 0) { a[ri(0, k - 1)]++; r--; } return a; }
+function tbl(xs, ns, h1, h2) { return table([[h1 || "Valeur"].concat(xs), [h2 || "Effectif"].concat(ns)], true); }
+function vtbl(labs, ns, h1, h2) { return table([[h1, h2]].concat(labs.map(function (l, i) { return [l, ns[i]]; })), false).replace(/<tr><td>/, '<tr><th>').replace(/<\/td><td>([^<]*)<\/td><\/tr>/, '</th><th>$1</th></tr>'); }
+function distinctSorted(N, lo, st) { var v = ri(lo, lo + 6), a = []; for (var i = 0; i < N; i++) { a.push(v); v += ri(1, st || 3); } return a; }
+function fivesorted() { var mn = ri(1, 6), q1 = mn + ri(2, 5), m = q1 + ri(1, 5), q3 = m + ri(1, 6), mx = q3 + ri(2, 7); return [mn, q1, m, q3, mx]; }
+
+/* diagrammes */
+function barSvg(xs, ns) {
+  var W = 320, H = 230, L = 40, T = 16, B = 38, w = W - L - 12, h = H - T - B, mx = Math.max.apply(null, ns), st = mx <= 10 ? 2 : 5, ym = Math.ceil(mx / st) * st, i;
+  var yy = function (v) { return T + h - v / ym * h; }, s = svgOpen(W, H, "diagramme en bâtons");
+  s += '<rect x="' + L + '" y="' + T + '" width="' + w + '" height="' + h + '" fill="#0e1630" stroke="#2a365c"/>';
+  for (i = 0; i <= ym; i += st) s += ln(L, yy(i), L + w, yy(i), "#26335c", 1) + tx(L - 6, yy(i) + 4, String(i), { s: 12, c: "#9aa5c6", a: "end" });
+  var cw = w / xs.length;
+  xs.forEach(function (x, k) { s += '<rect x="' + (L + k * cw + cw * .2).toFixed(1) + '" y="' + yy(ns[k]).toFixed(1) + '" width="' + (cw * .6).toFixed(1) + '" height="' + (h - (yy(ns[k]) - T)).toFixed(1) + '" fill="#52d6ff" rx="3"/>' + tx(L + (k + .5) * cw, T + h + 16, String(x), { s: 13, c: "#eef2ff" }); });
+  return s + tx(L, 11, "effectif", { s: 12, c: "#52d6ff", a: "start", w: 700 }) + tx(W - 12, H - 6, "valeur", { s: 12, c: "#52d6ff", a: "end", w: 700 }) + "</svg>";
+}
+function pieSvg(names, pcts) {
+  var cols = ["#52d6ff", "#ffd23c", "#ff7b9c", "#7ee787"], cx = 92, cy = 110, r = 82, a = -Math.PI / 2, s = svgOpen(320, 220, "diagramme circulaire");
+  names.forEach(function (n, i) {
+    var b = a + pcts[i] / 100 * 2 * Math.PI, x1 = cx + r * Math.cos(a), y1 = cy + r * Math.sin(a), x2 = cx + r * Math.cos(b), y2 = cy + r * Math.sin(b);
+    s += '<path d="M' + cx + "," + cy + " L" + x1.toFixed(1) + "," + y1.toFixed(1) + " A" + r + "," + r + " 0 " + (pcts[i] > 50 ? 1 : 0) + " 1 " + x2.toFixed(1) + "," + y2.toFixed(1) + ' Z" fill="' + cols[i] + '" stroke="#0a0f1e" stroke-width="2"/>';
+    s += '<rect x="196" y="' + (52 + i * 36) + '" width="16" height="16" rx="3" fill="' + cols[i] + '"/>' + tx(218, 65 + i * 36, n + " : " + pcts[i] + " %", { s: 13, a: "start" }); a = b;
+  });
+  return s + "</svg>";
+}
+function boxSvg(rows) {
+  var W = 320, x = function (t) { return 15 + t * 10; }, H = 30 + rows.length * 60 + 34, s = svgOpen(W, H, "boîte à moustaches"), ay = 30 + rows.length * 60 + 6, i;
+  s += ln(x(0), ay, x(30), ay, "#cfd8f5", 1.6);
+  for (i = 0; i <= 30; i++) { s += ln(x(i), ay, x(i), ay + (i % 5 ? 4 : 8), "#cfd8f5", 1.2); if (i % 5 === 0) s += tx(x(i), ay + 22, String(i), { s: 12, c: "#9aa5c6" }); if (i % 5 === 0) s += ln(x(i), 14, x(i), ay, "#26335c", 1, "3 4"); }
+  rows.forEach(function (r, k) { var v = r.v, y = 20 + k * 60 + 22;
+    s += ln(x(v[0]), y, x(v[1]), y, "#52d6ff", 2.6) + ln(x(v[3]), y, x(v[4]), y, "#52d6ff", 2.6) + ln(x(v[0]), y - 12, x(v[0]), y + 12, "#52d6ff", 2.6) + ln(x(v[4]), y - 12, x(v[4]), y + 12, "#52d6ff", 2.6);
+    s += '<rect x="' + x(v[1]) + '" y="' + (y - 18) + '" width="' + (x(v[3]) - x(v[1])) + '" height="36" fill="#52d6ff" fill-opacity=".22" stroke="#52d6ff" stroke-width="2.6"/>' + ln(x(v[2]), y - 18, x(v[2]), y + 18, "#ff7b7b", 3.4);
+    if (r.lab) s += tx(4, y - 24, r.lab, { s: 14, c: "#ffd23c", a: "start", w: 800 }); });
+  return s + "</svg>";
+}
+var CAR = [["la couleur des yeux", 0], ["le sport pratiqué", 0], ["la marque d'un téléphone", 0], ["le nombre de frères et sœurs", 1], ["la pointure de chaussures", 1], ["le nombre de SMS envoyés dans la journée", 1], ["le nombre d'ordinateurs au domicile", 1], ["la taille (en cm)", 2], ["la masse (en kg)", 2], ["la durée du trajet domicile-lycée (en min)", 2]];
+var NAT = ["qualitatif", "quantitatif discret", "quantitatif continu"];
+var VAR = ["le nombre de frères et sœurs", "le nombre d'ordinateurs au domicile", "le nombre de livres lus en un mois"];
+
+var TOPICS = [
+  { id: "nat", n: "Nature d'un caractère", ico: "Aa", h: 200, mins: [1, 1], gens: [
+    function () { var c = pick(CAR);
+      return mcq("Quelle est la nature du caractère : <b>" + c[0] + "</b> ?", NAT[c[1]], NAT.filter(function (x) { return x !== NAT[c[1]]; }), { steps: ["Qualitatif : on ne peut pas le mesurer (couleur, marque…).", "Quantitatif : c'est un nombre. Discret si on compte, continu si on mesure (toutes les valeurs possibles)."], sol: [cap(c[0]) + " → " + NAT[c[1]] + "."] });
+    },
+    function () { var t = ri(0, 2), good = pick(CAR.filter(function (c) { return c[1] === t; })), bad = shuffle(CAR.filter(function (c) { return c[1] !== t; })).slice(0, 3).map(function (c) { return cap(c[0]); });
+      return mcq("Lequel de ces caractères est <b>" + NAT[t] + "</b> ?", cap(good[0]), bad, { steps: [t === 0 ? "Cherche celui qui n'est pas un nombre." : t === 1 ? "Cherche celui qui se compte (nombres entiers isolés)." : "Cherche celui qui se mesure avec une unité (cm, kg, min…)."], sol: [cap(good[0]) + " → " + NAT[t] + "."] });
+    }
+  ] },
+  { id: "eff", n: "Effectifs et fréquences", ico: "N", h: 28, mins: [1, 2, 2, 3], gens: [
+    function () { var xs = [0, 1, 2, 3, 4], n = xs.map(function () { return ri(1, 8); }), N = sumA(n);
+      return numQ("On a interrogé des élèves sur " + pick(VAR) + ".<br>" + tbl(xs, n) + "<b>Quel est l'effectif total ?</b>", N, "élèves", { steps: ["L'effectif total, c'est la somme de tous les effectifs.", "Additionne la ligne « Effectif »."], sol: [n.join(" + ") + " = " + N + ".", "Effectif total : " + N + "."] });
+    },
+    function () { var N = pick([10, 20, 25, 50]), xs = [0, 1, 2, 3, 4], n = comp(N, 5, 1), i = ri(0, 4), f = n[i] / N * 100;
+      return numQ("Sur <b>" + N + " élèves</b> interrogés, voici les réponses (" + pick(VAR) + ").<br>" + tbl(xs, n) + "<b>Quelle est la fréquence (en %) de la valeur " + xs[i] + " ?</b>", f, "%", { steps: ["Fréquence = effectif ÷ effectif total (" + N + ").", "Multiplie par 100 pour avoir un pourcentage."], sol: [n[i] + " ÷ " + N + " × 100 = " + nf(f) + ".", "Fréquence : " + nf(f) + " %."] });
+    },
+    function () { var N = pick([10, 20, 25, 50]), xs = [0, 1, 2, 3, 4], n = comp(N, 5, 1), k = ri(1, 3), sup = sumA(n.filter(function (_, j) { return xs[j] > k; })), f = sup / N * 100;
+      return numQ("Sur <b>" + N + " élèves</b> interrogés :<br>" + tbl(xs, n) + "<b>Quel pourcentage d'élèves a plus de " + k + " ?</b> (valeurs strictement supérieures à " + k + ")", f, "%", { steps: ["Additionne les effectifs des valeurs supérieures à " + k + ".", "Divise par " + N + ", puis multiplie par 100."], sol: ["Effectifs : " + n.filter(function (_, j) { return xs[j] > k; }).join(" + ") + " = " + sup + ".", sup + " ÷ " + N + " × 100 = " + nf(f) + " %."] });
+    },
+    function () { var N, p, tr = 0; do { N = pick([20, 25, 40, 50, 200]); p = pick([10, 20, 25, 30, 40, 50, 60, 75]); tr++; } while (tr < 100 && (p * N) % 100 !== 0);
+      return numQ("Dans un groupe de <b>" + N + " élèves</b>, " + p + " % pratiquent un sport. <b>Combien d'élèves cela représente-t-il ?</b>", p * N / 100, "élèves", { steps: ["Effectif = fréquence × effectif total.", p + " % = " + p + " ÷ 100."], sol: [N + " × " + p + " ÷ 100 = " + nf(p * N / 100) + ".", nf(p * N / 100) + " élèves."] });
+    }
+  ] },
+  { id: "bar", n: "Diagrammes", ico: "📊", h: 160, mins: [1, 2, 3, 3], gens: [
+    function () { var xs = [0, 1, 2, 3, 4, 5], ns = xs.map(function () { return ri(1, 9); }), i = ri(0, 5);
+      return numQ("Diagramme en bâtons : <b>quel est l'effectif de la valeur " + xs[i] + " ?</b>", ns[i], "", { fig: barSvg(xs, ns), steps: ["Repère le bâton de la valeur " + xs[i] + " sur l'axe horizontal.", "Lis sa hauteur sur l'axe vertical (effectif)."], sol: ["Le bâton de la valeur " + xs[i] + " monte à " + ns[i] + ".", "Effectif : " + ns[i] + "."] });
+    },
+    function () { var xs = [0, 1, 2, 3, 4, 5], ns, tr = 0; do { ns = xs.map(function () { return ri(1, 9); }); var m = Math.max.apply(null, ns); tr++; } while (tr < 200 && ns.filter(function (v) { return v === m; }).length > 1); var mode = ns.indexOf(m);
+      return mcq("Diagramme en bâtons : <b>quelle est la valeur la plus fréquente</b> (celle qui a le plus grand effectif) ?", String(xs[mode]), xs.filter(function (x) { return x !== xs[mode]; }).map(String), { fig: barSvg(xs, ns), steps: ["Cherche le bâton le plus haut.", "Lis sa valeur sur l'axe horizontal."], sol: ["Le bâton le plus haut est celui de la valeur " + xs[mode] + " (effectif " + m + ")."] });
+    },
+    function () { var names = ["Football", "Basket", "Danse", "Autres"], u = comp(10, 4, 1), pc = u.map(function (x) { return x * 10; }), N = pick([20, 50, 100, 200]), i = ri(0, 3);
+      return numQ("Sport préféré de <b>" + N + " élèves</b> :" + pieSvg(names, pc) + "<b>Combien d'élèves ont choisi « " + names[i] + " » ?</b>", pc[i] * N / 100, "élèves", { steps: ["Lis le pourcentage de ce secteur dans la légende.", "Effectif = pourcentage × " + N + " ÷ 100."], sol: [names[i] + " : " + pc[i] + " %.", pc[i] + " % de " + N + " = " + N + " × " + pc[i] + " ÷ 100 = " + nf(pc[i] * N / 100) + "."] });
+    },
+    function () { var N = pick([20, 24, 30, 36, 40, 45, 60]), ns = comp(N, 4, 2), nm = ["Football", "Basket", "Natation", "Autres"], i = ri(0, 3), a = ns[i] * 360 / N;
+      return numQ("Sport préféré de <b>" + N + " élèves</b> :<br>" + tbl(nm, ns, "Sport") + "<b>Quel est l'angle du secteur « " + nm[i] + " »</b> dans un diagramme circulaire ?", a, "°", { steps: ["Le cercle complet vaut 360° pour " + N + " élèves.", "Un élève correspond à 360 ÷ " + N + " = " + nf(360 / N) + "°. Multiplie par l'effectif."], sol: ["360 ÷ " + N + " = " + nf(360 / N) + "° par élève.", ns[i] + " × " + nf(360 / N) + " = " + nf(a) + "°."] });
+    }
+  ] },
+  { id: "med", n: "Médiane", ico: "M", h: 340, mins: [1, 2, 3], gens: [
+    function () { var a = []; while (a.length < 5) a.push(ri(2, 20)); var s = asc(a);
+      return numQ("Voici cinq mesures :" + dataChips(a) + "<b>Quelle est la médiane ?</b>", s[2], "", { steps: ["Range les valeurs dans l'ordre croissant.", "Avec 5 valeurs, la médiane est celle du milieu (la 3e)."], sol: ["Rangées : " + s.join(" ; ") + ".", "La 3e valeur est " + s[2] + " : médiane = " + s[2] + "."] });
+    },
+    function () { var a = []; while (a.length < 6) a.push(ri(2, 20)); var s = asc(a), m = (s[2] + s[3]) / 2;
+      return numQ("Voici six mesures :" + dataChips(a) + "<b>Quelle est la médiane ?</b>", m, "", { steps: ["Range les valeurs dans l'ordre croissant.", "Avec 6 valeurs, la médiane est la moyenne de la 3e et de la 4e."], sol: ["Rangées : " + s.join(" ; ") + ".", "(" + s[2] + " + " + s[3] + ") ÷ 2 = " + nf(m) + "."] });
+    },
+    function () { var N = pick([9, 11]), xs = [1, 2, 3, 4, 5], n = comp(N, 5, 1), cum = 0, med = 0, r = (N + 1) / 2; xs.forEach(function (x, i) { cum += n[i]; if (!med && cum >= r) med = x; });
+      return numQ("Notes de " + N + " élèves :<br>" + tbl(xs, n, "Note") + "<b>Quelle est la note médiane ?</b>", med, "", { steps: ["Avec " + N + " valeurs, la médiane est la valeur de rang " + r + ".", "Additionne les effectifs un par un jusqu'à atteindre le rang " + r + "."], sol: ["Effectifs cumulés : " + n.map(function (_, i) { return sumA(n.slice(0, i + 1)); }).join(" ; ") + ".", "Le rang " + r + " est atteint pour la note " + med + "."] });
+    }
+  ] },
+  { id: "moy", n: "Moyenne (calcul mental)", ico: "x̄", h: 300, mins: [2, 3, 4], gens: [
+    function () { var m = ri(8, 14), d = [ri(-4, 4), ri(-4, 4), ri(-4, 4)], d4 = -sumA(d), a = d.concat([d4]).map(function (x) { return m + x; }), tr = 0;
+      while (Math.abs(d4) > 6 && tr++ < 100) { d = [ri(-4, 4), ri(-4, 4), ri(-4, 4)]; d4 = -sumA(d); a = d.concat([d4]).map(function (x) { return m + x; }); }
+      a = shuffle(a);
+      return numQ("Quatre notes :" + dataChips(a) + "<b>Quelle est la moyenne ?</b>", m, "", { steps: ["Additionne les 4 notes.", "Divise la somme par 4."], sol: [a.join(" + ") + " = " + sumA(a) + ".", sumA(a) + " ÷ 4 = " + m + "."] });
+    },
+    function () { var xs = [1, 2, 3, 4, 5], n = comp(10, 5, 0), S = n.reduce(function (s, v, i) { return s + v * xs[i]; }, 0);
+      return numQ("Notes de <b>10 élèves</b> :<br>" + tbl(xs, n, "Note") + "<b>Quelle est la moyenne ?</b>", S / 10, "", { steps: ["Multiplie chaque note par son effectif, puis additionne tout.", "Divise par l'effectif total (10)."], sol: [n.map(function (v, i) { return v + "×" + xs[i]; }).join(" + ") + " = " + S + ".", S + " ÷ 10 = " + nf(S / 10) + "."] });
+    },
+    function () { var m = ri(9, 14), v, tr = 0; do { v = ri(m - 5, m + 8); tr++; } while ((4 * m + v) % 5 !== 0 && tr < 200);
+      return numQ("La moyenne de <b>4 notes</b> est " + m + ". On ajoute une cinquième note : <b>" + v + "</b>.<br><b>Quelle est la nouvelle moyenne ?</b>", (4 * m + v) / 5, "", { steps: ["Retrouve la somme des 4 premières notes : 4 × " + m + ".", "Ajoute la 5e note, puis divise par 5."], sol: ["Somme des 4 notes : 4 × " + m + " = " + 4 * m + ".", "(" + 4 * m + " + " + v + ") ÷ 5 = " + (4 * m + v) / 5 + "."] });
+    }
+  ] },
+  { id: "disp", n: "Étendue et écart interquartile", ico: "↔", h: 120, mins: [2, 3, 4], gens: [
+    function () { var a = []; while (a.length < 6) a.push(ri(3, 30)); var s = asc(a), e = s[5] - s[0];
+      return numQ("Voici six mesures :" + dataChips(a) + "<b>Quelle est l'étendue ?</b>", e, "", { steps: ["Étendue = maximum − minimum.", "Repère la plus grande et la plus petite valeur."], sol: ["Maximum : " + s[5] + " ; minimum : " + s[0] + ".", s[5] + " − " + s[0] + " = " + e + "."] });
+    },
+    function () { var v = fivesorted();
+      return numQ("Pour une série : min = " + v[0] + " ; Q1 = " + v[1] + " ; médiane = " + v[2] + " ; Q3 = " + v[3] + " ; max = " + v[4] + ".<br><b>Quel est l'écart interquartile ?</b>", v[3] - v[1], "", { steps: ["Écart interquartile = Q3 − Q1.", "Les autres valeurs ne servent pas ici."], sol: [v[3] + " − " + v[1] + " = " + (v[3] - v[1]) + "."] });
+    },
+    function () { var mn = ri(40, 60), e = pick([20, 24, 30, 36, 40]), mx = mn + e, reg = Math.random() < .5, iq = reg ? ri(4, e / 2 - 2) : ri(e / 2 + 2, e - 6), q1 = mn + ri(2, Math.max(2, e - iq - 4)), q3 = q1 + iq, m = ri(q1 + 1, q3 - 1);
+      return mcq("Pour les scores d'un joueur : min = " + mn + " ; Q1 = " + q1 + " ; médiane = " + m + " ; Q3 = " + q3 + " ; max = " + mx + ".<br>Un joueur est <b>régulier</b> si l'écart interquartile est <b>inférieur à la moitié de l'étendue</b>. Ce joueur est-il régulier ?", reg ? "Oui" : "Non", [reg ? "Non" : "Oui"], { steps: ["Calcule l'étendue (max − min), puis sa moitié.", "Calcule l'écart interquartile (Q3 − Q1) et compare."], sol: ["Étendue : " + mx + " − " + mn + " = " + e + " ; moitié : " + e / 2 + ".", "Écart interquartile : " + q3 + " − " + q1 + " = " + iq + ".", iq + (iq < e / 2 ? " < " : " > ") + e / 2 + " : " + (reg ? "régulier." : "pas régulier.")] });
+    }
+  ] },
+  { id: "quart", n: "Quartiles", ico: "Q", h: 260, mins: [3, 3, 4], gens: [
+    function () { var N = pick([8, 12]), s = distinctSorted(N, 2, 3), q1 = N / 4;
+      return numQ("Série <b>rangée</b> dans l'ordre croissant (" + N + " valeurs) :" + dataChips(s) + "<b>Quel est le premier quartile Q1 ?</b>", s[q1 - 1], "", { steps: ["Rang de Q1 : N ÷ 4 = " + N + " ÷ 4 = " + q1 + ".", "Q1 est la valeur de rang " + q1 + " dans la liste rangée."], sol: ["N ÷ 4 = " + q1 + " → rang " + q1 + ".", "La valeur de rang " + q1 + " est " + s[q1 - 1] + " : Q1 = " + s[q1 - 1] + "."] });
+    },
+    function () { var N = pick([9, 10, 11]), s = distinctSorted(N, 2, 3), r = Math.ceil(3 * N / 4 - 1e-9);
+      return numQ("Série <b>rangée</b> dans l'ordre croissant (" + N + " valeurs) :" + dataChips(s) + "<b>Quel est le troisième quartile Q3 ?</b>", s[r - 1], "", { steps: ["Rang de Q3 : 3 × N ÷ 4 = " + 3 * N + " ÷ 4 = " + nf(3 * N / 4) + ", arrondi à l'entier supérieur.", "Q3 est la valeur de ce rang."], sol: ["3 × " + N + " ÷ 4 = " + nf(3 * N / 4) + " → rang " + r + ".", "La valeur de rang " + r + " est " + s[r - 1] + " : Q3 = " + s[r - 1] + "."] });
+    },
+    function () { var N = pick([8, 9, 10]), a = []; while (a.length < N) a.push(ri(2, 30)); var s = asc(a), q1 = qS(s, .25), q3 = qS(s, .75);
+      return numQ("Voici " + N + " mesures :" + dataChips(a) + "<b>Quel est l'écart interquartile ?</b>", q3 - q1, "", { steps: ["Range d'abord dans l'ordre croissant.", "Q1 : rang N ÷ 4 arrondi au supérieur ; Q3 : rang 3N ÷ 4 arrondi au supérieur. Puis Q3 − Q1."], sol: ["Rangées : " + s.join(" ; ") + ".", "Q1 = " + q1 + " ; Q3 = " + q3 + ".", q3 + " − " + q1 + " = " + (q3 - q1) + "."] });
+    }
+  ] },
+  { id: "box", n: "Boîte à moustaches", ico: "▭", h: 18, mins: [2, 2, 3, 3, 4], gens: [
+    function () { var v = fivesorted();
+      return numQ("Boîte à moustaches des SMS envoyés dans une journée. <b>Quelle est la médiane ?</b>", v[2], "", { fig: boxSvg([{ v: v }]), steps: ["La médiane est le trait rouge, dans la boîte.", "Lis sa position sur l'axe gradué."], sol: ["Le trait rouge est à " + v[2] + ".", "Médiane = " + v[2] + "."] });
+    },
+    function () { var v = fivesorted(), q3 = Math.random() < .5, x = q3 ? v[3] : v[1];
+      return numQ("Boîte à moustaches des SMS envoyés dans une journée. <b>Quelle est la valeur de " + (q3 ? "Q3" : "Q1") + " ?</b>", x, "", { fig: boxSvg([{ v: v }]), steps: ["Q1 est le bord gauche de la boîte, Q3 le bord droit.", "Lis la position de ce bord sur l'axe."], sol: [(q3 ? "Le bord droit" : "Le bord gauche") + " de la boîte est à " + x + ".", (q3 ? "Q3" : "Q1") + " = " + x + "."] });
+    },
+    function () { var v = fivesorted(), e = Math.random() < .5, ans = e ? v[4] - v[0] : v[3] - v[1];
+      return numQ("Boîte à moustaches d'une série. <b>" + (e ? "Quelle est l'étendue" : "Quel est l'écart interquartile") + " ?</b>", ans, "", { fig: boxSvg([{ v: v }]), steps: e ? ["Étendue = maximum − minimum (bouts des moustaches).", "Lis les deux bouts sur l'axe."] : ["Écart interquartile = Q3 − Q1 (largeur de la boîte).", "Lis les deux bords de la boîte."], sol: e ? ["max = " + v[4] + " ; min = " + v[0] + ".", v[4] + " − " + v[0] + " = " + ans + "."] : ["Q3 = " + v[3] + " ; Q1 = " + v[1] + ".", v[3] + " − " + v[1] + " = " + ans + "."] });
+    },
+    function () { var v = fivesorted(), Q = [["Quel pourcentage des valeurs est <b>inférieur à la médiane</b> ?", "50 %", "La médiane partage la série en deux moitiés."], ["Quel pourcentage des valeurs est <b>entre Q1 et Q3</b> ?", "50 %", "La boîte contient la moitié des valeurs."], ["Quel pourcentage des valeurs est <b>supérieur à Q3</b> ?", "25 %", "Chaque quart de la série correspond à 25 %."], ["Quel pourcentage des valeurs est <b>entre Q1 et le maximum</b> ?", "75 %", "Sous Q1 : 25 %. Le reste : 75 %."]], q = pick(Q);
+      return mcq("Boîte à moustaches d'une série. " + q[0], q[1], ["25 %", "50 %", "75 %", "100 %"].filter(function (x) { return x !== q[1]; }), { fig: boxSvg([{ v: v }]), steps: ["Les 4 parties (moustache, moitié de boîte, moitié de boîte, moustache) contiennent chacune 25 % des valeurs."], sol: [q[2], "Réponse : " + q[1] + "."] });
+    },
+    function () { var A, B, tr = 0; do { A = fivesorted(); B = fivesorted(); tr++; } while (tr < 400 && (A[2] === B[2] || A[3] - A[1] === B[3] - B[1] || A[4] - A[0] === B[4] - B[0]));
+      var k = ri(0, 2), q = [["Quelle série a la <b>plus grande médiane</b> ?", A[2] > B[2] ? "A" : "B", "Médianes (traits rouges) : A = " + A[2] + " ; B = " + B[2] + "."], ["Quelle série a la <b>plus grande étendue</b> ?", A[4] - A[0] > B[4] - B[0] ? "A" : "B", "Étendues : A = " + (A[4] - A[0]) + " ; B = " + (B[4] - B[0]) + "."], ["Quelle série est la <b>plus régulière</b> (écart interquartile le plus petit) ?", A[3] - A[1] < B[3] - B[1] ? "A" : "B", "Écarts interquartiles : A = " + (A[3] - A[1]) + " ; B = " + (B[3] - B[1]) + "."]][k];
+      return mcq("Deux séries A et B. " + q[0], q[1], ["A", "B"].filter(function (x) { return x !== q[1]; }), { fig: boxSvg([{ v: A, lab: "A" }, { v: B, lab: "B" }]), steps: [k === 0 ? "Compare la position du trait rouge de chaque série." : k === 1 ? "Étendue = max − min : compare la longueur totale de chaque dessin." : "Compare la largeur des boîtes : la plus étroite est la plus régulière."], sol: [q[2], "Réponse : " + q[1] + "."] });
+    }
+  ] },
+  { id: "cls", n: "Données en classes", ico: "[ [", h: 120, mins: [1, 2, 3, 4], gens: [
+    function () { var w = pick([10, 20]), a = pick([0, 10, 20, 30, 40]), b = a + w;
+      return numQ("Quel est le <b>centre</b> de la classe <b>[" + a + " ; " + b + "[</b> ?", (a + b) / 2, "", { steps: ["Centre = (borne inférieure + borne supérieure) ÷ 2."], sol: ["(" + a + " + " + b + ") ÷ 2 = " + (a + b) / 2 + "."] });
+    },
+    function () { var a0 = pick([0, 10]), lab = [0, 1, 2, 3].map(function (j) { return "[" + (a0 + 10 * j) + " ; " + (a0 + 10 * j + 10) + "["; }), n, tr = 0; do { n = [0, 1, 2, 3].map(function () { return ri(2, 15); }); var m = Math.max.apply(null, n); tr++; } while (tr < 200 && n.filter(function (v) { return v === m; }).length > 1);
+      return mcq("Durée du trajet domicile-lycée (en min) :<br>" + vtbl(lab, n, "Classe", "Effectif") + "<b>Quelle est la classe modale ?</b>", lab[n.indexOf(m)], lab.filter(function (_, i) { return i !== n.indexOf(m); }), { steps: ["La classe modale est celle qui a le plus grand effectif."], sol: ["Le plus grand effectif est " + m + " : classe " + lab[n.indexOf(m)] + "."] });
+    },
+    function () { var a0 = pick([0, 10]), lab = [0, 1, 2, 3].map(function (j) { return "[" + (a0 + 10 * j) + " ; " + (a0 + 10 * j + 10) + "["; }), n = [0, 1, 2, 3].map(function () { return ri(2, 12); }), j = ri(1, 3), cum = sumA(n.slice(0, j)), lim = a0 + 10 * j;
+      return numQ("Temps passé sur son téléphone (en min) :<br>" + vtbl(lab, n, "Classe", "Effectif") + "<b>Combien de personnes ont passé strictement moins de " + lim + " min ?</b>", cum, "personnes", { steps: ["Garde toutes les classes qui finissent avant " + lim + ".", "Additionne leurs effectifs."], sol: ["Classes concernées : " + lab.slice(0, j).join(" ; ") + ".", n.slice(0, j).join(" + ") + " = " + cum + "."] });
+    },
+    function () { var lab = ["[0 ; 10[", "[10 ; 20[", "[20 ; 30[", "[30 ; 40["], c = [5, 15, 25, 35], n = comp(10, 4, 1), S = n.reduce(function (s, v, i) { return s + v * c[i]; }, 0);
+      return numQ("Durée du trajet de <b>10 élèves</b> (en min) :<br>" + vtbl(lab, n, "Classe", "Effectif") + "<b>Quelle est la moyenne approchée ?</b> (on utilise le centre de chaque classe)", S / 10, "min", { steps: ["Centres des classes : 5 ; 15 ; 25 ; 35.", "Multiplie chaque centre par son effectif, additionne, puis divise par 10."], sol: [n.map(function (v, i) { return v + "×" + c[i]; }).join(" + ") + " = " + S + ".", S + " ÷ 10 = " + nf(S / 10) + " min."] });
+    }
+  ] },
+  { id: "cmp", n: "Comparer deux séries", ico: "A/B", h: 50, mins: [2, 3, 4, 4], gens: [
+    function () { var mA, mB; do { mA = ri(95, 140) / 10; mB = ri(95, 140) / 10; } while (Math.abs(mA - mB) < 1);
+      return mcq("Deux classes ont passé le même contrôle (sur 20).<br>" + table([["", "Classe A", "Classe B"], ["Moyenne", nf(mA), nf(mB)]], true) + "<b>Quelle classe a les résultats les plus élevés en moyenne ?</b>", mA > mB ? "A" : "B", ["A", "B"].filter(function (x) { return x !== (mA > mB ? "A" : "B"); }), { steps: ["Compare simplement les deux moyennes."], sol: [nf(mA) + " et " + nf(mB) + " : la plus grande moyenne est celle de la classe " + (mA > mB ? "A" : "B") + "."] });
+    },
+    function () { var sA, sB; do { sA = ri(10, 40) / 10; sB = ri(10, 40) / 10; } while (Math.abs(sA - sB) < .8);
+      return mcq("Deux classes ont passé le même contrôle (sur 20).<br>" + table([["", "Classe A", "Classe B"], ["Écart-type", nf(sA), nf(sB)]], true) + "<b>Quelle classe est la plus régulière ?</b>", sA < sB ? "A" : "B", ["A", "B"].filter(function (x) { return x !== (sA < sB ? "A" : "B"); }), { steps: ["Plus l'écart-type est petit, plus les notes sont regroupées : la série est régulière."], sol: ["Écarts-types : " + nf(sA) + " et " + nf(sB) + ".", "Le plus petit est celui de la classe " + (sA < sB ? "A" : "B") + " : elle est plus régulière."] });
+    },
+    function () { var m = ri(10, 13), sA = ri(10, 20) / 10, sB = ri(30, 50) / 10, swap = Math.random() < .5, s1 = swap ? sB : sA, s2 = swap ? sA : sB, reg = swap ? "B" : "A",
+        good = "La classe " + reg + " est plus régulière";
+      return mcq("Deux classes ont la <b>même moyenne</b> (" + m + ") à un contrôle.<br>" + table([["", "Classe A", "Classe B"], ["Moyenne", m, m], ["Écart-type", nf(s1), nf(s2)]], true) + "<b>Que peut-on conclure ?</b>", good, ["La classe A a de meilleurs résultats", "La classe B a de meilleurs résultats", "La classe " + (reg === "A" ? "B" : "A") + " est plus régulière"], { steps: ["Les moyennes sont égales : pas de classe meilleure que l'autre.", "Compare les écarts-types : le plus petit indique la classe la plus régulière."], sol: ["Moyennes égales : on ne peut pas dire qu'une classe a de meilleurs résultats.", "Écarts-types : " + nf(s1) + " et " + nf(s2) + " → " + good.toLowerCase() + "."] });
+    },
+    function () { var A, B, tr = 0; do { var m1 = ri(20, 30), q1 = m1 - ri(3, 8), q3 = m1 + ri(3, 8), m2 = ri(20, 30), r1 = m2 - ri(3, 8), r3 = m2 + ri(3, 8); tr++; } while (tr < 200 && (q3 - q1 === r3 - r1));
+      var iA = q3 - q1, iB = r3 - r1, g = iA < iB ? "A" : "B";
+      return mcq("Scores de deux joueurs :<br>" + table([["", "Joueur A", "Joueur B"], ["Q1", q1, r1], ["Q3", q3, r3]], true) + "<b>Quel joueur est le plus régulier ?</b> (écart interquartile le plus petit)", g, ["A", "B"].filter(function (x) { return x !== g; }), { steps: ["Pour chaque joueur, calcule l'écart interquartile : Q3 − Q1.", "Le plus petit écart indique le joueur le plus régulier."], sol: ["Joueur A : " + q3 + " − " + q1 + " = " + iA + ". Joueur B : " + r3 + " − " + r1 + " = " + iB + ".", "Le plus petit écart est celui du joueur " + g + "."] });
+    }
+  ] }
+];
+var TOP = {}; TOPICS.forEach(function (t) { TOP[t.id] = t; });
+var LEVELS = [
+  { id: "t1", n: "Lire et compter", ico: "1", h: 200, topics: ["nat", "eff", "bar", "med", "cls"], intro: "On commence en douceur : nature d'un caractère, effectif total, lecture de diagrammes, première médiane." },
+  { id: "t2", n: "Fréquences, moyenne, médiane", ico: "2", h: 160, topics: ["eff", "moy", "med", "disp", "bar", "box", "cls", "cmp"], intro: "Pourcentages, moyennes en calcul mental, médiane et premières boîtes à moustaches." },
+  { id: "t3", n: "Quartiles et boîtes", ico: "3", h: 340, topics: ["quart", "box", "disp", "eff", "moy", "med", "bar", "cls", "cmp"], intro: "On range les séries, on trouve les quartiles et on lit des boîtes à moustaches." },
+  { id: "t4", n: "Analyser et comparer", ico: "4", h: 28, topics: ["cmp", "quart", "box", "disp", "moy", "eff", "cls", "bar"], intro: "Niveau expert : régularité, comparaison de séries, quartiles à partir de données brutes." }
+];
+LEVELS.forEach(function (L) { L.auto = L.topics.map(function (id) { return TOP[id].n; }).slice(0, 4).join(" · ") + (L.topics.length > 4 ? "…" : ""); });
+
+/* ===================== Pyt ===================== */
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+
+/* ===================== Progression ===================== */
+var KEY = "stats-v1", mem = null, store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) { } } };
+function loadP() { if (mem) return mem; var r = store.get(); try { mem = r ? JSON.parse(r) : {}; } catch (e) { mem = {}; } mem.stars = mem.stars || {}; return mem; }
+function saveP() { store.set(JSON.stringify(mem)); }
+function starsOf(id) { return loadP().stars[id] || 0; }
+function unlocked(i) { return loadP().all || i === 0 || starsOf(LEVELS[i - 1].id) >= 1; }
+function totalStars() { return LEVELS.reduce(function (a, l) { return a + starsOf(l.id); }, 0); }
+function starStr(n) { return [1, 2, 3].map(function (i) { return i <= n ? "<b>★</b>" : "★"; }).join(""); }
+
+/* ===================== Application ===================== */
+var app = document.getElementById("app"), S = { view: "home", li: 0, qs: [], qi: 0, score: 0, res: [], done: false, sel: null, tap: null, confirm: false };
+var NQ = 8, NG = 3;
+var OK_MSG = ["Bien joué !", "Exact !", "Nickel !", "Propre !", "Dans le mille !"], KO_MSG = ["Pas grave, regarde la correction.", "Oups ! Voyons où ça coince.", "Raté, mais on apprend !"];
+function setHue(h) { document.documentElement.style.setProperty("--h", h); }
+function build(li) {
+  var L = LEVELS[li], qs = [], pool = []; DIF = li + 1;
+  var avail = L.topics.filter(function (id) { var m = TOP[id].mins; return Math.min.apply(null, m) <= DIF && Math.max.apply(null, m) >= DIF - 1; });
+  while (pool.length < NQ) pool = pool.concat(shuffle(avail.slice()));
+  pool = pool.slice(0, NQ);
+  for (var i = 1; i < NQ; i++) if (pool[i] === pool[i - 1]) { for (var j = i + 1; j < NQ; j++) if (pool[j] !== pool[i] && pool[j] !== pool[i - 1]) { var t = pool[i]; pool[i] = pool[j]; pool[j] = t; break; } }
+  for (var k = 0; k < NQ; k++) {
+    var T = TOP[pool[k]], idx = [], hi = [];
+    T.gens.forEach(function (g, gi) { if (T.mins[gi] <= DIF) { idx.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } });
+    var gi = pick(hi.length ? hi : idx), q = T.gens[gi]();
+    ["sol", "steps"].forEach(function (f) { if (q[f]) q[f] = q[f].map(function (t) { return t.replace(/(^|[^\w−])-(\d)/g, "$1−$2"); }); });
+    q.guided = k < NG; q.auto = T.auto; q.tn = T.n; q.h = T.h; q.tid = T.id; qs.push(q);
+  }
+  return qs;
+}
+function start(li) { S.li = li; S.qs = build(li); S.qi = 0; S.score = 0; S.res = []; S.done = false; S.sel = null; S.tap = null; S.view = "play"; setHue(LEVELS[li].h); render(); window.scrollTo(0, 0); }
+
+function home() {
+  setHue(200);
+  var t = totalStars(), h = '<div class="top"><h1>Statistique <em>sans calculatrice</em></h1><span class="sp"></span><span class="tot">★ ' + t + " / " + LEVELS.length * 3 + "</span></div>";
+  h += pytSay("happy", t === 0 ? "Salut, moi c'est <b>Pyt</b> ! On s'entraîne en <b>statistique</b> : effectifs, fréquences, médiane, quartiles, boîtes à moustaches… <b>Sans calculatrice</b>, avec de petits nombres. Choisis un niveau !" : "Re-salut ! Tu as déjà <b>" + t + " étoile" + (t > 1 ? "s" : "") + "</b>. On continue ?");
+  LEVELS.forEach(function (L, i) {
+    var u = unlocked(i), st = starsOf(L.id);
+    h += '<button class="lv' + (u ? "" : " lock") + '" style="--h:' + L.h + '" data-lv="' + i + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.auto + '</span></span><span class="st">' + starStr(st) + "</span></button>";
+  });
+  h += '<div class="foot"><button id="unl">Tout débloquer</button><button id="rst">' + (S.confirm ? "Confirmer la remise à zéro ?" : "Remise à zéro") + "</button></div>";
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-lv]"), function (b) { b.addEventListener("click", function () { start(+b.getAttribute("data-lv")); }); });
+  document.getElementById("unl").addEventListener("click", function () { loadP().all = true; saveP(); home(); });
+  document.getElementById("rst").addEventListener("click", function () { if (!S.confirm) { S.confirm = true; home(); return; } mem = { stars: {} }; saveP(); S.confirm = false; home(); });
+}
+
+function ansText(q) {
+  if (q.t === "num") return nf(q.ans) + (q.unit && q.unit.slice(-1) !== "=" ? " " + q.unit : "");
+  if (q.t === "mcq") return q.opts[q.ok];
+  return "(" + q.ans[0] + " ; " + q.ans[1] + ")";
+}
+function parseNum(v) { v = String(v).replace(/[−–]/g, "-").replace(/[\s  ]/g, "").replace(",", "."); if (!/^-?\d*\.?\d+$/.test(v)) return NaN; return parseFloat(v); }
+function near(a, b) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)); }
+
+function play() {
+  var L = LEVELS[S.li], q = S.qs[S.qi], h = "";
+  h += '<div class="top"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.qi + 1) + " / " + NQ + "</span></div>";
+  h += '<div class="dots">' + S.qs.map(function (x, i) { return '<i class="' + (S.res[i] === 1 ? "ok" : S.res[i] === 0 ? "ko" : i === S.qi ? "on" : "") + '"></i>'; }).join("") + "</div>";
+  if (S.qi === 0) h += pytSay("think", "<b>" + L.n + "</b> — " + L.intro);
+  setHue(q.h); h += '<div class="card"><div class="tags"><span class="chip">Statistique : ' + q.tn + '</span><span class="chip ' + (q.guided ? "g" : "f") + '">' + (q.guided ? "Question guidée" : "À toi de jouer !") + "</span></div>";
+  h += '<div class="qt">' + q.q + "</div>" + (q.fig || "");
+  if (q.guided && q.steps) h += '<div class="meth"><b>Méthode</b><ol>' + q.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol></div>";
+  if (q.t === "num") { var pre = q.unit && q.unit.slice(-1) === "="; h += '<div class="ans">' + (pre ? '<span class="u">' + q.unit + "</span>" : "") + '<input id="in" type="text" inputmode="decimal" autocomplete="off" aria-label="Ta réponse">' + (!pre && q.unit ? '<span class="u">' + q.unit + "</span>" : "") + "</div>"; }
+  else if (q.t === "xy") h += '<div class="ans"><span class="u">x =</span><input id="ix" type="text" inputmode="decimal" autocomplete="off"><span class="u">y =</span><input id="iy" type="text" inputmode="decimal" autocomplete="off"></div>';
+  else if (q.t === "mcq") h += '<div class="opts' + (q.opts.some(function (o) { return o.replace(/<[^>]*>/g, "").length > 30; }) ? " one" : "") + '">' + q.opts.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + "</button>"; }).join("") + "</div>";
+  else if (q.t === "tap") h += '<div class="u" style="color:var(--muted);text-align:center;font-size:.85rem" id="taphint">Touche le repère pour placer le point.</div>';
+  h += '<button class="main go" id="go"' + (q.t === "mcq" || q.t === "tap" ? " disabled" : "") + '>Valider</button><div id="fbk"></div></div>';
+  app.innerHTML = h;
+  document.getElementById("bk").addEventListener("click", function () { S.view = "home"; S.confirm = false; render(); });
+  var go = document.getElementById("go"); S.sel = null; S.tap = null; S.done = false;
+  if (q.t === "mcq") Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.addEventListener("click", function () { if (S.done) return; S.sel = +b.getAttribute("data-o"); Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (x) { x.classList.toggle("sel", x === b); }); go.disabled = false; }); });
+  if (q.t === "tap") { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, n = hi - lo, m = 26, SZ = 268, c = SZ / n, W = SZ + 2 * m;
+    var mk = document.createElementNS("http://www.w3.org/2000/svg", "circle"); mk.setAttribute("r", 8); mk.setAttribute("fill", "#ff9f43"); mk.setAttribute("stroke", "#fff"); mk.setAttribute("stroke-width", 2); mk.style.display = "none"; svg.appendChild(mk);
+    svg.addEventListener("pointerdown", function (e) { if (S.done) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) * W / r.width, vy = (e.clientY - r.top) * W / r.height, gx = Math.max(lo, Math.min(hi, Math.round(lo + (vx - m) / c))), gy = Math.max(lo, Math.min(hi, Math.round(hi - (vy - m) / c)));
+      S.tap = [gx, gy]; mk.setAttribute("cx", m + (gx - lo) * c); mk.setAttribute("cy", m + (hi - gy) * c); mk.style.display = ""; go.disabled = false; document.getElementById("taphint").textContent = "Point choisi : (" + gx + " ; " + gy + "). Tu peux le déplacer."; S.tapMk = mk; }); }
+  var first = document.getElementById("in") || document.getElementById("ix"); if (first && !q.fig) first.focus();
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (!S.done) check(); else next(); } }); });
+  go.addEventListener("click", function () { if (!S.done) check(); else next(); });
+}
+
+function check() {
+  var q = S.qs[S.qi], ok = false, go = document.getElementById("go");
+  if (q.t === "num") { var v = parseNum(document.getElementById("in").value); if (isNaN(v)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Écris un nombre</h3>Tu peux utiliser une virgule.</div>'; return; } ok = near(v, q.ans); }
+  else if (q.t === "xy") { var x = parseNum(document.getElementById("ix").value), y = parseNum(document.getElementById("iy").value); if (isNaN(x) || isNaN(y)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète x et y</h3>Deux nombres sont attendus.</div>'; return; } ok = near(x, q.ans[0]) && near(y, q.ans[1]); }
+  else if (q.t === "mcq") { ok = S.sel === q.ok; Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b, i) { b.disabled = true; if (i === q.ok) b.classList.add("good"); else if (i === S.sel) b.classList.add("bad"); }); }
+  else if (q.t === "tap") { ok = S.tap && S.tap[0] === q.ans[0] && S.tap[1] === q.ans[1]; }
+  S.done = true; S.res[S.qi] = ok ? 1 : 0; if (ok) S.score++;
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.disabled = true; });
+  var last = S.qi === NQ - 1, h = "";
+  if (q.t === "tap" && !ok) { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, c = 268 / (hi - lo), g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", 26 + (q.ans[0] - lo) * c); g.setAttribute("cy", 26 + (hi - q.ans[1]) * c); g.setAttribute("r", 8); g.setAttribute("fill", "#5be08c"); g.setAttribute("stroke", "#fff"); g.setAttribute("stroke-width", 2); svg.appendChild(g); }
+  if (ok) h = '<div class="fbk ok">' + pytSay("wow", "<b>" + OK_MSG[ri(0, OK_MSG.length - 1)] + "</b>") + "</div>";
+  else h = '<div class="fbk ko">' + pytSay("oops", "<b>" + KO_MSG[ri(0, KO_MSG.length - 1)] + '</b>') + '<h3>Correction</h3><ul class="corr">' + (q.sol || []).map(function (s) { return "<li>" + s + "</li>"; }).join("") + '</ul><div class="rep">Bonne réponse : <span>' + ansText(q) + "</span></div></div>";
+  document.getElementById("fbk").innerHTML = h;
+  go.disabled = false; go.textContent = last ? "Voir mon résultat" : "Question suivante"; go.classList.add("main");
+  var dots = app.querySelectorAll(".dots i"); dots[S.qi].className = ok ? "ok" : "ko";
+  document.getElementById("fbk").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function next() { if (S.qi === NQ - 1) { finish(); return; } S.qi++; render(); window.scrollTo(0, 0); }
+
+function finish() {
+  var L = LEVELS[S.li], st = S.score >= 8 ? 3 : S.score >= 7 ? 2 : S.score >= 5 ? 1 : 0, P = loadP();
+  if (st > (P.stars[L.id] || 0)) { P.stars[L.id] = st; saveP(); }
+  S.view = "result"; S.stars = st; render(); window.scrollTo(0, 0);
+}
+function result() {
+  var L = LEVELS[S.li], st = S.stars, msg = st === 3 ? "Sans faute ! Tu maîtrises cet automatisme." : st === 2 ? "Très bien ! Encore un petit effort pour les 3 étoiles." : st === 1 ? "Niveau franchi ! Rejoue pour viser plus d'étoiles." : "Il faut au moins 5 bonnes réponses pour franchir le niveau. Courage, on réessaie !";
+  var hasNext = S.li < LEVELS.length - 1, canNext = hasNext && unlocked(S.li + 1);
+  var h = '<div class="top"><h1>' + L.n + '</h1><span class="sp"></span></div><div class="card res">' + pytSay(st === 0 ? "oops" : "wow", "<b>" + S.score + " / " + NQ + "</b> — " + msg);
+  h += '<div class="stars">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= st ? "on" : "") + '" style="animation-delay:' + i * .25 + 's">★</span>'; }).join("") + '</div><div class="score">' + S.score + " bonne" + (S.score > 1 ? "s" : "") + " réponse" + (S.score > 1 ? "s" : "") + " sur " + NQ + "</div>";
+  h += '<div class="rbtn">' + (canNext ? '<button class="main" id="nx">Niveau suivant ▶</button>' : "") + '<button id="rp">↻ Rejouer ce niveau</button><button class="ghost" id="hm">Tous les niveaux</button></div></div>';
+  app.innerHTML = h;
+  if (canNext) document.getElementById("nx").addEventListener("click", function () { start(S.li + 1); });
+  document.getElementById("rp").addEventListener("click", function () { start(S.li); });
+  document.getElementById("hm").addEventListener("click", function () { S.view = "home"; render(); });
+}
+function render() { if (S.view === "home") home(); else if (S.view === "play") play(); else result(); }
+window.__A = { LEVELS: LEVELS, TOPICS: TOPICS, build: build, S: S, nf: nf };
+render();
+
+})();
+</script>
+</body>
+</html>

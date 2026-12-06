@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cours – Variation des fonctions (seconde bac pro)</title><style>:root{--b:#1F4E79;--bl:#EEF3FA;--r:#C00000;--g:#2E7D32;--o:#C55A11;--t:#222}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:system-ui,"Segoe UI",Arial,sans-serif;color:var(--t);background:#f4f6f9;margin:0;line-height:1.55}
+.page{max-width:980px;margin:0 auto;padding:16px}
+header{background:var(--b);color:#fff;padding:22px 24px}
+header h1{margin:0;font-size:1.7rem}header p{margin:4px 0 0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;justify-content:center}
+nav a{color:var(--b);text-decoration:none;padding:4px 10px;border-radius:14px;font-size:.88rem}nav a:hover{background:var(--bl)}
+section{background:#fff;border-radius:12px;padding:16px 22px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);scroll-margin-top:52px}
+h2{color:var(--b);margin:0 0 10px;font-size:1.3rem;border-bottom:2px solid var(--bl);padding-bottom:6px}
+h3{color:var(--b);margin:14px 0 6px;font-size:1.05rem}
+.box{background:var(--bl);border-left:5px solid var(--b);padding:10px 14px;border-radius:6px;margin:12px 0}
+.box.key{background:#E8F5E9;border-left-color:var(--g)}.box.warn{background:#FFF4E5;border-left-color:var(--o)}
+.note{color:#555;font-style:italic}
+.def3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.def3>div{border:1px solid #d6dfec;border-radius:10px;padding:8px}.def3 p{margin:6px 0 0;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+@media(max-width:760px){.def3,.grid2{grid-template-columns:1fr}}
+.explo{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:center}@media(max-width:760px){.explo{grid-template-columns:1fr}}
+.explo input[type=range]{width:100%}.exout{margin-top:10px;padding:10px 14px;border-radius:8px;font-weight:600;background:var(--bl)}
+.steps li{margin:6px 0}
+table.t{border-collapse:collapse;width:100%;margin:8px 0}table.t th,table.t td{border:1px solid #cdd6e3;padding:7px 10px;vertical-align:middle}table.t th{background:var(--b);color:#fff}
+svg{max-width:100%;height:auto}
+footer{text-align:center;color:#667;font-size:.85rem;margin:16px 0 28px}
+.q{border:1px solid #d6dfec;border-radius:10px;padding:10px 14px;margin:10px 0}.q button{margin:4px 6px 0 0;font:inherit;border:1.5px solid var(--b);background:#fff;color:var(--b);border-radius:8px;padding:4px 12px;cursor:pointer}
+.q button:hover{background:var(--bl)}.q .res{margin-top:6px;font-weight:600}
+@media print{nav,.explo input{display:none}body{background:#fff}section{box-shadow:none;border:1px solid #ccd;break-inside:avoid}}
+</style></head><body><header><h1>Variation des fonctions</h1><p>Cours – Seconde bac pro – Sens de variation, tableau de variations, maximum et minimum</p></header>
+<nav id="nav"><a href="#s1">1. Lire une courbe</a><a href="#s2">2. Sens de variation</a><a href="#s3">3. Tableau de variations</a><a href="#s4">4. Maximum et minimum</a><a href="#s5">5. Utiliser un tableau</a><a href="#s6">6. Construire une courbe</a><a href="#s7">7. Fonctions affines</a><a href="#s8">8. En situation</a></nav>
+<div class="page">
+
+<section id="s1"><h2>1. Lire une courbe</h2>
+<p>Une fonction <b>f</b> associe à chaque nombre <b>x</b> d'un intervalle un nombre <b>f(x)</b>, appelé <b>l'image</b> de x. Sa <b>courbe représentative</b> est l'ensemble des points de coordonnées <b>(x ; f(x))</b>.</p>
+<ul><li>l'abscisse <b>x</b> se lit sur l'axe horizontal ;</li><li>l'ordonnée <b>f(x)</b> se lit sur l'axe vertical.</li></ul>
+<div class="box key"><b>À retenir.</b> Un graphique se lit <b>toujours de la gauche vers la droite</b>, c'est-à-dire dans le sens des <b>x croissants</b>.</div>
+</section>
+
+<section id="s2"><h2>2. Sens de variation d'une fonction</h2>
+<p>On s'intéresse à une fonction f et à sa courbe représentative, <b>sur un intervalle</b> I (par exemple [−3 ; 4]).</p>
+<div class="def3">
+ <div><div data-fig="inc"></div><p><b>Fonction croissante</b><br>sur I, la courbe <b>monte</b>.<br>Quand x augmente, f(x) <b>augmente</b>.</p></div>
+ <div><div data-fig="dec"></div><p><b>Fonction décroissante</b><br>sur I, la courbe <b>descend</b>.<br>Quand x augmente, f(x) <b>diminue</b>.</p></div>
+ <div><div data-fig="cst"></div><p><b>Fonction constante</b><br>sur I, la courbe est <b>horizontale</b>.<br>f(x) ne change pas.</p></div>
+</div>
+<div class="box warn"><b>Attention.</b> Une fonction peut être croissante sur un intervalle puis décroissante sur un autre. On donne donc toujours <b>l'intervalle</b> : « f est croissante <u>sur [−7 ; −3]</u> ».</div>
+<h3>À toi d'explorer</h3>
+<p>Déplace le curseur : le point suit la courbe. Observe si, de gauche à droite, la courbe <b>monte</b> ou <b>descend</b>.</p>
+<div class="explo"><div id="exploFig"></div><div><label>x = <b id="exX">−7</b> <input type="range" id="exR" min="-7" max="8" step="0.1" value="-7"></label><div id="exOut" class="exout"></div></div></div>
+</section>
+
+<section id="s3"><h2>3. Le tableau de variations</h2>
+<p>On résume les variations d'une fonction dans un <b>tableau de variations</b>.</p>
+<div class="grid2"><div data-fig="main"></div><div data-fig="mainT"></div></div>
+<h3>Comment lire et construire un tableau ?</h3>
+<ol class="steps">
+<li><b>1<sup>re</sup> ligne (x)</b> : on écrit les bornes de l'intervalle d'étude et les valeurs de x où la courbe <b>change de sens</b> (sommets de la courbe).</li>
+<li><b>2<sup>e</sup> ligne (f(x))</b> : on dessine une flèche <b>↗</b> quand la fonction est croissante et une flèche <b>↘</b> quand elle est décroissante.</li>
+<li>On écrit au bout de chaque flèche la <b>valeur de f(x)</b> correspondante (l'ordonnée du point), en haut pour un sommet, en bas pour un creux.</li></ol>
+<div class="box"><b>Lecture du tableau ci-dessus.</b> f est croissante sur [−7 ; −3] (de −4 à 3), décroissante sur [−3 ; 4,5] (de 3 à −3,1), puis croissante sur [4,5 ; 8] (de −3,1 à 2).</div>
+</section>
+
+<section id="s4"><h2>4. Maximum et minimum</h2>
+<div class="box key"><ul>
+<li>La plus grande valeur de f(x) sur un intervalle est le <b>maximum</b> de f sur cet intervalle.</li>
+<li>La plus petite valeur de f(x) sur un intervalle est le <b>minimum</b> de f sur cet intervalle.</li></ul>
+<p>Le maximum (ou le minimum) est une <b>valeur de f(x)</b> – une ordonnée. On précise aussi <b>pour quelle valeur de x</b> il est atteint.</p></div>
+<div class="grid2"><div data-fig="mm1"></div><div>
+<p>Sur <b>[−7 ; 8]</b> :</p><ul><li>le maximum de f est <b>3</b>, atteint pour x = −3 ;</li><li>le minimum de f est <b>−4</b>, atteint pour x = −7.</li></ul>
+<p>Sur <b>[−3 ; 8]</b> (zone colorée) :</p><ul><li>le maximum est 3, atteint pour x = −3 ;</li><li>le minimum est <b>−3,1</b>, atteint pour x = 4,5.</li></ul>
+<p class="note">Le maximum et le minimum <b>dépendent de l'intervalle</b> choisi.</p></div></div>
+<div class="box warn"><b>Où chercher ?</b> Sur un intervalle, le maximum et le minimum se trouvent aux <b>extrémités</b> de l'intervalle ou aux <b>changements de sens</b>. Dans un tableau de variations, on compare simplement les valeurs écrites.</div>
+</section>
+
+<section id="s5"><h2>5. Utiliser un tableau de variations</h2>
+<h3>Comparer deux images</h3>
+<div class="grid2"><div class="box"><b>Fonction croissante</b> sur [a ; b] : l'ordre est <b>conservé</b>.<br>Si a ≤ x₁ &lt; x₂ ≤ b alors <b>f(x₁) &lt; f(x₂)</b>.</div>
+<div class="box"><b>Fonction décroissante</b> sur [a ; b] : l'ordre est <b>inversé</b>.<br>Si a ≤ x₁ &lt; x₂ ≤ b alors <b>f(x₁) &gt; f(x₂)</b>.</div></div>
+<p><b>Exemple.</b> Avec le tableau de la partie 3, f est décroissante sur [−3 ; 4,5]. Comme −1 &lt; 2 et que ces deux nombres sont dans [−3 ; 4,5], on a <b>f(−1) &gt; f(2)</b>.</p>
+<div class="box warn"><b>Attention.</b> Si les deux nombres ne sont pas dans le même intervalle de variation (par exemple −5 et 2), le tableau <b>ne permet pas de comparer</b> leurs images sans plus d'information.</div>
+<h3>Encadrer les valeurs de f(x)</h3>
+<p>Sur [−3 ; 4,5], f décroît de 3 à −3,1 : pour tout x de cet intervalle, <b>−3,1 ≤ f(x) ≤ 3</b>.</p>
+</section>
+
+<section id="s6"><h2>6. Construire une courbe à partir d'un tableau</h2>
+<div class="grid2"><div data-fig="buildT"></div><div data-fig="buildG"></div></div>
+<ol class="steps"><li><b>Placer les points</b> donnés par le tableau : (−6 ; 3), (−3 ; −1), (0 ; 2), (3 ; −2), (6 ; 3)</li><li>Relier les points en respectant les flèches : une courbe qui <b>monte</b> pour ↗, une courbe qui <b>descend</b> pour ↘.</li><li>Aux sommets et aux creux, la courbe est « arrondie » (elle ne fait pas de pointe).</li></ol>
+<p class="note">Plusieurs courbes différentes peuvent correspondre au même tableau : ce qui compte, c'est le <b>sens de variation</b> et les points placés.</p>
+</section>
+
+<section id="s7"><h2>7. Cas particulier : les fonctions affines</h2>
+<p>Une fonction affine s'écrit <b>f(x) = ax + b</b>. Sa courbe est une <b>droite</b>. Son sens de variation dépend du signe de <b>a</b> (le coefficient directeur).</p>
+<div class="grid2"><div data-fig="aff1"></div><div data-fig="aff2"></div></div>
+<table class="t"><tr><th>Signe de a</th><th>Sens de variation</th><th>Tableau</th></tr>
+<tr><td>a &gt; 0</td><td>f est <b>croissante</b> (la droite monte)</td><td data-fig="tA"></td></tr>
+<tr><td>a &lt; 0</td><td>f est <b>décroissante</b> (la droite descend)</td><td data-fig="tB"></td></tr>
+<tr><td>a = 0</td><td>f est <b>constante</b> (droite horizontale)</td><td>f(x) = b</td></tr></table>
+<p><b>Exemples.</b> f(x) = 2x − 1 : a = 2 &gt; 0, f est croissante. g(x) = −x + 3 : a = −1 &lt; 0, g est décroissante.</p>
+</section>
+
+<section id="s8"><h2>8. Les variations dans la vie courante</h2>
+<table class="t"><tr><th>Dans une situation…</th><th>…cela signifie</th></tr>
+<tr><td>« la température <b>augmente</b> », « la hauteur <b>monte</b> »</td><td>la fonction est <b>croissante</b></td></tr>
+<tr><td>« le niveau <b>baisse</b> », « le prix <b>diminue</b> »</td><td>la fonction est <b>décroissante</b></td></tr>
+<tr><td>« la valeur est <b>stable</b> »</td><td>la fonction est <b>constante</b></td></tr>
+<tr><td>« la température <b>maximale</b> de la journée »</td><td>le <b>maximum</b> de la fonction</td></tr>
+<tr><td>« l'altitude du point le plus <b>bas</b> du parcours »</td><td>le <b>minimum</b> de la fonction</td></tr></table>
+<div class="box"><b>Exemple.</b> Température d'une journée (x : heure, f(x) : °C).
+<div data-fig="ctxT" style="margin-top:6px"></div>
+Entre 0 h et 5 h la température baisse de 8 °C à 3 °C ; elle monte jusqu'à <b>14 °C à 15 h</b> (maximum de la journée) puis redescend à 9 °C à minuit. Le <b>minimum</b> est <b>3 °C</b> (à 5 h).</div>
+<div class="box key"><b>À retenir.</b> Pour répondre à un problème : <b>1.</b> repérer la grandeur (axe x) et la grandeur qui varie (f(x)) ; <b>2.</b> lire les variations (flèches) ; <b>3.</b> répondre par une phrase avec les valeurs <b>et les unités</b>.</div>
+</section>
+
+<section><h2>Vérifie-toi (questions flash)</h2><div id="flash"></div></section>
+<footer>Cours – variation des fonctions – seconde bac pro</footer>
+</div>
+<script>/* ===== moteur commun : courbes, tableaux de variations, utilitaires ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fnum=(x)=>{const v=Math.round(x*100)/100;return String(v).replace('.',',').replace('-','−');};
+const parse=(s)=>{s=String(s).trim().replace(/\s/g,'').replace('−','-').replace(',','.');return s===''?NaN:Number(s);};
+const C={blue:'#1F4E79',red:'#C00000',green:'#2E7D32',orange:'#C55A11',grey:'#8a94a6'};
+/* ---- fonction définie par ses sommets (extrema) : cubique d'Hermite monotone sur chaque morceau ---- */
+function curveY(nodes,x){
+  const n=nodes.length-1;
+  if(x<=nodes[0][0])return nodes[0][1]; if(x>=nodes[n][0])return nodes[n][1];
+  let i=0;while(i<n-1&&x>nodes[i+1][0])i++;
+  const [x0,y0]=nodes[i],[x1,y1]=nodes[i+1],h=x1-x0,t=(x-x0)/h,d=(y1-y0);
+  const m0=(i===0)?1.4*d/h:0, m1=(i+1===n)?1.4*d/h:0;      // pentes aux extrémités du domaine, 0 aux extrema
+  const t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*y0+(t3-2*t2+t)*h*m0+(-2*t3+3*t2)*y1+(t3-t2)*h*m1;
+}
+function dirs(nodes){return nodes.slice(1).map((p,i)=>Math.sign(p[1]-nodes[i][1]));}
+/* ---- repère + courbe en SVG ---- */
+function graph(o){
+  const {nodes,xmin,xmax,ymin,ymax}=o, s=o.s||26, ml=24,mr=28,mt=22,mb=24;
+  const W=(xmax-xmin)*s+ml+mr, H=(ymax-ymin)*s+mt+mb;
+  const X=x=>ml+(x-xmin)*s, Y=y=>mt+(ymax-y)*s;
+  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${o.w||W}" style="max-width:100%;height:auto;background:#fff" role="img">`;
+  g+=`<defs><marker id="ah${o.id||0}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker></defs>`;
+  // bandes (intervalles surlignés)
+  (o.bands||[]).forEach(b=>{g+=`<rect x="${X(b.a)}" y="${mt}" width="${X(b.b)-X(b.a)}" height="${H-mt-mb}" fill="${b.color||'#FFE9A8'}" opacity=".55"/>`;});
+  for(let x=Math.ceil(xmin);x<=xmax;x++)g+=`<line x1="${X(x)}" y1="${mt}" x2="${X(x)}" y2="${H-mb}" stroke="#d5dbe6" stroke-width="${x%5===0?1.1:.6}"/>`;
+  for(let y=Math.ceil(ymin);y<=ymax;y++)g+=`<line x1="${ml}" y1="${Y(y)}" x2="${W-mr}" y2="${Y(y)}" stroke="#d5dbe6" stroke-width="${y%5===0?1.1:.6}"/>`;
+  const ax=(xmin<=0&&xmax>=0)?X(0):ml, ay=(ymin<=0&&ymax>=0)?Y(0):H-mb;
+  g+=`<line x1="${ml-6}" y1="${ay}" x2="${W-mr+8}" y2="${ay}" stroke="#222" stroke-width="1.3" marker-end="url(#ah${o.id||0})"/>`;
+  g+=`<line x1="${ax}" y1="${H-mb+6}" x2="${ax}" y2="${mt-10}" stroke="#222" stroke-width="1.3" marker-end="url(#ah${o.id||0})"/>`;
+  const step=o.tick||(s>=22?1:2);
+  for(let x=Math.ceil(xmin);x<=xmax;x++){ if(x===0||x%step)continue; g+=`<line x1="${X(x)}" y1="${ay-3}" x2="${X(x)}" y2="${ay+3}" stroke="#222"/><text x="${X(x)}" y="${ay+15}" text-anchor="middle" font-size="10" fill="#333">${x<0?'−'+(-x):x}</text>`;}
+  for(let y=Math.ceil(ymin);y<=ymax;y++){ if(y===0||y%step)continue; g+=`<line x1="${ax-3}" y1="${Y(y)}" x2="${ax+3}" y2="${Y(y)}" stroke="#222"/><text x="${ax-7}" y="${Y(y)+3.5}" text-anchor="end" font-size="10" fill="#333">${y<0?'−'+(-y):y}</text>`;}
+  g+=`<text x="${ax-6}" y="${ay-5}" text-anchor="end" font-size="11" fill="#333">O</text>`;
+  g+=`<text x="${W-mr+4}" y="${ay-8}" font-size="12" font-style="italic" fill="#333">x</text>`;
+  if(!o.noY)g+=`<text x="${ax+8}" y="${mt-6}" font-size="12" font-style="italic" fill="#333">${o.ylab||'y'}</text>`;
+  // courbe
+  if(o.curve!==false){
+    const a=o.dom?o.dom[0]:nodes[0][0],b=o.dom?o.dom[1]:nodes[nodes.length-1][0],F=o.fn||(x=>curveY(nodes,x));let d='';
+    for(let k=0;k<=240;k++){const x=a+(b-a)*k/240;d+=(k?'L':'M')+X(x).toFixed(1)+','+Y(F(x)).toFixed(1);}
+    g+=`<path d="${d}" fill="none" stroke="${o.color||C.blue}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    if(o.label){const ex=o.labpos||nodes[nodes.length-1];g+=`<text x="${X(ex[0])+6}" y="${Y(ex[1])-8}" font-size="13" font-weight="700" fill="${o.color||C.blue}">${o.label}</text>`;}
+  }
+  (o.pts||[]).forEach(p=>{g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r||4.5}" fill="${p.color||C.red}" stroke="#fff" stroke-width="1.2"/>`;
+    if(p.t)g+=`<text x="${X(p.x)+(p.dx??7)}" y="${Y(p.y)+(p.dy??-7)}" font-size="11" fill="${p.color||C.red}" font-weight="700">${p.t}</text>`;});
+  (o.drops||[]).forEach(p=>{g+=`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(p.x)}" y2="${ay}" stroke="${C.red}" stroke-dasharray="4 3"/><line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${ax}" y2="${Y(p.y)}" stroke="${C.red}" stroke-dasharray="4 3"/>`;});
+  g+='</svg>';
+  return {svg:g,X,Y,W,H,ml,mt,s};
+}
+/* ---- tableau de variations en SVG (lignes x et f(x)) ---- */
+function vtable(nodes,o={}){
+  const fname=o.f||'f(x)', cw=o.cw||78, fw=o.fw||70, hh=32, bh=o.bh||96, n=nodes.length;
+  const W=fw+cw*n, H=hh+bh, d=dirs(nodes);
+  const cx=i=>fw+cw*i+cw/2;
+  const pos=nodes.map((p,i)=>{ if(i===0)return d[0]>0?'b':'t'; if(i===n-1)return d[n-2]>0?'t':'b'; return d[i-1]>0?'t':'b'; });
+  const yv=p=>p==='t'?hh+18:H-12, ya=p=>p==='t'?hh+26:H-30;
+  let g=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${o.w||W}" style="max-width:100%;height:auto;background:#fff"><defs><marker id="vt${o.id||0}" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,1 L9,4.5 L0,8 z" fill="#222"/></marker></defs>`;
+  g+=`<rect x=".75" y=".75" width="${W-1.5}" height="${H-1.5}" fill="#fff" stroke="#222" stroke-width="1.5"/><line x1=".75" y1="${hh}" x2="${W}" y2="${hh}" stroke="#222"/><line x1="${fw}" y1="0" x2="${fw}" y2="${H}" stroke="#222"/>`;
+  g+=`<text x="${fw/2}" y="${hh/2+5}" text-anchor="middle" font-size="15" font-style="italic">x</text><text x="${fw/2}" y="${hh+bh/2+5}" text-anchor="middle" font-size="15" font-style="italic">${fname}</text>`;
+  nodes.forEach((p,i)=>{
+    const hide=o.hide||{};
+    g+=`<text x="${cx(i)}" y="${hh/2+5}" text-anchor="middle" font-size="15">${hide['x'+i]?'?':fnum(p[0])}</text>`;
+    g+=`<text x="${cx(i)}" y="${yv(pos[i])}" text-anchor="middle" font-size="15" ${hide['y'+i]?'fill="#C00000"':''}>${hide['y'+i]?'?':fnum(p[1])}</text>`;
+  });
+  if(!o.noArrows)for(let i=0;i<n-1;i++){
+    const x1=cx(i)+(pos[i]==='t'?12:12), x2=cx(i+1)-12,y1=ya(pos[i]),y2=ya(pos[i+1]);
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#222" stroke-width="1.6" marker-end="url(#vt${o.id||0})"/>`;
+  }
+  return g+'</svg>';
+}
+/* ---- génération aléatoire d'un tableau (sommets entiers) ---- */
+function genNodes(o={}){
+  const kmin=o.kmin||2,kmax=o.kmax||4,xlo=o.xlo??-6,xhi=o.xhi??6,ylo=o.ylo??-5,yhi=o.yhi??5;
+  for(let tries=0;tries<500;tries++){
+    const k=ri(kmin,kmax); let up=o.up??(Math.random()<.5);
+    // abscisses : k+1 entiers espacés d'au moins 2
+    const xs=[];let x=ri(xlo,xlo+2);xs.push(x);
+    for(let i=0;i<k;i++){x+=ri(2,4);xs.push(x);} if(xs[k]>xhi)continue;
+    // ordonnées alternées
+    let y=ri(ylo+1,yhi-1);const ys=[y];let ok=true;let dir=up?1:-1;
+    for(let i=0;i<k;i++){let dy=ri(2,5)*dir;let ny=y+dy;if(ny<ylo||ny>yhi){dy=-dy;ny=y+dy;if(ny<ylo||ny>yhi){ok=false;break;}dir=-dir;}y=ny;ys.push(y);dir=-dir;}
+    if(!ok)continue;
+    const nodes=xs.map((x,i)=>[x,ys[i]]);
+    // vérifie l'alternance (pas de segment plat) 
+    const d=dirs(nodes);let alt=true;for(let i=1;i<d.length;i++)if(d[i]===d[i-1]||d[i]===0)alt=false; if(d[0]===0)alt=false;
+    if(alt)return nodes;
+  }
+  return [[-5,-2],[-1,3],[3,-3],[6,1]];
+}
+const sgnTxt=d=>d>0?'croissante':'décroissante';
+/* ---- vérification générique ---- */
+function setFb(el,ok,msg){el.className='fb '+(ok?'ok':'ko');el.innerHTML=msg;}
+
+const F0=[[-7,-4],[-3,3],[4.5,-3.1],[8,2]];
+const G0=(extra={})=>graph(Object.assign({nodes:F0,xmin:-8,xmax:9,ymin:-5,ymax:4,s:24,label:'C<tspan font-size="9" dy="3">f</tspan>',id:1},extra));
+const FIG={
+ inc:()=>graph({nodes:[[-3,-3],[3,3]],xmin:-4,xmax:4,ymin:-4,ymax:4,s:20,id:2,color:C.green,bands:[{a:-3,b:3,color:'#E8F5E9'}]}).svg,
+ dec:()=>graph({nodes:[[-3,3],[3,-3]],xmin:-4,xmax:4,ymin:-4,ymax:4,s:20,id:3,color:C.red,bands:[{a:-3,b:3,color:'#FDECEA'}]}).svg,
+ cst:()=>graph({nodes:[[-3,2],[3,2]],xmin:-4,xmax:4,ymin:-4,ymax:4,s:20,id:4,color:C.orange,fn:()=>2,bands:[{a:-3,b:3,color:'#FFF4E5'}]}).svg,
+ main:()=>G0().svg,
+ mainT:()=>vtable(F0,{id:5}),
+ mm1:()=>G0({bands:[{a:-3,b:8,color:'#FFE9A8'}],pts:[{x:-3,y:3,t:'max',dx:6,dy:-8},{x:4.5,y:-3.1,t:'min',dx:-8,dy:16},{x:-7,y:-4,t:'min(−7)',dx:6,dy:14,color:C.grey}]}).svg,
+ buildT:()=>vtable([[-6,3],[-3,-1],[0,2],[3,-2],[6,3]],{id:6}),
+ buildG:()=>graph({nodes:[[-6,3],[-3,-1],[0,2],[3,-2],[6,3]],xmin:-7,xmax:7,ymin:-3,ymax:4,s:26,id:7,pts:[[-6,3],[-3,-1],[0,2],[3,-2],[6,3]].map((p,i)=>({x:p[0],y:p[1],t:'('+p[0]+' ; '+p[1]+')',dx:i%2?-20:-14,dy:i%2?18:-9}))}).svg,
+ aff1:()=>graph({nodes:[[-3,0],[3,0]],fn:x=>2*x-1,dom:[-2.4,2.4],xmin:-4,xmax:4,ymin:-5,ymax:5,s:20,id:8,color:C.green,label:'f(x) = 2x − 1',labpos:[-3.9,3.9]}).svg,
+ aff2:()=>graph({nodes:[[-3,0],[3,0]],fn:x=>-x+3,dom:[-1.9,4],xmin:-4,xmax:5,ymin:-3,ymax:5,s:20,id:9,color:C.red,label:'g(x) = −x + 3',labpos:[1,-2.3]}).svg,
+ tA:()=>vtable([[-3,-7],[3,5]].map(p=>p),{id:10,f:'f(x)',cw:70,fw:60,bh:80,hide:{x0:true,x1:true,y0:true,y1:true}}).replace(/\?/g,m=>m),
+ tB:()=>vtable([[-3,6],[3,0]],{id:11,f:'g(x)',cw:70,fw:60,bh:80}),
+ ctxT:()=>graph({nodes:[[0,8],[5,3],[15,14],[24,9]],xmin:0,xmax:25,ymin:0,ymax:16,s:22,tick:5,id:12,w:480,pts:[{x:15,y:14,t:'max : 14 °C',dx:-30,dy:-8},{x:5,y:3,t:'min : 3 °C',dx:-14,dy:18}],ylab:'f(x) en °C'}).svg+'<div style="text-align:center;font-size:.85rem;color:#555">x : heure de la journée</div>'
+};
+// valeurs de tA/tB sous forme symbolique
+FIG.tA=()=>vtable([[0,0],[1,1]],{id:10,f:'f(x)',cw:80,fw:60,bh:80,symb:true}).replace(/<text[^>]*>0<\/text>/,'<text x="100" y="22" text-anchor="middle" font-size="14">−∞</text>');
+$$('[data-fig]').forEach(d=>{const k=d.dataset.fig;if(FIG[k])d.innerHTML=FIG[k]();});
+// tableaux affines : on réécrit à la main (x : −∞ … +∞)
+function affT(up,name){
+ const d=up?[['b','t']]:[['t','b']];const top=up?'+∞':'−∞',bot=up?'−∞':'+∞';
+ const a=up?[`<text x="100" y="82" text-anchor="middle" font-size="14">${bot}</text>`,`<text x="180" y="52" text-anchor="middle" font-size="14">${top}</text>`]:[];
+ const y1=up?78:50, y2=up?50:78;
+ return `<svg viewBox="0 0 220 100" width="220"><rect x=".75" y=".75" width="218" height="98" fill="#fff" stroke="#222" stroke-width="1.5"/><line x1=".75" y1="26" x2="220" y2="26" stroke="#222"/><line x1="52" y1="0" x2="52" y2="100" stroke="#222"/><text x="26" y="18" text-anchor="middle" font-size="14" font-style="italic">x</text><text x="26" y="66" text-anchor="middle" font-size="13" font-style="italic">${name}</text><text x="90" y="18" text-anchor="middle" font-size="13">−∞</text><text x="180" y="18" text-anchor="middle" font-size="13">+∞</text><defs><marker id="m${name[0]}" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,1 L9,4.5 L0,8 z" fill="#222"/></marker></defs><line x1="108" y1="${up?78:46}" x2="160" y2="${up?46:78}" stroke="#222" stroke-width="1.6" marker-end="url(#m${name[0]})"/></svg>`;
+}
+const tAe=document.querySelector('[data-fig=tA]'),tBe=document.querySelector('[data-fig=tB]');
+if(tAe)tAe.innerHTML=affT(true,'f(x)');if(tBe)tBe.innerHTML=affT(false,'g(x)');
+// ---- explorateur ----
+const exR=$('#exR');
+function explo(){
+ const x=parseFloat(exR.value),y=curveY(F0,x);
+ const g=G0({id:20,pts:[{x,y,t:'M',dx:8,dy:-8}],drops:[{x,y}]});
+ $('#exploFig').innerHTML=g.svg;$('#exX').textContent=fnum(x);
+ // sens local : pente
+ const dy=curveY(F0,Math.min(8,x+.05))-curveY(F0,Math.max(-7,x-.05));
+ let msg,col;
+ if(x<=-3){msg='La courbe monte : f est croissante sur [−7 ; −3].';col='#E8F5E9';}
+ else if(x<=4.5){msg='La courbe descend : f est décroissante sur [−3 ; 4,5].';col='#FDECEA';}
+ else{msg='La courbe monte : f est croissante sur [4,5 ; 8].';col='#E8F5E9';}
+ const o=$('#exOut');o.style.background=col;o.innerHTML=`f(x) ≈ ${fnum(Math.round(y*10)/10)}<br>${msg}`;
+}
+exR.oninput=explo;explo();
+// ---- questions flash ----
+const FL=[
+ ['Sur un intervalle, la courbe descend de gauche à droite. La fonction est…',['croissante','décroissante','constante'],1],
+ ['Dans un tableau de variations, une flèche ↗ signifie que la fonction est…',['croissante','décroissante','négative'],0],
+ ['Un tableau indique : x de 0 à 6, f passe de 2 à 9 puis à 4. Le maximum de f sur [0 ; 6] est…',['6','9','4'],1],
+ ['f est décroissante sur [1 ; 5]. Alors f(2) … f(4).',['<','>','='],1],
+ ['f(x) = −3x + 7. Cette fonction affine est…',['croissante','décroissante','constante'],1]
+];
+$('#flash').innerHTML=FL.map((q,i)=>`<div class="q"><b>${i+1}.</b> ${q[0]}<br>${q[1].map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}<div class="res" id="r${i}"></div></div>`).join('');
+$$('#flash button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,r=$('#r'+i);const ok=FL[i][2]===j;r.style.color=ok?'#2E7D32':'#C00000';r.textContent=ok?'✔ Bravo !':'✘ Non, regarde à nouveau le cours.';});
+</script></body></html>

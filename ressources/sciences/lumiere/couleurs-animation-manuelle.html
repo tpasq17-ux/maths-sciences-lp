@@ -1,0 +1,570 @@
+<style>
+:root{--bg:#0c1022;--pan:#151b36;--pan2:#1e2650;--tx:#e9edff;--mut:#9aa6d6;--acc:#7c9cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:2px 0 10px}
+h1 small{color:var(--mut);font-weight:400;font-size:.85rem;margin-left:8px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#tabs button{background:var(--pan);color:var(--mut);border:1px solid #2b3466;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+#tabs button.on{background:var(--acc);color:#0b1030;border-color:var(--acc);font-weight:700}
+.stage{background:var(--pan);border-radius:14px;overflow:hidden;border:1px solid #2b3466}
+canvas{display:block;width:100%;height:auto;background:#0a0d1c}
+#pbar{height:4px;background:#222a52}#pbar i{display:block;height:100%;width:0;background:var(--acc)}
+#cap{padding:12px 18px 14px;min-height:96px;font-size:1.06rem}
+#cap b{color:#fff}
+#cap .eq{display:inline-block;background:var(--pan2);border-radius:8px;padding:2px 10px;margin:3px 6px 3px 0;font-size:.98rem}
+#readout{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0;min-height:64px}
+.node{background:var(--pan);border:1px solid #2b3466;border-radius:10px;padding:6px 10px;text-align:center;font-size:.8rem;color:var(--mut)}
+.node b{display:block;color:var(--tx);font-size:.88rem}
+.arrow{align-self:center;color:var(--mut);font-size:1.3rem}
+.chips{display:flex;gap:3px;justify-content:center;margin-top:4px}
+.chip{width:20px;height:20px;border-radius:5px;font-size:.7rem;font-weight:800;line-height:20px;text-align:center;color:#0b1030}
+.chip.r{background:#ff4d4d}.chip.v{background:#3dff66}.chip.b{background:#5d7bff;color:#fff}
+.chip.off{background:transparent;border:1px dashed #4a5490;color:#4a5490}
+.res{border-color:var(--acc)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid #fff5}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ctrl button{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer}
+.ctrl button:hover{border-color:var(--acc)}
+.ctrl .main{background:var(--acc);color:#0b1030;font-weight:700;border-color:var(--acc)}
+#dots{display:flex;gap:6px;margin:0 8px}
+#dots i{width:11px;height:11px;border-radius:50%;background:#2b3466;cursor:pointer}
+#dots i.on{background:var(--acc)}
+#dots i.done{background:#56639e}
+#lab{display:none;background:var(--pan);border:1px solid #2b3466;border-radius:12px;padding:12px 14px;margin-top:10px}
+#lab .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+#lab label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mut);gap:3px}
+#lab select{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:6px 8px;font:inherit}
+#lab button{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+#lab .chk{flex-direction:row;align-items:center;gap:6px;color:var(--tx)}
+.hint{color:var(--mut);font-size:.8rem;margin-top:8px}
+
+.panel{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:var(--pan);border:1px solid #2b3466;border-radius:12px;padding:12px 14px;margin-top:10px}
+.panel label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mut);gap:3px}
+.panel select{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:6px 8px;font:inherit}
+.panel .chk{flex-direction:row;align-items:center;gap:6px;color:var(--tx);font-size:.9rem}
+.panel .sl{min-width:210px;flex:1 1 210px;max-width:300px}
+.panel .sl span{display:flex;justify-content:space-between;color:var(--tx);font-size:.85rem}
+.panel input[type=range]{accent-color:var(--c,#7c9cff);width:100%}
+.panel button{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.panel button:hover{border-color:var(--acc)}
+output{font-weight:700;color:#fff}
+#cap{min-height:70px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Couleurs et lumière <small>version manuelle : à toi de régler</small></h1>
+<div id="tabs"></div>
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div id="cap"></div>
+</div>
+<div class="panel" id="panel"></div>
+<div id="readout"></div>
+</div>
+<script>
+"use strict";
+/* ============ Outils couleurs ============ */
+const COLS={blanc:[1,1,1],noir:[0,0,0],rouge:[1,0,0],vert:[0,1,0],bleu:[0,0,1],jaune:[1,1,0],cyan:[0,1,1],magenta:[1,0,1]};
+const NAMEOF=b=>({'100':'rouge','010':'vert','001':'bleu','110':'jaune','011':'cyan','101':'magenta','111':'blanc','000':'noir'})[b.join('')];
+const AND=(a,b)=>a.map((v,i)=>v&b[i]);
+const HEXD={rouge:'#ff5a5a',vert:'#4cff7a',bleu:'#6d8bff',jaune:'#ffe94d',cyan:'#4df0ff',magenta:'#ff5cf0',blanc:'#ffffff',noir:'#8a90a8'};
+const PART=[[255,70,70],[70,255,100],[100,130,255]];
+const LET=['R','V','B'];
+const rgba=(b,a=1)=>`rgba(${b[0]*255},${b[1]*255},${b[2]*255},${a})`;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function wl2rgb(w){let r=0,g=0,b=0;
+  if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+  else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else{r=1}
+  const f=w<420?0.3+0.7*(w-380)/40:(w>700?0.3+0.7*(780-w)/80:1);
+  return [r*f,g*f,b*f].map(v=>Math.round(255*Math.pow(v,0.8)));}
+function chips(b){return '<div class="chips">'+b.map((v,i)=>`<span class="chip ${'rvb'[i]} ${v?'':'off'}">${LET[i]}</span>`).join('')+'</div>'}
+
+/* ============ Scènes et état ============ */
+const KEYS=['prism','add','sub','bench'];
+const SCENES=[
+ {title:'1 · Prisme et spectre',intro:'Choisis une lumière <b>blanche</b> ou <b>monochromatique</b>, règle la <b>dispersion</b> du prisme et déplace le curseur de <b>longueur d’onde</b>.'},
+ {title:'2 · Synthèse additive',intro:'Règle l’<b>intensité</b> de chaque projecteur. <b>Glisse les disques</b> à la souris pour les superposer et déplace la <b>sonde ⊕</b> pour lire la couleur en un point.'},
+ {title:'3 · Synthèse soustractive',intro:'Choisis la <b>lumière</b> qui éclaire, active les <b>filtres</b>, <b>glisse les disques</b> pour les superposer et déplace la <b>sonde ⊕</b>.'},
+ {title:'4 · Filtres et objets éclairés',intro:'Compose ton montage : une <b>source</b>, jusqu’à <b>trois filtres</b>, puis un <b>écran</b> ou un <b>objet</b>. Observe quelles composantes sont absorbées.'}
+];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=960,H=480;cv.width=W*2;cv.height=H*2;
+const $=id=>document.getElementById(id);
+const capEl=$('cap'),tabs=$('tabs');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let si=0,Tm=0,speed=1;
+const R=88;
+const DEF_ADD=()=>[[590,190],[690,190],[640,278]];
+const DEF_SUB=()=>[[630,190],[730,190],[680,278]];
+const S={
+ prism:{mode:'blanche',lam:550,disp:100,lens:false,scale:true},
+ add:{lev:[100,100,100],pos:DEF_ADD(),probe:[640,215],show:true},
+ sub:{src:'blanc',on:[true,true,true],pos:DEF_SUB(),probe:[680,215],show:true},
+ bench:{src:'blanc',f:['jaune','cyan',''],obj:'',mys:false,reveal:true}
+};
+const FC=[COLS.cyan,COLS.jaune,COLS.magenta],FN=['cyan','jaune','magenta'];
+let B={cfg:null,els:[],parts:[],sparks:[],refl:[],front:118,lit:0,timers:[0,0,0],tx:700,res:{light:[0,0,0],seen:[0,0,0],name:'noir'},reveal:true,limit:9999};
+const LAMPX=118,SURF_OBJ=640,SURF_SCR=700,SPEED=300,LANE=[200,240,280];
+
+/* ============ Panneau de réglages ============ */
+SCENES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.onclick=()=>go(i);tabs.appendChild(b)});
+const sl=(id,label,min,max,val,unit,color)=>`<label class="sl" ${color?`style="--c:${color}"`:''}><span>${label} <output id="${id}o">${val}${unit}</output></span><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" data-u="${unit}"></label>`;
+const selH=(id,label,list,val,none)=>`<label>${label}<select id="${id}">${none?`<option value="">${none}</option>`:''}${list.map(n=>{const [v,t]=Array.isArray(n)?n:[n,cap(n)];return `<option value="${v}" ${v===val?'selected':''}>${t}</option>`}).join('')}</select></label>`;
+const chk=(id,label,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${label}</label>`;
+const spd=()=>sl('spd','Vitesse de l’animation',0,200,Math.round(speed*100),' %');
+function buildPanel(){
+  const k=KEYS[si];let h='';
+  if(k==='prism'){const p=S.prism;
+    h=selH('pMode','Lumière',[['blanche','Lumière blanche'],['monochromatique','Lumière monochromatique (laser)']],p.mode)+sl('pLam','Longueur d’onde λ',350,800,p.lam,' nm')+sl('pDisp','Dispersion du prisme',0,100,p.disp,' %')+chk('pLens','Lentille de recomposition',p.lens)+chk('pScale','Échelle en nm',p.scale)+spd();
+  }else if(k==='add'){const a=S.add;
+    h=sl('aR','Projecteur rouge',0,100,a.lev[0],' %','#ff4d4d')+sl('aG','Projecteur vert',0,100,a.lev[1],' %','#3dff66')+sl('aB','Projecteur bleu',0,100,a.lev[2],' %','#6d8bff')+chk('aShow','Afficher les résultats',a.show)+'<button id="aReset">↺ Replacer les disques</button>'+spd();
+  }else if(k==='sub'){const a=S.sub;
+    h=selH('sSrc','Lumière qui éclaire',['blanc','rouge','vert','bleu','jaune','cyan','magenta'],a.src)+chk('sC','Filtre cyan',a.on[0])+chk('sY','Filtre jaune',a.on[1])+chk('sM','Filtre magenta',a.on[2])+chk('sShow','Afficher les résultats',a.show)+'<button id="sReset">↺ Replacer les disques</button>'+spd();
+  }else{const b=S.bench,cols=['rouge','vert','bleu','jaune','cyan','magenta'];
+    h=selH('bSrc','Source',['blanc',...cols],b.src)+selH('bF1','Filtre 1',cols,b.f[0],'Aucun')+selH('bF2','Filtre 2',cols,b.f[1],'Aucun')+selH('bF3','Filtre 3',cols,b.f[2],'Aucun')+selH('bObj','Cible',['blanc','noir',...cols],b.obj,'Écran blanc')+chk('bMys','Mode devinette',b.mys)+'<button id="bCheck">👁 Vérifier</button><button id="bRand">🎲 Défi au hasard</button><button id="bRe">↺ Rejouer le faisceau</button>'+spd();
+  }
+  $('panel').innerHTML=h;
+  $('panel').querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',readPanel);e.addEventListener('change',readPanel)});
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('aReset',()=>{S.add.pos=DEF_ADD();S.add.probe=[640,215];refresh()});
+  on('sReset',()=>{S.sub.pos=DEF_SUB();S.sub.probe=[680,215];refresh()});
+  on('bCheck',()=>{S.bench.reveal=true;restartBench();refresh()});
+  on('bRe',()=>{restartBench();refresh()});
+  on('bRand',()=>{
+    const pick=a=>a[Math.floor(Math.random()*a.length)],cols=['rouge','vert','bleu','jaune','cyan','magenta'];
+    $('bSrc').value=pick(['blanc','blanc','rouge','vert','bleu','jaune','cyan','magenta']);
+    $('bF1').value=pick(cols);$('bF2').value=Math.random()<.6?pick(cols):'';$('bF3').value='';
+    $('bObj').value=Math.random()<.5?pick(['blanc','noir',...cols]):'';
+    $('bMys').checked=true;readPanel()});
+}
+function readPanel(){
+  const k=KEYS[si];
+  speed=+$('spd').value/100;
+  $('panel').querySelectorAll('input[type=range]').forEach(e=>{const o=$(e.id+'o');if(o)o.textContent=e.value+(e.dataset.u||'')});
+  if(k==='prism'){const p=S.prism;p.mode=$('pMode').value;p.lam=+$('pLam').value;p.disp=+$('pDisp').value;p.lens=$('pLens').checked;p.scale=$('pScale').checked}
+  else if(k==='add'){const a=S.add;a.lev=[+$('aR').value,+$('aG').value,+$('aB').value];a.show=$('aShow').checked}
+  else if(k==='sub'){const a=S.sub;a.src=$('sSrc').value;a.on=[$('sC').checked,$('sY').checked,$('sM').checked];a.show=$('sShow').checked}
+  else{const b=S.bench,old=JSON.stringify([b.src,b.f,b.obj,b.mys]);
+    b.src=$('bSrc').value;b.f=[$('bF1').value,$('bF2').value,$('bF3').value];b.obj=$('bObj').value;b.mys=$('bMys').checked;
+    if(JSON.stringify([b.src,b.f,b.obj,b.mys])!==old){b.reveal=!b.mys;restartBench()}}
+  refresh();
+}
+function refresh(){
+  const k=KEYS[si];let c=SCENES[si].intro;
+  if(k==='prism')$('readout').innerHTML=roPrism();
+  else if(k==='add')$('readout').innerHTML=roAdd();
+  else if(k==='sub')$('readout').innerHTML=roSub();
+  else{buildReadout();c+=benchCaption()}
+  capEl.innerHTML=c;
+}
+function go(i){
+  si=i;[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  buildPanel();
+  cv.style.cursor=(KEYS[i]==='add'||KEYS[i]==='sub')?'grab':'default';
+  cv.style.touchAction=(KEYS[i]==='add'||KEYS[i]==='sub')?'none':'auto';
+  if(KEYS[i]==='bench')restartBench();
+  refresh();
+}
+
+/* ============ Glisser-déposer (disques et sonde) ============ */
+let drag=null;
+function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointerdown',e=>{
+  const k=KEYS[si];if(k!=='add'&&k!=='sub')return;
+  const [x,y]=pt(e),s=S[k];
+  if(Math.hypot(x-s.probe[0],y-s.probe[1])<20){drag={t:'probe',dx:s.probe[0]-x,dy:s.probe[1]-y}}
+  else{for(let i=2;i>=0;i--){const act=k==='add'?s.lev[i]>0:s.on[i];if(act&&Math.hypot(x-s.pos[i][0],y-s.pos[i][1])<R){drag={t:'disc',i,dx:s.pos[i][0]-x,dy:s.pos[i][1]-y};break}}}
+  if(drag){cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault()}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const k=KEYS[si],s=S[k],[x,y]=pt(e);
+  if(drag.t==='probe')s.probe=[clamp(x+drag.dx,420,900),clamp(y+drag.dy,50,430)];
+  else s.pos[drag.i]=[clamp(x+drag.dx,k==='add'?490:520,k==='add'?830:900-88+0),clamp(y+drag.dy,k==='add'?110:120,k==='add'?370:380)];
+  refresh();
+});
+const endDrag=()=>{drag=null;if(KEYS[si]==='add'||KEYS[si]==='sub')cv.style.cursor='grab'};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* ============ Lectures (résultats) ============ */
+function band(w){
+  if(w<400)return 'ultraviolet (invisible)';if(w<450)return 'violet';if(w<495)return 'bleu';if(w<570)return 'vert';
+  if(w<590)return 'jaune';if(w<620)return 'orange';if(w<=700)return 'rouge';return 'infrarouge (invisible)'}
+function roPrism(){
+  const p=S.prism,w=+p.lam,vis=w>=400&&w<=700,c=wl2rgb(w);
+  let h=`<div class="node"><b>λ = ${w} nm</b>${(w/1000).toFixed(3).replace('.',',')} µm<br>${(w/100).toString().replace('.',',')} × 10⁻⁷ m</div><div class="arrow">→</div>`;
+  h+=`<div class="node res"><b>${vis?`<span class="sw" style="background:rgb(${c})"></span>`:''}${band(w)}</b>${vis?'domaine visible : 400 – 700 nm':'hors du domaine visible'}</div>`;
+  h+=p.mode==='blanche'?`<div class="node"><b>Lumière blanche</b>toutes les radiations de 400 à 700 nm<br>(le repère ◀ marque λ)</div>`:`<div class="node"><b>Lumière monochromatique</b>une seule radiation :<br>le prisme ne l’étale pas</div>`;
+  return h}
+function describe(v){
+  const mx=Math.max(...v),mn=Math.min(...v);
+  if(mx<0.03)return 'noir';
+  if(v.every(x=>x<0.03||x>0.97))return NAMEOF(v.map(x=>x>0.5?1:0));
+  if(mx-mn<0.04)return mx>0.9?'blanc':'gris';
+  const [r,g,b]=v,d=mx-mn;let h;
+  if(mx===r)h=60*(((g-b)/d+6)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);
+  const n=h<20?'rouge':h<50?'orange':h<70?'jaune':h<95?'vert jaune':h<150?'vert':h<195?'turquoise':h<255?'bleu':h<290?'violet':h<330?'magenta':h<345?'rose':'rouge';
+  return n+(mn/mx>0.45?' pâle':(mx<0.55?' foncé':''));
+}
+const isBin=v=>v.every(x=>x<0.03||x>0.97);
+const rgbText=v=>v.map((x,i)=>LET[i]+' '+Math.round(x*100)+' %').join(' · ');
+function inside(i,s){return Math.hypot(s.probe[0]-s.pos[i][0],s.probe[1]-s.pos[i][1])<R}
+function addColor(ins,lev){return [0,1,2].map(i=>ins[i]?lev[i]/100:0)}
+function swNode(label,v,show,cls){
+  const rgb=v.map(x=>Math.round(x*255));
+  return `<div class="node ${cls||''}"><b>${show?`<span class="sw" style="background:rgb(${rgb})"></span>${describe(v)}`:'?'}</b>${label}${show&&!isBin(v)?'<br>'+rgbText(v):''}</div>`}
+function roAdd(){
+  const a=S.add;
+  const ins=[0,1,2].map(i=>inside(i,a)&&a.lev[i]>0);
+  const names=ins.map((v,i)=>v?LET[i]:null).filter(Boolean).join(' + ')||'aucun projecteur';
+  let h=swNode('Sonde ⊕ : '+names,addColor(ins,a.lev),a.show,'res')+'<div class="arrow">|</div>';
+  [[1,1,0],[1,0,1],[0,1,1],[1,1,1]].forEach(z=>{h+=swNode(z.map((v,i)=>v?LET[i]:null).filter(Boolean).join(' + '),addColor(z,a.lev),a.show)});
+  return h}
+function subColor(ins,s){let b=COLS[s.src].slice();for(let i=0;i<3;i++)if(ins[i]&&s.on[i])b=AND(b,FC[i]);return b}
+function swNodeB(label,b,show,cls){return swNode(label,b.map(Number),show,cls)}
+function roSub(){
+  const a=S.sub;
+  const ins=[0,1,2].map(i=>inside(i,a)&&a.on[i]);
+  const nm=ins.map((v,i)=>v?FN[i]:null).filter(Boolean);
+  let h=swNodeB('Sonde ⊕ : '+(nm.join(' + ')||'hors des filtres'),subColor(ins,a),a.show,'res')+'<div class="arrow">|</div>';
+  const combos=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];
+  combos.forEach(z=>{if(z.every((v,i)=>!v||a.on[i]))h+=swNodeB(z.map((v,i)=>v?FN[i]:null).filter(Boolean).join(' + '),subColor(z,a),a.show)});
+  return h}
+
+/* ============ Banc d'optique : logique ============ */
+function benchLayout(cfg){
+  const fl=(cfg.f||[]).filter(Boolean);
+  const xs=fl.length===1?[400]:fl.length===2?[330,470]:[280,395,510];
+  return fl.map((n,i)=>({name:n,x:xs[i],bits:COLS[n]}));
+}
+function benchResult(cfg){
+  let b=COLS[cfg.src];(cfg.f||[]).filter(Boolean).forEach(n=>{b=AND(b,COLS[n])});
+  const light=b;let seen=b;if(cfg.obj)seen=AND(b,COLS[cfg.obj]);
+  return {light,seen,name:NAMEOF(seen)};
+}
+function restartBench(){
+  const b=S.bench;
+  benchSetup({src:b.src,f:b.f.filter(Boolean),obj:b.obj||null});
+}
+function benchSetup(cfg){
+  B.cfg=cfg;B.els=benchLayout(cfg);B.parts=[];B.sparks=[];B.refl=[];B.front=LAMPX;B.lit=0;B.timers=[0,0,0];
+  B.tx=cfg.obj?SURF_OBJ:SURF_SCR;
+  B.res=benchResult(cfg);
+  B.reveal=S.bench.reveal;
+  B.limit=B.reveal?9999:(B.els.length?B.els[B.els.length-1].x+22:LAMPX+60);
+}
+function benchCaption(){
+  const st=B.cfg;if(!st)return '';
+  const parts=['source <b>'+st.src+'</b>'].concat(st.f.map(f=>'filtre <b>'+f+'</b>'));
+  parts.push(st.obj?'objet <b>'+st.obj+'</b>':'<b>écran blanc</b>');
+  return '<br><b>Montage :</b> '+parts.join(' → ')+'. '+(B.reveal?'On ne garde que les composantes <b>communes</b> à la source, aux filtres et à l’objet.':'<b>Quelle couleur obtiendra-t-on ?</b> Prédis-la, puis clique sur « Vérifier ».');
+}
+function buildReadout(){
+  const cfg=B.cfg;if(!cfg)return;let h='';let b=COLS[cfg.src];
+  h+=`<div class="node"><b>Source ${cfg.src}</b>${chips(b)}</div>`;
+  B.els.forEach(e=>{b=AND(b,e.bits);h+=`<div class="arrow">→</div><div class="node"><b>Filtre ${e.name}</b>laisse passer${chips(e.bits)}</div>`;});
+  if(cfg.obj){h+=`<div class="arrow">→</div><div class="node"><b>Objet ${cfg.obj}</b>diffuse${chips(COLS[cfg.obj])}</div>`}
+  h+='<div class="arrow">⇒</div>';
+  if(B.reveal){h+=`<div class="node res"><b><span class="sw" style="background:${B.res.name==='noir'?'#000':HEXD[B.res.name]}"></span>${cfg.obj?'L’œil voit':'Lumière obtenue'} : ${B.res.name}</b>${chips(B.res.seen)}</div>`}
+  else h+=`<div class="node res"><b>Résultat : ?</b>${chips([0,0,0])}</div>`;
+  $('readout').innerHTML=h;
+}
+function benchUpdate(dt){
+  const cfg=B.cfg;if(!cfg)return;
+  B.front=Math.min(B.front+SPEED*dt,B.reveal?B.tx:B.limit);
+  const src=COLS[cfg.src];
+  if(dt>0)for(let c=0;c<3;c++){
+    if(!src[c])continue;
+    B.timers[c]-=dt;
+    if(B.timers[c]<=0){B.timers[c]=0.26;B.parts.push({c,x:LAMPX,y:LANE[c]+(Math.random()-.5)*14,k:0,ph:Math.random()*6})}
+  }
+  for(const p of B.parts){
+    p.x+=SPEED*dt;
+    if(!B.reveal&&p.x>B.limit){p.dead=true;continue}
+    const el=B.els[p.k];
+    if(el&&p.x>=el.x){
+      if(el.bits[p.c])p.k++;else{p.dead=true;spark(p.x,p.y,p.c)}
+    }else if(!el){
+      if(cfg.obj){
+        if(p.x>=SURF_OBJ){
+          p.dead=true;
+          if(COLS[cfg.obj][p.c])B.refl.push({c:p.c,x0:SURF_OBJ,y0:p.y,t:0});else spark(SURF_OBJ,p.y,p.c);
+        }
+      }else if(p.x>=SURF_SCR){p.dead=true}
+    }
+  }
+  B.parts=B.parts.filter(p=>!p.dead);
+  for(const r of B.refl){r.t+=dt/1.1}
+  B.refl=B.refl.filter(r=>r.t<1);
+  for(const s of B.sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt*1.8}
+  B.sparks=B.sparks.filter(s=>s.life>0);
+  const litNow=B.reveal&&B.front>=B.tx-2;
+  B.lit=clamp(B.lit+(litNow?dt*2.5:-dt*4),0,1);
+}
+function spark(x,y,c){for(let i=0;i<7;i++){const a=Math.random()*6.283,v=30+Math.random()*60;B.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,life:1,c})}}
+
+/* ============ Dessin commun ============ */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function bg(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0d1c');g.addColorStop(1,'#10152c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function text(t,x,y,col,size,align,bold){
+  ctx.font=(bold?'700 ':'500 ')+size+'px system-ui,-apple-system,sans-serif';ctx.fillStyle=col||'#c9d1ff';ctx.textAlign=align||'center';ctx.fillText(t,x,y)}
+function outlined(t,x,y,size){
+  const lines=t.split('\n');ctx.font='700 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
+  lines.forEach((l,i)=>{const yy=y+(i-(lines.length-1)/2)*(size+2);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(l,x,yy+5);ctx.fillStyle='#fff';ctx.fillText(l,x,yy+5)})}
+function rail(){
+  ctx.fillStyle='#2a3158';ctx.fillRect(50,402,860,10);ctx.fillStyle='#3a4478';ctx.fillRect(50,402,860,3);
+  ctx.fillStyle='#4a5490';for(let x=60;x<910;x+=20){ctx.fillRect(x,408,1,4)}
+}
+
+
+/* ============ Prisme ============ */
+const yl=w=>395-(w-400)/300*85;
+function drawPrism(){
+  bg();
+  const p=S.prism,disp=p.disp/100,lens=p.lens?1:0,mono=p.mode==='monochromatique',lam=+p.lam,vis=lam>=400&&lam<=700;
+  const bc=mono?(vis?wl2rgb(lam):[140,140,160]):[255,255,255];
+  const ex=450,ey=275,sx=860,flow=-Tm*70;
+  // faisceau incident
+  ctx.save();
+  const gl=ctx.createLinearGradient(0,238,0,262);gl.addColorStop(0,`rgba(${bc},0)`);gl.addColorStop(.5,`rgba(${bc},.35)`);gl.addColorStop(1,`rgba(${bc},0)`);
+  ctx.fillStyle=gl;ctx.fillRect(100,235,262,30);
+  ctx.strokeStyle=`rgb(${bc})`;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(100,250);ctx.lineTo(360,250);ctx.stroke();
+  ctx.setLineDash([14,26]);ctx.lineDashOffset=flow;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(100,250);ctx.lineTo(360,250);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=`rgba(${bc},.85)`;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(360,250);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.restore();
+  // lampe
+  rr(40,222,62,56,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  const lg=ctx.createRadialGradient(102,250,2,102,250,26);lg.addColorStop(0,`rgb(${bc})`);lg.addColorStop(1,`rgba(${bc},0)`);ctx.fillStyle=lg;ctx.beginPath();ctx.arc(102,250,26,0,7);ctx.fill();
+  text(mono?'laser':'lampe',71,300,'#9aa6d6',13);
+  text(mono?('λ = '+lam+' nm'):'lumière blanche',230,225,'#c9d1ff',14);
+  // rayons
+  const ray=(w,alpha,lw,c)=>{
+    const y1=lerp(350,yl(w),disp),y2=lerp(y1,350,lens),my=lerp(ey,y1,(640-ex)/(sx-ex));
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${alpha})`;ctx.lineWidth=lw;
+    ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(640,my);ctx.lineTo(sx,y2);ctx.stroke();
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,alpha*1.7)})`;ctx.fillRect(sx+1,y2-2.5,24,5);
+    return y2};
+  ctx.save();
+  if(mono){
+    if(!vis)ctx.setLineDash([7,6]);
+    const y2=ray(lam,vis?.9:.6,vis?4:3,bc);
+    ctx.setLineDash([12,22]);ctx.lineDashOffset=-Tm*80;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;
+    const y1=lerp(350,yl(lam),disp),my=lerp(ey,y1,(640-ex)/(sx-ex));ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(640,my);ctx.lineTo(sx,y2);ctx.stroke();ctx.setLineDash([]);
+    if(!vis)text('radiation invisible',700,y2-14,'#9aa6d6',13);
+  }else{
+    ctx.globalCompositeOperation='lighter';
+    for(let w=400;w<=700;w+=10)ray(w,.33,3.2,wl2rgb(w));
+    ctx.globalCompositeOperation='source-over';
+    // repère λ
+    const y1=lerp(350,yl(lam),disp),y2=lerp(y1,350,lens);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sx-4,y2);ctx.lineTo(sx-14,y2-6);ctx.lineTo(sx-14,y2+6);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+  // lentille
+  if(lens>0.02){ctx.save();
+    ctx.beginPath();ctx.ellipse(640,330,12,70,0,0,7);ctx.fillStyle='rgba(160,200,255,.18)';ctx.fill();ctx.strokeStyle='rgba(190,220,255,.85)';ctx.lineWidth=2;ctx.stroke();
+    text('lentille',640,418,'#9aa6d6',13);ctx.restore()}
+  // écran
+  ctx.strokeStyle='#6a76b6';ctx.lineWidth=2;ctx.strokeRect(sx,262,26,170);
+  text('écran',sx+13,252,'#9aa6d6',13);
+  // prisme
+  ctx.beginPath();ctx.moveTo(400,150);ctx.lineTo(320,350);ctx.lineTo(480,350);ctx.closePath();
+  ctx.fillStyle='rgba(170,205,255,.16)';ctx.fill();ctx.strokeStyle='rgba(205,228,255,.9)';ctx.lineWidth=2.5;ctx.stroke();
+  text('prisme',400,372,'#9aa6d6',13);
+  // échelle
+  if(p.scale&&!lens&&!mono){
+    [400,450,500,550,600,650,700].forEach(w=>{const y=lerp(350,yl(w),disp);
+      ctx.strokeStyle='#c9d1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+27,y);ctx.lineTo(sx+36,y);ctx.stroke();
+      text(w+' nm',sx+39,y+4,'#e9edff',12,'left',true)});
+  }else if(p.scale&&mono){
+    const y=lerp(350,yl(lam),disp);text(lam+' nm',sx+30,y+4,'#e9edff',12,'left',true)}
+}
+
+/* ============ Synthèse additive / soustractive ============ */
+function drawProjector(x,py,col,on,label){
+  rr(x-70,py-26,96,52,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#3a4478';ctx.fillRect(x+26,py-18,12,36);
+  if(on>0.02){const g=ctx.createRadialGradient(x+38,py,1,x+38,py,34);g.addColorStop(0,`rgba(${col},${on})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+38,py,34,0,7);ctx.fill()}
+  text(label,x-22,py+46,'#9aa6d6',12);
+}
+function drawProbe(p,label){
+  const [x,y]=p;ctx.save();
+  ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.moveTo(x-16,y);ctx.lineTo(x+16,y);ctx.moveTo(x,y-16);ctx.lineTo(x,y+16);ctx.stroke();
+  ctx.lineWidth=2.2;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.moveTo(x-16,y);ctx.lineTo(x+16,y);ctx.moveTo(x,y-16);ctx.lineTo(x,y+16);ctx.stroke();
+  if(label)outlined(label,x,y-26,13);
+  ctx.restore();
+}
+function drawAdd(){
+  bg();
+  const a=S.add,cols=['255,0,0','0,255,0','0,0,255'],names=['rouge','vert','bleu'],py=[100,240,380];
+  rr(400,30,520,420,14);ctx.fillStyle='#1a1f35';ctx.fill();ctx.strokeStyle='#323b6e';ctx.lineWidth=2;ctx.stroke();
+  text('écran blanc (dans la pénombre)',660,54,'#7681b8',13);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){const lv=a.lev[i]/100;if(lv<0.01)continue;
+    const [cx,cy]=a.pos[i];
+    ctx.beginPath();ctx.moveTo(170,py[i]);ctx.lineTo(cx-70,cy-62);ctx.lineTo(cx-70,cy+62);ctx.closePath();
+    ctx.fillStyle=`rgba(${cols[i]},${0.16*lv})`;ctx.fill();
+    ctx.strokeStyle=`rgba(${cols[i]},${0.55*lv})`;ctx.lineWidth=2;ctx.setLineDash([10,22]);ctx.lineDashOffset=-Tm*90;
+    ctx.beginPath();ctx.moveTo(172,py[i]);ctx.lineTo(cx-60,cy);ctx.stroke();ctx.setLineDash([]);
+  }
+  for(let i=0;i<3;i++){const lv=a.lev[i]/100;if(lv<0.01)continue;
+    const [cx,cy]=a.pos[i];
+    const g=ctx.createRadialGradient(cx,cy,60,cx,cy,R+4);g.addColorStop(0,`rgba(${cols[i]},${lv})`);g.addColorStop(.8,`rgba(${cols[i]},${lv})`);g.addColorStop(1,`rgba(${cols[i]},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R+4,0,7);ctx.fill();
+  }
+  ctx.restore();
+  for(let i=0;i<3;i++)drawProjector(130,py[i],cols[i],a.lev[i]/100,'projecteur '+names[i]);
+  const ins=[0,1,2].map(i=>inside(i,a)&&a.lev[i]>0);
+  drawProbe(a.probe,a.show?describe(addColor(ins,a.lev)):'?');
+}
+function drawSub(){
+  bg();
+  const a=S.sub,sb=COLS[a.src],cols=['0,255,255','255,255,0','255,0,255'];
+  // lampe + faisceau
+  rr(40,214,74,52,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  const lg=ctx.createRadialGradient(114,240,2,114,240,30);lg.addColorStop(0,rgba(sb,1));lg.addColorStop(1,rgba(sb,0));ctx.fillStyle=lg;ctx.beginPath();ctx.arc(114,240,30,0,7);ctx.fill();
+  text('lampe',77,290,'#9aa6d6',13);text('lumière '+a.src,77,314,HEXD[a.src],13,'center',true);
+  ctx.beginPath();ctx.moveTo(120,240);ctx.lineTo(430,44);ctx.lineTo(430,436);ctx.closePath();ctx.fillStyle=rgba(sb,.08);ctx.fill();
+  ctx.save();ctx.strokeStyle=rgba(sb,.55);ctx.lineWidth=2;ctx.setLineDash([10,22]);ctx.lineDashOffset=-Tm*90;
+  [-1,0,1].forEach(k=>{ctx.beginPath();ctx.moveTo(124,240+k*8);ctx.lineTo(430,240+k*150);ctx.stroke()});ctx.restore();
+  // plaque lumineuse
+  rr(430,30,490,420,14);
+  ctx.fillStyle=a.src==='blanc'?'#f6f8ff':`rgb(${sb[0]*255},${sb[1]*255},${sb[2]*255})`;ctx.fill();
+  ctx.save();rr(430,30,490,420,14);ctx.clip();
+  ctx.globalCompositeOperation='multiply';
+  for(let i=0;i<3;i++){if(!a.on[i])continue;
+    const [x,y]=a.pos[i];ctx.fillStyle=`rgb(${cols[i]})`;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill()}
+  ctx.restore();
+  text('filtres posés sur la lumière',675,54,a.src==='blanc'?'#7a84b8':'#fff',13);
+  const ins=[0,1,2].map(i=>inside(i,a)&&a.on[i]);
+  const b=subColor(ins,a);
+  drawProbe(a.probe,a.show?describe(b.map(Number)):'?');
+}
+
+/* ============ Bench ============ */
+function drawBench(){
+  bg();rail();
+  const cfg=B.cfg;if(!cfg)return;
+  // lampe
+  const sc=COLS[cfg.src];
+  rr(40,198,72,84,10);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#3a4478';ctx.fillRect(112,205,10,70);
+  const lg=ctx.createRadialGradient(122,240,2,122,240,40);lg.addColorStop(0,rgba(sc,.95));lg.addColorStop(1,rgba(sc,0));ctx.fillStyle=lg;ctx.beginPath();ctx.arc(122,240,40,0,7);ctx.fill();
+  ctx.fillStyle='#3a4478';ctx.fillRect(70,282,12,120);
+  text('Source',76,432,'#9aa6d6',13);text(cfg.src,76,450,HEXD[cfg.src],14,'center',true);
+  // faisceau (bandes)
+  let bits=sc,x0=LAMPX;const segs=[];
+  B.els.forEach(e=>{segs.push([x0,e.x,bits]);bits=AND(bits,e.bits);x0=e.x});
+  segs.push([x0,B.tx,bits]);
+  segs.forEach(([xa,xb,b])=>{
+    const xe=Math.min(xb,B.front);if(xe<=xa||(b[0]+b[1]+b[2])===0)return;
+    const g=ctx.createLinearGradient(0,160,0,320);g.addColorStop(0,rgba(b,0));g.addColorStop(.5,rgba(b,.3));g.addColorStop(1,rgba(b,0));
+    ctx.fillStyle=g;ctx.fillRect(xa,160,xe-xa,160);
+  });
+  // fronts de lumière
+  // filtres
+  B.els.forEach(e=>{
+    ctx.fillStyle='#3a4478';ctx.fillRect(e.x-4,372,8,30);
+    rr(e.x-14,135,28,222,5);ctx.fillStyle=rgba(e.bits,.5);ctx.fill();ctx.strokeStyle=rgba(e.bits,.95);ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(e.x-9,142,4,208);
+    text('Filtre '+e.name,e.x,122,HEXD[e.name],14,'center',true);
+    const pass=e.bits.map((v,i)=>v?LET[i]:null).filter(Boolean).join(' + ');
+    text('laisse passer',e.x,371,'#8a94c8',11);text(pass,e.x,386,HEXD[e.name],12,'center',true);
+    ctx.fillStyle='#3a4478';ctx.fillRect(e.x-4,390,8,12);
+  });
+  // particules
+  ctx.save();ctx.lineCap='round';
+  for(const p of B.parts){
+    const col=PART[p.c];ctx.strokeStyle=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowColor=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowBlur=9;ctx.lineWidth=3;
+    ctx.beginPath();for(let k=0;k<=14;k++){const xx=p.x-k*1.6,yy=p.y+Math.sin((p.x-k*1.6)*0.32+p.ph)*5;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  for(const s of B.sparks){const col=PART[s.c];ctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${s.life})`;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,7);ctx.fill()}
+  ctx.restore();
+  // cible
+  if(cfg.obj)drawObject(cfg);else drawScreen(cfg);
+}
+function drawScreen(cfg){
+  const lit=B.lit,b=B.res.light;
+  ctx.fillStyle='#3a4478';ctx.fillRect(792,372,8,30);
+  rr(700,130,190,240,8);
+  const base='#202640';ctx.fillStyle=base;ctx.fill();
+  if(lit>0.01){
+    if((b[0]+b[1]+b[2])>0){const g=ctx.createLinearGradient(700,0,890,0);g.addColorStop(0,rgba(b,.95*lit));g.addColorStop(1,rgba(b,.55*lit));ctx.fillStyle=g;ctx.fill()}
+  }
+  ctx.strokeStyle='#8a94c8';ctx.lineWidth=2.5;rr(700,130,190,240,8);ctx.stroke();
+  text('écran blanc',795,118,'#9aa6d6',13);
+  if(!B.reveal)text('?',795,262,'#ffffff',64,'center',true);
+  else if(lit>0.5){const n=B.res.name;text(n==='noir'?'obscurité':n,795,248,n==='noir'?'#8a90a8':(n==='blanc'||n==='jaune'||n==='cyan'||n==='vert'?'#101428':'#fff'),22,'center',true)}
+  text('Écran',795,432,'#9aa6d6',13);
+  // éclat d'impact
+  if(lit>0.01&&(b[0]+b[1]+b[2])>0){const g=ctx.createRadialGradient(700,240,2,700,240,90);g.addColorStop(0,rgba(b,.5*lit));g.addColorStop(1,rgba(b,0));ctx.fillStyle=g;ctx.fillRect(610,150,90,180)}
+}
+function drawObject(cfg){
+  const ob=COLS[cfg.obj],seen=B.res.seen,cx=725,cy=250,r=75;
+  ctx.fillStyle='#3a4478';ctx.fillRect(cx-5,325,10,77);
+  // fond de l'objet
+  const lit=B.lit;
+  let cc;
+  const sRGB=seen.map(v=>v*255);
+  const dark=[38,43,62];
+  const mix=[0,1,2].map(i=>Math.round(lerp(dark[i],seen[i]?255:(seen.some(v=>v)?18:14),lit)));
+  // objet vu (couleur perçue); les composantes sont mélangées vers le sombre quand la valeur est nulle
+  const percept=[0,1,2].map(i=>Math.round(lerp(dark[i],seen[i]*255,lit)));
+  const sp=seen.some(v=>v);
+  const g=ctx.createRadialGradient(cx-26,cy-28,8,cx,cy,r);
+  const base=sp?percept:[0,1,2].map(i=>Math.round(lerp(dark[i],12,lit)));
+  g.addColorStop(0,`rgb(${Math.min(255,base[0]+55)},${Math.min(255,base[1]+55)},${Math.min(255,base[2]+55)})`);
+  g.addColorStop(.55,`rgb(${base[0]},${base[1]},${base[2]})`);
+  g.addColorStop(1,`rgb(${Math.round(base[0]*.55)},${Math.round(base[1]*.55)},${Math.round(base[2]*.55)})`);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=g;ctx.fill();
+  ctx.setLineDash([6,5]);ctx.strokeStyle=cfg.obj==='noir'?'#6a74a8':(HEXD[cfg.obj]);ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
+  text('Objet '+cfg.obj,cx,432,HEXD[cfg.obj],14,'center',true);
+  text('(en lumière blanche)',cx,449,'#8a94c8',11);
+  // œil
+  const ex=878,ey=82;
+  ctx.beginPath();ctx.ellipse(ex,ey,42,24,0,0,7);ctx.fillStyle='#f2f4ff';ctx.fill();ctx.strokeStyle='#8a94c8';ctx.lineWidth=2;ctx.stroke();
+  const ic=lit>0.5?(sp?`rgb(${seen[0]*255},${seen[1]*255},${seen[2]*255})`:'#111'):'#7d86b3';
+  ctx.beginPath();ctx.arc(ex-4,ey,15,0,7);ctx.fillStyle=ic;ctx.fill();ctx.strokeStyle='#223';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(ex-4,ey,6,0,7);ctx.fillStyle='#000';ctx.fill();
+  if(!B.reveal)text('?',ex,ey+62,'#fff',30,'center',true);
+  else text(lit>0.5?(B.res.name==='noir'?'l’œil ne voit rien : noir':'l’œil voit : '+B.res.name):'œil',ex-20,ey+54,lit>0.5?HEXD[B.res.name]:'#9aa6d6',14,'center',true);
+  // rayons diffusés
+  ctx.save();ctx.lineCap='round';
+  for(const rf of B.refl){
+    const t=rf.t,col=PART[rf.c];
+    const x=lerp(rf.x0,ex-44,t),y=lerp(rf.y0,ey+8,t);
+    const t2=Math.max(0,t-.12),x2=lerp(rf.x0,ex-44,t2),y2=lerp(rf.y0,ey+8,t2);
+    ctx.strokeStyle=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=8;ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();
+  }
+  ctx.restore();
+  // petite étiquette réflexion
+  if(B.refl.length)text('lumière diffusée',770,168,'#9aa6d6',12);
+}
+
+
+/* ============ Boucle ============ */
+let last=0;
+function frame(ts){
+  const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;Tm+=dt*speed;
+  ctx.setTransform(2,0,0,2,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.setLineDash([]);
+  const k=KEYS[si];
+  if(k==='prism')drawPrism();
+  else if(k==='add')drawAdd();
+  else if(k==='sub')drawSub();
+  else{benchUpdate(dt*speed);drawBench()}
+  requestAnimationFrame(frame);
+}
+go(0);requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

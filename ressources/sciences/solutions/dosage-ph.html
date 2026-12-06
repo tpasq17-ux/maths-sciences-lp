@@ -1,0 +1,485 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dosage pH-métrique</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Paillasse : bois clair chaleureux + verre teal, encre d'écriture, chiffres mono tabulaires pour la burette et le pH-mètre */
+:root{
+  --bg:#f3efe6; --surface:#fffdf8; --surface-2:#eee7d8;
+  --ink:#241f18; --ink-dim:#6b6255; --line:#ddd3bf;
+  --accent:#2f6f62; --accent-ink:#ffffff; --accent-soft:#e3efe9;
+  --warn:#b8532f;
+  --stand:#8a8176; --glass-stroke:#7c7366; --titrant:#4e8f9c;
+  --lcd-bg:#1d2b23; --lcd-fg:#9be8b4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191611; --surface:#211d17; --surface-2:#2a251d;
+    --ink:#f1eade; --ink-dim:#aca08b; --line:#3a3328;
+    --accent:#4fa591; --accent-ink:#0d1512; --accent-soft:#213530;
+    --warn:#e08a63;
+    --stand:#9c9284; --glass-stroke:#75695a; --titrant:#6fb6c4;
+    --lcd-bg:#0c1611; --lcd-fg:#7be7a9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#191611; --surface:#211d17; --surface-2:#2a251d;
+  --ink:#f1eade; --ink-dim:#aca08b; --line:#3a3328;
+  --accent:#4fa591; --accent-ink:#0d1512; --accent-soft:#213530;
+  --warn:#e08a63;
+  --stand:#9c9284; --glass-stroke:#75695a; --titrant:#6fb6c4;
+  --lcd-bg:#0c1611; --lcd-fg:#7be7a9;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Source Sans 3',system-ui,sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:'Fraunces',serif; text-wrap:balance; margin:0}
+.mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px; margin:0 auto; padding-block:28px 48px}
+header{padding-block:4px 20px; border-bottom:1px solid var(--line); margin-bottom:24px}
+header .eyebrow{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600}
+header h1{font-size:clamp(26px,4vw,34px); font-weight:600; margin-top:6px}
+header p{color:var(--ink-dim); max-width:62ch; line-height:1.5; margin-top:8px; font-size:15px}
+
+.layout{display:grid; grid-template-columns:320px 1fr; gap:28px}
+@media (max-width:860px){ .layout{grid-template-columns:1fr} }
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:18px 18px 20px;
+}
+.card + .card{margin-top:16px}
+.card h2{font-size:14px; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-dim); font-weight:600; margin-bottom:12px}
+
+.liquid-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.liquid-btn{
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  border-radius:10px; padding:10px 8px; font:inherit; font-size:13px; text-align:left;
+  cursor:pointer; line-height:1.25; transition:background .15s,border-color .15s,transform .1s;
+}
+.liquid-btn b{display:block; font-size:13.5px; margin-bottom:1px}
+.liquid-btn span{color:var(--ink-dim); font-size:11.5px}
+.liquid-btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.liquid-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.liquid-btn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.liquid-btn.active span{color:var(--accent-ink); opacity:.8}
+
+.kv{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--ink-dim)}
+.kv .v{font-family:'IBM Plex Mono',monospace; font-weight:600; font-variant-numeric:tabular-nums}
+.kv .v.unknown{color:var(--warn)}
+
+.scene-card{padding:10px 10px 18px}
+.stage{width:100%; height:auto; display:block; user-select:none}
+.stage text{font-family:'IBM Plex Mono',monospace}
+
+.controls{padding:0 10px}
+.vol-display{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.vol-display span:first-child{font-size:13px; color:var(--ink-dim)}
+.vol-readout{
+  font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:16px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
+  padding:5px 10px; min-width:92px; text-align:center;
+}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+button.ghost{
+  font:inherit; font-size:13px; padding:8px 12px; border-radius:8px;
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink); cursor:pointer;
+}
+button.ghost:hover{border-color:var(--accent)}
+button.ghost:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+button.primary{
+  font:inherit; font-size:13.5px; font-weight:600; padding:9px 16px; border-radius:8px;
+  border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); cursor:pointer;
+}
+button.primary:hover{filter:brightness(1.06)}
+button.primary.on{background:var(--warn); border-color:var(--warn)}
+button:disabled{opacity:.45; cursor:not-allowed}
+
+.milieu{font-size:13px; margin-top:12px; color:var(--ink-dim)}
+.milieu b{color:var(--ink)}
+
+.liquid-row{display:flex; align-items:center; gap:9px}
+.liquid-icon{flex:none; border-radius:6px}
+.liquid-text{min-width:0}
+
+footer{margin-top:28px; font-size:12px; color:var(--ink-dim); line-height:1.6}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Travaux pratiques · chimie des solutions</div>
+    <h1>Dosage pH-métrique d'une solution acide</h1>
+    <p>Choisissez un liquide courant à titrer, versez la solution titrante à la burette et suivez l'évolution du pH. Repérez vous-même le volume à l'équivalence : c'est lui qui vous permettra de calculer la concentration inconnue.</p>
+  </header>
+
+  <div class="layout">
+    <div class="side">
+      <div class="card">
+        <h2>Solution à titrer</h2>
+        <div class="liquid-grid" id="liquidGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Données de l'expérience</h2>
+        <div class="kv"><span class="k">Solution titrante</span><span class="v">Na⁺(aq) + HO⁻(aq)</span></div>
+        <div class="kv"><span class="k">Concentration c<sub>b</sub></span><span class="v">0,100 mol/L</span></div>
+        <div class="kv"><span class="k">Volume prélevé V<sub>a</sub></span><span class="v">20,0 mL</span></div>
+        <div class="kv"><span class="k">Concentration c<sub>a</sub></span><span class="v unknown">à déterminer</span></div>
+      </div>
+
+    </div>
+
+    <div class="main">
+      <div class="card scene-card">
+        <svg id="stage" class="stage" viewBox="0 0 640 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Montage de dosage : burette, bécher et pH-mètre"></svg>
+      </div>
+
+      <div class="card controls">
+        <div class="vol-display">
+          <span>Volume versé V<sub>b</sub></span>
+          <span class="vol-readout mono" id="volReadout">0,00 mL</span>
+        </div>
+        <div class="btnrow">
+          <button class="ghost" id="plus01">+0,1 mL</button>
+          <button class="ghost" id="plus1">+1 mL</button>
+          <button class="primary" id="dripToggle">Goutte à goutte ▸</button>
+          <button class="ghost" id="resetBtn">Réinitialiser</button>
+        </div>
+        <p class="milieu" id="milieuText">Sélectionnez un liquide pour commencer le dosage.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Schéma pédagogique à visée qualitative. La concentration c<sub>a</sub> de la solution à titrer n'est pas affichée : elle se détermine à partir du volume à l'équivalence que vous relevez vous-même.
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+
+// ---------- Chimie ----------
+const Kw = 1e-14;
+const Cb = 0.100;   // mol/L, solution titrante (HO-), imposée
+const Va = 20.0;    // mL, volume prélevé de la solution à titrer, imposé
+
+// Ka interne (non affiché) : grand nombre = acide fort. Concentration inconnue c_a (non affichée).
+const LIQUIDS = [
+  { key:'vinaigre', name:'Vinaigre blanc', note:'dilué 10 fois', formula:'CH₃COOH (aq)', Ka:1.8e-5, ca:0.090, color0:[2,110,230] },
+  { key:'citron',   name:'Jus de citron',  note:'dilué 10 fois', formula:'acide citrique (aq)', Ka:7.4e-4, ca:0.060, color0:[2,110,230] },
+  { key:'cola',     name:'Cola',           note:'non dilué',     formula:'acide phosphorique (aq)', Ka:7.5e-3, ca:0.045, color0:[60,32,10] },
+  { key:'detartrant', name:'Détartrant WC', note:'dilué 50 fois', formula:'acide chlorhydrique (aq)', Ka:1e9, ca:0.075, color0:[2,110,230] },
+  { key:'gazeuse',  name:'Eau gazeuse',    note:'dégazée',        formula:'acide carbonique (aq)', Ka:4.3e-7, ca:0.030, color0:[2,110,230] },
+];
+
+function pHAt(liquid, Vb){
+  const n0 = liquid.ca * Va / 1000;      // mol d'acide initial
+  const nb = Cb * Vb / 1000;             // mol de HO- versés
+  const Vtot = (Va + Vb) / 1000;         // L
+  if(Vtot<=0) return 7;
+  const Ca = n0 / Vtot, CbT = nb / Vtot;
+  const Ka = liquid.Ka;
+  function f(h){ return CbT + h - Ca*Ka/(Ka+h) - Kw/h; }
+  let lo = 1e-15, hi = 1.0;
+  for(let i=0;i<80;i++){
+    const mid = Math.sqrt(lo*hi); // recherche géométrique, stable sur ~15 décades
+    if(f(mid) > 0) hi = mid; else lo = mid;
+  }
+  const h = Math.sqrt(lo*hi);
+  let pH = -Math.log10(h);
+  if(pH<0) pH=0; if(pH>14) pH=14;
+  return pH;
+}
+// couleur bécher selon pH (indicateur universel approché)
+function pHColor(pH){
+  const stops = [
+    [1,[196,48,43]],[3,[214,90,38]],[4.5,[224,150,34]],[6,[198,188,50]],
+    [7,[120,176,96]],[8,[66,150,150]],[9.5,[55,110,172]],[11,[79,74,170]],[13,[108,56,150]]
+  ];
+  let a=stops[0], b=stops[stops.length-1];
+  for(let i=0;i<stops.length-1;i++){
+    if(pH>=stops[i][0] && pH<=stops[i+1][0]){ a=stops[i]; b=stops[i+1]; break; }
+    if(pH<stops[0][0]){ a=stops[0]; b=stops[0]; }
+    if(pH>stops[stops.length-1][0]){ a=stops[stops.length-1]; b=stops[stops.length-1]; }
+  }
+  const span = (b[0]-a[0])||1;
+  const t = Math.max(0,Math.min(1,(pH-a[0])/span));
+  const mix = (u,v)=>Math.round(u+(v-u)*t);
+  return `rgb(${mix(a[1][0],b[1][0])},${mix(a[1][1],b[1][1])},${mix(a[1][2],b[1][2])})`;
+}
+function milieuLabel(pH){
+  if(pH<2) return "très acide";
+  if(pH<6) return "acide";
+  if(pH<=8) return "proche de la neutralité";
+  if(pH<12) return "basique";
+  return "très basique";
+}
+
+// ---------- Scène SVG ----------
+const stage = document.getElementById('stage');
+const buretteTop=92, buretteBottom=338, pxPerML=(buretteBottom-buretteTop)/25, tubeX=316, tubeW=24;
+const beakerCX=330, nozzleY=352;
+
+function buildScene(){
+  stage.innerHTML='';
+  const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // --- support ---
+  const stand = el('g',{},stage);
+  el('rect',{x:120,y:466,width:150,height:14,rx:4,fill:'var(--stand)'},stand);
+  el('rect',{x:182,y:60,width:10,height:412,rx:3,fill:'var(--stand)'},stand);
+  el('rect',{x:182,y:80,width:120,height:9,rx:3,fill:'var(--stand)'},stand);
+  el('rect',{x:296,y:76,width:14,height:20,rx:3,fill:'var(--stand)'},stand);
+
+  // --- burette ---
+  const bur = el('g',{id:'burGroup'},stage);
+  el('path',{d:`M${tubeX-8},${buretteTop-12} L${tubeX+tubeW+8},${buretteTop-12} L${tubeX+tubeW},${buretteTop} L${tubeX},${buretteTop} Z`,
+      fill:'none',stroke:'var(--glass-stroke)','stroke-width':1.4},bur);
+  const liquidRect = el('rect',{id:'buretteLiquid',x:tubeX+2,width:tubeW-4,y:buretteTop,height:0,fill:'var(--titrant)',opacity:.78},bur);
+  el('rect',{x:tubeX,y:buretteTop,width:tubeW,height:buretteBottom-buretteTop,rx:2,fill:'none',stroke:'var(--glass-stroke)','stroke-width':1.4},bur);
+  for(let m=0;m<=25;m++){
+    const y=buretteTop+m*pxPerML;
+    const major = m%5===0;
+    el('line',{x1:tubeX+tubeW,y1:y,x2:tubeX+tubeW+(major?9:5),y2:y,stroke:'var(--ink-dim)','stroke-width':1},bur);
+    if(major) el('text',{x:tubeX+tubeW+13,y:y+4,'font-size':11,fill:'var(--ink-dim)'},bur).textContent=m;
+  }
+  // robinet
+  el('rect',{x:tubeX+4,y:buretteBottom,width:tubeW-8,height:8,fill:'var(--stand)'},bur);
+  const tap = el('rect',{id:'tapHandle',x:tubeX+tubeW-2,y:buretteBottom+1,width:16,height:5,rx:2,fill:'var(--stand)',
+      style:`transform-origin:${tubeX+tubeW-2}px ${buretteBottom+3.5}px; transition:transform .2s`},bur);
+  el('path',{d:`M${tubeX+6},${buretteBottom+8} L${tubeX+tubeW-6},${buretteBottom+8} L${beakerCX},${nozzleY} Z`,
+      fill:'var(--stand)'},bur);
+  const drop = el('circle',{id:'drop',cx:beakerCX,cy:nozzleY,r:3.2,fill:'var(--titrant)',opacity:0},bur);
+
+  // --- plaque + bécher ---
+  const plate = el('g',{},stage);
+  el('rect',{x:230,y:430,width:200,height:22,rx:5,fill:'var(--stand)'},plate);
+  el('circle',{cx:415,cy:441,r:3.2,fill:'var(--warn)',id:'plateLed'},plate);
+  el('circle',{cx:245,cy:441,r:9,fill:'none',stroke:'var(--surface)','stroke-width':2,opacity:.5},plate);
+
+  const beaker = el('g',{},stage);
+  el('path',{d:`M268,368 L392,368 L380,430 L280,430 Z`,fill:'none',stroke:'var(--glass-stroke)','stroke-width':1.6,'stroke-linejoin':'round'},beaker);
+
+  // --- sonde du pH-mètre, plongée dans la solution (sous le niveau du liquide, qui la recouvre partiellement) ---
+  const probe = el('g',{},beaker);
+  el('path',{d:`M468,333 C432,344 372,348 346,366`,fill:'none',stroke:'var(--glass-stroke)','stroke-width':3,'stroke-linecap':'round'},probe);
+  el('rect',{x:341,y:366,width:9,height:52,rx:4.5,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.5},probe);
+  el('rect',{x:341,y:366,width:9,height:11,rx:4.5,fill:'var(--glass-stroke)'},probe);
+  el('ellipse',{cx:345.5,cy:415,rx:4.5,ry:5,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.3},probe);
+
+  const liquidFill = el('path',{id:'beakerLiquid',
+      d:`M273,394 L387,394 L378,427 L282,427 Z`,fill:'var(--titrant)'},beaker);
+  for(let i=1;i<=3;i++){
+    el('line',{x1:390,y1:430-i*18,x2:386,y2:430-i*18,stroke:'var(--glass-stroke)','stroke-width':1,opacity:.6},beaker);
+  }
+  const stirBar = el('ellipse',{id:'stirBar',cx:beakerCX,cy:420,rx:10,ry:3.2,fill:'var(--ink)',opacity:.85,
+      style:`transform-origin:${beakerCX}px 420px`},beaker);
+
+  // --- pH-mètre ---
+  const meter = el('g',{},stage);
+  el('rect',{x:460,y:150,width:148,height:185,rx:12,fill:'var(--surface-2)',stroke:'var(--glass-stroke)','stroke-width':1.6},meter);
+  el('text',{x:534,y:172,'text-anchor':'middle','font-size':11,fill:'var(--ink-dim)','letter-spacing':'.08em'},meter).textContent='pH-MÈTRE';
+  el('rect',{x:474,y:184,width:120,height:72,rx:6,fill:'var(--lcd-bg)'},meter);
+  el('text',{x:486,y:206,'font-size':13,fill:'var(--lcd-fg)',opacity:.85},meter).textContent='pH';
+  const pHText = el('text',{id:'pHDigits',x:584,y:240,'text-anchor':'end','font-size':34,'font-weight':600,fill:'var(--lcd-fg)'},meter);
+  pHText.textContent='—';
+  el('circle',{cx:490,cy:290,r:10,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.4},meter);
+  el('circle',{cx:534,cy:290,r:10,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.4},meter);
+  el('circle',{cx:578,cy:290,r:10,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.4},meter);
+  el('text',{x:490,y:294,'text-anchor':'middle','font-size':9,fill:'var(--ink-dim)'},meter).textContent='▲';
+  el('text',{x:534,y:294,'text-anchor':'middle','font-size':9,fill:'var(--ink-dim)'},meter).textContent='▼';
+  el('text',{x:578,y:294,'text-anchor':'middle','font-size':8,fill:'var(--ink-dim)'},meter).textContent='AR';
+  el('text',{x:534,y:322,'text-anchor':'middle','font-size':9.5,fill:'var(--ink-dim)'},meter).textContent='étalonné · 25 °C';
+
+  // --- rouleau de papier pH et son échelle de teinte, au-dessus du pH-mètre ---
+  const paper = el('g',{},stage);
+  el('text',{x:534,y:60,'text-anchor':'middle','font-size':10,fill:'var(--ink-dim)','letter-spacing':'.07em'},paper).textContent='PAPIER pH';
+  // rouleau (vu de côté)
+  el('ellipse',{cx:479,cy:88,rx:15,ry:11.5,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.4},paper);
+  el('ellipse',{cx:479,cy:88,rx:5.5,ry:4,fill:'var(--bg)',stroke:'var(--glass-stroke)','stroke-width':1},paper);
+  for(let r=8;r<=12.5;r+=2.3){
+    el('path',{d:`M${479-r*.96},${88-r*.35} A${r},${r*.78} 0 0 1 ${479+r*.2},${88-r*.76}`,
+        fill:'none',stroke:'var(--glass-stroke)','stroke-width':.6,opacity:.55},paper);
+  }
+  // languette de papier qui sort du rouleau, pointe trempée colorée selon le pH
+  el('path',{d:'M490,91 L512,105 L508,111.5 L486,97.5 Z',fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1},paper);
+  const paperTip = el('rect',{id:'paperTip',x:502,y:102,width:11,height:7.5,rx:1.2,fill:'var(--surface-2)',
+      stroke:'var(--glass-stroke)','stroke-width':1,transform:'rotate(25 507.5 105.8)'},paper);
+  // échelle de teinte de référence (imprimée sur l'étui)
+  el('rect',{x:498,y:67,width:108,height:35,rx:3,fill:'var(--surface)',stroke:'var(--glass-stroke)','stroke-width':1.2},paper);
+  const scaleStops = [1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+  const swW = 100/scaleStops.length;
+  scaleStops.forEach((v,i)=>{
+    el('rect',{x:502+i*swW,y:71,width:swW,height:14,fill:pHColor(v)},paper);
+    if(v===1||v===7||v===14){
+      el('text',{x:502+i*swW+swW/2,y:95,'text-anchor':'middle','font-size':6.6,fill:'var(--ink-dim)'},paper).textContent=v;
+    }
+  });
+  return { liquidRect, drop, liquidFill, stirBar, pHText, tap, paperTip };
+}
+let scene = buildScene();
+
+let current = null;     // liquide sélectionné
+let Vb = 0;
+let dripTimer = null;
+
+function fmtVol(v){ return v.toFixed(2).replace('.',',') + ' mL'; }
+
+function render(){
+  const liquid = current;
+  // burette : le ménisque descend quand on verse
+  const top = buretteTop + Vb*pxPerML;
+  scene.liquidRect.setAttribute('y', top);
+  scene.liquidRect.setAttribute('height', Math.max(0, buretteBottom - top));
+
+  document.getElementById('volReadout').textContent = fmtVol(Vb);
+
+  if(!liquid){
+    scene.pHText.textContent = '—';
+    scene.liquidFill.setAttribute('fill','var(--surface-2)');
+    scene.paperTip.setAttribute('fill','var(--surface-2)');
+    document.getElementById('milieuText').innerHTML = "Sélectionnez un liquide pour commencer le dosage.";
+    return;
+  }
+  const pH = pHAt(liquid, Vb);
+  scene.pHText.textContent = pH.toFixed(2).replace('.',',');
+  const color = pHColor(pH);
+  scene.liquidFill.setAttribute('fill', color);
+  scene.paperTip.setAttribute('fill', color);
+  document.getElementById('milieuText').innerHTML =
+    `pH ${pH.toFixed(2).replace('.',',')} — milieu <b>${milieuLabel(pH)}</b>. Volume versé : ${fmtVol(Vb)}.`;
+}
+
+function setVb(v){
+  Vb = Math.max(0, Math.min(25, Math.round(v*20)/20));
+  render();
+}
+
+// ---------- petites icônes par liquide ----------
+function liquidIconSVG(key){
+  const svg = document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 28 28');
+  svg.setAttribute('width','28'); svg.setAttribute('height','28');
+  svg.classList.add('liquid-icon');
+  function s(tag, attrs){ return el(tag, attrs, svg); }
+  if(key==='vinaigre'){
+    s('path',{d:'M11 3h6v4l2 3v14a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V10l2-3Z',fill:'#eef3ee',stroke:'#8b9a90','stroke-width':1.3});
+    s('rect',{x:9.3,y:15,width:9.4,height:9.1,fill:'#cfd9c9'});
+    s('rect',{x:11.2,y:2,width:5.6,height:2.6,rx:.6,fill:'#9aa79e'});
+  } else if(key==='citron'){
+    s('circle',{cx:14,cy:14,r:10,fill:'#f5d93b',stroke:'#d8b61e','stroke-width':1.2});
+    s('circle',{cx:14,cy:14,r:6.2,fill:'#fff6c2'});
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4;
+      s('line',{x1:14,y1:14,x2:14+6*Math.cos(a),y2:14+6*Math.sin(a),stroke:'#eacf4a','stroke-width':.9});
+    }
+  } else if(key==='cola'){
+    s('rect',{x:9,y:4,width:10,height:20,rx:3,fill:'#3b2317',stroke:'#241408','stroke-width':1.2});
+    s('rect',{x:9,y:12,width:10,height:4,fill:'#c0392b',opacity:.85});
+    s('rect',{x:9,y:4,width:10,height:4,rx:3,fill:'#55331f'});
+  } else if(key==='detartrant'){
+    s('rect',{x:9,y:9,width:9,height:15,rx:2,fill:'#dbe9f5',stroke:'#7f9db3','stroke-width':1.2});
+    s('rect',{x:11,y:4,width:5,height:6,fill:'#9db9cc'});
+    s('path',{d:'M16 6 h5 v2.4 h-5Z',fill:'#7f9db3'});
+    s('rect',{x:10.4,y:16,width:7.2,height:6,fill:'#9fcbe8'});
+  } else if(key==='gazeuse'){
+    s('path',{d:'M9 6h10l-1.4 16.4a2 2 0 0 1-2 1.8h-3.2a2 2 0 0 1-2-1.8Z',fill:'#eaf6fb',stroke:'#8fb8c9','stroke-width':1.2});
+    s('circle',{cx:13,cy:12,r:.9,fill:'#8fd3e8'});
+    s('circle',{cx:15.4,cy:16,r:.7,fill:'#8fd3e8'});
+    s('circle',{cx:13.4,cy:19,r:.8,fill:'#8fd3e8'});
+  }
+  return svg;
+}
+
+// ---------- sélection du liquide ----------
+const dripBtn = document.getElementById('dripToggle');
+const grid = document.getElementById('liquidGrid');
+LIQUIDS.forEach(liq=>{
+  const b = document.createElement('button');
+  b.className = 'liquid-btn';
+  const row = document.createElement('div');
+  row.className = 'liquid-row';
+  row.appendChild(liquidIconSVG(liq.key));
+  const txt = document.createElement('div');
+  txt.className = 'liquid-text';
+  txt.innerHTML = `<b>${liq.name}</b><span>${liq.note} · ${liq.formula}</span>`;
+  row.appendChild(txt);
+  b.appendChild(row);
+  b.addEventListener('click', ()=>{
+    [...grid.children].forEach(c=>c.classList.remove('active'));
+    b.classList.add('active');
+    current = liq;
+    stopDrip();
+    setVb(0);
+  });
+  grid.appendChild(b);
+});
+grid.firstChild.click();
+
+// ---------- contrôles de volume ----------
+document.getElementById('plus01').addEventListener('click', ()=> setVb(Vb+0.1));
+document.getElementById('plus1').addEventListener('click', ()=> setVb(Vb+1));
+document.getElementById('resetBtn').addEventListener('click', ()=>{ stopDrip(); setVb(0); });
+
+function startDrip(){
+  if(dripTimer) return;
+  dripBtn.textContent = '❚❚ Arrêter';
+  dripBtn.classList.add('on');
+  scene.tap.style.transform = 'rotate(35deg)';
+  dripTimer = setInterval(()=>{
+    animateDrop();
+    setVb(Vb + 0.05);
+    if(Vb>=25) stopDrip();
+  }, 140);
+}
+function stopDrip(){
+  if(dripTimer){ clearInterval(dripTimer); dripTimer=null; }
+  dripBtn.textContent = 'Goutte à goutte ▸';
+  dripBtn.classList.remove('on');
+  scene.tap.style.transform = 'rotate(0deg)';
+}
+dripBtn.addEventListener('click', ()=> dripTimer ? stopDrip() : startDrip());
+
+let dropAnim = null;
+function animateDrop(){
+  scene.drop.style.transition='none';
+  scene.drop.setAttribute('cy', nozzleY);
+  scene.drop.setAttribute('opacity', 1);
+  requestAnimationFrame(()=>{
+    scene.drop.style.transition='cy .55s linear, opacity .15s linear .4s';
+    scene.drop.setAttribute('cy', 392);
+    scene.drop.setAttribute('opacity', 0);
+  });
+}
+
+// agitateur : rotation continue légère (CSS)
+const styleTag = document.createElement('style');
+styleTag.textContent = `#stirBar{animation:spin 1.8s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#stirBar{animation:none}}`;
+document.head.appendChild(styleTag);
+
+render();
+})();
+</script>
+
+</body></html>

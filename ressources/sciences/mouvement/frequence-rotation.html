@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesurer une fréquence de rotation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : disque tournant avec repère fixe et échelle des angles, commandes, tableau de relevés, puis exploitation. */
+:root{
+  --paper:#f3f6fa; --card:#ffffff; --ink:#12263f; --muted:#52647c; --line:#d3dce8;
+  --a:#0b7f86; --b:#e0560f; --ok:#1f8a4c; --ko:#c0332b;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+.page{max-width:1000px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.lead{margin:0;max-width:65ch;color:var(--muted)}
+h2{font-family:var(--font-display);font-size:22px;margin:0 0 6px;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stage{padding:0;overflow:hidden}
+canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.chrono{font-family:var(--font-display);font-weight:700;font-size:32px;font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;border-radius:10px;padding:2px 16px;min-width:190px;text-align:center}
+.chrono small{font-size:16px;font-weight:600;opacity:.8}
+button{font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#243f63}
+button.top{background:var(--b);border-color:var(--b);color:#fff}
+button.top:hover{background:#b9440a;border-color:#b9440a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 28px}
+.param{display:flex;flex-direction:column;gap:2px}
+.param label{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.param output{font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:#4a5d78}
+#r-t{accent-color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:15px}
+.seg input:checked + label{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible + label{outline:3px solid var(--a);outline-offset:2px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:700;font-size:15px;margin-bottom:4px}
+.sep{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center}
+.readout{font-variant-numeric:tabular-nums;font-size:18px;display:flex;flex-wrap:wrap;gap:6px 24px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:14px;color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:center;width:48px}
+td.empty{text-align:center;color:var(--muted);font-style:italic}
+td input{width:86px;font:inherit;padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;text-align:right}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0;max-width:65ch}
+ol.how{margin:0;padding-left:20px;max-width:65ch}
+.result{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--b);background:#fdf1e9;font-variant-numeric:tabular-nums;max-width:70ch}
+.reveal{margin:10px 0 0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ok);min-height:1.5em}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Mécanique · Solide en rotation</div>
+    <h1>Mesurer une fréquence de rotation</h1>
+    <p class="lead">Un disque tourne à une fréquence de rotation que tu ne connais pas. Avec le chronomètre, compte les tours et détermine n en tours par seconde.</p>
+  </header>
+
+  <section class="card stage" aria-label="Disque tournant">
+    <canvas id="disc" role="img" aria-label="Disque tournant avec un repère M sur son bord, devant une échelle graduée en degrés"></canvas>
+    <div class="legend"><span>M est le repère fixé sur le disque. L'échelle extérieure est fixe, graduée tous les 10°, de 0° (en haut) à 360° dans le sens des aiguilles d'une montre.</span></div>
+  </section>
+
+  <section class="card">
+    <div class="bar">
+      <div class="chrono" id="chrono">t = 0,00 <small>s</small></div>
+      <button type="button" class="primary" id="b-play">Lecture</button>
+      <button type="button" id="b-reset">Remettre à zéro</button>
+      <fieldset>
+        <legend>Vitesse de l'animation</legend>
+        <div class="seg" id="seg-speed">
+          <input type="radio" name="speed" id="sp-1" value="1" checked><label for="sp-1">×1</label>
+          <input type="radio" name="speed" id="sp-2" value="0.5"><label for="sp-2">÷2</label>
+          <input type="radio" name="speed" id="sp-4" value="0.25"><label for="sp-4">÷4</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="grid sep">
+      <div class="param"><label for="r-t">Curseur du temps <output id="o-t"></output></label><input type="range" id="r-t" min="0" max="60" step="0.01" value="0"></div>
+      <div class="opts" style="align-self:end"><label><input type="checkbox" id="c-turns"> Afficher l'angle et le compteur de tours</label></div>
+    </div>
+    <p class="readout" id="turns" style="display:none;margin:10px 0 0" aria-live="off"></p>
+  </section>
+
+  <section class="card">
+    <h2>Mes relevés</h2>
+    <ol class="how">
+      <li>Remets le chronomètre à zéro, puis lance l'animation.</li>
+      <li>Compte les tours. Quand tu veux, appuie sur « Top » : le temps t est noté.</li>
+      <li>Écris le nombre de tours N que tu as comptés (tu peux mettre une valeur décimale, par exemple 2,5).</li>
+    </ol>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+      <button type="button" class="top" id="b-top">Top : noter t</button>
+      <button type="button" id="b-clear">Effacer le tableau</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>N°</th><th>t (s)</th><th>Tours N</th><th>n = N ÷ t (tr/s)</th><th>T = t ÷ N (s)</th><th>n (tr/min)</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="note">La fréquence de rotation n est le nombre de tours en une seconde. Pour passer de tr/s à tr/min, on multiplie par 60.</p>
+  </section>
+
+  <section class="card">
+    <h2>Exploitation</h2>
+    <div class="grid">
+      <div class="param"><label for="r-R">Rayon du disque R <output id="o-R"></output></label><input type="range" id="r-R" min="0.1" max="0.5" step="0.01" value="0.25"></div>
+    </div>
+    <p class="result" id="result" aria-live="polite">Note au moins une mesure complète (t et N) pour calculer n, puis la vitesse d'un point du bord.</p>
+    <div class="opts sep">
+      <label><input type="checkbox" id="c-real"> Montrer la fréquence de rotation réelle (pour vérifier)</label>
+      <button type="button" id="b-new">Nouvelle expérience</button>
+    </div>
+    <p class="reveal" id="reveal" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var INK = '#12263f', MUTED = '#52647c', CB = '#e0560f', CA = '#0b7f86';
+  var FONT = '"Source Sans 3", system-ui, sans-serif';
+  var dpr = window.devicePixelRatio || 1;
+  function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+  function parseNum(s){ return parseFloat(String(s).replace(',', '.')); }
+
+  var nReal = 0.65, t = 0, speed = 1, playing = false, R = 0.25, notes = [];
+  var TMAX = 60;
+
+  function newExperiment(){
+    nReal = Math.round((0.2 + Math.random() * 1.0) * 20) / 20;
+    t = 0; playing = false; notes = []; $('c-real').checked = false;
+    renderTable(); sync();
+  }
+
+  var g;
+  function resize(){
+    var c = $('disc'), w = c.parentElement.clientWidth || 600, h = Math.min(430, Math.max(330, Math.round(w * 0.5)));
+    c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g = {x:x, w:w, h:h};
+  }
+  function text(x, s, px, py, color, size, weight, align){
+    x.font = (weight || 400) + ' ' + (size || 13) + 'px ' + FONT; x.fillStyle = color || INK;
+    x.textAlign = align || 'center'; x.textBaseline = 'middle'; x.fillText(s, px, py);
+  }
+
+  function draw(){
+    var x = g.x, w = g.w, h = g.h, cx = w / 2, cy = h / 2 + 6, Rp = Math.min(w / 2, h / 2) - 58, i;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    var th = 2 * Math.PI * nReal * t;
+    function P(r, ang){ return [cx + r * Math.sin(ang), cy - r * Math.cos(ang)]; }
+    // échelle fixe
+    for (i = 0; i < 360; i += 10){
+      var a = i * Math.PI / 180, big = i % 30 === 0, p1 = P(Rp + 8, a), p2 = P(Rp + (big ? 22 : 15), a);
+      x.strokeStyle = INK; x.lineWidth = big ? 2 : 1;
+      x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.stroke();
+      if (big){ var pl = P(Rp + 36, a); text(x, String(i), pl[0], pl[1], INK, 12, 600); }
+    }
+    // repère fixe (0°)
+    x.beginPath(); x.moveTo(cx, cy - Rp - 3); x.lineTo(cx - 8, cy - Rp - 17); x.lineTo(cx + 8, cy - Rp - 17); x.closePath(); x.fillStyle = INK; x.fill();
+    // disque
+    x.beginPath(); x.arc(cx, cy, Rp, 0, Math.PI * 2); x.fillStyle = '#e8eef6'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#4a5d78'; x.stroke();
+    x.save(); x.translate(cx, cy); x.rotate(th);
+    x.strokeStyle = '#9fb0c6'; x.lineWidth = 3;
+    x.beginPath(); for (i = 0; i < 4; i++){ var aa = i * Math.PI / 2 + Math.PI / 4; x.moveTo(0, 0); x.lineTo(Math.sin(aa) * (Rp - 4), -Math.cos(aa) * (Rp - 4)); } x.stroke();
+    x.beginPath(); x.arc(0, 0, Rp * 0.55, 0, Math.PI * 2); x.lineWidth = 2; x.stroke();
+    x.strokeStyle = CA; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -(Rp - 14)); x.stroke();
+    x.beginPath(); x.arc(0, -(Rp - 14), 12, 0, Math.PI * 2); x.fillStyle = CB; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#fff'; x.stroke();
+    x.restore();
+    x.beginPath(); x.arc(cx, cy, 7, 0, Math.PI * 2); x.fillStyle = INK; x.fill();
+    var pm = P(Rp - 14, th); text(x, 'M', pm[0], pm[1] + 0.5, '#fff', 13, 700);
+    // R
+    x.setLineDash([5, 4]); x.strokeStyle = MUTED; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx, cy); var pe = P(Rp, th + 0); x.lineTo(pe[0], pe[1]); x.stroke(); x.setLineDash([]);
+  }
+
+  function sync(){
+    $('o-t').textContent = fmt(t, 2) + ' s';
+    $('chrono').innerHTML = 't = ' + fmt(t, 2) + ' <small>s</small>';
+    if (document.activeElement !== $('r-t')) $('r-t').value = t;
+    $('b-play').textContent = playing ? 'Pause' : 'Lecture';
+    $('o-R').textContent = fmt(R * 100, 0) + ' cm';
+    var tr = $('turns');
+    tr.style.display = $('c-turns').checked ? '' : 'none';
+    if ($('c-turns').checked){
+      var turns = nReal * t, ang = (turns - Math.floor(turns + 1e-9)) * 360;
+      tr.innerHTML = '<span>Angle de M : <b>' + fmt(ang, 0) + '°</b></span><span>Tours complets : <b>' + Math.floor(turns + 1e-9) + '</b></span><span>Nombre de tours : <b>' + fmt(turns, 2) + '</b></span>';
+    }
+    updateReveal();
+  }
+  function updateReveal(){
+    var r = $('reveal');
+    if (!$('c-real').checked){ r.textContent = ''; return; }
+    var s = 'Fréquence réelle : n = ' + fmt(nReal, 2) + ' tr/s, soit T = ' + fmt(1 / nReal, 2) + ' s par tour.';
+    var m = meanN();
+    if (m !== null) s += ' Ta moyenne : ' + fmt(m, 2) + ' tr/s (écart ' + fmt(Math.abs(m - nReal), 2) + ' tr/s).';
+    r.textContent = s;
+  }
+
+  /* ---------- tableau ---------- */
+  function rowVals(n){
+    var N = n.N, ok = isFinite(N) && N > 0 && n.t > 0;
+    return ok ? {f:N / n.t, T:n.t / N} : null;
+  }
+  function meanN(){
+    var s = 0, c = 0;
+    notes.forEach(function(n){ var v = rowVals(n); if (v){ s += v.f; c++; } });
+    return c ? s / c : null;
+  }
+  function renderTable(){
+    var tb = $('tbody');
+    if (!notes.length){ tb.innerHTML = '<tr><td class="empty" colspan="6">Aucune mesure notée.</td></tr>'; updateResult(); return; }
+    tb.innerHTML = notes.map(function(n, i){
+      return '<tr><td>' + (i + 1) + '</td><td>' + fmt(n.t, 2) + '</td><td><input type="text" inputmode="decimal" aria-label="Nombre de tours, mesure ' + (i + 1) + '" data-i="' + i + '" value="' + (isFinite(n.N) ? String(n.N).replace('.', ',') : '') + '"></td><td class="cf"></td><td class="cT"></td><td class="cm"></td></tr>';
+    }).join('');
+    Array.prototype.forEach.call(tb.querySelectorAll('input'), function(inp){
+      inp.addEventListener('input', function(){ notes[+inp.dataset.i].N = parseNum(inp.value); fillCells(); });
+    });
+    fillCells();
+  }
+  function fillCells(){
+    var rows = $('tbody').querySelectorAll('tr');
+    notes.forEach(function(n, i){
+      var v = rowVals(n), r = rows[i]; if (!r) return;
+      r.querySelector('.cf').textContent = v ? fmt(v.f, 2) : '—';
+      r.querySelector('.cT').textContent = v ? fmt(v.T, 2) : '—';
+      r.querySelector('.cm').textContent = v ? fmt(v.f * 60, 0) : '—';
+    });
+    updateResult(); updateReveal();
+  }
+  function updateResult(){
+    var m = meanN(), el = $('result');
+    if (m === null){ el.textContent = 'Note au moins une mesure complète (t et N) pour calculer n, puis la vitesse d\'un point du bord.'; return; }
+    var v = 2 * Math.PI * R * m;
+    el.innerHTML = 'Fréquence de rotation mesurée : n = ' + fmt(m, 2) + ' tr/s (' + fmt(m * 60, 0) + ' tr/min).<br>' +
+      'Vitesse d\'un point du bord : v = 2 × π × R × n = 2 × π × ' + fmt(R, 2) + ' × ' + fmt(m, 2) + ' = ' + fmt(v, 2) + ' m/s, soit ' + fmt(v, 2) + ' × 3,6 = ' + fmt(v * 3.6, 1) + ' km/h.';
+  }
+
+  /* ---------- commandes ---------- */
+  $('b-play').addEventListener('click', function(){ if (!playing && t >= TMAX - 1e-6) t = 0; playing = !playing; sync(); });
+  $('b-reset').addEventListener('click', function(){ playing = false; t = 0; sync(); });
+  $('r-t').addEventListener('input', function(){ playing = false; t = parseFloat(this.value); sync(); });
+  $('seg-speed').addEventListener('change', function(){ speed = parseFloat(document.querySelector('input[name=speed]:checked').value); });
+  $('c-turns').addEventListener('change', sync);
+  $('c-real').addEventListener('change', sync);
+  $('r-R').addEventListener('input', function(){ R = parseFloat(this.value); sync(); updateResult(); });
+  $('b-top').addEventListener('click', function(){
+    if (t <= 0) return;
+    notes.push({t:t, N:NaN}); renderTable();
+    var inputs = $('tbody').querySelectorAll('input'); if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  $('b-clear').addEventListener('click', function(){ notes = []; renderTable(); updateReveal(); });
+  $('b-new').addEventListener('click', newExperiment);
+
+  var last = performance.now();
+  function loop(now){
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (playing){ t += dt * speed; if (t >= TMAX){ t = TMAX; playing = false; } sync(); }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', resize);
+  resize(); newExperiment();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le référentiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : une scène animée pleine largeur, commandes numérotées au-dessus, verdict et exercice en dessous. */
+:root{
+  --paper:#f3f6fa;
+  --card:#ffffff;
+  --ink:#12263f;
+  --muted:#52647c;
+  --line:#d3dce8;
+  --observer:#0b7f86;
+  --object:#e0560f;
+  --ok:#1f8a4c;
+  --ko:#c0332b;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+.page{max-width:1000px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--observer)}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.lead{margin:0;max-width:65ch;color:var(--muted)}
+h2{font-family:var(--font-display);font-size:22px;margin:0 0 4px;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.group{display:flex;flex-direction:column;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.group legend{padding:0;font-weight:700;font-size:15px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:7px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:15px;line-height:1.25}
+.seg label:hover{border-color:var(--muted)}
+.seg input:checked + label{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible + label{outline:3px solid var(--observer);outline-offset:2px}
+.seg.obs input:checked + label{background:var(--observer);border-color:var(--observer)}
+.seg.objt input:checked + label{background:var(--object);border-color:var(--object)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+button{font:inherit;font-size:15px;font-weight:600;padding:7px 14px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--observer);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#243f63}
+.toolbar .opt{display:flex;align-items:center;gap:8px;font-size:15px}
+.toolbar .seg label{padding:5px 10px;font-size:14px}
+.stage{padding:0;overflow:hidden}
+#scene{display:block;width:100%;height:420px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend .num{width:20px;height:20px;font-size:12px}
+.verdict{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+.pill{flex:none;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px;color:#fff;background:var(--muted)}
+.pill.moving{background:var(--object)}
+.pill.still{background:var(--observer)}
+.verdict p{margin:0;flex:1 1 280px;max-width:65ch}
+.verdict .head{font-weight:700}
+.rule{margin:10px 0 0;color:var(--muted);font-size:15px;max-width:65ch}
+.speed{font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:520px}
+th{font-size:14px;text-align:center;font-weight:700;color:var(--muted);padding:4px}
+th.row{text-align:left;color:var(--ink);font-size:15px}
+td button{width:100%;min-height:42px;border-color:var(--line);color:var(--muted);font-weight:600}
+td button:hover{background:#eef3f9;color:var(--ink)}
+td button.s1{background:#e3f4f4;border-color:var(--observer);color:#075a5f}
+td button.s2{background:#fdebdf;border-color:var(--object);color:#9a3a08}
+td button.ok{box-shadow:0 0 0 3px var(--ok)}
+td button.ko{box-shadow:0 0 0 3px var(--ko)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#score{font-weight:700}
+.note{color:var(--muted);font-size:15px;margin:10px 0 0;max-width:65ch}
+@media (max-width:520px){ body{font-size:16px} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Mécanique · Décrire le mouvement</div>
+    <h1>Le référentiel</h1>
+    <p class="lead">Une voiture roule à 80 km/h sur une route rectiligne. Son siège, sa roue ou un arbre du bord de la route sont-ils immobiles ou en mouvement ? Cela dépend de qui observe.</p>
+  </header>
+
+  <section class="card" aria-label="Commandes">
+    <div class="controls">
+      <fieldset class="group">
+        <legend><span class="num">1</span> Objet étudié</legend>
+        <div class="seg objt" id="seg-obj">
+          <input type="radio" name="obj" id="obj-siege" value="siege" checked><label for="obj-siege">Un siège de la voiture</label>
+          <input type="radio" name="obj" id="obj-roue" value="roue"><label for="obj-roue">Une roue (sa valve)</label>
+          <input type="radio" name="obj" id="obj-arbre" value="arbre"><label for="obj-arbre">Un arbre du bord de la route</label>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend><span class="num">2</span> Observateur : choisis le référentiel</legend>
+        <div class="seg obs" id="seg-frame">
+          <input type="radio" name="frame" id="fr-route" value="route" checked><label for="fr-route">Personne au bord de la route</label>
+          <input type="radio" name="frame" id="fr-passager" value="passager"><label for="fr-passager">Passager dans la voiture</label>
+          <input type="radio" name="frame" id="fr-roue" value="roue"><label for="fr-roue">Caméra fixée sur la roue</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="btn-play" class="primary" aria-pressed="true">Pause</button>
+      <button type="button" id="btn-reset">Remettre à zéro</button>
+      <label class="opt"><input type="checkbox" id="chk-trace" checked> Laisser une trace</label>
+      <fieldset class="group" style="flex-direction:row;align-items:center;gap:8px">
+        <legend style="margin:0;font-weight:600">Animation ralentie</legend>
+        <div class="seg" id="seg-slow">
+          <input type="radio" name="slow" id="sl-100" value="100"><label for="sl-100">×100</label>
+          <input type="radio" name="slow" id="sl-50" value="50"><label for="sl-50">×50</label>
+          <input type="radio" name="slow" id="sl-30" value="30" checked><label for="sl-30">×30</label>
+          <input type="radio" name="slow" id="sl-10" value="10"><label for="sl-10">×10</label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="card stage" aria-label="Scène animée">
+    <canvas id="scene" role="img" aria-label="Voiture sur une route, vue de côté, observée depuis le référentiel choisi"></canvas>
+    <div class="legend">
+      <span><span class="num">1</span> objet étudié (cercle orange)</span>
+      <span><span class="num">2</span> observateur (cercle vert-bleu)</span>
+      <span><span class="num">3</span> axe gradué fixe par rapport à l'observateur</span>
+      <span><span class="num">4</span> chronomètre</span>
+    </div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>Ce que voit l'observateur</h2>
+    <div class="verdict">
+      <span class="pill" id="pill">…</span>
+      <p><span class="head" id="vhead"></span> <span id="vtext"></span></p>
+    </div>
+    <p class="rule">Un objet est immobile dans un référentiel si sa position, mesurée sur l'axe de l'observateur, ne change pas au cours du temps. La voiture roule à 80 km/h, soit <span class="speed">80 ÷ 3,6 ≈ 22,2 m/s</span>. L'animation est ralentie pour qu'on puisse la suivre : le chronomètre indique le temps réel de la scène.</p>
+  </section>
+
+  <section class="card">
+    <h2>À toi de jouer</h2>
+    <p class="note" style="margin-top:0">Pour chaque objet et chaque observateur, clique sur la case pour choisir « Immobile » ou « En mouvement », puis vérifie. Change de référentiel dans l'animation pour t'aider.</p>
+    <div class="tablewrap">
+      <table id="quiz">
+        <thead><tr><th></th><th>Personne au bord de la route</th><th>Passager dans la voiture</th><th>Caméra fixée sur la roue</th></tr></thead>
+        <tbody>
+          <tr><th class="row">Un siège de la voiture</th><td><button type="button" data-o="siege" data-f="route">?</button></td><td><button type="button" data-o="siege" data-f="passager">?</button></td><td><button type="button" data-o="siege" data-f="roue">?</button></td></tr>
+          <tr><th class="row">Une roue de la voiture</th><td><button type="button" data-o="roue" data-f="route">?</button></td><td><button type="button" data-o="roue" data-f="passager">?</button></td><td><button type="button" data-o="roue" data-f="roue">?</button></td></tr>
+          <tr><th class="row">Un arbre du bord de la route</th><td><button type="button" data-o="arbre" data-f="route">?</button></td><td><button type="button" data-o="arbre" data-f="passager">?</button></td><td><button type="button" data-o="arbre" data-f="roue">?</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="q-check">Vérifier</button>
+      <button type="button" id="q-show">Afficher la correction</button>
+      <button type="button" id="q-clear">Effacer</button>
+      <span id="score" aria-live="polite"></span>
+    </div>
+    <p class="note">Une roue qui tourne est en mouvement, même si son centre reste immobile : vue par le passager, elle tourne sur place.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+  var V = 80/3.6;            // vitesse de la voiture en m/s
+  var RW = 0.4;              // rayon des roues en m
+  var COL = {
+    sky:'#d8e7f4', grass:'#9ccb86', road:'#454e5d', curb:'#7b8798', dash:'#f4f6f8',
+    car:'#2f6fd6', carDark:'#1d4a9a', glass:'#cfe6f7', ink:'#12263f',
+    trunk:'#7a5230', crown:'#3f8f4a', crown2:'#4aa057',
+    observer:'#0b7f86', object:'#e0560f', skin:'#f1c7a1', tyre:'#1b2230', rim:'#c9d2de'
+  };
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var W = 900, H = 420, S = 50, cy = 250, dpr = 1;
+  var frame = 'route', obj = 'siege', slow = 30, playing = !reduced, trace = true;
+  var t = 0, treeK = 1, trail = [];
+  var st = null;
+
+  function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+  function mod(a, n){ return ((a % n) + n) % n; }
+
+  function resize(){
+    var w = canvas.parentElement.clientWidth || 900;
+    dpr = window.devicePixelRatio || 1;
+    W = w; H = Math.max(300, Math.round(w * 0.47)); S = W / 18; cy = Math.round(H * 0.6);
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    trail = [];
+  }
+
+  function computeState(){
+    var xc = V * t;
+    var xcar = frame === 'route' ? mod(xc + 3, 24) - 3 : xc;
+    var alpha = -xc / RW;               // angle de la roue (sens trigonométrique)
+    var xw = xcar - 1.3;
+    var f;
+    if (frame === 'route') f = {camX:9, camY:1.6, phi:0, ay:cy};
+    else if (frame === 'passager') f = {camX:xcar - 0.2, camY:1.6, phi:0, ay:cy};
+    else f = {camX:xw, camY:RW, phi:xc / RW, ay:cy + 1.2 * S};
+    f.ax = W / 2; f.xc = xc; f.xcar = xcar; f.alpha = alpha; f.xw = xw;
+    return f;
+  }
+
+  function T(px, py){
+    var dx = px - st.camX, dy = py - st.camY, c = Math.cos(st.phi), s = Math.sin(st.phi);
+    return [st.ax + S * (c * dx - s * dy), st.ay - S * (s * dx + c * dy)];
+  }
+
+  function objPos(){
+    if (obj === 'siege') return [st.xcar - 0.54, 0.97];
+    if (obj === 'roue') return [st.xw + 0.3 * Math.cos(st.alpha + Math.PI/2), RW + 0.3 * Math.sin(st.alpha + Math.PI/2)];
+    return [5 + 12 * treeK, 0];
+  }
+
+  function observerPos(){
+    if (frame === 'route') return [9, 0.55];
+    if (frame === 'passager') return [st.xcar - 0.2, 1.28];
+    return [st.xw, RW];
+  }
+
+  function setFrameTree(){
+    if (frame === 'route') treeK = 1;
+    else treeK = Math.ceil((V * t + 2 - 5) / 12);
+  }
+
+  /* ---------- dessin du monde (en mètres) ---------- */
+  function circle(x, y, r, fill){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+
+  function drawTree(x){
+    ctx.fillStyle = COL.trunk; ctx.fillRect(x - 0.13, 0, 0.26, 1.7);
+    circle(x, 2.5, 1.05, COL.crown);
+    circle(x - 0.6, 2.05, 0.7, COL.crown2);
+    circle(x + 0.6, 2.1, 0.65, COL.crown);
+  }
+
+  function drawPerson(x, base, color){
+    var lw = 0.07;
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, base + 0.85); ctx.lineTo(x, base + 1.4);              // corps
+    ctx.moveTo(x, base + 0.85); ctx.lineTo(x - 0.2, base);              // jambes
+    ctx.moveTo(x, base + 0.85); ctx.lineTo(x + 0.2, base);
+    ctx.moveTo(x - 0.28, base + 0.95); ctx.lineTo(x, base + 1.32); ctx.lineTo(x + 0.28, base + 0.95); // bras
+    ctx.stroke();
+    circle(x, base + 1.58, 0.17, COL.skin);
+    ctx.strokeStyle = color; ctx.lineWidth = 0.04; ctx.beginPath(); ctx.arc(x, base + 1.58, 0.17, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function drawWheel(cx0, alpha){
+    ctx.save();
+    ctx.translate(cx0, RW); ctx.rotate(alpha);
+    circle(0, 0, RW, COL.tyre);
+    circle(0, 0, 0.27, COL.rim);
+    ctx.strokeStyle = '#8693a4'; ctx.lineWidth = 0.035; ctx.beginPath();
+    for (var i = 0; i < 6; i++){
+      var a = i * Math.PI / 3 + Math.PI / 6;
+      ctx.moveTo(0, 0); ctx.lineTo(0.26 * Math.cos(a), 0.26 * Math.sin(a));
+    }
+    ctx.stroke();
+    circle(0, 0, 0.06, '#5a6677');
+    ctx.restore();
+  }
+
+  function drawCar(x){
+    ctx.save(); ctx.translate(x, 0);
+    // carrosserie
+    ctx.beginPath();
+    ctx.moveTo(-2.1, 0.35); ctx.lineTo(2.1, 0.35); ctx.lineTo(2.1, 0.85);
+    ctx.quadraticCurveTo(2.1, 0.95, 2.0, 0.95); ctx.lineTo(1.4, 0.95); ctx.lineTo(0.85, 1.55);
+    ctx.lineTo(-0.9, 1.55); ctx.lineTo(-1.35, 0.95); ctx.lineTo(-2.0, 0.95);
+    ctx.quadraticCurveTo(-2.1, 0.95, -2.1, 0.85); ctx.closePath();
+    ctx.fillStyle = COL.car; ctx.fill();
+    // vitres
+    ctx.beginPath(); ctx.moveTo(-1.12, 1.0); ctx.lineTo(-0.78, 1.47); ctx.lineTo(0.78, 1.47); ctx.lineTo(1.18, 1.0); ctx.closePath();
+    ctx.fillStyle = COL.glass; ctx.fill();
+    // siège
+    ctx.fillStyle = COL.ink;
+    ctx.fillRect(-0.62, 0.55, 0.16, 0.85);
+    ctx.fillRect(-0.62, 0.5, 0.78, 0.13);
+    // passager
+    ctx.fillStyle = COL.observer; ctx.fillRect(-0.42, 0.64, 0.4, 0.5);
+    circle(-0.2, 1.28, 0.17, COL.skin);
+    // arches de roues
+    circle(-1.3, RW, 0.47, COL.carDark); circle(1.3, RW, 0.47, COL.carDark);
+    ctx.restore();
+    drawWheel(x - 1.3, st.alpha);
+    drawWheel(x + 1.3, st.alpha);
+    // phares
+    ctx.save(); ctx.translate(x, 0);
+    ctx.fillStyle = '#ffe58a'; ctx.fillRect(2.0, 0.65, 0.12, 0.16);
+    ctx.fillStyle = '#d33'; ctx.fillRect(-2.12, 0.65, 0.1, 0.16);
+    ctx.restore();
+  }
+
+  function marker(p){ circle(p[0], p[1], 0.07, COL.ink); ctx.lineWidth = 0.03; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], 0.07, 0, Math.PI * 2); ctx.stroke(); }
+
+  /* ---------- éléments en pixels ---------- */
+  function pill(text, x, y, color, align){
+    ctx.font = '700 12px "Source Sans 3", system-ui, sans-serif';
+    var w = ctx.measureText(text).width + 14, h = 20;
+    var x0 = align === 'left' ? x : (align === 'right' ? x - w : x - w / 2);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y - h / 2, w, h, 10); else ctx.rect(x0, y - h / 2, w, h);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = color; ctx.stroke();
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x0 + 7, y + 0.5);
+  }
+
+  function ring(p, r, color){
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
+  }
+
+  function drawRuler(objX){
+    var ax = st.ax, y0 = 62;
+    ctx.strokeStyle = COL.ink; ctx.fillStyle = COL.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(8, y0); ctx.lineTo(W - 8, y0); ctx.stroke();
+    var step = S >= 34 ? 1 : 2;
+    ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    var mMax = Math.floor((W / 2 - 8) / S);
+    for (var m = -mMax; m <= mMax; m++){
+      var x = ax + m * S;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + (m === 0 ? 12 : 7)); ctx.stroke();
+      if (m % step === 0){ ctx.font = (m === 0 ? '700 ' : '') + '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillText(m === 0 ? '0' : (m > 0 ? '+' : '−') + Math.abs(m), x, y0 - 6); }
+    }
+    ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = COL.ink;
+    ctx.fillText(W < 640 ? 'axe gradué (m)' : "axe gradué lié à l'observateur (m)", W - 8, 26);
+    if (objX > 14 && objX < W - 14){
+      var px = objX;
+      ctx.beginPath(); ctx.moveTo(px, y0 + 3); ctx.lineTo(px - 6, y0 + 15); ctx.lineTo(px + 6, y0 + 15); ctx.closePath();
+      ctx.fillStyle = COL.object; ctx.fill();
+      var v = (px - ax) / S;
+      var s = (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 1) + ' m';
+      pill('x = ' + s, Math.min(Math.max(px, 44), W - 44), y0 + 30, COL.object, 'center');
+    }
+  }
+
+  function drawChrono(){
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(8, 8, 128, 28, 7); else ctx.rect(8, 8, 128, 28);
+    ctx.fillStyle = COL.ink; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 15px "Source Sans 3", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('t = ' + fmt(t, 2) + ' s', 18, 23);
+    if (W >= 560){ ctx.fillStyle = COL.ink; ctx.font = '12px "Source Sans 3", system-ui, sans-serif'; ctx.fillText('chronomètre', 144, 23); }
+  }
+
+  function draw(){
+    st = computeState();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = COL.sky; ctx.fillRect(0, 0, W, H);
+
+    // monde
+    ctx.save();
+    ctx.translate(st.ax, st.ay); ctx.scale(S, -S); ctx.rotate(st.phi); ctx.translate(-st.camX, -st.camY);
+    var cx = st.camX;
+    ctx.fillStyle = COL.grass; ctx.fillRect(cx - 60, -60, 120, 60);
+    ctx.fillStyle = COL.road; ctx.fillRect(cx - 60, -1.4, 120, 1.4);
+    ctx.fillStyle = COL.curb; ctx.fillRect(cx - 60, -0.04, 120, 0.06);
+    ctx.fillStyle = COL.dash;
+    var d0 = Math.floor((cx - 16) / 3), d1 = Math.ceil((cx + 16) / 3);
+    for (var k = d0; k <= d1; k++) ctx.fillRect(k * 3, -0.75, 1.4, 0.09);
+    var t0 = Math.floor((cx - 16 - 5) / 12), t1 = Math.ceil((cx + 16 - 5) / 12);
+    for (k = t0; k <= t1; k++) drawTree(5 + 12 * k);
+    drawCar(st.xcar);
+    var p0 = Math.floor((cx - 16 - 9) / 24), p1 = Math.ceil((cx + 16 - 9) / 24);
+    for (k = p0; k <= p1; k++) drawPerson(9 + 24 * k, -1.0, frame === 'route' && k === 0 ? COL.observer : COL.ink);
+    // repères des trois objets
+    marker([st.xcar - 0.54, 0.97]);
+    marker([st.xw + 0.3 * Math.cos(st.alpha + Math.PI/2), RW + 0.3 * Math.sin(st.alpha + Math.PI/2)]);
+    marker([5 + 12 * treeK, 0]);
+    ctx.restore();
+
+    // trace
+    var op = T.apply(null, objPos());
+    if (playing && trace){
+      var last = trail[trail.length - 1];
+      if (last){
+        var dd = Math.hypot(op[0] - last[0], op[1] - last[1]);
+        if (dd > 160) trail = [];
+        else if (dd < 0.8) last = null;
+      }
+      if (!trail.length || last) trail.push(op);
+      if (trail.length > 1600) trail.shift();
+    }
+    if (trace && trail.length){
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(224,86,15,.7)'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(trail[0][0], trail[0][1]);
+      for (var i = 1; i < trail.length; i++) ctx.lineTo(trail[i][0], trail[i][1]);
+      ctx.stroke();
+    }
+
+    // observateur et objet étudié
+    var ob = T.apply(null, observerPos());
+    ring(ob, 15, COL.observer);
+    ring(op, 11, COL.object);
+    var label = frame === 'route' ? 'observateur' : (frame === 'passager' ? 'observateur (passager)' : 'observateur (caméra)');
+    pill(label, ob[0], ob[1] - 30, COL.observer, 'center');
+    pill('objet étudié', op[0], op[1] + 26, COL.object, 'center');
+
+    drawRuler(op[0]);
+    drawChrono();
+  }
+
+  /* ---------- verdict ---------- */
+  var FRAMES = {route:'de la personne au bord de la route', passager:'du passager', roue:'de la caméra fixée sur la roue'};
+  var OBJS = {siege:'Le siège', roue:'La roue', arbre:"L'arbre"};
+  var INFO = {
+    siege:{
+      route:[2, "avance en ligne droite à 80 km/h : trajectoire rectiligne, mouvement uniforme."],
+      passager:[1, "ne change pas de position par rapport au passager. Sur l'axe, sa position reste la même."],
+      roue:[2, "tourne autour de la roue : sa trajectoire est un cercle, parcouru à vitesse constante (mouvement circulaire uniforme)."]
+    },
+    roue:{
+      route:[2, "avance à 80 km/h et tourne en même temps. La valve décrit une courbe qui n'est ni une droite ni un cercle."],
+      passager:[2, "tourne sur place : son centre est immobile, mais la valve décrit un cercle à vitesse constante (mouvement circulaire uniforme)."],
+      roue:[1, "est immobile dans son propre référentiel : la valve ne bouge pas sur l'axe."]
+    },
+    arbre:{
+      route:[1, "est immobile : sa position sur l'axe ne change pas."],
+      passager:[2, "défile vers l'arrière en ligne droite à 80 km/h : trajectoire rectiligne, mouvement uniforme."],
+      roue:[2, "tourne autour de la roue en s'en approchant puis en s'éloignant : sa trajectoire est une courbe en spirale."]
+    }
+  };
+  function updateVerdict(){
+    var i = INFO[obj][frame];
+    var pillEl = document.getElementById('pill');
+    pillEl.textContent = i[0] === 1 ? 'Immobile' : 'En mouvement';
+    pillEl.className = 'pill ' + (i[0] === 1 ? 'still' : 'moving');
+    document.getElementById('vhead').textContent = 'Dans le référentiel ' + FRAMES[frame] + ',';
+    document.getElementById('vtext').textContent = OBJS[obj].toLowerCase() + ' ' + i[1];
+  }
+
+  /* ---------- commandes ---------- */
+  function radioValue(name){ return document.querySelector('input[name="' + name + '"]:checked').value; }
+  document.getElementById('seg-obj').addEventListener('change', function(){ obj = radioValue('obj'); trail = []; updateVerdict(); });
+  document.getElementById('seg-frame').addEventListener('change', function(){ frame = radioValue('frame'); trail = []; setFrameTree(); updateVerdict(); });
+  document.getElementById('seg-slow').addEventListener('change', function(){ slow = parseFloat(radioValue('slow')); });
+  document.getElementById('chk-trace').addEventListener('change', function(e){ trace = e.target.checked; trail = []; });
+  var playBtn = document.getElementById('btn-play');
+  function syncPlay(){ playBtn.textContent = playing ? 'Pause' : 'Lecture'; playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false'); }
+  playBtn.addEventListener('click', function(){ playing = !playing; syncPlay(); });
+  document.getElementById('btn-reset').addEventListener('click', function(){ t = 0; trail = []; setFrameTree(); });
+
+  /* ---------- exercice ---------- */
+  var TRUTH = {siege:{route:2, passager:1, roue:2}, roue:{route:2, passager:2, roue:1}, arbre:{route:1, passager:2, roue:2}};
+  var answers = {siege:{route:0, passager:0, roue:0}, roue:{route:0, passager:0, roue:0}, arbre:{route:0, passager:0, roue:0}};
+  var LAB = ['?', 'Immobile', 'En mouvement'];
+  var cells = Array.prototype.slice.call(document.querySelectorAll('#quiz td button'));
+  var scoreEl = document.getElementById('score');
+  function paintCells(check){
+    cells.forEach(function(b){
+      var a = answers[b.dataset.o][b.dataset.f];
+      b.textContent = LAB[a];
+      b.className = a ? 's' + a : '';
+      if (check && a){ b.classList.add(a === TRUTH[b.dataset.o][b.dataset.f] ? 'ok' : 'ko'); }
+    });
+  }
+  cells.forEach(function(b){
+    b.addEventListener('click', function(){
+      var o = b.dataset.o, f = b.dataset.f;
+      answers[o][f] = (answers[o][f] + 1) % 3; scoreEl.textContent = ''; paintCells(false);
+    });
+  });
+  document.getElementById('q-check').addEventListener('click', function(){
+    var good = 0, empty = 0;
+    cells.forEach(function(b){ var a = answers[b.dataset.o][b.dataset.f]; if (!a) empty++; else if (a === TRUTH[b.dataset.o][b.dataset.f]) good++; });
+    paintCells(true);
+    scoreEl.textContent = good + ' / 9 correct' + (empty ? ' (' + empty + ' case' + (empty > 1 ? 's' : '') + ' sans réponse)' : '');
+  });
+  document.getElementById('q-show').addEventListener('click', function(){
+    cells.forEach(function(b){ answers[b.dataset.o][b.dataset.f] = TRUTH[b.dataset.o][b.dataset.f]; });
+    paintCells(false); scoreEl.textContent = 'Correction affichée';
+  });
+  document.getElementById('q-clear').addEventListener('click', function(){
+    cells.forEach(function(b){ answers[b.dataset.o][b.dataset.f] = 0; });
+    paintCells(false); scoreEl.textContent = '';
+  });
+
+  /* ---------- boucle ---------- */
+  var lastNow = performance.now();
+  function loop(now){
+    var dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+    if (playing){
+      t += dt / slow;
+      if (frame !== 'route'){ while (5 + 12 * treeK < V * t - 14) treeK += 2; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); syncPlay(); updateVerdict(); paintCells(false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

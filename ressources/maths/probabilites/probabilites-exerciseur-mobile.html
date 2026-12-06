@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Probabilités : l'exerciseur</title>
+<style>
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.dots i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.dots i.on { background: var(--accent); } .dots i.ok { background: var(--ok); } .dots i.ko { background: var(--ko); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, #121a33); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.chip.g { background: #2a2250; color: #cdb8ff; border-color: #5a4a9a; }
+.chip.f { background: #1d3a2a; color: #8fe6ad; border-color: #2f6b49; }
+.qt { font-size: 1.12rem; font-weight: 600; margin: 4px 0 10px; }
+.qt sup, .opt sup, .fb sup, .meth sup { font-size: .7em; line-height: 0; }
+.fig { display: block; width: 100%; max-width: 340px; margin: 6px auto 10px; touch-action: manipulation; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .95em; }
+.fr i { font-style: normal; padding: 0 4px; } .fr i:first-child { border-bottom: 2px solid currentColor; }
+.meth { background: #16254a; border: 1px dashed #3b5aa8; border-radius: 12px; padding: 8px 12px 8px 10px; margin: 8px 0 12px; font-size: .92rem; }
+.meth b { color: #8fb4ff; display: block; margin-bottom: 2px; }
+.meth ol { margin: 4px 0 2px 18px; padding: 0; }
+.data { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.data span { background: #1a2447; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+table.tb { border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.tb th, .tb td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+.tb th { background: #1a2447; font-weight: 700; }
+.ans { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.ans label { color: var(--muted); font-size: .9rem; }
+.ans input { width: 7.5em; min-width: 0; flex: 0 1 7.5em; font: inherit; font-size: 1.25rem; font-weight: 700; text-align: center; padding: 10px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #0e1630; color: var(--ink); }
+.ans input:focus { outline: none; border-color: var(--accent); }
+.ans .u { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+.ans input { width: 6.2em; flex-basis: 6.2em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.opts.one { grid-template-columns: 1fr; }
+.opt { min-height: 54px; font-size: 1.02rem; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; }
+.opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #121a33); }
+.opt.good { border-color: var(--ok); background: #153524; }
+.opt.bad { border-color: var(--ko); background: #3a1a1f; }
+.go { width: 100%; margin-top: 4px; min-height: 52px; font-size: 1.05rem; }
+.fbk { margin-top: 12px; border-radius: 14px; padding: 12px; border: 1px solid; }
+.fbk.ok { background: #12301f; border-color: #2f6b49; } .fbk.ko { background: #34181d; border-color: #7a3640; }
+.fbk h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.fbk.ok h3 { color: var(--ok); } .fbk.ko h3 { color: var(--ko); }
+.corr { margin: 6px 0 4px; padding-left: 18px; font-size: .95rem; } .corr li { margin: 2px 0; }
+.rep { margin-top: 6px; font-weight: 800; }
+.rep span { color: var(--ok); }
+/* résultat */
+.res { text-align: center; }
+.stars { font-size: 3rem; letter-spacing: 6px; margin: 4px 0; }
+.stars span { display: inline-block; color: #3a456e; transform: scale(.4); opacity: 0; animation: pop .5s forwards; }
+.stars span.on { color: #ffd23c; text-shadow: 0 0 18px rgba(255,210,60,.6); }
+@keyframes pop { to { transform: scale(1); opacity: 1; } }
+.score { font-size: 1.1rem; color: var(--muted); margin-bottom: 10px; }
+.rbtn { display: grid; gap: 8px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .stars span { animation-duration: .01s; } }
+.tabfig { display: block; width: 100%; max-width: 340px; margin: 6px auto 8px; }
+.minis { text-align: center; margin: 4px 0; } .tl { margin: 4px 0 2px; } .tl b { font-size: .8rem; color: var(--muted); }
+.ctxt { color: var(--muted); font-size: .92rem; display: block; margin-bottom: 4px; }
+.tb th, .tb td { white-space: nowrap; padding: 5px 5px; font-size: .84rem; } .tb { max-width: 100%; }
+.ans.fi { flex-direction: column; align-items: center; gap: 6px; }
+.fi input { flex: none; width: 5.6em; height: 52px; min-height: 52px; }
+.fi .bar { width: 6.4em; height: 3px; background: var(--ink); border-radius: 2px; }
+.fi .hint { color: var(--muted); font-size: .82rem; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+/* ===================== Outils ===================== */
+var ri = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+var pick = function (a) { return a[ri(0, a.length - 1)]; };
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = ri(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fix(x) { return parseFloat(x.toPrecision(12)); }
+function nf(n) { n = fix(+n); var s = String(n); if (s.indexOf("e") > -1) s = n.toFixed(6); var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, " "); return p.join(",").replace(/^-/, "−"); }
+function fr(n, d) { return '<span class="fr"><i>' + n + '</i><i>' + d + '</i></span>'; }
+function sup(s) { return "<sup>" + s + "</sup>"; }
+function esc(s) { return String(s); }
+var SUPD = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+function pw10(k) { return "10" + sup(k < 0 ? "−" + (-k) : k); }
+function mcq(q, good, bad, ex) {
+  var seen = {}; seen[good] = 1; var w = [];
+  bad.forEach(function (b) { if (!seen[b]) { seen[b] = 1; w.push(b); } });
+  var opts = shuffle([good].concat(shuffle(w).slice(0, 3))), o = { t: "mcq", q: q, opts: opts, ok: opts.indexOf(good), ans: good };
+  for (var k in ex) o[k] = ex[k]; return o;
+}
+function numQ(q, ans, unit, ex) { var o = { t: "num", q: q, ans: fix(ans), unit: unit || "" }; for (var k in ex) o[k] = ex[k]; return o; }
+function table(rows, head) {
+  var s = '<table class="tb">'; rows.forEach(function (r, i) { s += "<tr>" + r.map(function (c, j) { return (j === 0 && head ? "<th>" : "<td>") + c + (j === 0 && head ? "</th>" : "</td>"); }).join("") + "</tr>"; });
+  return s + "</table>";
+}
+function dataChips(arr) { return '<div class="data">' + arr.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>"; }
+
+/* ===================== Figures (SVG) ===================== */
+function svgOpen(w, h, label) { return '<svg class="fig" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + (label || "figure") + '">'; }
+function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif">' + t + "</text>"; }
+function ln(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || "#9aa5c6") + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + ' stroke-linecap="round"/>'; }
+
+/* ===================== Probabilités ===================== */
+var DIF = 1;
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function G(a, b) { var g = gcd(a, b) || 1; return [a / g, b / g]; }
+function F(a, b) { var r = G(a, b); return r[1] === 1 ? String(r[0]) : fr(r[0], r[1]); }
+function Q(q, a, b, ex) { var o = { t: "frac", q: q, ans: G(a, b) }; for (var k in ex) o[k] = ex[k]; return o; }
+function cnt(arr, f) { return arr.filter(f).length; }
+function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+var PL = { rouge: "rouges", bleu: "bleus", vert: "verts", jaune: "jaunes" };
+var COL = { rouge: "#ff5c5c", bleu: "#52a8ff", vert: "#5be08c", jaune: "#ffd23c" };
+var CARDS = "Jeu de 32 cartes : 4 couleurs (♥ ♦ ♠ ♣), 8 cartes par couleur (7, 8, 9, 10, valet, dame, roi, as).";
+var DECK = []; for (var s_ = 0; s_ < 4; s_++) for (var r_ = 0; r_ < 8; r_++) DECK.push({ s: s_, r: r_ });
+var CEV = [
+  { n: "un cœur", f: function (c) { return c.s === 0; } }, { n: "un carreau", f: function (c) { return c.s === 1; } }, { n: "un pique", f: function (c) { return c.s === 2; } },
+  { n: "une carte rouge (cœur ou carreau)", f: function (c) { return c.s < 2; } }, { n: "un roi", f: function (c) { return c.r === 6; } }, { n: "un as", f: function (c) { return c.r === 7; } },
+  { n: "une figure (valet, dame ou roi)", f: function (c) { return c.r >= 4 && c.r <= 6; } }, { n: "une carte de valeur 10", f: function (c) { return c.r === 3; } }
+];
+function bagSvg(cnts, names) {
+  var balls = []; cnts.forEach(function (c, i) { for (var k = 0; k < c; k++) balls.push(COL[names[i]]); }); balls = shuffle(balls);
+  var per = 6, rows = Math.ceil(balls.length / per), W = 320, H = rows * 42 + 24, s = svgOpen(W, H, "sac de jetons");
+  s += '<rect x="30" y="6" width="260" height="' + (H - 12) + '" rx="22" fill="#0e1630" stroke="#2a365c" stroke-width="2"/>';
+  balls.forEach(function (c, k) { var r = Math.floor(k / per), cc = k % per, inRow = Math.min(per, balls.length - r * per);
+    s += '<circle cx="' + (160 + (cc - (inRow - 1) / 2) * 42) + '" cy="' + (30 + r * 42) + '" r="16" fill="' + c + '" stroke="#0a0f1e" stroke-width="2"/>'; });
+  return s + "</svg>";
+}
+function wheelSvg(items) {
+  var n = items.length, cx = 160, cy = 118, r = 96, s = svgOpen(320, 232, "roue");
+  items.forEach(function (it, i) { var a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = (a0 + a1) / 2;
+    s += '<path d="M' + cx + "," + cy + " L" + (cx + r * Math.cos(a0)).toFixed(1) + "," + (cy + r * Math.sin(a0)).toFixed(1) + " A" + r + "," + r + " 0 0 1 " + (cx + r * Math.cos(a1)).toFixed(1) + "," + (cy + r * Math.sin(a1)).toFixed(1) + ' Z" fill="' + COL[it.c] + '" stroke="#0a0f1e" stroke-width="2.5"/>';
+    s += tx((cx + .68 * r * Math.cos(am)).toFixed(1), (cy + .68 * r * Math.sin(am) + 6).toFixed(1), String(it.n), { s: 18, c: "#0a0f1e", w: 800 }); });
+  return s + '<path d="M150,2 L170,2 L160,22 Z" fill="#eef2ff" stroke="#0a0f1e"/></svg>';
+}
+function sumTable() { var rows = [["+"].concat(range(1, 6))]; for (var i = 1; i <= 6; i++) rows.push([i].concat(range(1, 6).map(function (j) { return i + j; }))); return table(rows, true); }
+function mkWheel(n) { var names = ["rouge", "bleu", "vert"], items, tr = 0; do { items = range(1, n).map(function (k) { return { n: k, c: pick(names) }; }); tr++; } while (tr < 100 && names.some(function (c) { return cnt(items, function (it) { return it.c === c; }) < 1; })); return items; }
+var isPrime = function (x) { if (x < 2) return false; for (var i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; };
+var WORDS = ["MATHEMATIQUES", "PROBABILITE", "CALCULATRICE", "STATISTIQUE", "PROFESSIONNEL"];
+var NOTEF = "";
+
+var TOPICS = [
+  { id: "alea", n: "Expérience aléatoire et issues", ico: "🎲", h: 200, mins: [1, 1], gens: [
+    function () { var E = [["Lancer une pièce de monnaie", 1], ["Tirer un jeton dans un sac opaque", 1], ["Faire tourner une roue de loterie", 1], ["Lancer un dé à 6 faces", 1], ["Tirer une carte dans un jeu de 32 cartes", 1], ["Calculer 5 × 6", 0], ["Lire l'heure sur une horloge", 0], ["Compter les élèves de la classe", 0]], e = pick(E);
+      return mcq("L'expérience « <b>" + e[0] + "</b> » est-elle aléatoire ?", e[1] ? "Oui" : "Non", [e[1] ? "Non" : "Oui"], { steps: ["Une expérience est aléatoire si on ne peut pas prévoir le résultat, mais qu'on connaît tous les résultats possibles.", "Si le résultat est toujours le même, elle n'est pas aléatoire."], sol: [e[1] ? "On ne peut pas prévoir le résultat : expérience aléatoire." : "Le résultat est toujours le même : expérience non aléatoire."] });
+    },
+    function () { var E = [function () { return ["On lance une pièce de monnaie.", 2]; }, function () { var n = pick([6, 8, 10, 12]); return ["On lance un dé équilibré à " + n + " faces.", n]; }, function () { var n = pick([8, 10, 12]); return ["On fait tourner une roue partagée en " + n + " secteurs égaux.", n]; }, function () { return ["On tire une carte dans un jeu de 32 cartes.", 32]; }, function () { var n = ri(5, 12); return ["Un sac contient " + n + " jetons numérotés de 1 à " + n + ". On tire un jeton.", n]; }], e = pick(E)();
+      return numQ(e[0] + " <b>Combien y a-t-il d'issues possibles ?</b>", e[1], "issues", { steps: ["Une issue est un résultat possible de l'expérience.", "Compte tous les résultats possibles différents."], sol: ["Il y a " + e[1] + " résultats possibles."] });
+    }
+  ] },
+  { id: "direct", n: "Calculer une probabilité", ico: "P", h: 28, mins: [1, 1, 2, 2, 2], gens: [
+    function () { var nm = shuffle(["rouge", "bleu", "vert", "jaune"]).slice(0, 3), c = [ri(1, 4), ri(1, 4), ri(1, 4)], N = sumA(c), i = ri(0, 2);
+      return Q("Un sac contient des jetons indiscernables au toucher (voir le dessin). On tire un jeton au hasard. <b>Quelle est la probabilité de tirer un jeton " + nm[i] + " ?</b>", c[i], N, { fig: bagSvg(c, nm), steps: ["P = nombre de cas favorables ÷ nombre total d'issues.", "Compte les jetons " + PL[nm[i]] + " (cas favorables), puis tous les jetons."], sol: ["Jetons " + PL[nm[i]] + " : " + c[i] + " ; jetons au total : " + c.join(" + ") + " = " + N + ".", "P = " + fr(c[i], N) + (G(c[i], N)[1] !== N ? " = " + F(c[i], N) : "") + "."] });
+    },
+    function () { var E = [["un 6", function (x) { return x === 6; }], ["un nombre pair", function (x) { return x % 2 === 0; }], ["un nombre impair", function (x) { return x % 2 === 1; }], ["un nombre supérieur à 4", function (x) { return x > 4; }], ["un multiple de 3", function (x) { return x % 3 === 0; }], ["un nombre inférieur ou égal à 2", function (x) { return x <= 2; }]], e = pick(E), fav = range(1, 6).filter(e[1]);
+      return Q("On lance un dé équilibré à 6 faces. <b>Quelle est la probabilité d'obtenir " + e[0] + " ?</b>", fav.length, 6, { steps: ["Le dé a 6 issues possibles : 1, 2, 3, 4, 5, 6.", "Liste les issues qui réalisent l'événement."], sol: ["Issues favorables : " + fav.join(" ; ") + " (" + fav.length + " cas sur 6).", "P = " + fr(fav.length, 6) + (G(fav.length, 6)[1] !== 6 ? " = " + F(fav.length, 6) : "") + "."] });
+    },
+    function () { var n = pick([8, 10, 12]), it = mkWheel(n), ev = pick([["un secteur rouge", function (x) { return x.c === "rouge"; }], ["un secteur bleu", function (x) { return x.c === "bleu"; }], ["un secteur vert", function (x) { return x.c === "vert"; }], ["un numéro pair", function (x) { return x.n % 2 === 0; }], ["un numéro supérieur à " + (n - 3), function (x) { return x.n > n - 3; }]]), fav = it.filter(ev[1]);
+      return Q("On fait tourner la roue ci-dessous (" + n + " secteurs égaux). <b>Quelle est la probabilité d'obtenir " + ev[0] + " ?</b>", fav.length, n, { fig: wheelSvg(it), steps: ["Compte les secteurs qui réalisent l'événement.", "Divise par le nombre total de secteurs (" + n + ")."], sol: ["Secteurs favorables : " + fav.map(function (x) { return x.n; }).join(" ; ") + " (" + fav.length + " sur " + n + ").", "P = " + fr(fav.length, n) + (G(fav.length, n)[1] !== n ? " = " + F(fav.length, n) : "") + "."] });
+    },
+    function () { var e = pick(CEV), k = cnt(DECK, e.f);
+      return Q('<span class="ctxt">' + CARDS + "</span>On tire une carte au hasard. <b>Quelle est la probabilité d'obtenir " + e.n + " ?</b>", k, 32, { steps: ["Il y a 32 cartes : 32 issues possibles.", "Compte les cartes qui réalisent l'événement."], sol: [k + " cartes favorables sur 32.", "P = " + fr(k, 32) + (G(k, 32)[1] !== 32 ? " = " + F(k, 32) : "") + "."] });
+    },
+    function () { var N = pick([20, 25, 40, 50, 100]), k = pick([1, 2, 4, 5]);
+      if (Math.random() < .5) return Q("Une tombola vend <b>" + N + " billets</b> numérotés. Il y a <b>" + k + " billet" + (k > 1 ? "s gagnants" : " gagnant") + "</b>. Tu achètes un billet. <b>Quelle est la probabilité de gagner ?</b>", k, N, { steps: ["Cas favorables : les billets gagnants.", "Issues possibles : tous les billets."], sol: [k + " billet" + (k > 1 ? "s" : "") + " gagnant" + (k > 1 ? "s" : "") + " sur " + N + ".", "P = " + fr(k, N) + (G(k, N)[1] !== N ? " = " + F(k, N) : "") + "."] });
+      var w = pick(WORDS), L = w.split(""), isV = Math.random() < .5, ch = pick(L), kk = isV ? cnt(L, function (c) { return "AEIOUY".indexOf(c) > -1; }) : cnt(L, function (c) { return c === ch; });
+      return Q("On écrit chaque lettre du mot « <b>" + w + "</b> » sur un papier (" + L.length + " lettres), puis on tire un papier. <b>Quelle est la probabilité d'obtenir " + (isV ? "une voyelle (A, E, I, O, U, Y)" : "la lettre " + ch) + " ?</b>", kk, L.length, { steps: ["Compte les lettres du mot (" + L.length + ").", "Compte celles qui réalisent l'événement."], sol: [w + " : " + L.length + " lettres, dont " + kk + " " + (isV ? "voyelle(s)" : "« " + ch + " »") + ".", "P = " + fr(kk, L.length) + (G(kk, L.length)[1] !== L.length ? " = " + F(kk, L.length) : "") + "."] });
+    }
+  ] },
+  { id: "imp", n: "Impossible, certain, valeurs possibles", ico: "0/1", h: 120, mins: [1, 2], gens: [
+    function () { var E = [["On tire un jeton dans un sac qui ne contient que des jetons rouges. <b>Quelle est la probabilité de tirer un jeton rouge ?</b>", 1, "Tous les jetons sont rouges : l'événement est certain."], ["On tire un jeton dans un sac qui ne contient que des jetons rouges. <b>Quelle est la probabilité de tirer un jeton jaune ?</b>", 0, "Il n'y a aucun jeton jaune : l'événement est impossible."], ["On lance un dé à 6 faces. <b>Quelle est la probabilité d'obtenir 7 ?</b>", 0, "Le dé ne comporte pas de 7 : l'événement est impossible."], ["On lance un dé à 6 faces. <b>Quelle est la probabilité d'obtenir un nombre inférieur à 7 ?</b>", 1, "Toutes les faces sont inférieures à 7 : l'événement est certain."], ["On tire une carte dans un jeu de 32 cartes. <b>Quelle est la probabilité d'obtenir un 2 ?</b>", 0, "Le jeu commence au 7 : il n'y a pas de 2, événement impossible."]], e = pick(E);
+      return Q(e[0], e[1], 1, { steps: ["Un événement impossible a une probabilité de 0, un événement certain une probabilité de 1.", "Écris 0 / 1 ou 1 / 1."], sol: [e[2], "P = " + e[1] + "."] });
+    },
+    function () { var valid = ["0,35", "3/8", "0,9", "7/10", "1/4", "0,02"], bad = ["1,2", "−0,3", "5/4", "120", "3/2", "−1"], good = pick(valid), others = shuffle(bad).slice(0, 3);
+      return mcq("Laquelle de ces valeurs <b>peut être</b> une probabilité ?", good, others, { steps: ["Une probabilité est toujours comprise entre 0 et 1.", "Élimine les nombres négatifs et ceux plus grands que 1 (une fraction « plus grande que 1 » a un haut plus grand que le bas)."], sol: [good + " est compris entre 0 et 1 : c'est possible.", "Les autres sont négatifs ou supérieurs à 1."] });
+    }
+  ] },
+  { id: "cont", n: "Événement contraire", ico: "Ā", h: 260, mins: [2, 2, 3], gens: [
+    function () { var b = pick([5, 8, 10, 12, 20]), a = ri(1, b - 1);
+      return Q("La probabilité d'un événement A est " + fr(a, b) + ". <b>Quelle est la probabilité de l'événement contraire « non A » ?</b>", b - a, b, { steps: ["P(non A) = 1 − P(A).", "1 = " + b + "/" + b + " : soustrais les numérateurs."], sol: ["1 − " + a + "/" + b + " = " + b + "/" + b + " − " + a + "/" + b + " = " + (b - a) + "/" + b + (G(b - a, b)[1] !== b ? " = " + F(b - a, b) : "") + "."] });
+    },
+    function () { var nm = shuffle(["rouge", "bleu", "vert", "jaune"]).slice(0, 3), c = [ri(1, 4), ri(1, 4), ri(1, 4)], N = sumA(c), i = ri(0, 2);
+      return Q("Un sac contient les jetons dessinés ci-dessous. On tire un jeton. <b>Quelle est la probabilité de <u>ne pas</u> tirer un jeton " + nm[i] + " ?</b>", N - c[i], N, { fig: bagSvg(c, nm), steps: ["Compte tous les jetons, puis les jetons qui ne sont pas " + nm[i] + ".", "Ou bien : 1 − P(" + nm[i] + ")."], sol: ["Jetons " + PL[nm[i]] + " : " + c[i] + " sur " + N + ".", "Les autres : " + N + " − " + c[i] + " = " + (N - c[i]) + ".", "P = " + fr(N - c[i], N) + (G(N - c[i], N)[1] !== N ? " = " + F(N - c[i], N) : "") + "."] });
+    },
+    function () { if (Math.random() < .5) { var p = pick([20, 30, 35, 40, 15, 65, 85]);
+        return numQ("Il y a " + p + " % de chances qu'il pleuve demain. <b>Quelle est la probabilité (en %) qu'il ne pleuve pas ?</b>", 100 - p, "%", { steps: ["La somme des deux probabilités vaut 100 %.", "Calcule 100 − " + p + "."], sol: ["100 − " + p + " = " + (100 - p) + ".", "Il y a " + (100 - p) + " % de chances qu'il ne pleuve pas."] }); }
+      var d = pick([0.2, 0.35, 0.6, 0.15, 0.45, 0.85]);
+      return numQ("La probabilité de gagner à un jeu est <b>" + nf(d) + "</b>. <b>Quelle est la probabilité de perdre ?</b>", fix(1 - d), "", { steps: ["P(perdre) = 1 − P(gagner)."], sol: ["1 − " + nf(d) + " = " + nf(fix(1 - d)) + "."] });
+    }
+  ] },
+  { id: "etou", n: "« et » et « ou »", ico: "∩∪", h: 340, mins: [3, 3, 4], gens: [
+    function () { var N, a, m, jj, A, B, AB, tr = 0; do { N = pick([12, 15, 20, 24]); a = pick([2, 3, 4, 5]); m = ri(Math.floor(N / 2), N - 3); jj = range(1, N); A = jj.filter(function (x) { return x % a === 0; }); B = jj.filter(function (x) { return x >= m; }); AB = A.filter(function (x) { return x >= m; }); tr++; } while (!AB.length && tr < 200);
+      return Q("Un sac contient " + N + " jetons numérotés de 1 à " + N + ". On tire un jeton. A : « le numéro est un multiple de " + a + " » ; B : « le numéro est supérieur ou égal à " + m + " ». <b>Quelle est la probabilité de « A <u>et</u> B » ?</b>", AB.length, N, { steps: ["« A et B » : les numéros qui vérifient les deux conditions à la fois.", "Liste les multiples de " + a + ", puis garde ceux qui sont ≥ " + m + "."], sol: ["Multiples de " + a + " : " + A.join(" ; ") + ".", "Ceux qui sont ≥ " + m + " : " + AB.join(" ; ") + " (" + AB.length + ").", "P = " + fr(AB.length, N) + (G(AB.length, N)[1] !== N ? " = " + F(AB.length, N) : "") + "."] });
+    },
+    function () { var a, b, tr = 0, isOr = Math.random() < .5; do { a = pick(CEV); b = pick(CEV); tr++; } while (tr < 100 && (a === b || cnt(DECK, function (c) { return a.f(c) && b.f(c); }) === 0));
+      var nA = cnt(DECK, a.f), nB = cnt(DECK, b.f), nAB = cnt(DECK, function (c) { return a.f(c) && b.f(c); }), nOr = cnt(DECK, function (c) { return a.f(c) || b.f(c); });
+      return Q('<span class="ctxt">' + CARDS + "</span>On tire une carte. A : « on obtient " + a.n + " » ; B : « on obtient " + b.n + " ». <b>Quelle est la probabilité de « A " + (isOr ? "ou" : "et") + " B » ?</b>", isOr ? nOr : nAB, 32, { steps: isOr ? ["« A ou B » : au moins une des deux conditions. Attention aux cartes comptées deux fois !", "Compte les cartes de A, celles de B, enlève celles qui sont dans les deux."] : ["« A et B » : les cartes qui vérifient les deux conditions à la fois."], sol: isOr ? ["A : " + nA + " cartes ; B : " + nB + " cartes ; les deux : " + nAB + ".", nA + " + " + nB + " − " + nAB + " = " + nOr + " cartes.", "P = " + fr(nOr, 32) + (G(nOr, 32)[1] !== 32 ? " = " + F(nOr, 32) : "") + "."] : ["Cartes qui sont à la fois A et B : " + nAB + ".", "P = " + fr(nAB, 32) + (G(nAB, 32)[1] !== 32 ? " = " + F(nAB, 32) : "") + "."] });
+    },
+    function () { var N, a, m, jj, A, B, AB, tr = 0; do { N = pick([12, 15, 20, 24]); a = pick([2, 3, 4, 5]); m = ri(Math.floor(N / 2), N - 3); jj = range(1, N); A = jj.filter(function (x) { return x % a === 0; }); B = jj.filter(function (x) { return x >= m; }); AB = A.filter(function (x) { return x >= m; }); tr++; } while (!AB.length && tr < 200); var U = jj.filter(function (x) { return x % a === 0 || x >= m; });
+      return Q("Un sac contient " + N + " jetons numérotés de 1 à " + N + ". On tire un jeton. A : « le numéro est un multiple de " + a + " » ; B : « le numéro est supérieur ou égal à " + m + " ». <b>Quelle est la probabilité de « A <u>ou</u> B » ?</b>", U.length, N, { steps: ["« A ou B » : au moins une des deux conditions.", "Compte A, compte B, puis enlève ceux qui sont comptés deux fois (A et B)."], sol: ["A : " + A.length + " numéros ; B : " + B.length + " numéros ; A et B : " + AB.length + ".", A.length + " + " + B.length + " − " + AB.length + " = " + U.length + ".", "P = " + fr(U.length, N) + (G(U.length, N)[1] !== N ? " = " + F(U.length, N) : "") + "."] });
+    }
+  ] },
+  { id: "deux", n: "Deux dés : la somme", ico: "⚂⚃", h: 18, mins: [3, 3, 4], gens: [
+    function () { var s = ri(3, 11), n = cnt(sums36(), function (x) { return x[0] + x[1] === s; });
+      return Q("On lance deux dés équilibrés à 6 faces et on calcule la somme (36 issues).<br>" + sumTable() + "<b>Quelle est la probabilité d'obtenir une somme égale à " + s + " ?</b>", n, 36, { steps: ["Compte dans le tableau combien de cases contiennent " + s + ".", "Il y a 36 cases en tout."], sol: [n + " case" + (n > 1 ? "s" : "") + " contiennent " + s + " sur 36.", "P = " + fr(n, 36) + (G(n, 36)[1] !== 36 ? " = " + F(n, 36) : "") + "."] });
+    },
+    function () { var T = ri(8, 11), n = cnt(sums36(), function (x) { return x[0] + x[1] >= T; }), dbl = Math.random() < .5, k = dbl ? 6 : n;
+      return Q("On lance deux dés équilibrés à 6 faces (36 issues).<br>" + sumTable() + "<b>Quelle est la probabilité " + (dbl ? "d'obtenir un double (deux numéros identiques)" : "d'obtenir une somme supérieure ou égale à " + T) + " ?</b>", k, 36, { steps: dbl ? ["Un double : (1 ; 1), (2 ; 2)… Les sommes sont 2, 4, 6, 8, 10, 12 (diagonale du tableau)."] : ["Compte les cases du tableau dont la valeur est supérieure ou égale à " + T + "."], sol: [dbl ? "Il y a 6 doubles sur 36 issues." : n + " cases sur 36.", "P = " + fr(k, 36) + (G(k, 36)[1] !== 36 ? " = " + F(k, 36) : "") + "."] });
+    },
+    function () { var E = [["une somme paire", function (s) { return s % 2 === 0; }], ["une somme égale à un nombre premier (2, 3, 5, 7 ou 11)", function (s) { return isPrime(s); }], ["une somme multiple de 3", function (s) { return s % 3 === 0; }], ["une somme inférieure ou égale à 4", function (s) { return s <= 4; }]], e = pick(E), n = cnt(sums36(), function (x) { return e[1](x[0] + x[1]); });
+      return Q("On lance deux dés équilibrés à 6 faces (36 issues).<br>" + sumTable() + "<b>Quelle est la probabilité d'obtenir " + e[0] + " ?</b>", n, 36, { steps: ["Compte dans le tableau les cases qui conviennent (ligne par ligne).", "Divise par 36."], sol: [n + " cases sur 36 conviennent.", "P = " + fr(n, 36) + (G(n, 36)[1] !== 36 ? " = " + F(n, 36) : "") + "."] });
+    }
+  ] },
+  { id: "tab", n: "Tableau croisé", ico: "▦", h: 160, mins: [3, 4], gens: [
+    function () { var a = ri(3, 12), b = ri(3, 12), c = ri(3, 12), d = ri(3, 12), N = a + b + c + d;
+      return Q("Dans un club, on a relevé le sport pratiqué :<br>" + table([["", "Filles", "Garçons", "Total"], ["Natation", a, b, a + b], ["Tennis", c, d, c + d], ["Total", a + c, b + d, N]], true) + "On choisit une personne au hasard. <b>Quelle est la probabilité qu'elle fasse de la natation ?</b>", a + b, N, { steps: ["Cherche le total de la ligne « Natation » et l'effectif total (case en bas à droite)."], sol: ["Natation : " + (a + b) + " personnes sur " + N + ".", "P = " + fr(a + b, N) + (G(a + b, N)[1] !== N ? " = " + F(a + b, N) : "") + "."] });
+    },
+    function () { var a = ri(3, 12), b = ri(3, 12), c = ri(3, 12), d = ri(3, 12), N = a + b + c + d;
+      return Q("Dans un club, on a relevé le sport pratiqué :<br>" + table([["", "Filles", "Garçons", "Total"], ["Natation", a, b, a + b], ["Tennis", c, d, c + d], ["Total", a + c, b + d, N]], true) + "On choisit <b>une fille</b> au hasard. <b>Quelle est la probabilité qu'elle fasse du tennis ?</b>", c, a + c, { steps: ["« Parmi les filles » : on ne regarde que la colonne « Filles ».", "Divise l'effectif des filles qui font du tennis par le total de la colonne."], sol: ["Colonne « Filles » : " + (a + c) + " personnes, dont " + c + " font du tennis.", "P = " + fr(c, a + c) + (G(c, a + c)[1] !== a + c ? " = " + F(c, a + c) : "") + "."] });
+    }
+  ] },
+  { id: "sans", n: "Deux tirages successifs", ico: "🌳", h: 300, mins: [4, 4, 4], gens: [
+    function () { var r = ri(2, 4), v = ri(2, 3), N = r + v, a = r * (r - 1), b = N * (N - 1);
+      return Q("Un sac contient " + r + " jetons rouges et " + v + " jetons verts. On tire deux jetons <b>successivement sans remise</b>. <b>Quelle est la probabilité de tirer rouge puis rouge ?</b>", a, b, { fig: bagSvg([r, v], ["rouge", "vert"]), steps: ["Sur un chemin de l'arbre, on multiplie les probabilités.", "Au 2e tirage, il reste un jeton rouge et un jeton de moins en tout."], sol: ["1er tirage : " + fr(r, N) + ". Il reste " + (r - 1) + " rouge(s) sur " + (N - 1) + " jetons : " + fr(r - 1, N - 1) + ".", fr(r, N) + " × " + fr(r - 1, N - 1) + " = " + fr(a, b) + (G(a, b)[1] !== b ? " = " + F(a, b) : "") + "."] });
+    },
+    function () { var r = ri(2, 4), v = ri(2, 3), N = r + v, a = r * (r - 1) + v * (v - 1), b = N * (N - 1);
+      return Q("Un sac contient " + r + " jetons rouges et " + v + " jetons verts. On tire deux jetons <b>successivement sans remise</b>. <b>Quelle est la probabilité de tirer deux jetons de la même couleur ?</b>", a, b, { fig: bagSvg([r, v], ["rouge", "vert"]), steps: ["Deux chemins : rouge-rouge et vert-vert. On multiplie sur chaque chemin, puis on additionne.", "Sans remise : un jeton de moins dans le sac au 2e tirage."], sol: ["Rouge-rouge : " + fr(r, N) + " × " + fr(r - 1, N - 1) + " = " + fr(r * (r - 1), b) + ".", "Vert-vert : " + fr(v, N) + " × " + fr(v - 1, N - 1) + " = " + fr(v * (v - 1), b) + ".", "Total : " + fr(a, b) + (G(a, b)[1] !== b ? " = " + F(a, b) : "") + "."] });
+    },
+    function () { var r = ri(2, 4), v = ri(2, 3), N = r + v;
+      return Q("Un sac contient " + r + " jetons rouges et " + v + " jetons verts. On tire deux jetons <b>avec remise</b> (on remet le premier jeton avant de tirer le second). <b>Quelle est la probabilité de tirer rouge puis rouge ?</b>", r * r, N * N, { fig: bagSvg([r, v], ["rouge", "vert"]), steps: ["Avec remise, le sac est identique aux deux tirages.", "Multiplie la probabilité du 1er tirage par celle du 2e."], sol: ["Chaque tirage : P(rouge) = " + fr(r, N) + ".", fr(r, N) + " × " + fr(r, N) + " = " + fr(r * r, N * N) + (G(r * r, N * N)[1] !== N * N ? " = " + F(r * r, N * N) : "") + "."] });
+    }
+  ] },
+  { id: "freq", n: "Fréquence et probabilité", ico: "~", h: 50, mins: [2, 3, 4, 4], gens: [
+    function () { var n = pick([20, 25, 40, 50]), k = Math.round(n / 2) + ri(-4, 4);
+      return Q("On lance " + n + " fois une pièce : on obtient " + k + " fois « pile ». <b>Quelle est la fréquence de « pile » ?</b>", k, n, { steps: ["Fréquence = nombre de « pile » ÷ nombre de lancers."], sol: [k + " ÷ " + n + " = " + fr(k, n) + (G(k, n)[1] !== n ? " = " + F(k, n) : "") + "."] });
+    },
+    function () { var q = [["La fréquence observée peut être différente de la probabilité théorique.", ["La fréquence observée est toujours égale à la probabilité.", "Si on obtient pile trois fois de suite, face est plus probable au lancer suivant.", "Une pièce qui donne 7 piles sur 10 lancers est forcément truquée."]]][0];
+      return mcq("On lance une pièce équilibrée 10 fois et on obtient 7 « pile ». <b>Quelle affirmation est correcte ?</b>", q[0], q[1], { steps: ["La probabilité de « pile » est 1/2, mais une fréquence observée varie d'un échantillon à l'autre."], sol: ["Les résultats d'un échantillon fluctuent : la fréquence observée peut différer de la probabilité."] });
+    },
+    function () { return mcq("On répète une expérience aléatoire. <b>Pour que la fréquence observée se rapproche de la probabilité, il faut faire…</b>", "plus d'expériences", ["moins d'expériences", "toujours le même nombre d'expériences", "une seule expérience"], { steps: ["Plus l'échantillon est grand, plus la fréquence est proche de la probabilité."], sol: ["Quand le nombre d'expériences augmente, la fréquence se stabilise près de la probabilité : plus d'expériences."] });
+    },
+    function () { var n1 = pick([20, 30, 50]), n2 = pick([500, 1000, 2000]), swap = Math.random() < .5, a = swap ? n2 : n1, b = swap ? n1 : n2, good = a > b ? "Série A" : "Série B";
+      return mcq("On estime la probabilité d'un événement avec deux séries de tirages : <b>série A : " + a + " tirages</b> ; <b>série B : " + b + " tirages</b>. <b>Quelle série est la plus fiable ?</b>", good, ["Série A", "Série B"].filter(function (x) { return x !== good; }), { steps: ["Plus un échantillon est grand, moins la fréquence fluctue."], sol: ["Le plus grand échantillon (" + Math.max(a, b) + " tirages) donne la fréquence la plus fiable : " + good + "."] });
+    }
+  ] }
+];
+function sumA(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+var _s36 = null; function sums36() { if (!_s36) { _s36 = []; for (var i = 1; i <= 6; i++) for (var j = 1; j <= 6; j++) _s36.push([i, j]); } return _s36; }
+var TOP = {}; TOPICS.forEach(function (t) { TOP[t.id] = t; });
+var LEVELS = [
+  { id: "p1", n: "Premiers tirages", ico: "1", h: 200, topics: ["alea", "direct", "imp"], intro: "On commence : issues d'une expérience, probabilité d'un événement (jetons, dés), valeurs possibles." },
+  { id: "p2", n: "Dés, roues et cartes", ico: "2", h: 160, topics: ["direct", "cont", "imp", "freq", "alea"], intro: "Roues, jeu de 32 cartes, tombola, lettres d'un mot… et l'événement contraire." },
+  { id: "p3", n: "Événements combinés", ico: "3", h: 340, topics: ["etou", "deux", "cont", "tab", "direct", "freq"], intro: "« et », « ou », somme de deux dés et tableaux croisés." },
+  { id: "p4", n: "Tirages successifs", ico: "4", h: 28, topics: ["sans", "deux", "etou", "tab", "freq", "cont"], intro: "Niveau expert : arbres, tirages avec ou sans remise, fluctuation d'échantillonnage." }
+];
+LEVELS.forEach(function (L) { L.auto = L.topics.map(function (id) { return TOP[id].n; }).slice(0, 4).join(" · ") + (L.topics.length > 4 ? "…" : ""); });
+
+/* ===================== Pyt ===================== */
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+
+/* ===================== Progression ===================== */
+var KEY = "probas-v1", mem = null, store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) { } } };
+function loadP() { if (mem) return mem; var r = store.get(); try { mem = r ? JSON.parse(r) : {}; } catch (e) { mem = {}; } mem.stars = mem.stars || {}; return mem; }
+function saveP() { store.set(JSON.stringify(mem)); }
+function starsOf(id) { return loadP().stars[id] || 0; }
+function unlocked(i) { return loadP().all || i === 0 || starsOf(LEVELS[i - 1].id) >= 1; }
+function totalStars() { return LEVELS.reduce(function (a, l) { return a + starsOf(l.id); }, 0); }
+function starStr(n) { return [1, 2, 3].map(function (i) { return i <= n ? "<b>★</b>" : "★"; }).join(""); }
+
+/* ===================== Application ===================== */
+var app = document.getElementById("app"), S = { view: "home", li: 0, qs: [], qi: 0, score: 0, res: [], done: false, sel: null, tap: null, confirm: false };
+var NQ = 8, NG = 3;
+var OK_MSG = ["Bien joué !", "Exact !", "Nickel !", "Propre !", "Dans le mille !"], KO_MSG = ["Pas grave, regarde la correction.", "Oups ! Voyons où ça coince.", "Raté, mais on apprend !"];
+function setHue(h) { document.documentElement.style.setProperty("--h", h); }
+function build(li) {
+  var L = LEVELS[li], qs = [], pool = []; DIF = li + 1;
+  var avail = L.topics.filter(function (id) { var m = TOP[id].mins; return Math.min.apply(null, m) <= DIF && Math.max.apply(null, m) >= DIF - 1; });
+  while (pool.length < NQ) pool = pool.concat(shuffle(avail.slice()));
+  pool = pool.slice(0, NQ);
+  for (var i = 1; i < NQ; i++) if (pool[i] === pool[i - 1]) { for (var j = i + 1; j < NQ; j++) if (pool[j] !== pool[i] && pool[j] !== pool[i - 1]) { var t = pool[i]; pool[i] = pool[j]; pool[j] = t; break; } }
+  for (var k = 0; k < NQ; k++) {
+    var T = TOP[pool[k]], idx = [], hi = [];
+    T.gens.forEach(function (g, gi) { if (T.mins[gi] <= DIF) { idx.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } });
+    var gi = pick(hi.length ? hi : idx), q = T.gens[gi]();
+    ["sol", "steps"].forEach(function (f) { if (q[f]) q[f] = q[f].map(function (t) { return t.replace(/(^|[^\w−])-(\d)/g, "$1−$2"); }); });
+    q.guided = k < NG; q.auto = T.auto; q.tn = T.n; q.h = T.h; q.tid = T.id; qs.push(q);
+  }
+  return qs;
+}
+function start(li) { S.li = li; S.qs = build(li); S.qi = 0; S.score = 0; S.res = []; S.done = false; S.sel = null; S.tap = null; S.view = "play"; setHue(LEVELS[li].h); render(); window.scrollTo(0, 0); }
+
+function home() {
+  setHue(200);
+  var t = totalStars(), h = '<div class="top"><h1>Proba<em>bilités</em></h1><span class="sp"></span><span class="tot">★ ' + t + " / " + LEVELS.length * 3 + "</span></div>";
+  h += pytSay("happy", t === 0 ? "Salut, moi c'est <b>Pyt</b> ! On s'entraîne en <b>probabilités</b> : dés, roues, jetons, cartes… Réponds par une <b>fraction</b>, sans calculatrice. Choisis un niveau !" : "Re-salut ! Tu as déjà <b>" + t + " étoile" + (t > 1 ? "s" : "") + "</b>. On continue ?");
+  LEVELS.forEach(function (L, i) {
+    var u = unlocked(i), st = starsOf(L.id);
+    h += '<button class="lv' + (u ? "" : " lock") + '" style="--h:' + L.h + '" data-lv="' + i + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.auto + '</span></span><span class="st">' + starStr(st) + "</span></button>";
+  });
+  h += '<div class="foot"><button id="unl">Tout débloquer</button><button id="rst">' + (S.confirm ? "Confirmer la remise à zéro ?" : "Remise à zéro") + "</button></div>";
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-lv]"), function (b) { b.addEventListener("click", function () { start(+b.getAttribute("data-lv")); }); });
+  document.getElementById("unl").addEventListener("click", function () { loadP().all = true; saveP(); home(); });
+  document.getElementById("rst").addEventListener("click", function () { if (!S.confirm) { S.confirm = true; home(); return; } mem = { stars: {} }; saveP(); S.confirm = false; home(); });
+}
+
+function ansText(q) {
+  if (q.t === "num") return nf(q.ans) + (q.unit && q.unit.slice(-1) !== "=" ? " " + q.unit : "");
+  if (q.t === "mcq") return q.opts[q.ok];
+  if (q.t === "frac") return q.ans[1] === 1 ? String(q.ans[0]) : fr(q.ans[0], q.ans[1]);
+  return "(" + q.ans[0] + " ; " + q.ans[1] + ")";
+}
+function parseNum(v) { v = String(v).replace(/[−–]/g, "-").replace(/[\s  ]/g, "").replace(",", "."); if (!/^-?\d*\.?\d+$/.test(v)) return NaN; return parseFloat(v); }
+function near(a, b) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)); }
+
+function play() {
+  var L = LEVELS[S.li], q = S.qs[S.qi], h = "";
+  h += '<div class="top"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.qi + 1) + " / " + NQ + "</span></div>";
+  h += '<div class="dots">' + S.qs.map(function (x, i) { return '<i class="' + (S.res[i] === 1 ? "ok" : S.res[i] === 0 ? "ko" : i === S.qi ? "on" : "") + '"></i>'; }).join("") + "</div>";
+  if (S.qi === 0) h += pytSay("think", "<b>" + L.n + "</b> — " + L.intro);
+  setHue(q.h); h += '<div class="card"><div class="tags"><span class="chip">Probabilités : ' + q.tn + '</span><span class="chip ' + (q.guided ? "g" : "f") + '">' + (q.guided ? "Question guidée" : "À toi de jouer !") + "</span></div>";
+  h += '<div class="qt">' + q.q + "</div>" + (q.fig || "");
+  if (q.guided && q.steps) h += '<div class="meth"><b>Méthode</b><ol>' + q.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol></div>";
+  if (q.t === "num") { var pre = q.unit && q.unit.slice(-1) === "="; h += '<div class="ans">' + (pre ? '<span class="u">' + q.unit + "</span>" : "") + '<input id="in" type="text" inputmode="decimal" autocomplete="off" aria-label="Ta réponse">' + (!pre && q.unit ? '<span class="u">' + q.unit + "</span>" : "") + "</div>"; }
+  else if (q.t === "frac") h += '<div class="ans fi"><input id="fn" type="text" inputmode="numeric" autocomplete="off" aria-label="Numérateur"><span class="bar"></span><input id="fd" type="text" inputmode="numeric" autocomplete="off" aria-label="Dénominateur"><div class="hint">Écris une fraction (haut / bas)</div></div>';
+  else if (q.t === "xy") h += '<div class="ans"><span class="u">x =</span><input id="ix" type="text" inputmode="decimal" autocomplete="off"><span class="u">y =</span><input id="iy" type="text" inputmode="decimal" autocomplete="off"></div>';
+  else if (q.t === "mcq") h += '<div class="opts' + (q.opts.some(function (o) { return o.replace(/<[^>]*>/g, "").length > 30; }) ? " one" : "") + '">' + q.opts.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + "</button>"; }).join("") + "</div>";
+  else if (q.t === "tap") h += '<div class="u" style="color:var(--muted);text-align:center;font-size:.85rem" id="taphint">Touche le repère pour placer le point.</div>';
+  h += '<button class="main go" id="go"' + (q.t === "mcq" || q.t === "tap" ? " disabled" : "") + '>Valider</button><div id="fbk"></div></div>';
+  app.innerHTML = h;
+  document.getElementById("bk").addEventListener("click", function () { S.view = "home"; S.confirm = false; render(); });
+  var go = document.getElementById("go"); S.sel = null; S.tap = null; S.done = false;
+  if (q.t === "mcq") Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.addEventListener("click", function () { if (S.done) return; S.sel = +b.getAttribute("data-o"); Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (x) { x.classList.toggle("sel", x === b); }); go.disabled = false; }); });
+  if (q.t === "tap") { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, n = hi - lo, m = 26, SZ = 268, c = SZ / n, W = SZ + 2 * m;
+    var mk = document.createElementNS("http://www.w3.org/2000/svg", "circle"); mk.setAttribute("r", 8); mk.setAttribute("fill", "#ff9f43"); mk.setAttribute("stroke", "#fff"); mk.setAttribute("stroke-width", 2); mk.style.display = "none"; svg.appendChild(mk);
+    svg.addEventListener("pointerdown", function (e) { if (S.done) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) * W / r.width, vy = (e.clientY - r.top) * W / r.height, gx = Math.max(lo, Math.min(hi, Math.round(lo + (vx - m) / c))), gy = Math.max(lo, Math.min(hi, Math.round(hi - (vy - m) / c)));
+      S.tap = [gx, gy]; mk.setAttribute("cx", m + (gx - lo) * c); mk.setAttribute("cy", m + (hi - gy) * c); mk.style.display = ""; go.disabled = false; document.getElementById("taphint").textContent = "Point choisi : (" + gx + " ; " + gy + "). Tu peux le déplacer."; S.tapMk = mk; }); }
+  var first = document.getElementById("in") || document.getElementById("ix") || document.getElementById("fn"); if (first && !q.fig) first.focus();
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (!S.done) check(); else next(); } }); });
+  go.addEventListener("click", function () { if (!S.done) check(); else next(); });
+}
+
+function check() {
+  var q = S.qs[S.qi], ok = false, go = document.getElementById("go");
+  if (q.t === "num") { var v = parseNum(document.getElementById("in").value); if (isNaN(v)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Écris un nombre</h3>Tu peux utiliser une virgule.</div>'; return; } ok = near(v, q.ans); }
+  else if (q.t === "frac") { var fn = parseNum(document.getElementById("fn").value), fd = parseNum(document.getElementById("fd").value); if (isNaN(fn) || isNaN(fd) || fd === 0) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète la fraction</h3>Écris le haut et le bas (le bas ne peut pas être 0).</div>'; return; } ok = near(fn * q.ans[1], fd * q.ans[0]); }
+  else if (q.t === "xy") { var x = parseNum(document.getElementById("ix").value), y = parseNum(document.getElementById("iy").value); if (isNaN(x) || isNaN(y)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète x et y</h3>Deux nombres sont attendus.</div>'; return; } ok = near(x, q.ans[0]) && near(y, q.ans[1]); }
+  else if (q.t === "mcq") { ok = S.sel === q.ok; Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b, i) { b.disabled = true; if (i === q.ok) b.classList.add("good"); else if (i === S.sel) b.classList.add("bad"); }); }
+  else if (q.t === "tap") { ok = S.tap && S.tap[0] === q.ans[0] && S.tap[1] === q.ans[1]; }
+  S.done = true; S.res[S.qi] = ok ? 1 : 0; if (ok) S.score++;
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.disabled = true; });
+  var last = S.qi === NQ - 1, h = "";
+  if (q.t === "tap" && !ok) { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, c = 268 / (hi - lo), g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", 26 + (q.ans[0] - lo) * c); g.setAttribute("cy", 26 + (hi - q.ans[1]) * c); g.setAttribute("r", 8); g.setAttribute("fill", "#5be08c"); g.setAttribute("stroke", "#fff"); g.setAttribute("stroke-width", 2); svg.appendChild(g); }
+  if (ok) h = '<div class="fbk ok">' + pytSay("wow", "<b>" + OK_MSG[ri(0, OK_MSG.length - 1)] + "</b>") + "</div>";
+  else h = '<div class="fbk ko">' + pytSay("oops", "<b>" + KO_MSG[ri(0, KO_MSG.length - 1)] + '</b>') + '<h3>Correction</h3><ul class="corr">' + (q.sol || []).map(function (s) { return "<li>" + s + "</li>"; }).join("") + '</ul><div class="rep">Bonne réponse : <span>' + ansText(q) + "</span></div></div>";
+  document.getElementById("fbk").innerHTML = h;
+  go.disabled = false; go.textContent = last ? "Voir mon résultat" : "Question suivante"; go.classList.add("main");
+  var dots = app.querySelectorAll(".dots i"); dots[S.qi].className = ok ? "ok" : "ko";
+  document.getElementById("fbk").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function next() { if (S.qi === NQ - 1) { finish(); return; } S.qi++; render(); window.scrollTo(0, 0); }
+
+function finish() {
+  var L = LEVELS[S.li], st = S.score >= 8 ? 3 : S.score >= 7 ? 2 : S.score >= 5 ? 1 : 0, P = loadP();
+  if (st > (P.stars[L.id] || 0)) { P.stars[L.id] = st; saveP(); }
+  S.view = "result"; S.stars = st; render(); window.scrollTo(0, 0);
+}
+function result() {
+  var L = LEVELS[S.li], st = S.stars, msg = st === 3 ? "Sans faute ! Tu maîtrises cet automatisme." : st === 2 ? "Très bien ! Encore un petit effort pour les 3 étoiles." : st === 1 ? "Niveau franchi ! Rejoue pour viser plus d'étoiles." : "Il faut au moins 5 bonnes réponses pour franchir le niveau. Courage, on réessaie !";
+  var hasNext = S.li < LEVELS.length - 1, canNext = hasNext && unlocked(S.li + 1);
+  var h = '<div class="top"><h1>' + L.n + '</h1><span class="sp"></span></div><div class="card res">' + pytSay(st === 0 ? "oops" : "wow", "<b>" + S.score + " / " + NQ + "</b> — " + msg);
+  h += '<div class="stars">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= st ? "on" : "") + '" style="animation-delay:' + i * .25 + 's">★</span>'; }).join("") + '</div><div class="score">' + S.score + " bonne" + (S.score > 1 ? "s" : "") + " réponse" + (S.score > 1 ? "s" : "") + " sur " + NQ + "</div>";
+  h += '<div class="rbtn">' + (canNext ? '<button class="main" id="nx">Niveau suivant ▶</button>' : "") + '<button id="rp">↻ Rejouer ce niveau</button><button class="ghost" id="hm">Tous les niveaux</button></div></div>';
+  app.innerHTML = h;
+  if (canNext) document.getElementById("nx").addEventListener("click", function () { start(S.li + 1); });
+  document.getElementById("rp").addEventListener("click", function () { start(S.li); });
+  document.getElementById("hm").addEventListener("click", function () { S.view = "home"; render(); });
+}
+function render() { if (S.view === "home") home(); else if (S.view === "play") play(); else result(); }
+window.__A = { LEVELS: LEVELS, TOPICS: TOPICS, build: build, S: S, nf: nf };
+render();
+
+})();
+</script>
+</body>
+</html>

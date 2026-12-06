@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les forces – Le poids – Équilibres à 2 et 3 forces</title>
+<style>
+:root{--t:#1b8a9b;--td:#0f6471;--tl:#e6f4f6;--r:#c00000;--g:#f2f2f2;--ink:#222;--ok:#2e7d32;--ko:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fafafa;line-height:1.5}
+header{background:var(--t);color:#fff;padding:22px 20px}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;opacity:.9}
+nav{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--t);z-index:10;display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px}
+nav a{color:var(--td);text-decoration:none;font-size:.9rem;padding:4px 10px;border-radius:14px}
+nav a:hover{background:var(--tl)}
+main{max-width:920px;margin:auto;padding:12px 16px 60px}
+section{margin:28px 0}
+h2{color:var(--t);font-size:1.3rem;border-bottom:2px solid var(--t);padding-bottom:4px}
+h3{color:var(--t);font-size:1rem;margin:14px 0 4px}
+.box{border:1.5px solid #333;background:var(--g);padding:10px 14px;margin:10px 0;border-radius:3px}
+.box.t{border-color:var(--t);background:var(--tl)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #ccd;border-radius:8px;padding:10px;cursor:pointer;text-align:center;transition:.15s}
+.card:hover{border-color:var(--t);transform:translateY(-2px)}
+.card.on{background:var(--tl);border-color:var(--t)}
+.card svg{width:100%;height:90px}
+.widget{background:#fff;border:1px solid #bcd;border-radius:10px;padding:12px;margin:12px 0}
+.widget h4{margin:0 0 6px;color:var(--td)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.row>*{flex:1 1 280px}
+label{display:block;font-size:.88rem;margin:6px 0 2px}
+input[type=range]{width:100%}
+select{padding:4px;font-size:.95rem}
+.read{font-family:"Courier New",monospace;background:#fff8e1;border:1px solid #e6d28a;border-radius:6px;padding:6px 10px;margin-top:8px;font-size:.92rem}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.85rem;margin:2px;background:#eee}
+.chip.ok{background:#d9f2dc;color:var(--ok)} .chip.ko{background:#fbdcdc;color:var(--ko)}
+svg text{font-family:Arial,sans-serif}
+.verdict{font-weight:bold;margin-top:6px}
+.q{background:#fff;border:1px solid #ccd;border-radius:8px;padding:10px 12px;margin:10px 0}
+.q button{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;font-size:.95rem}
+.q button:hover{background:var(--tl)}
+.q button.good{background:#d9f2dc;border-color:var(--ok)} .q button.bad{background:#fbdcdc;border-color:var(--ko)}
+.fb{font-size:.9rem;margin-top:4px;min-height:1.2em}
+.hl{color:var(--r);font-weight:bold}
+footer{text-align:center;color:#777;font-size:.85rem;padding:20px}
+.btn{background:var(--t);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:.9rem}
+.btn:hover{background:var(--td)}
+.v{position:relative;display:inline-block;font-weight:bold;line-height:1}
+.v::after{content:"→";position:absolute;left:0;top:-.72em;font-size:.72em;font-weight:normal;line-height:1}
+</style>
+</head>
+<body>
+<header>
+<h1>Les forces – Le poids – Équilibres à 2 et 3 forces</h1>
+<p>Cours interactif · Mécanique · Seconde Bac Pro</p>
+</header>
+<nav>
+<a href="#force">1. Force</a><a href="#action">2. Action-réaction</a><a href="#poids">3. Poids</a><a href="#eq2">4. Équilibre à 2 forces</a><a href="#eq3">5. Équilibre à 3 forces</a><a href="#quiz">6. Quiz</a>
+</nav>
+<main>
+
+<!-- 1 FORCE -->
+<section id="force">
+<h2>1. La force</h2>
+<h3>Une action mécanique exercée sur un objet peut… (clique sur un effet)</h3>
+<div class="cards" id="effects">
+ <div class="card" data-k="0">
+  <svg viewBox="0 0 200 90"><circle cx="40" cy="55" r="16" fill="#e0a040" stroke="#333"/><line x1="10" y1="72" x2="190" y2="72" stroke="#333"/><path d="M62 55h60" stroke="#c00000" stroke-width="3" marker-end="url(#ar)"/></svg>
+  <b>mettre l'objet en mouvement</b></div>
+ <div class="card" data-k="1">
+  <svg viewBox="0 0 200 90"><circle cx="60" cy="55" r="16" fill="#e0a040" stroke="#333"/><path d="M82 55h40" stroke="#888" stroke-width="2" stroke-dasharray="4"/><path d="M100 30l50 -15" stroke="#c00000" stroke-width="3" marker-end="url(#ar)"/><line x1="10" y1="72" x2="190" y2="72" stroke="#333"/></svg>
+  <b>modifier le mouvement</b></div>
+ <div class="card" data-k="2">
+  <svg viewBox="0 0 200 90"><ellipse cx="100" cy="55" rx="40" ry="10" fill="#e0a040" stroke="#333"/><path d="M100 5v30" stroke="#c00000" stroke-width="3" marker-end="url(#ar)"/><line x1="40" y1="68" x2="160" y2="68" stroke="#333"/></svg>
+  <b>déformer l'objet</b></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c00000"/></marker></defs></svg>
+<div class="read" id="effTxt">↑ Choisis un effet pour voir un exemple.</div>
+
+<div class="box t">
+Une action mécanique exercée sur un objet est représentée par une <b>force</b>, dessinée par une flèche : c'est un <b>vecteur</b>, noté par exemple <span class="v">F</span>. Une force est caractérisée par :
+<ul>
+<li><b>une direction</b> (droite d'action)</li>
+<li><b>un point d'application</b></li>
+<li><b>un sens</b></li>
+<li><b>une intensité</b> (ou valeur) exprimée en newton (N)</li>
+</ul>
+</div>
+
+<div class="widget">
+<h4>🎯 Construis une force</h4>
+<div class="row">
+ <div>
+  <label>Direction (angle de la droite d'action) : <b id="aV">30</b>°</label>
+  <input type="range" id="fa" min="0" max="179" value="30">
+  <label>Sens :</label>
+  <select id="fs"><option value="1">→ sens positif</option><option value="-1">← sens opposé</option></select>
+  <label>Intensité : <b id="iV">40</b> N</label>
+  <input type="range" id="fi" min="10" max="100" step="5" value="40">
+  <label>Échelle : <select id="fsc"><option value="10">10 N pour 1 cm</option><option value="20" selected>20 N pour 1 cm</option><option value="50">50 N pour 1 cm</option></select></label>
+  <div class="read" id="fread"></div>
+ </div>
+ <svg id="fsvg" viewBox="0 0 320 240" style="background:#fff;border:1px solid #ddd;border-radius:6px"></svg>
+</div>
+</div>
+</section>
+
+<!-- 2 ACTION REACTION -->
+<section id="action">
+<h2>2. Principe des actions mutuelles (action – réaction)</h2>
+<div class="box">Un objet A qui exerce une force sur un objet B est soumis, de la part de l'objet B, à la <span class="hl">force opposée</span>.<br>
+Autrement dit : <b><span class="v">F</span><sub>A/B</sub> = − <span class="v">F</span><sub>B/A</sub></b> (même droite d'action, sens opposés, même valeur).</div>
+<div class="widget">
+<h4>🔁 Observe les deux forces</h4>
+<label>Situation : <select id="arS">
+<option value="0">Un livre posé sur une table</option>
+<option value="1">Un aimant attire une bille de fer</option>
+<option value="2">Une personne pousse un mur</option>
+</select></label>
+<svg id="arSvg" viewBox="0 0 520 170" style="width:100%;background:#fff;border:1px solid #ddd;border-radius:6px;margin-top:6px"></svg>
+<div class="read" id="arTxt"></div>
+</div>
+</section>
+
+<!-- 3 POIDS -->
+<section id="poids">
+<h2>3. Le poids d'un corps</h2>
+<div class="box">
+<b>Le poids</b> d'un corps est la force que la Terre (ou un autre astre) exerce sur ce corps.<br>
+Point d'application : le <b>centre de gravité G</b> du corps.<br>
+Droite d'action : <b>verticale</b>. Sens : <b>vers le bas</b>. Valeur en newton (N).<br><br>
+<b>P = m × g</b> &nbsp; P : poids (N) ; m : masse (kg) ; g : intensité de la pesanteur (N/kg) — g = 9,8 N/kg à Paris.
+</div>
+<div class="widget">
+<h4>⚖️ Calculateur de poids</h4>
+<div class="row">
+<div>
+ <label>Astre :
+ <select id="pAstre">
+  <option value="9.8">Terre (Paris) – g = 9,8 N/kg</option>
+  <option value="1.6">Lune – g = 1,6 N/kg</option>
+  <option value="3.7">Mars – g = 3,7 N/kg</option>
+  <option value="24.8">Jupiter – g = 24,8 N/kg</option>
+ </select></label>
+ <label>Masse m : <b id="pmV">70</b> kg</label>
+ <input type="range" id="pm" min="1" max="150" value="70">
+ <div class="read" id="pRead"></div>
+ <p style="font-size:.9rem">💡 La <b>masse</b> (kg) ne change pas d'un astre à l'autre ; le <b>poids</b> (N) oui !</p>
+</div>
+<svg id="pSvg" viewBox="0 0 260 240" style="background:#fff;border:1px solid #ddd;border-radius:6px"></svg>
+</div>
+</div>
+</section>
+
+<!-- 4 EQ2 -->
+<section id="eq2">
+<h2>4. Équilibre d'un solide soumis à 2 forces</h2>
+<div class="box">Un solide soumis à 2 forces est en équilibre si les 2 forces :
+<ul style="margin:4px 0"><li>ont <b>la même droite d'action</b></li><li>ont des <b>sens opposés</b></li><li>ont des <b>valeurs égales</b></li></ul></div>
+<div class="widget">
+<h4>🧪 Mets le solide en équilibre</h4>
+<div class="row">
+<div>
+ <label>Direction de <span class="v">F</span>₁ : <b id="e1aV">90</b>°</label><input type="range" id="e1a" min="0" max="359" value="90">
+ <label>Intensité de <span class="v">F</span>₁ : <b id="e1fV">50</b> N</label><input type="range" id="e1f" min="10" max="100" step="5" value="50">
+ <label>Direction de <span class="v">F</span>₂ : <b id="e2aV">250</b>°</label><input type="range" id="e2a" min="0" max="359" value="250">
+ <label>Intensité de <span class="v">F</span>₂ : <b id="e2fV">80</b> N</label><input type="range" id="e2f" min="10" max="100" step="5" value="80">
+ <div id="e2chips" style="margin-top:8px"></div>
+ <div class="verdict" id="e2v"></div>
+</div>
+<svg id="e2svg" viewBox="0 0 300 260" style="background:#fff;border:1px solid #ddd;border-radius:6px"></svg>
+</div>
+</div>
+</section>
+
+<!-- 5 EQ3 -->
+<section id="eq3">
+<h2>5. Équilibre d'un solide soumis à 3 forces</h2>
+<div class="box">Un solide soumis à 3 forces est en équilibre si :
+<ul style="margin:4px 0"><li>les 3 forces sont dans <b>un même plan</b></li><li>les droites d'action se croisent <b>en un même point</b></li><li>le <b>dynamique des forces</b> est <b>fermé</b></li></ul></div>
+<div class="box t"><b>Dynamique des forces :</b> chaque force est représentée avec une échelle, en tenant compte de sa direction et de son sens. Si, mises <b>bout à bout</b>, elles forment un <b>triangle fermé</b>, il y a équilibre (et inversement).</div>
+<div class="widget">
+<h4>🏋️ Une charge suspendue à deux câbles</h4>
+<div class="row">
+<div>
+ <label>Masse de la charge : <b id="e3mV">200</b> kg (g = 10 N/kg)</label><input type="range" id="e3m" min="50" max="400" step="10" value="200">
+ <label>Angle du câble gauche avec l'horizontale : <b id="e3aV">60</b>°</label><input type="range" id="e3a" min="20" max="80" value="60">
+ <label>Angle du câble droit avec l'horizontale : <b id="e3bV">60</b>°</label><input type="range" id="e3b" min="20" max="80" value="60">
+ <div class="read" id="e3read"></div>
+ <p style="font-size:.9rem">💡 Plus les câbles sont <b>proches de l'horizontale</b>, plus les tensions deviennent grandes !</p>
+</div>
+<div>
+ <svg id="e3svg" viewBox="0 0 300 200" style="width:100%;background:#fff;border:1px solid #ddd;border-radius:6px"></svg>
+ <div style="font-size:.85rem;margin:4px 0">Dynamique des forces (forces bout à bout) :</div>
+ <svg id="e3dyn" viewBox="0 0 300 200" style="width:100%;background:#fff;border:1px solid #ddd;border-radius:6px"></svg>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 6 QUIZ -->
+<section id="quiz">
+<h2>6. Teste-toi</h2>
+<div id="quizBox"></div>
+<div class="read" id="quizScore">Score : 0 / 0</div>
+<button class="btn" onclick="initQuiz()" style="margin-top:8px">↻ Recommencer</button>
+</section>
+</main>
+<footer>Mathématiques – Seconde Bac Pro · Mécanique</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fmt=(x,d=1)=>(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString().replace('.',',');
+const rad=d=>d*Math.PI/180;
+function vlab(x,y,lab,col){
+  const SUBS={'₁':'1','₂':'2','₃':'3'};
+  const L=lab[0];let sub=lab.slice(1).replace(/^[_ ]/,'').split('').map(c=>SUBS[c]||c).join('');
+  let s=`<text x="${x}" y="${y}" fill="${col}" font-size="13" font-weight="bold">${L}`+(sub?`<tspan font-size="9" dy="3">${sub}</tspan>`:'')+`</text>`;
+  s+=`<line x1="${x-1}" y1="${y-14}" x2="${x+9}" y2="${y-14}" stroke="${col}" stroke-width="1.4"/><polygon points="${x+10},${y-14} ${x+6},${y-17} ${x+6},${y-11}" fill="${col}"/>`;
+  return s;}
+const V=(l,sub)=>`<span class="v">${l}</span>`+(sub?`<sub>${sub}</sub>`:'');
+function arrow(x1,y1,x2,y2,col,w,lab,dx=6,dy=-6){
+  const a=Math.atan2(y2-y1,x2-x1),h=10;
+  let s=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w||3}"/>`;
+  s+=`<polygon points="${x2},${y2} ${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} ${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}" fill="${col}"/>`;
+  if(lab)s+=vlab(x2+dx,y2+dy,lab,col);
+  return s;
+}
+
+/* ---- 1 effets ---- */
+const effTxt=["Un coup de pied dans un ballon immobile : le ballon se met en mouvement.","Un joueur frappe un ballon déjà en mouvement : sa trajectoire ou sa vitesse change.","On appuie sur une éponge : elle se déforme."];
+document.querySelectorAll('#effects .card').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#effects .card').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');$('effTxt').textContent='→ '+effTxt[+c.dataset.k];
+});
+
+/* ---- widget force ---- */
+function drawForce(){
+  const a=+$('fa').value,s=+$('fs').value,I=+$('fi').value,sc=+$('fsc').value;
+  $('aV').textContent=a;$('iV').textContent=I;
+  const px=37.8; // px par cm
+  const L=I/sc*px;
+  const dx=Math.cos(rad(a))*s,dy=-Math.sin(rad(a))*s;
+  const cx=160,cy=120;
+  let svg=`<line x1="${cx-dx*140}" y1="${cy-dy*140}" x2="${cx+dx*140}" y2="${cy+dy*140}" stroke="#aaa" stroke-dasharray="6 4"/>`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="22" fill="#e0a040" stroke="#333"/><circle cx="${cx}" cy="${cy}" r="3" fill="#000"/>`;
+  svg+=arrow(cx,cy,cx+dx*L,cy+dy*L,'#c00000',4,'F');
+  svg+=`<text x="${cx+8}" y="${cy+36}" font-size="11" fill="#555">point d'application</text>`;
+  svg+=`<text x="8" y="232" font-size="11" fill="#555">1 cm ≈ ${sc} N · flèche : ${fmt(I/sc,1)} cm</text>`;
+  $('fsvg').innerHTML=svg;
+  $('fread').innerHTML=`Force <span class="v">F</span> :<br>Direction : droite à ${a}° de l'horizontale<br>Sens : ${s>0?'vers le haut/droite':'vers le bas/gauche'}<br>Intensité : ${I} N<br>Longueur de la flèche : ${I} ÷ ${sc} = ${fmt(I/sc,1)} cm`;
+}
+['fa','fs','fi','fsc'].forEach(i=>$(i).oninput=drawForce);drawForce();
+
+/* ---- action réaction ---- */
+const AR=[
+ {A:'livre',B:'table',txt:'La table exerce sur le livre une force R (verticale, vers le haut). Le livre exerce sur la table la force opposée (verticale, vers le bas) : même valeur.',
+  draw:()=>`<rect x="30" y="110" width="460" height="14" fill="#c9a26a" stroke="#333"/><rect x="210" y="70" width="100" height="40" fill="#8ec1d6" stroke="#333"/>`+arrow(260,110,260,35,'#c00000',4,'F table/livre',8,8)+arrow(260,110,260,160,'#1b8a9b',4,'F livre/table',8,0)},
+ {A:'aimant',B:'bille',txt:'L\'aimant attire la bille (vers la gauche) ; la bille attire l\'aimant avec la force opposée (vers la droite), de même valeur.',
+  draw:()=>`<rect x="90" y="60" width="90" height="40" fill="#999" stroke="#333"/><text x="110" y="85" font-size="14" fill="#fff">aimant</text><circle cx="400" cy="80" r="18" fill="#8a8a3a" stroke="#333"/>`+arrow(380,70,260,70,'#c00000',4,'F aimant/bille',-130,-8)+arrow(190,92,310,92,'#1b8a9b',4,'F bille/aimant',-140,18)},
+ {A:'personne',B:'mur',txt:'La personne pousse le mur vers la droite ; le mur repousse la personne vers la gauche avec la même valeur.',
+  draw:()=>`<rect x="400" y="30" width="30" height="110" fill="#bbb" stroke="#333"/><circle cx="160" cy="55" r="14" fill="#f2c9a0" stroke="#333"/><line x1="160" y1="69" x2="160" y2="115" stroke="#333" stroke-width="3"/><line x1="160" y1="80" x2="205" y2="90" stroke="#333" stroke-width="3"/><line x1="160" y1="115" x2="140" y2="145" stroke="#333" stroke-width="3"/><line x1="160" y1="115" x2="185" y2="145" stroke="#333" stroke-width="3"/>`+arrow(206,92,380,92,'#c00000',4,'F personne/mur',-140,-8)+arrow(398,110,260,110,'#1b8a9b',4,'F mur/personne',-135,18)}
+];
+function drawAR(){const o=AR[+$('arS').value];$('arSvg').innerHTML=o.draw();
+ $('arTxt').innerHTML=o.txt+' → '+V('F')+'('+o.A+'→'+o.B+') = − '+V('F')+'('+o.B+'→'+o.A+')';}
+$('arS').onchange=drawAR;drawAR();
+
+/* ---- poids ---- */
+function drawP(){
+  const g=+$('pAstre').value,m=+$('pm').value;
+  $('pmV').textContent=m;
+  const P=m*g;
+  $('pRead').innerHTML=`P = m × g<br>P = ${m} × ${fmt(g)} = <b>${fmt(P,1)} N</b>`;
+  const L=Math.min(150,P/20*1.0+10);
+  let s=`<rect x="85" y="60" width="90" height="60" fill="#8ec1d6" stroke="#333"/><circle cx="130" cy="90" r="4"/><text x="136" y="86" font-size="12">G</text>`;
+  s+=`<line x1="10" y1="120" x2="250" y2="120" stroke="#333" stroke-width="2"/>`;
+  s+=arrow(130,90,130,90+Math.min(L,130),'#c00000',4,'P',8,4);
+  s+=`<text x="10" y="20" font-size="12" fill="#555">flèche : 1 cm = 200 N (non plafonné)</text>`;
+  s+=`<text x="10" y="235" font-size="12" fill="#555">masse : ${m} kg (toujours la même)</text>`;
+  $('pSvg').innerHTML=s;
+}
+['pAstre','pm'].forEach(i=>$(i).oninput=drawP);drawP();
+
+/* ---- eq2 ---- */
+function drawE2(){
+  const a1=+$('e1a').value,f1=+$('e1f').value,a2=+$('e2a').value,f2=+$('e2f').value;
+  $('e1aV').textContent=a1;$('e1fV').textContent=f1;$('e2aV').textContent=a2;$('e2fV').textContent=f2;
+  const cx=150,cy=130,k=1.3;
+  let s=`<path d="M100 100 Q 120 60 170 80 Q 210 100 200 150 Q 180 190 130 175 Q 90 160 100 100z" fill="#e0a040" stroke="#333"/><circle cx="${cx}" cy="${cy}" r="3"/><text x="${cx+4}" y="${cy+14}" font-size="11">G</text>`;
+  const v=(a,f)=>[Math.cos(rad(a))*f*k,-Math.sin(rad(a))*f*k];
+  const [x1,y1]=v(a1,f1),[x2,y2]=v(a2,f2);
+  s+=arrow(cx,cy,cx+x1,cy+y1,'#c00000',4,'F₁',4,-4);
+  s+=arrow(cx,cy,cx+x2,cy+y2,'#1b8a9b',4,'F₂',4,12);
+  $('e2svg').innerHTML=s;
+  let dd=((a2-a1)%360+360)%360;
+  const same=(Math.abs(dd-180)<3||dd<3||dd>357);
+  const opp=Math.abs(dd-180)<3;
+  const eq=Math.abs(f1-f2)<1;
+  const chip=(ok,t)=>`<span class="chip ${ok?'ok':'ko'}">${ok?'✔':'✘'} ${t}</span>`;
+  $('e2chips').innerHTML=chip(same,'même droite d\'action')+chip(opp,'sens opposés')+chip(eq,'valeurs égales');
+  const v_=$('e2v');
+  if(same&&opp&&eq){v_.style.color='var(--ok)';v_.textContent='✅ Le solide est en équilibre !';}
+  else{v_.style.color='var(--ko)';v_.textContent='❌ Le solide n\'est pas en équilibre.';}
+}
+['e1a','e1f','e2a','e2f'].forEach(i=>$(i).oninput=drawE2);drawE2();
+
+/* ---- eq3 ---- */
+function drawE3(){
+  const m=+$('e3m').value,A=+$('e3a').value,B=+$('e3b').value;
+  $('e3mV').textContent=m;$('e3aV').textContent=A;$('e3bV').textContent=B;
+  const P=m*10,sab=Math.sin(rad(A+B));
+  const T1=P*Math.cos(rad(B))/sab,T2=P*Math.cos(rad(A))/sab;
+  $('e3read').innerHTML=`P = m × g = ${m} × 10 = <b>${P} N</b><br>Valeurs : ${V('F','A')} ≈ <b>${Math.round(T1)} N</b> · ${V('F','B')} ≈ <b>${Math.round(T2)} N</b>`;
+  // scene
+  const gx=150,gy=120,Lc=95;
+  let s=`<rect x="0" y="0" width="300" height="200" fill="#fff"/>`;
+  s+=`<line x1="${gx}" y1="${gy}" x2="${gx-Lc*Math.cos(rad(A))}" y2="${gy-Lc*Math.sin(rad(A))}" stroke="#555" stroke-width="2"/>`;
+  s+=`<line x1="${gx}" y1="${gy}" x2="${gx+Lc*Math.cos(rad(B))}" y2="${gy-Lc*Math.sin(rad(B))}" stroke="#555" stroke-width="2"/>`;
+  s+=`<rect x="${gx-18}" y="${gy}" width="36" height="36" fill="#8ec1d6" stroke="#333"/><circle cx="${gx}" cy="${gy}" r="3"/>`;
+  s+=arrow(gx,gy,gx,gy+55,'#c00000',3,'P',6,4);
+  s+=arrow(gx,gy,gx-Math.cos(rad(A))*45,gy-Math.sin(rad(A))*45,'#1b8a9b',3,'F_A',-24,-2);
+  s+=arrow(gx,gy,gx+Math.cos(rad(B))*45,gy-Math.sin(rad(B))*45,'#2e7d32',3,'F_B',4,-2);
+  s+=`<line x1="${gx-100}" y1="${gy}" x2="${gx-10}" y2="${gy}" stroke="#bbb" stroke-dasharray="3 3"/><line x1="${gx+10}" y1="${gy}" x2="${gx+100}" y2="${gy}" stroke="#bbb" stroke-dasharray="3 3"/>`;
+  s+=`<text x="${gx-48}" y="${gy-4}" font-size="11" fill="#1b8a9b">${A}°</text><text x="${gx+26}" y="${gy-4}" font-size="11" fill="#2e7d32">${B}°</text>`;
+  $('e3svg').innerHTML=s;
+  // dynamique
+  const scales=[50,100,200,250,400,500,800,1000,1500,2000,3000,5000];
+  const sN=scales.find(v=>P*37.8/v<=115)||5000, sc=37.8/sN;
+  const p0=[120,25];
+  const p1=[p0[0],p0[1]+P*sc];
+  const p2=[p1[0]+T2*Math.cos(rad(B))*sc,p1[1]-T2*Math.sin(rad(B))*sc];
+  let d=arrow(p0[0],p0[1],p1[0],p1[1],'#c00000',3,'P',-14,4);
+  d+=arrow(p1[0],p1[1],p2[0],p2[1],'#2e7d32',3,'F_B',4,12);
+  d+=arrow(p2[0],p2[1],p0[0],p0[1],'#1b8a9b',3,'F_A',4,-2);
+  d+=`<text x="8" y="192" font-size="11" fill="#555">échelle : 1 cm pour ${sN} N · triangle fermé ⇒ équilibre</text>`;
+  $('e3dyn').innerHTML=d;
+}
+['e3m','e3a','e3b'].forEach(i=>$(i).oninput=drawE3);drawE3();
+
+/* ---- quiz ---- */
+const QS=[
+ {q:'Quelle est l\'unité d\'une force ?',o:['le kilogramme (kg)','le newton (N)','le joule (J)'],a:1,e:'La force (et donc le poids) s\'exprime en newton.'},
+ {q:'Quelle est la direction du poids d\'un objet ?',o:['verticale','horizontale','celle du mouvement'],a:0,e:'Le poids est vertical, dirigé vers le bas, appliqué en G.'},
+ {q:'Un objet de masse 5 kg sur Terre (g = 10 N/kg) a un poids de…',o:['2 N','5 N','50 N'],a:2,e:'P = m × g = 5 × 10 = 50 N.'},
+ {q:'Un astronaute va sur la Lune. Sa masse…',o:['augmente','diminue','ne change pas'],a:2,e:'La masse est une quantité de matière : elle ne dépend pas de l\'astre. Son poids, lui, diminue.'},
+ {q:'Un solide est soumis à 2 forces. Pour qu\'il soit en équilibre, elles doivent avoir…',o:['même droite d\'action, sens opposés, valeurs égales','même sens et valeurs égales','directions différentes et valeurs égales'],a:0,e:'C\'est la condition d\'équilibre à 2 forces.'},
+ {q:'Un solide soumis à 3 forces est en équilibre. Son dynamique des forces est…',o:['un triangle fermé','une ligne droite ouverte','impossible à tracer'],a:0,e:'Mises bout à bout, les 3 forces forment un triangle fermé.'},
+ {q:'Un livre de 5 N est posé sur une table. La table exerce sur lui une force de…',o:['0 N','5 N vers le bas','5 N vers le haut'],a:2,e:'Le livre est en équilibre : la réaction de la table est opposée au poids.'}
+];
+let sc=0,done=0;
+function initQuiz(){
+  sc=0;done=0;$('quizScore').textContent='Score : 0 / '+QS.length;
+  $('quizBox').innerHTML='';
+  QS.forEach((x,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<b>${i+1}. ${x.q}</b>`;
+    const fb=document.createElement('div');fb.className='fb';
+    let answered=false;
+    x.o.forEach((t,j)=>{
+      const b=document.createElement('button');b.textContent=t;
+      b.onclick=()=>{if(answered)return;answered=true;done++;
+        if(j===x.a){b.classList.add('good');sc++;fb.innerHTML='✅ '+x.e}
+        else{b.classList.add('bad');d.querySelectorAll('button')[x.a].classList.add('good');fb.innerHTML='❌ '+x.e}
+        $('quizScore').textContent='Score : '+sc+' / '+QS.length+(done===QS.length?' — terminé !':'');};
+      d.appendChild(b);
+    });
+    d.appendChild(fb);$('quizBox').appendChild(d);
+  });
+}
+initQuiz();
+</script>
+</body>
+</html>

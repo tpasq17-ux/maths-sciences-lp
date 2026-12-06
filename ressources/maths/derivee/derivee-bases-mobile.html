@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Dérivée – les bases</title>
+<style>
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.dots i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.dots i.on { background: var(--accent); } .dots i.ok { background: var(--ok); } .dots i.ko { background: var(--ko); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, #121a33); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.chip.g { background: #2a2250; color: #cdb8ff; border-color: #5a4a9a; }
+.chip.f { background: #1d3a2a; color: #8fe6ad; border-color: #2f6b49; }
+.qt { font-size: 1.12rem; font-weight: 600; margin: 4px 0 10px; }
+.qt sup, .opt sup, .fb sup, .meth sup { font-size: .7em; line-height: 0; }
+.fig { display: block; width: 100%; max-width: 340px; margin: 6px auto 10px; touch-action: manipulation; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .95em; }
+.fr i { font-style: normal; padding: 0 4px; } .fr i:first-child { border-bottom: 2px solid currentColor; }
+.meth { background: #16254a; border: 1px dashed #3b5aa8; border-radius: 12px; padding: 8px 12px 8px 10px; margin: 8px 0 12px; font-size: .92rem; }
+.meth b { color: #8fb4ff; display: block; margin-bottom: 2px; }
+.meth ol { margin: 4px 0 2px 18px; padding: 0; }
+.data { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.data span { background: #1a2447; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+table.tb { border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.tb th, .tb td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+.tb th { background: #1a2447; font-weight: 700; }
+.ans { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.ans label { color: var(--muted); font-size: .9rem; }
+.ans input { width: 7.5em; min-width: 0; flex: 0 1 7.5em; font: inherit; font-size: 1.25rem; font-weight: 700; text-align: center; padding: 10px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #0e1630; color: var(--ink); }
+.ans input:focus { outline: none; border-color: var(--accent); }
+.ans .u { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+.ans input { width: 6.2em; flex-basis: 6.2em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.opts.one { grid-template-columns: 1fr; }
+.opt { min-height: 54px; font-size: 1.02rem; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; }
+.opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #121a33); }
+.opt.good { border-color: var(--ok); background: #153524; }
+.opt.bad { border-color: var(--ko); background: #3a1a1f; }
+.go { width: 100%; margin-top: 4px; min-height: 52px; font-size: 1.05rem; }
+.fbk { margin-top: 12px; border-radius: 14px; padding: 12px; border: 1px solid; }
+.fbk.ok { background: #12301f; border-color: #2f6b49; } .fbk.ko { background: #34181d; border-color: #7a3640; }
+.fbk h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.fbk.ok h3 { color: var(--ok); } .fbk.ko h3 { color: var(--ko); }
+.corr { margin: 6px 0 4px; padding-left: 18px; font-size: .95rem; } .corr li { margin: 2px 0; }
+.rep { margin-top: 6px; font-weight: 800; }
+.rep span { color: var(--ok); }
+/* résultat */
+.res { text-align: center; }
+.stars { font-size: 3rem; letter-spacing: 6px; margin: 4px 0; }
+.stars span { display: inline-block; color: #3a456e; transform: scale(.4); opacity: 0; animation: pop .5s forwards; }
+.stars span.on { color: #ffd23c; text-shadow: 0 0 18px rgba(255,210,60,.6); }
+@keyframes pop { to { transform: scale(1); opacity: 1; } }
+.score { font-size: 1.1rem; color: var(--muted); margin-bottom: 10px; }
+.rbtn { display: grid; gap: 8px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .stars span { animation-duration: .01s; } }
+.tabfig { display: block; width: 100%; max-width: 340px; margin: 6px auto 8px; }
+.minis { text-align: center; margin: 4px 0; } .tl { margin: 4px 0 2px; } .tl b { font-size: .8rem; color: var(--muted); }
+.ctxt { color: var(--muted); font-size: .92rem; display: block; margin-bottom: 4px; }
+.tb th, .tb td { white-space: nowrap; padding: 5px 5px; font-size: .84rem; } .tb { max-width: 100%; }
+.ans.fi { flex-direction: column; align-items: center; gap: 6px; }
+.fi input { flex: none; width: 5.6em; height: 52px; min-height: 52px; }
+.fi .bar { width: 6.4em; height: 3px; background: var(--ink); border-radius: 2px; }
+.fi .hint { color: var(--muted); font-size: .82rem; }
+sub,sup{font-size:.68em;line-height:0}sub{vertical-align:-.28em}sup{vertical-align:.5em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+/* ===================== Outils ===================== */
+var ri = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+var pick = function (a) { return a[ri(0, a.length - 1)]; };
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = ri(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fix(x) { return parseFloat(x.toPrecision(12)); }
+function nf(n) { n = fix(+n); var s = String(n); if (s.indexOf("e") > -1) s = n.toFixed(6); var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, " "); return p.join(",").replace(/^-/, "−"); }
+function fr(n, d) { return '<span class="fr"><i>' + n + '</i><i>' + d + '</i></span>'; }
+function sup(s) { return "<sup>" + s + "</sup>"; }
+function esc(s) { return String(s); }
+var SUPD = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+function pw10(k) { return "10" + sup(k < 0 ? "−" + (-k) : k); }
+function mcq(q, good, bad, ex) {
+  var seen = {}; seen[good] = 1; var w = [];
+  bad.forEach(function (b) { if (!seen[b]) { seen[b] = 1; w.push(b); } });
+  var opts = shuffle([good].concat(shuffle(w).slice(0, 3))), o = { t: "mcq", q: q, opts: opts, ok: opts.indexOf(good), ans: good };
+  for (var k in ex) o[k] = ex[k]; return o;
+}
+function numQ(q, ans, unit, ex) { var o = { t: "num", q: q, ans: fix(ans), unit: unit || "" }; for (var k in ex) o[k] = ex[k]; return o; }
+function table(rows, head) {
+  var s = '<table class="tb">'; rows.forEach(function (r, i) { s += "<tr>" + r.map(function (c, j) { return (j === 0 && head ? "<th>" : "<td>") + c + (j === 0 && head ? "</th>" : "</td>"); }).join("") + "</tr>"; });
+  return s + "</table>";
+}
+function dataChips(arr) { return '<div class="data">' + arr.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>"; }
+
+/* ===================== Figures (SVG) ===================== */
+function svgOpen(w, h, label) { return '<svg class="fig" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + (label || "figure") + '">'; }
+function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif">' + t + "</text>"; }
+function ln(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || "#9aa5c6") + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + ' stroke-linecap="round"/>'; }
+
+/* ===================== Dérivées ===================== */
+var DIF = 1, GID = 0;
+function sgn(x) { return x < 0 ? "−" : "+"; }
+function par(x) { return x < 0 ? "(" + nf(x) + ")" : nf(x); }
+function poly(terms) { var out = ""; terms.forEach(function (t) { var c = Math.round(t[0] * 1000) / 1000, v = t[1]; if (c === 0) return; var neg = c < 0, a = Math.abs(c), body = (v && a === 1) ? v : nf(a) + (v || ""); out = out ? out + (neg ? " − " : " + ") + body : (neg ? "−" : "") + body; }); return out || "0"; }
+function XY(q, a, b, ex) { var o = { t: "xy", q: q, ans: [fix(a), fix(b)] }; for (var k in ex) o[k] = ex[k]; return o; }
+function N1(q, a, ex) { return numQ(q, a, "", ex); }
+
+/* graphique de parabole + tangentes */
+function dgr(o) {
+  var U = o.U || 32, P = 22, x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1, W = (x1 - x0) * U + 2 * P, H = (y1 - y0) * U + 2 * P + 8, id = "cl" + (++GID);
+  var X = function (x) { return P + (x - x0) * U; }, Y = function (y) { return P + (y1 - y) * U; }, i;
+  var s = svgOpen(W, H, "courbe");
+  s += '<defs><clipPath id="' + id + '"><rect x="' + P + '" y="' + P + '" width="' + (x1 - x0) * U + '" height="' + (y1 - y0) * U + '"/></clipPath></defs><rect x="' + P + '" y="' + P + '" width="' + (x1 - x0) * U + '" height="' + (y1 - y0) * U + '" fill="#0e1630"/>';
+  for (i = Math.ceil(x0); i <= x1; i++) s += ln(X(i), P, X(i), H - P, i === 0 ? "#cfd8f5" : "#22305a", i === 0 ? 1.8 : 1);
+  for (i = Math.ceil(y0); i <= y1; i++) s += ln(P, Y(i), W - P, Y(i), i === 0 ? "#cfd8f5" : "#22305a", i === 0 ? 1.8 : 1);
+  var inX = x0 <= 0 && x1 >= 0, inY = y0 <= 0 && y1 >= 0, ly = inY ? Y(0) + 13 : H - P + 14, lx = inX ? X(0) - 5 : P - 4;
+  for (i = Math.ceil(x0); i <= x1; i++) if (i !== 0) s += tx(X(i), ly, nf(i), { s: 10, c: "#9aa5c6" });
+  for (i = Math.ceil(y0); i <= y1; i++) if (i !== 0) s += tx(lx, Y(i) + 3, nf(i), { s: 10, c: "#9aa5c6", a: "end" });
+  var d = ""; for (i = 0; i <= 240; i++) { var x = x0 + (x1 - x0) * i / 240; d += (i ? "L" : "M") + X(x).toFixed(1) + "," + Y(o.f(x)).toFixed(1); }
+  s += '<g clip-path="url(#' + id + ')"><path d="' + d + '" fill="none" stroke="#52d6ff" stroke-width="3.2" stroke-linejoin="round"/>';
+  (o.tans || []).forEach(function (t) { s += ln(X(x0), Y(t.m * x0 + t.p), X(x1), Y(t.m * x1 + t.p), t.c || "#ff9f43", 2.4); });
+  s += "</g>";
+  (o.pts || []).forEach(function (p) { s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5.5" fill="#ffd23c" stroke="#0a0f1e" stroke-width="2"/>' + (p.l ? tx(X(p.x) + (p.dx || 9), Y(p.y) + (p.dy || -9), p.l, { s: 13, c: "#ffd23c", a: "start", w: 800 }) : ""); });
+  return s + "</svg>";
+}
+/* parabole f(x) = a (x-h)^2 + k, vue adaptée */
+function mkPar() {
+  var a = pick([1, -1]), h = ri(-1, 2), k = ri(-2, 1), v = { x0: h - 3, x1: h + 3, y0: a > 0 ? k - 1 : k - 8, y1: a > 0 ? k + 8 : k + 1 };
+  return { a: a, h: h, k: k, v: v, f: function (x) { return a * (x - h) * (x - h) + k; }, m: function (x) { return 2 * a * (x - h); } };
+}
+function parG(P, tx_, labels, nopts) {
+  var tans = tx_.map(function (x, i) { var m = P.m(x), y = P.f(x); return { m: m, p: y - m * x }; });
+  var pts = nopts ? [] : tx_.map(function (x, i) { return { x: x, y: P.f(x), l: labels ? labels[i] : "", dx: 8, dy: P.a > 0 ? 18 : -9 }; });
+  return dgr({ x0: P.v.x0, x1: P.v.x1, y0: P.v.y0, y1: P.v.y1, f: P.f, tans: tans, pts: pts });
+}
+function pickX(P, n, avoidH) { var xs = [], tr = 0; while (xs.length < n && tr++ < 200) { var x = ri(P.h - 2, P.h + 2); if (xs.indexOf(x) < 0 && (!avoidH || x !== P.h)) xs.push(x); } return xs.sort(function (a, b) { return a - b; }); }
+function pente(m) { return Math.abs(m) + (m >= 0 ? " vers le haut" : " vers le bas"); }
+
+var TOPICS = [
+  { id: "lec", n: "Lire un nombre dérivé", ico: "↗", h: 200, mins: [1, 1, 2, 2], gens: [
+    function () { var P = mkPar(), x = pickX(P, 1, true)[0], m = P.m(x);
+      return N1("La droite orange est la <b>tangente</b> à la courbe au point jaune d'abscisse <b>" + nf(x) + "</b>. <b>Quel est le nombre dérivé f′(" + nf(x) + ") ?</b>" + parG(P, [x]), m, { steps: ["f′(" + nf(x) + ") est le coefficient directeur de la tangente.", "Pars du point jaune, avance de 1 carreau vers la droite : de combien monte-t-on ou descend-on ?"], sol: ["On avance de 1 et on " + (m >= 0 ? "monte" : "descend") + " de " + Math.abs(m) + ".", "f′(" + nf(x) + ") = " + nf(m) + "."] }); },
+    function () { var P = mkPar(); return N1("La tangente orange est <b>horizontale</b> au point jaune d'abscisse <b>" + nf(P.h) + "</b>. <b>Quel est le nombre dérivé f′(" + nf(P.h) + ") ?</b>" + parG(P, [P.h]), 0, { steps: ["Une tangente horizontale ne monte ni ne descend.", "Son coefficient directeur est donc…"], sol: ["Tangente horizontale : pente nulle.", "f′(" + nf(P.h) + ") = 0."] }); },
+    function () { var P = mkPar(), xs = pickX(P, 2, true), m1 = P.m(xs[0]), m2 = P.m(xs[1]);
+      return XY("Lis les nombres dérivés aux points d'abscisses <b>" + nf(xs[0]) + "</b> (T₁) et <b>" + nf(xs[1]) + "</b> (T₂)." + parG(P, xs, ["T₁", "T₂"]), m1, m2, { lx: "f′(" + nf(xs[0]) + ") =", ly: "f′(" + nf(xs[1]) + ") =", axt: "f′(" + nf(xs[0]) + ") = " + nf(m1) + " et f′(" + nf(xs[1]) + ") = " + nf(m2), steps: ["Pour chaque tangente : avance de 1 vers la droite et regarde si tu montes (+) ou descends (−).", "Compte le nombre de carreaux montés ou descendus."], sol: ["T₁ : on " + (m1 >= 0 ? "monte" : "descend") + " de " + Math.abs(m1) + " → " + nf(m1) + ".", "T₂ : on " + (m2 >= 0 ? "monte" : "descend") + " de " + Math.abs(m2) + " → " + nf(m2) + "."] }); },
+    function () { var P = mkPar(), x = pickX(P, 1, true)[0], m = P.m(x), y = P.f(x), dx = ri(1, 2);
+      return N1("La tangente orange touche la courbe au point jaune d'abscisse <b>" + nf(x) + "</b>. <b>Si on avance de " + dx + " vers la droite</b>, de combien varie la hauteur de la tangente ? (négatif si elle descend)" + parG(P, [x]), m * dx, { steps: ["Pente = variation verticale pour 1 carreau vers la droite.", "Pour " + dx + " carreaux, multiplie la pente par " + dx + "."], sol: ["f′(" + nf(x) + ") = " + nf(m) + ".", nf(m) + " × " + dx + " = " + nf(m * dx) + "."] }); }
+  ] },
+  { id: "sgn", n: "Pente et sens de variation", ico: "±", h: 160, mins: [1, 1, 2], gens: [
+    function () { var P = mkPar(), x = pickX(P, 1, false)[0], m = P.m(x), good = m > 0 ? "positif" : m < 0 ? "négatif" : "nul";
+      return mcq("La droite orange est la tangente au point jaune d'abscisse <b>" + nf(x) + "</b>. Le nombre dérivé <b>f′(" + nf(x) + ")</b> est…" + parG(P, [x]), good, ["positif", "négatif", "nul"].filter(function (z) { return z !== good; }).concat(["impossible à dire"]), { steps: ["Regarde la tangente de gauche à droite : elle monte, descend ou reste plate ?", "Elle monte → positif ; elle descend → négatif ; plate → nul."], sol: ["La tangente " + (m > 0 ? "monte" : m < 0 ? "descend" : "est horizontale") + " : f′(" + nf(x) + ") est " + good + "."] }); },
+    function () { var m = pick([-5, -4, -3, -2, 2, 3, 4, 5]), x = ri(-3, 4), good = m > 0 ? "croissante" : "décroissante";
+      return mcq("On sait que <b>f′(" + nf(x) + ") = " + nf(m) + "</b>. Au voisinage de x = " + nf(x) + ", la fonction f est…", good, ["croissante", "décroissante", "constante"].filter(function (z) { return z !== good; }).concat(["on ne peut pas savoir"]), { steps: ["Le signe de f′(x) donne le sens de variation.", "f′ > 0 → croissante ; f′ < 0 → décroissante."], sol: [nf(m) + (m > 0 ? " > 0" : " < 0") + " donc f est " + good + "."] }); },
+    function () { var P = mkPar(), good = P.a > 0 ? "un minimum" : "un maximum"; return mcq("La courbe ci-dessous a une tangente horizontale en <b>x = " + nf(P.h) + "</b>. En ce point, f admet…" + parG(P, [P.h]), good, ["un minimum", "un maximum", "ni l'un ni l'autre"].filter(function (z) { return z !== good; }), { steps: ["Regarde si la courbe est au-dessus ou au-dessous de la tangente.", "Courbe au-dessus : minimum ; courbe au-dessous : maximum."], sol: ["Le sommet est en bas : minimum.".replace("en bas : minimum", P.a > 0 ? "en bas : minimum" : "en haut : maximum"), "f′(" + nf(P.h) + ") = 0."] }); }
+  ] },
+  { id: "abs", n: "Retrouver une abscisse", ico: "x?", h: 340, mins: [2, 3, 3], gens: [
+    function () { var P = mkPar(); return N1("La courbe ci-dessous admet une <b>tangente horizontale</b> en un point. <b>Quelle est son abscisse ?</b>" + dgr({ x0: P.v.x0, x1: P.v.x1, y0: P.v.y0, y1: P.v.y1, f: P.f }), P.h, { steps: ["Tangente horizontale : f′(x) = 0.", "Cela se produit au sommet de la courbe : lis son abscisse."], sol: ["Le sommet est en x = " + nf(P.h) + ".", "f′(" + nf(P.h) + ") = 0."] }); },
+    function () { var P = mkPar(), d = pick([-2, -1, 1, 2]), m = 2 * P.a * d, x = P.h + d;
+      return N1("Le sommet de la courbe est en x = " + nf(P.h) + ". La pente de la tangente varie de " + nf(2 * P.a) + " quand x augmente de 1. <b>En quel x a-t-on f′(x) = " + nf(m) + " ?</b>" + dgr({ x0: P.v.x0, x1: P.v.x1, y0: P.v.y0, y1: P.v.y1, f: P.f }), x, { steps: ["Au sommet f′ = 0. Chaque pas de 1 change f′ de " + nf(2 * P.a) + ".", "Combien de pas pour atteindre " + nf(m) + " ? Dans quel sens ?"], sol: [nf(m) + " ÷ " + par(2 * P.a) + " = " + nf(d) + " pas depuis le sommet.", "x = " + nf(P.h) + " " + sgn(d) + " " + Math.abs(d) + " = " + nf(x) + "."] }); },
+    function () { var P = mkPar(), d = pick([-2, -1, 1, 2]), m = 2 * P.a * d, x = P.h + d; return N1("Pour la parabole f(x) = " + poly([[P.a, "x²"], [-2 * P.a * P.h, "x"], [P.a * P.h * P.h + P.k, ""]]) + ", on a f′(x) = " + poly([[2 * P.a, "x"], [-2 * P.a * P.h, ""]]) + ". <b>Pour quelle valeur de x a-t-on f′(x) = " + nf(m) + " ?</b>", x, { steps: ["Écris l'équation f′(x) = " + nf(m) + ".", "Isole x."], sol: [poly([[2 * P.a, "x"], [-2 * P.a * P.h, ""]]) + " = " + nf(m), "x = " + nf(x) + "."] }); }
+  ] },
+  { id: "tg", n: "Équation d'une tangente", ico: "y=", h: 28, mins: [3, 3, 4], gens: [
+    function () { var P = mkPar(), x = pickX(P, 1, true)[0], m = P.m(x), y = P.f(x), p = y - m * x;
+      return XY("D'après le graphique, la tangente en <b>A(" + nf(x) + " ; " + nf(y) + ")</b> a pour coefficient directeur <b>f′(" + nf(x) + ") = " + nf(m) + "</b>. Donne son équation réduite <b>y = mx + p</b>." + parG(P, [x], ["A"]), m, p, { lx: "m =", ly: "p =", axt: "y = " + poly([[m, "x"], [p, ""]]), steps: ["Équation : y = f′(x₀)(x − x₀) + y₀, avec x₀ = " + nf(x) + " et y₀ = " + nf(y) + ".", "Développe : m = " + nf(m) + " ; p = y₀ − m × x₀."], sol: ["y = " + nf(m) + " × (x − " + par(x) + ") + " + par(y), "p = " + nf(y) + " − " + par(m) + " × " + par(x) + " = " + nf(p) + ".", "y = " + poly([[m, "x"], [p, ""]]) + "."] }); },
+    function () { var x = ri(-3, 4), y = ri(-4, 5), m = pick([-4, -3, -2, -1, 1, 2, 3, 4]), p = y - m * x;
+      return N1("La tangente à la courbe de f au point <b>A(" + nf(x) + " ; " + nf(y) + ")</b> a pour coefficient directeur <b>m = " + nf(m) + "</b>. Son équation est y = " + nf(m) + "x + p. <b>Calcule p.</b>", p, { steps: ["A est sur la tangente : ses coordonnées vérifient l'équation.", "Remplace x par " + nf(x) + " et y par " + nf(y) + " : " + nf(y) + " = " + nf(m) + " × " + par(x) + " + p."], sol: [nf(y) + " = " + nf(m * x) + " + p", "p = " + nf(y) + " − " + par(m * x) + " = " + nf(p) + "."] }); },
+    function () { var P = mkPar(), x = pickX(P, 1, true)[0], m = P.m(x), y = P.f(x), p = y - m * x;
+      return N1("La tangente en <b>A(" + nf(x) + " ; " + nf(y) + ")</b> a pour équation <b>y = " + nf(m) + "x + p</b>. <b>Pour quelle ordonnée la tangente coupe-t-elle l'axe des ordonnées ?</b> (valeur de y quand x = 0)" + parG(P, [x], ["A"]), p, { steps: ["Sur l'axe des ordonnées, x = 0.", "y = " + nf(m) + " × 0 + p = p : on cherche p."], sol: ["p = " + nf(y) + " − " + par(m) + " × " + par(x) + " = " + nf(p) + "."] }); }
+  ] },
+  { id: "tgc", n: "Dérivée et tangente (calcul)", ico: "f′", h: 100, mins: [3, 4, 5], gens: [
+    function () { var a = pick([1, 2, -1]), b = ri(-4, 4), c = ri(-3, 4), x0 = ri(-1, 3), y0 = a * x0 * x0 + b * x0 + c;
+      return N1("Soit f(x) = <b>" + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. <b>Calcule f(" + nf(x0) + ")</b>, l'ordonnée du point de la courbe d'abscisse " + nf(x0) + ".", y0, { steps: ["Remplace x par " + par(x0) + " dans l'expression de f.", "Calcule d'abord le carré, puis les produits."], sol: ["f(" + nf(x0) + ") = " + poly([[a, par(x0) + "²"], [b, "×" + par(x0)], [c, ""]]).replace(/×/g, "") + "…", "f(" + nf(x0) + ") = " + nf(y0) + "."] }); },
+    function () { var a = pick([1, 2, -1]), b = ri(-4, 4), c = ri(-3, 4), x0 = ri(-1, 3), m = 2 * a * x0 + b, y0 = a * x0 * x0 + b * x0 + c, p = y0 - m * x0;
+      return XY("Soit f(x) = <b>" + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. On a f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + " et f(" + nf(x0) + ") = " + nf(y0) + ". <b>Donne l'équation réduite y = mx + p de la tangente au point d'abscisse " + nf(x0) + ".</b>", m, p, { lx: "m =", ly: "p =", axt: "y = " + poly([[m, "x"], [p, ""]]), steps: ["m = f′(" + nf(x0) + ") : remplace x par " + par(x0) + " dans f′(x).", "p = y₀ − m × x₀, avec y₀ = " + nf(y0) + "."], sol: ["m = " + nf(2 * a) + " × " + par(x0) + " " + sgn(b) + " " + Math.abs(b) + " = " + nf(m) + ".", "p = " + nf(y0) + " − " + par(m) + " × " + par(x0) + " = " + nf(p) + ".", "y = " + poly([[m, "x"], [p, ""]]) + "."] }); },
+    function () { var a = pick([1, 2, -1, -2, 3]), b = ri(-5, 5), c = ri(-4, 5), x0 = ri(-2, 3), m = 2 * a * x0 + b, y0 = a * x0 * x0 + b * x0 + c, p = y0 - m * x0;
+      return XY("Soit f(x) = <b>" + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. Détermine l'équation réduite <b>y = mx + p</b> de la tangente au point d'abscisse <b>" + nf(x0) + "</b>.", m, p, { lx: "m =", ly: "p =", axt: "y = " + poly([[m, "x"], [p, ""]]), steps: ["f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + " : calcule m = f′(" + nf(x0) + ").", "Calcule y₀ = f(" + nf(x0) + ") puis p = y₀ − m × " + par(x0) + "."], sol: ["f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + " ; m = f′(" + nf(x0) + ") = " + nf(m) + ".", "y₀ = f(" + nf(x0) + ") = " + nf(y0) + " ; p = " + nf(y0) + " − " + par(m) + " × " + par(x0) + " = " + nf(p) + ".", "y = " + poly([[m, "x"], [p, ""]]) + "."] }); }
+  ] },
+  { id: "der", n: "Fonctions dérivées", ico: "f′(x)", h: 160, mins: [1, 1, 2, 2, 3], gens: [
+    function () { var a = pick([2, 3, 4, 5, 6]), b = ri(-5, 6) || 4, bad = [nf(b), nf(a * b), nf(a) + "x", nf(a + b)];
+      return mcq("La dérivée de <b>f(x) = " + poly([[a, "x"], [b, ""]]) + "</b> est f′(x) =", nf(a), bad, { steps: ["(ax + b)′ = a : la dérivée d'une constante est 0.", "Le coefficient de x reste, la constante disparaît."], sol: ["f′(x) = " + nf(a) + "."] }); },
+    function () { var c = ri(-6, 9); return N1("Quelle est la dérivée de la fonction constante <b>f(x) = " + nf(c) + "</b> ? (f′(x) =)", 0, { steps: ["Une constante ne varie pas.", "Sa dérivée est…"], sol: ["(constante)′ = 0."] }); },
+    function () { var a = pick([-4, -3, -2, 2, 3, 4, 5]), b = ri(-5, 6);
+      return XY("Dérive <b>f(x) = " + poly([[a, "x"], [b, ""]]) + "</b>. Écris f′(x) sous la forme (…)x + (…).", a, 0, { lx: "coefficient de x :", ly: "constante :", axt: "f′(x) = " + nf(a), steps: ["(ax + b)′ = a.", "Le coefficient de x est a ; la constante est 0."], sol: ["f′(x) = " + nf(a) + " = " + nf(a) + "x + 0."] }); },
+    function () { var k = pick([-3, -2, 2, 3, 4, 5]); return XY("Dérive <b>f(x) = " + poly([[k, "x²"]]) + "</b>. Écris f′(x) sous la forme (…)x + (…).", 2 * k, 0, { lx: "coefficient de x :", ly: "constante :", axt: "f′(x) = " + poly([[2 * k, "x"]]), steps: ["(x²)′ = 2x donc (kx²)′ = 2kx.", "Multiplie k par 2."], sol: ["f′(x) = 2 × " + par(k) + "x = " + poly([[2 * k, "x"]]) + "."] }); },
+    function () { var b = ri(-5, 6), c = ri(-5, 8) || 3; return XY("Dérive <b>f(x) = " + poly([[1, "x²"], [b, "x"], [c, ""]]) + "</b>. Écris f′(x) sous la forme (…)x + (…).", 2, b, { lx: "coefficient de x :", ly: "constante :", axt: "f′(x) = " + poly([[2, "x"], [b, ""]]), steps: ["Dérive terme par terme : (x²)′ = 2x ; (bx)′ = b ; (c)′ = 0.", "Additionne."], sol: ["f′(x) = " + poly([[2, "x"], [b, ""]]) + "."] }); },
+    function () { var k = pick([-3, -2, 2, 3, 4]), b = pick([-6, -4, -2, 2, 3, 5]); return XY("Dérive <b>f(x) = " + poly([[k, "x²"], [b, "x"]]) + "</b>. Écris f′(x) sous la forme (…)x + (…).", 2 * k, b, { lx: "coefficient de x :", ly: "constante :", axt: "f′(x) = " + poly([[2 * k, "x"], [b, ""]]), steps: ["(kx²)′ = 2kx ; (bx)′ = b.", "Additionne les deux dérivées."], sol: ["f′(x) = " + poly([[2 * k, "x"], [b, ""]]) + "."] }); },
+    function () { var a = pick([1, 2, 3, -1, -2]), b = ri(-5, 5), c = ri(-4, 5); return XY("Dérive <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. Écris f′(x) sous la forme (…)x + (…).", 2 * a, b, { lx: "coefficient de x :", ly: "constante :", axt: "f′(x) = " + poly([[2 * a, "x"], [b, ""]]), steps: ["(ax²)′ = 2ax ; (bx)′ = b ; (c)′ = 0.", "Additionne les trois dérivées."], sol: ["f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + "."] }); }
+  ] },
+  { id: "nd", n: "Calculer un nombre dérivé", ico: "f′(2)", h: 120, mins: [2, 2, 3], gens: [
+    function () { var a = pick([1, 2, 3, -1, -2]), b = ri(-5, 5), c = ri(-4, 5), x = ri(0, 4);
+      return N1("Pour <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>, on a f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + ". <b>Calcule f′(" + nf(x) + ").</b>", 2 * a * x + b, { steps: ["Remplace x par " + par(x) + " dans f′(x).", "Multiplie puis additionne."], sol: ["f′(" + nf(x) + ") = " + nf(2 * a) + " × " + par(x) + " " + sgn(b) + " " + Math.abs(b) + " = " + nf(2 * a * x + b) + "."] }); },
+    function () { var a = pick([1, 2, 3, -1, -2]), b = ri(-5, 5), c = ri(-4, 5), x = ri(-4, -1);
+      return N1("Pour <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>, calcule <b>f′(" + nf(x) + ")</b>. (Commence par dériver f.)", 2 * a * x + b, { steps: ["f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + ".", "Remplace x par " + par(x) + " (attention au signe)."], sol: ["f′(" + nf(x) + ") = " + nf(2 * a) + " × " + par(x) + " " + sgn(b) + " " + Math.abs(b) + " = " + nf(2 * a * x + b) + "."] }); },
+    function () { var a = pick([1, 2, 3, -1, -2]), b = ri(-5, 5), c = ri(-4, 5), x1 = ri(-3, 0), x2 = ri(1, 4);
+      return XY("Pour <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>, calcule f′(" + nf(x1) + ") et f′(" + nf(x2) + ").", 2 * a * x1 + b, 2 * a * x2 + b, { lx: "f′(" + nf(x1) + ") =", ly: "f′(" + nf(x2) + ") =", axt: "f′(" + nf(x1) + ") = " + nf(2 * a * x1 + b) + " et f′(" + nf(x2) + ") = " + nf(2 * a * x2 + b), steps: ["Dérive : f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + ".", "Remplace x par chaque valeur."], sol: ["f′(" + nf(x1) + ") = " + nf(2 * a * x1 + b) + " et f′(" + nf(x2) + ") = " + nf(2 * a * x2 + b) + "."] }); }
+  ] },
+  { id: "sig", n: "Signe de f′ et variations", ico: "+ −", h: 260, mins: [2, 3, 3, 4], gens: [
+    function () { var m = pick([-3, -2, -1, 1, 2, 3]), x0 = ri(-5, 5), q = -m * x0;
+      return N1("La dérivée d'une fonction f est <b>f′(x) = " + poly([[m, "x"], [q, ""]]) + "</b>. <b>Pour quelle valeur de x f′ s'annule-t-elle ?</b>", x0, { steps: ["Résous f′(x) = 0.", poly([[m, "x"], [q, ""]]) + " = 0 → isole x."], sol: [nf(m) + "x = " + nf(-q) + " → x = " + nf(x0) + "."] }); },
+    function () { var m = pick([-3, -2, -1, 1, 2, 3]), x0 = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), q = -m * x0, X = nf(x0), good = m > 0 ? "x > " + X : "x < " + X;
+      return mcq("Soit <b>f′(x) = " + poly([[m, "x"], [q, ""]]) + "</b> (elle s'annule en x = " + X + "). <b>f′(x) est strictement positive pour…</b>", good, ["x > " + X, "x < " + X, "x > " + nf(-x0), "x < " + nf(-x0)].filter(function (z) { return z !== good; }), { steps: ["Le signe de mx + q change en x = " + X + ".", "Le coefficient de x est " + nf(m) + " (" + (m > 0 ? "positif : f′ est positive à droite" : "négatif : f′ est positive à gauche") + ")."], sol: ["Coefficient " + nf(m) + (m > 0 ? " > 0 : f′ est positive pour x > " : " < 0 : f′ est positive pour x < ") + X + "."] }); },
+    function () { var m = pick([-3, -2, -1, 1, 2, 3]), x0 = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), q = -m * x0, X = nf(x0), good = m > 0 ? "décroissante" : "croissante";
+      return mcq("Soit <b>f′(x) = " + poly([[m, "x"], [q, ""]]) + "</b> (elle s'annule en x = " + X + "). Sur <b>]−∞ ; " + X + "]</b>, la fonction f est…", good, ["croissante", "décroissante", "constante"].filter(function (z) { return z !== good; }), { steps: ["Prends une valeur plus petite que " + X + " (par exemple " + nf(x0 - 1) + ") et calcule f′.", "f′ < 0 → décroissante ; f′ > 0 → croissante."], sol: ["f′(" + nf(x0 - 1) + ") = " + nf(m * (x0 - 1) + q) + (m > 0 ? " < 0" : " > 0") + ".", "f est " + good + "."] }); },
+    function () { var m = pick([-3, -2, -1, 1, 2, 3]), x0 = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), q = -m * x0, X = nf(x0), good = m > 0 ? "un minimum" : "un maximum";
+      return mcq("Soit <b>f′(x) = " + poly([[m, "x"], [q, ""]]) + "</b>. En x = " + X + ", la dérivée s'annule. La fonction f admet en ce point…", good, ["un minimum", "un maximum", "ni l'un ni l'autre"].filter(function (z) { return z !== good; }), { steps: ["Regarde le signe de f′ avant et après " + X + ".", "De − à + : minimum ; de + à − : maximum."], sol: ["f′ passe " + (m > 0 ? "de − à +" : "de + à −") + " : " + good + "."] }); }
+  ] },
+  { id: "tab", n: "Extremum d'une parabole", ico: "▽", h: 300, mins: [3, 4, 4], gens: [
+    function () { var a = pick([1, 2, 3, -1, -2]), x0 = ri(-4, 4), b = -2 * a * x0, c = ri(-4, 5);
+      return N1("Soit <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. On a f′(x) = " + poly([[2 * a, "x"], [b, ""]]) + ". <b>Pour quelle valeur de x f′(x) = 0 ?</b>", x0, { steps: ["Résous " + poly([[2 * a, "x"], [b, ""]]) + " = 0.", "Isole x."], sol: [nf(2 * a) + "x = " + nf(-b) + " → x = " + nf(x0) + "."] }); },
+    function () { var a = pick([1, 2, 3, -1, -2]), x0 = ri(-4, 4), b = -2 * a * x0, c = ri(-4, 5), good = a > 0 ? "un minimum" : "un maximum";
+      return mcq("Soit <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. Elle admet un extremum en x = " + nf(x0) + ". C'est…", good, ["un minimum", "un maximum", "ni l'un ni l'autre"].filter(function (z) { return z !== good; }), { steps: ["Regarde le signe du coefficient de x² : " + nf(a) + ".", "Coefficient positif : parabole « en U » (minimum) ; négatif : « en ∩ » (maximum)."], sol: ["Coefficient de x² : " + nf(a) + (a > 0 ? " > 0 : minimum." : " < 0 : maximum.")] }); },
+    function () { var a = pick([1, 2, -1, -2]), x0 = ri(-3, 3), b = -2 * a * x0, c = ri(-4, 5), y = a * x0 * x0 + b * x0 + c;
+      return N1("Soit <b>f(x) = " + poly([[a, "x²"], [b, "x"], [c, ""]]) + "</b>. Elle admet un " + (a > 0 ? "minimum" : "maximum") + " en x = " + nf(x0) + ". <b>Quelle est la valeur de ce " + (a > 0 ? "minimum" : "maximum") + " ?</b>", y, { steps: ["La valeur de l'extremum est f(" + nf(x0) + ").", "Remplace x par " + par(x0) + " dans f."], sol: ["f(" + nf(x0) + ") = " + nf(a * x0 * x0) + " " + sgn(b * x0) + " " + Math.abs(b * x0) + " " + sgn(c) + " " + Math.abs(c) + " = " + nf(y) + "."] }); }
+  ] },
+  { id: "pb", n: "Problèmes d'optimisation", ico: "★", h: 50, mins: [4, 4, 5], gens: [
+    function () { var d = pick([8, 10, 12, 14, 16, 20]); return N1("On cherche deux nombres dont la <b>différence est " + d + "</b> et dont le <b>produit est minimal</b>. Si x est le plus petit, le produit est p(x) = x² + " + d + "x. <b>Quelle est la valeur de x ?</b>", -d / 2, { steps: ["p′(x) = 2x + " + d + ".", "Le minimum est atteint quand p′(x) = 0."], sol: ["2x + " + d + " = 0 → x = " + nf(-d / 2) + ".", "p′ passe de − à + : minimum."] }); },
+    function () { var d = pick([8, 10, 12, 14, 16, 20]); return N1("Le produit de deux nombres dont la différence est " + d + " est p(x) = x² + " + d + "x. Il est minimal pour x = " + nf(-d / 2) + ". <b>Quelle est la valeur minimale du produit ?</b>", -d * d / 4, { steps: ["Calcule p(" + nf(-d / 2) + ").", "x(x + " + d + ") avec x = " + nf(-d / 2) + "."], sol: [nf(-d / 2) + " × " + nf(d / 2) + " = " + nf(-d * d / 4) + "."] }); },
+    function () { var P = pick([16, 20, 24, 28, 32, 40]); return N1("On dispose de <b>" + P + " m</b> de grillage pour clôturer un enclos rectangulaire. Si la largeur est x, l'aire est A(x) = x(" + P / 2 + " − x) = −x² + " + P / 2 + "x. <b>Quelle largeur x donne l'aire maximale ?</b>", P / 4, { steps: ["A′(x) = −2x + " + P / 2 + ".", "Le maximum est atteint quand A′(x) = 0."], sol: ["−2x + " + P / 2 + " = 0 → x = " + P / 4 + ".", "A′ passe de + à − : maximum."] }); },
+    function () { var P = pick([16, 20, 24, 28, 32, 40]); return N1("Un enclos rectangulaire de largeur x a pour aire A(x) = −x² + " + P / 2 + "x. Elle est maximale pour x = " + P / 4 + ". <b>Quelle est cette aire maximale (en m²) ?</b>", P * P / 16, { steps: ["Calcule A(" + P / 4 + ").", "x(" + P / 2 + " − x) avec x = " + P / 4 + "."], sol: [P / 4 + " × " + P / 4 + " = " + P * P / 16 + " m²."] }); },
+    function () { var n0 = pick([40, 50, 60]), r = pick([4, 5, 6, 8]), ns = ri(8, 20), y0 = r * (2 * ns + n0);
+      return N1("Un verger compte <b>" + n0 + "</b> poiriers donnant <b>" + y0 + "</b> poires chacun ; le rendement baisse de <b>" + r + "</b> poires par arbre pour chaque poirier ajouté. Avec n poiriers de plus, R(n) = (" + n0 + " + n)(" + y0 + " − " + r + "n) = " + poly([[-r, "n²"], [y0 - r * n0, "n"], [n0 * y0, ""]]) + ". <b>Combien de poiriers faut-il ajouter pour un rendement maximal ?</b>", ns, { steps: ["R′(n) = " + poly([[-2 * r, "n"], [y0 - r * n0, ""]]) + ".", "Résous R′(n) = 0."], sol: ["R′(n) = 0 ⇔ n = " + ns + ".", "R′ passe de + à − : maximum."] }); }
+  ] }
+];
+var TOP = {}; TOPICS.forEach(function (t) { TOP[t.id] = t; });
+var LEVELS = [
+  { id: "d1", n: "Lire une pente", ico: "1", h: 200, off: 0, topics: ["lec", "sgn"], intro: "Le nombre dérivé, c'est la pente de la tangente : on la lit sur le graphique." },
+  { id: "d2", n: "Fonctions dérivées", ico: "2", h: 160, off: 0, topics: ["der", "nd"], intro: "On dérive des fonctions simples (ax + b, ax², ax² + bx + c) puis on calcule des nombres dérivés." },
+  { id: "d3", n: "Signe de f′ et variations", ico: "3", h: 340, off: 0, topics: ["sig", "nd", "der"], intro: "Le signe de f′ donne le sens de variation de f : positif, croissante ; négatif, décroissante." },
+  { id: "d4", n: "Minimum ou maximum", ico: "4", h: 28, off: 0, topics: ["tab", "sig", "nd"], intro: "Une parabole a un sommet : on le trouve en résolvant f′(x) = 0." }
+];
+LEVELS.forEach(function (L) { L.auto = L.topics.map(function (id) { return TOP[id].n; }).join(" · "); });
+
+/* ===================== Pyt ===================== */
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+
+/* ===================== Progression ===================== */
+var KEY = "derivee-base-v1", mem = null, store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) { } } };
+function loadP() { if (mem) return mem; var r = store.get(); try { mem = r ? JSON.parse(r) : {}; } catch (e) { mem = {}; } mem.stars = mem.stars || {}; return mem; }
+function saveP() { store.set(JSON.stringify(mem)); }
+function starsOf(id) { return loadP().stars[id] || 0; }
+function unlocked(i) { return loadP().all || i === 0 || starsOf(LEVELS[i - 1].id) >= 1; }
+function totalStars() { return LEVELS.reduce(function (a, l) { return a + starsOf(l.id); }, 0); }
+function starStr(n) { return [1, 2, 3].map(function (i) { return i <= n ? "<b>★</b>" : "★"; }).join(""); }
+
+/* ===================== Application ===================== */
+var app = document.getElementById("app"), S = { view: "home", li: 0, qs: [], qi: 0, score: 0, res: [], done: false, sel: null, tap: null, confirm: false };
+var NQ = 8, NG = 3;
+var OK_MSG = ["Bien joué !", "Exact !", "Nickel !", "Propre !", "Dans le mille !"], KO_MSG = ["Pas grave, regarde la correction.", "Oups ! Voyons où ça coince.", "Raté, mais on apprend !"];
+function setHue(h) { document.documentElement.style.setProperty("--h", h); }
+function build(li) {
+  var L = LEVELS[li], qs = [], pool = []; DIF = li + 1 + (L.off || 0);
+  var avail = L.topics.filter(function (id) { var m = TOP[id].mins; return Math.min.apply(null, m) <= DIF && Math.max.apply(null, m) >= DIF - 1; });
+  while (pool.length < NQ) pool = pool.concat(shuffle(avail.slice()));
+  pool = pool.slice(0, NQ);
+  for (var i = 1; i < NQ; i++) if (pool[i] === pool[i - 1]) { for (var j = i + 1; j < NQ; j++) if (pool[j] !== pool[i] && pool[j] !== pool[i - 1]) { var t = pool[i]; pool[i] = pool[j]; pool[j] = t; break; } }
+  for (var k = 0; k < NQ; k++) {
+    var T = TOP[pool[k]], idx = [], hi = [];
+    T.gens.forEach(function (g, gi) { if (T.mins[gi] <= DIF) { idx.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } });
+    var gi = pick(hi.length ? hi : idx), q = T.gens[gi]();
+    ["sol", "steps"].forEach(function (f) { if (q[f]) q[f] = q[f].map(function (t) { return t.replace(/(^|[^\w−])-(\d)/g, "$1−$2"); }); });
+    q.guided = k < NG; q.auto = T.auto; q.tn = T.n; q.h = T.h; q.tid = T.id; qs.push(q);
+  }
+  return qs;
+}
+function start(li) { S.li = li; S.qs = build(li); S.qi = 0; S.score = 0; S.res = []; S.done = false; S.sel = null; S.tap = null; S.view = "play"; setHue(LEVELS[li].h); render(); window.scrollTo(0, 0); }
+
+function home() {
+  setHue(200);
+  var t = totalStars(), h = '<div class="top"><h1>Dérivée : <em>les bases</em></h1><span class="sp"></span><span class="tot">★ ' + t + " / " + LEVELS.length * 3 + "</span></div>";
+  h += pytSay("happy", t === 0 ? "Salut, moi c'est <b>Pyt</b> ! On s'entraîne à la <b>dérivée</b> : pente d'une tangente, dérivées de fonctions simples, signe de f′ et variations. Réponds par un nombre (entier, décimal ou fraction). Choisis un niveau !" : "Re-salut ! Tu as déjà <b>" + t + " étoile" + (t > 1 ? "s" : "") + "</b>. On continue ?");
+  LEVELS.forEach(function (L, i) {
+    var u = unlocked(i), st = starsOf(L.id);
+    h += '<button class="lv' + (u ? "" : " lock") + '" style="--h:' + L.h + '" data-lv="' + i + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.auto + '</span></span><span class="st">' + starStr(st) + "</span></button>";
+  });
+  h += '<div class="foot"><button id="unl">Tout débloquer</button><button id="rst">' + (S.confirm ? "Confirmer la remise à zéro ?" : "Remise à zéro") + "</button></div>";
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-lv]"), function (b) { b.addEventListener("click", function () { start(+b.getAttribute("data-lv")); }); });
+  document.getElementById("unl").addEventListener("click", function () { loadP().all = true; saveP(); home(); });
+  document.getElementById("rst").addEventListener("click", function () { if (!S.confirm) { S.confirm = true; home(); return; } mem = { stars: {} }; saveP(); S.confirm = false; home(); });
+}
+
+function ansText(q) {
+  if (q.t === "num") return nf(q.ans) + (q.unit && q.unit.slice(-1) !== "=" ? " " + q.unit : "");
+  if (q.t === "mcq") return q.opts[q.ok];
+  if (q.t === "frac") return q.ans[1] === 1 ? String(q.ans[0]) : fr(q.ans[0], q.ans[1]);
+  return q.axt || "(" + q.ans[0] + " ; " + q.ans[1] + ")";
+}
+function parseNum(v) { v = String(v).replace(/[−–]/g, "-").replace(/\s/g, "").replace(/,/g, "."); var m = v.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); if (m) return parseFloat(m[1]) / parseFloat(m[2]); if (!/^-?\d*\.?\d+$/.test(v)) return NaN; return parseFloat(v); }
+function parsePr(v) { v = String(v).replace(/[−–]/g, "-").replace(/[\s  ]/g, "").replace(/,/g, "."); var pc = /%$/.test(v); v = v.replace(/%$/, ""); var m = v.match(/^(\d*\.?\d+)\/(\d*\.?\d+)$/), x; if (m) x = parseFloat(m[1]) / parseFloat(m[2]); else if (/^-?\d*\.?\d+$/.test(v)) x = parseFloat(v); else return NaN; return pc ? x / 100 : x; }
+function near(a, b) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)); }
+
+function play() {
+  var L = LEVELS[S.li], q = S.qs[S.qi], h = "";
+  h += '<div class="top"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.qi + 1) + " / " + NQ + "</span></div>";
+  h += '<div class="dots">' + S.qs.map(function (x, i) { return '<i class="' + (S.res[i] === 1 ? "ok" : S.res[i] === 0 ? "ko" : i === S.qi ? "on" : "") + '"></i>'; }).join("") + "</div>";
+  if (S.qi === 0) h += pytSay("think", "<b>" + L.n + "</b> — " + L.intro);
+  setHue(q.h); h += '<div class="card"><div class="tags"><span class="chip">Dérivée : ' + q.tn + '</span><span class="chip ' + (q.guided ? "g" : "f") + '">' + (q.guided ? "Question guidée" : "À toi de jouer !") + "</span></div>";
+  h += '<div class="qt">' + q.q + "</div>" + (q.fig || "");
+  if (q.guided && q.steps) h += '<div class="meth"><b>Méthode</b><ol>' + q.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol></div>";
+  if (q.t === "num") { var pre = q.unit && q.unit.slice(-1) === "="; h += '<div class="ans">' + (pre ? '<span class="u">' + q.unit + "</span>" : "") + '<input id="in" type="text" inputmode="" + (q.pr ? "text" : "decimal") + "" autocomplete="off" aria-label="Ta réponse">' + (!pre && q.unit ? '<span class="u">' + q.unit + "</span>" : "") + (q.pr ? '<div class="hint" style="flex-basis:100%">Décimal (0,35) ou pourcentage (35 %)</div>' : "") + "</div>"; }
+  else if (q.t === "frac") h += '<div class="ans fi"><input id="fn" type="text" inputmode="numeric" autocomplete="off" aria-label="Numérateur"><span class="bar"></span><input id="fd" type="text" inputmode="numeric" autocomplete="off" aria-label="Dénominateur"><div class="hint">Écris une fraction (haut / bas)</div></div>';
+  else if (q.t === "xy") h += '<div class="ans"><span class="u">' + (q.lx || "x =") + '</span><input id="ix" type="text" inputmode="text" autocomplete="off"><span class="u">' + (q.ly || "y =") + '</span><input id="iy" type="text" inputmode="text" autocomplete="off"></div>';
+  else if (q.t === "mcq") h += '<div class="opts' + (q.opts.some(function (o) { return o.replace(/<[^>]*>/g, "").length > 30; }) ? " one" : "") + '">' + q.opts.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + "</button>"; }).join("") + "</div>";
+  else if (q.t === "tap") h += '<div class="u" style="color:var(--muted);text-align:center;font-size:.85rem" id="taphint">Touche le repère pour placer le point.</div>';
+  h += '<button class="main go" id="go"' + (q.t === "mcq" || q.t === "tap" ? " disabled" : "") + '>Valider</button><div id="fbk"></div></div>';
+  app.innerHTML = h;
+  document.getElementById("bk").addEventListener("click", function () { S.view = "home"; S.confirm = false; render(); });
+  var go = document.getElementById("go"); S.sel = null; S.tap = null; S.done = false;
+  if (q.t === "mcq") Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.addEventListener("click", function () { if (S.done) return; S.sel = +b.getAttribute("data-o"); Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (x) { x.classList.toggle("sel", x === b); }); go.disabled = false; }); });
+  if (q.t === "tap") { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, n = hi - lo, m = 26, SZ = 268, c = SZ / n, W = SZ + 2 * m;
+    var mk = document.createElementNS("http://www.w3.org/2000/svg", "circle"); mk.setAttribute("r", 8); mk.setAttribute("fill", "#ff9f43"); mk.setAttribute("stroke", "#fff"); mk.setAttribute("stroke-width", 2); mk.style.display = "none"; svg.appendChild(mk);
+    svg.addEventListener("pointerdown", function (e) { if (S.done) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) * W / r.width, vy = (e.clientY - r.top) * W / r.height, gx = Math.max(lo, Math.min(hi, Math.round(lo + (vx - m) / c))), gy = Math.max(lo, Math.min(hi, Math.round(hi - (vy - m) / c)));
+      S.tap = [gx, gy]; mk.setAttribute("cx", m + (gx - lo) * c); mk.setAttribute("cy", m + (hi - gy) * c); mk.style.display = ""; go.disabled = false; document.getElementById("taphint").textContent = "Point choisi : (" + gx + " ; " + gy + "). Tu peux le déplacer."; S.tapMk = mk; }); }
+  var first = document.getElementById("in") || document.getElementById("ix") || document.getElementById("fn"); if (first && !q.fig) first.focus();
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (!S.done) check(); else next(); } }); });
+  go.addEventListener("click", function () { if (!S.done) check(); else next(); });
+}
+
+function check() {
+  var q = S.qs[S.qi], ok = false, go = document.getElementById("go");
+  if (q.t === "num") { var v = q.pr ? parsePr(document.getElementById("in").value) : parseNum(document.getElementById("in").value); if (isNaN(v)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Écris un nombre</h3>Tu peux utiliser une virgule.</div>'; return; } ok = near(v, q.ans); }
+  else if (q.t === "frac") { var fn = parseNum(document.getElementById("fn").value), fd = parseNum(document.getElementById("fd").value); if (isNaN(fn) || isNaN(fd) || fd === 0) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète la fraction</h3>Écris le haut et le bas (le bas ne peut pas être 0).</div>'; return; } ok = near(fn * q.ans[1], fd * q.ans[0]); }
+  else if (q.t === "xy") { var x = parseNum(document.getElementById("ix").value), y = parseNum(document.getElementById("iy").value); if (isNaN(x) || isNaN(y)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète les deux cases</h3>Deux nombres sont attendus.</div>'; return; } ok = near(x, q.ans[0]) && near(y, q.ans[1]); }
+  else if (q.t === "mcq") { ok = S.sel === q.ok; Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b, i) { b.disabled = true; if (i === q.ok) b.classList.add("good"); else if (i === S.sel) b.classList.add("bad"); }); }
+  else if (q.t === "tap") { ok = S.tap && S.tap[0] === q.ans[0] && S.tap[1] === q.ans[1]; }
+  S.done = true; S.res[S.qi] = ok ? 1 : 0; if (ok) S.score++;
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.disabled = true; });
+  var last = S.qi === NQ - 1, h = "";
+  if (q.t === "tap" && !ok) { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, c = 268 / (hi - lo), g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", 26 + (q.ans[0] - lo) * c); g.setAttribute("cy", 26 + (hi - q.ans[1]) * c); g.setAttribute("r", 8); g.setAttribute("fill", "#5be08c"); g.setAttribute("stroke", "#fff"); g.setAttribute("stroke-width", 2); svg.appendChild(g); }
+  if (ok) h = '<div class="fbk ok">' + pytSay("wow", "<b>" + OK_MSG[ri(0, OK_MSG.length - 1)] + "</b>") + "</div>";
+  else h = '<div class="fbk ko">' + pytSay("oops", "<b>" + KO_MSG[ri(0, KO_MSG.length - 1)] + '</b>') + '<h3>Correction</h3><ul class="corr">' + (q.sol || []).map(function (s) { return "<li>" + s + "</li>"; }).join("") + '</ul><div class="rep">Bonne réponse : <span>' + ansText(q) + "</span></div></div>";
+  document.getElementById("fbk").innerHTML = h;
+  go.disabled = false; go.textContent = last ? "Voir mon résultat" : "Question suivante"; go.classList.add("main");
+  var dots = app.querySelectorAll(".dots i"); dots[S.qi].className = ok ? "ok" : "ko";
+  document.getElementById("fbk").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function next() { if (S.qi === NQ - 1) { finish(); return; } S.qi++; render(); window.scrollTo(0, 0); }
+
+function finish() {
+  var L = LEVELS[S.li], st = S.score >= 8 ? 3 : S.score >= 7 ? 2 : S.score >= 5 ? 1 : 0, P = loadP();
+  if (st > (P.stars[L.id] || 0)) { P.stars[L.id] = st; saveP(); }
+  S.view = "result"; S.stars = st; render(); window.scrollTo(0, 0);
+}
+function result() {
+  var L = LEVELS[S.li], st = S.stars, msg = st === 3 ? "Sans faute ! Tu maîtrises cet automatisme." : st === 2 ? "Très bien ! Encore un petit effort pour les 3 étoiles." : st === 1 ? "Niveau franchi ! Rejoue pour viser plus d'étoiles." : "Il faut au moins 5 bonnes réponses pour franchir le niveau. Courage, on réessaie !";
+  var hasNext = S.li < LEVELS.length - 1, canNext = hasNext && unlocked(S.li + 1);
+  var h = '<div class="top"><h1>' + L.n + '</h1><span class="sp"></span></div><div class="card res">' + pytSay(st === 0 ? "oops" : "wow", "<b>" + S.score + " / " + NQ + "</b> — " + msg);
+  h += '<div class="stars">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= st ? "on" : "") + '" style="animation-delay:' + i * .25 + 's">★</span>'; }).join("") + '</div><div class="score">' + S.score + " bonne" + (S.score > 1 ? "s" : "") + " réponse" + (S.score > 1 ? "s" : "") + " sur " + NQ + "</div>";
+  h += '<div class="rbtn">' + (canNext ? '<button class="main" id="nx">Niveau suivant ▶</button>' : "") + '<button id="rp">↻ Rejouer ce niveau</button><button class="ghost" id="hm">Tous les niveaux</button></div></div>';
+  app.innerHTML = h;
+  if (canNext) document.getElementById("nx").addEventListener("click", function () { start(S.li + 1); });
+  document.getElementById("rp").addEventListener("click", function () { start(S.li); });
+  document.getElementById("hm").addEventListener("click", function () { S.view = "home"; render(); });
+}
+function render() { if (S.view === "home") home(); else if (S.view === "play") play(); else result(); }
+window.__A = { LEVELS: LEVELS, TOPICS: TOPICS, build: build, S: S, nf: nf };
+render();
+
+})();
+</script>
+</body>
+</html>

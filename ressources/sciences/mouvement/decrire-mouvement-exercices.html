@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices : décrire le mouvement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : barre de progression collante, puis douze exercices à données tirées au hasard (vérifier, indice, solution détaillée). */
+:root{
+  --paper:#f3f6fa; --card:#ffffff; --ink:#12263f; --muted:#52647c; --line:#d3dce8;
+  --a:#0b7f86; --b:#e0560f; --ok:#1f8a4c; --ko:#c0332b;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+.page{max-width:900px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:18px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+.lead{margin:0;max-width:62ch;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.score{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;box-shadow:0 2px 8px rgba(18,38,63,.08)}
+.score b{font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums}
+.progress{flex:1 1 160px;height:10px;background:#e4ebf3;border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+button{font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#243f63}
+button.ghost{border-color:var(--line);color:var(--muted)}
+h2{font-family:var(--font-display);font-size:21px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+h2 .n{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px}
+.tag{font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--a);background:#e4f3f4;border-radius:999px;padding:2px 10px}
+.status{margin-left:auto;font-family:var(--font-body);font-size:14px;font-weight:700}
+.status.ok{color:var(--ok)} .status.ko{color:var(--ko)} .status.seen{color:var(--muted)}
+.stmt p{margin:0 0 8px;max-width:70ch}
+.fields{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0}
+.f{display:flex;flex-direction:column;gap:3px;font-size:15px;font-weight:600}
+.f .in{display:flex;align-items:center;gap:6px;font-weight:400}
+.f input,.f select{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.f input{width:130px}
+.f input.ok,.f select.ok{border-color:var(--ok);background:#effaf3}
+.f input.ko,.f select.ko{border-color:var(--ko);background:#fdf1f0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fb{margin:10px 0 0;font-weight:600}
+.fb.ok{color:var(--ok)} .fb.ko{color:var(--ko)}
+.hint,.sol{margin:10px 0 0;padding:10px 14px;border-radius:8px;font-variant-numeric:tabular-nums}
+.hint{background:#fff8e6;border-left:4px solid #e0a800}
+.sol{background:#eef4fb;border-left:4px solid var(--ink)}
+.sol p{margin:0 0 4px}
+.rappel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;font-variant-numeric:tabular-nums;font-size:16px}
+.rappel b{display:block}
+table.ref{border-collapse:collapse;width:100%;font-size:15px}
+table.ref th,table.ref td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+table.ref td:first-child,table.ref th:first-child{text-align:left}
+table.ref th{background:#eaf0f7}
+table.ref tr.ok td:first-child{background:#effaf3} table.ref tr.ko td:first-child{background:#fdf1f0}
+.tw{overflow-x:auto}
+canvas.rec{display:block;width:100%;max-width:620px;border:1px solid var(--line);border-radius:8px;background:#fbfdff;margin:6px 0}
+.mono{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Mécanique · Décrire le mouvement</div>
+    <h1>Exercices interactifs</h1>
+    <p class="lead">Douze exercices. Les valeurs changent à chaque nouvelle série. Réponds, vérifie, utilise l'indice si besoin, et regarde la solution détaillée à la fin.</p>
+  </header>
+
+  <section class="card" aria-label="Formulaire">
+    <div class="rappel">
+      <div><b>v = d ÷ t</b>m/s ; × 3,6 pour km/h</div>
+      <div><b>n</b>tr/s ; tr/min ÷ 60 ; T = 1 ÷ n</div>
+      <div><b>v = 2π × R × n</b>ou v = π × D × n</div>
+      <div><b>n₂ = n₁ × d₁ ÷ d₂</b>poulies et courroie</div>
+    </div>
+  </section>
+
+  <div class="score" id="score" role="status" aria-live="polite">
+    <span>Exercices réussis</span><b id="sc">0 / 12</b>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <button type="button" id="b-new">Nouvelle série</button>
+  </div>
+
+  <div id="list" style="display:flex;flex-direction:column;gap:18px"></div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var PI = Math.PI;
+  function fmt(x, d){
+    if (d == null) d = Math.abs(x) >= 100 ? 0 : (Math.abs(x) >= 10 ? 1 : (Math.abs(x) >= 1 ? 2 : 3));
+    return x.toFixed(d).replace('.', ',');
+  }
+  function sig(x, n){ // n chiffres significatifs, virgule française
+    if (x === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(x))), d = Math.max(0, n - 1 - e);
+    return x.toFixed(Math.min(d, 12)).replace('.', ',');
+  }
+  function sci(x, d){
+    var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+    var sup = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+    return fmt(m, d) + ' × 10' + String(e).split('').map(function(c){ return sup[c]; }).join('');
+  }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function parse(s){ return parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); }
+  function esc(s){ return s; }
+
+  /* ================= définition des exercices ================= */
+  var EX = [];
+
+  // 1. Référentiel
+  EX.push({title:'Observer depuis le bon référentiel', skill:'Référentiel', make:function(){
+    var rows = [
+      ['Un siège de la voiture est immobile', [0,1,0]],
+      ['Un siège de la voiture est en mouvement', [1,0,1]],
+      ['Une roue de la voiture est immobile', [0,0,1]],
+      ['Une roue de la voiture est en mouvement', [1,1,0]],
+      ['Un arbre sur le bord de la route est immobile', [1,0,0]],
+      ['Un arbre sur le bord de la route est en mouvement', [0,1,1]]
+    ];
+    return {custom:true, rows:rows,
+      stmt:'<p>Une voiture circule à 80 km/h sur une route rectiligne de campagne. Pour chaque observation, coche le ou les référentiels dans lesquels elle est vraie.</p>',
+      hint:'Un objet est immobile si sa position sur l\'axe de l\'observateur ne change pas. Une roue qui tourne est en mouvement, sauf pour la caméra fixée sur elle.',
+      sol:'<p>Le siège est lié à la voiture : immobile pour le passager, en mouvement pour la route et pour la roue.</p><p>La roue est immobile pour la caméra qui lui est fixée ; elle avance et tourne pour la route, elle tourne sur place pour le passager.</p><p>L\'arbre est immobile pour la route, mais défile pour le passager et pour la caméra de la roue.</p>'};
+  }});
+
+  // 2. Nature du mouvement (enregistrement)
+  EX.push({title:'Qualifier un mouvement à partir d\'un enregistrement', skill:'Types de mouvements', make:function(){
+    var type = pick(['mru', 'mrua', 'mcu']), dtms = 1, fields = [], sol = '', extra = '';
+    var spec = {type:type};
+    fields.push({id:'traj', label:'Trajectoire', type:'select', options:['Choisir…', 'Rectiligne', 'Circulaire'], ans:type === 'mcu' ? 'Circulaire' : 'Rectiligne'});
+    fields.push({id:'vit', label:'Vitesse', type:'select', options:['Choisir…', 'Uniforme', 'Variée'], ans:type === 'mrua' ? 'Variée' : 'Uniforme'});
+    var stmt = '<p>L\'enregistrement ci-dessous note la position de l\'objet toutes les 1 ms. Qualifie son mouvement.</p>';
+    if (type === 'mru'){
+      var dcm = pick([1.5, 2, 2.5, 3, 4]); spec.dcm = dcm;
+      stmt += '<p>Sur la feuille, deux points voisins sont distants de <b>' + fmt(dcm, 1) + ' cm</b> (distance réelle).</p>';
+      fields.push({id:'v', label:'Vitesse du solide', unit:'m/s', ans:dcm / 100 / 0.001});
+      sol = '<p>Les points sont alignés et régulièrement espacés : mouvement rectiligne uniforme.</p><p>v = d ÷ t = ' + fmt(dcm / 100, 3) + ' ÷ 0,001 = ' + fmt(dcm / 100 / 0.001, 1) + ' m/s.</p>';
+    } else if (type === 'mrua'){
+      sol = '<p>Les points sont alignés, mais de plus en plus espacés pour des durées égales : la vitesse augmente. Mouvement rectiligne varié (uniformément accéléré).</p>';
+    } else {
+      var N = pick([8, 10, 12, 16, 20]); spec.N = N;
+      stmt += '<p>Le solide fait <b>un tour complet en ' + N + ' intervalles</b> de 1 ms.</p>';
+      fields.push({id:'n', label:'Fréquence de rotation n', unit:'tr/s', ans:1000 / N});
+      sol = '<p>Les points sont sur un cercle, régulièrement espacés : mouvement circulaire uniforme.</p><p>Un tour dure T = ' + N + ' ms = ' + fmt(N / 1000, 3) + ' s, donc n = 1 ÷ T = ' + fmt(1000 / N, 1) + ' tr/s.</p>';
+    }
+    return {fields:fields, stmt:stmt, spec:spec, draw:true, hint:'Regarde la forme de la trajectoire, puis compare les distances entre points voisins.', sol:sol};
+  }});
+
+  // 3. Vitesse moyenne
+  EX.push({title:'Calculer une vitesse moyenne', skill:'v = d ÷ t', make:function(){
+    var vk = pick([36, 54, 72, 90, 108, 126, 144]), v = vk / 3.6, t = pick([8, 12, 20, 25, 40]), d = v * t;
+    return {fields:[{id:'v1', label:'Vitesse', unit:'m/s', ans:v}, {id:'v2', label:'Vitesse', unit:'km/h', ans:vk}],
+      stmt:'<p>Un mobile parcourt <b>' + fmt(d, 0) + ' m</b> en <b>' + t + ' s</b>. Calcule sa vitesse moyenne en m/s, puis en km/h.</p>',
+      hint:'v = d ÷ t donne des m/s. Pour obtenir des km/h, multiplie par 3,6.',
+      sol:'<p>v = d ÷ t = ' + fmt(d, 0) + ' ÷ ' + t + ' = ' + fmt(v, 1) + ' m/s.</p><p>En km/h : ' + fmt(v, 1) + ' × 3,6 = ' + fmt(vk, 0) + ' km/h.</p>'};
+  }});
+
+  // 4. Conversions
+  EX.push({title:'Convertir des vitesses', skill:'Conversions m/s et km/h', make:function(){
+    var kmh = pick([18, 45, 72, 108, 130]), ms = pick([5, 12, 25, 33, 40]);
+    return {fields:[{id:'a', label:fmt(kmh, 0) + ' km/h en', unit:'m/s', ans:kmh / 3.6}, {id:'b', label:fmt(ms, 0) + ' m/s en', unit:'km/h', ans:ms * 3.6}],
+      stmt:'<p>Effectue les deux conversions.</p>',
+      hint:'Pour passer de m/s à km/h, on multiplie par 3,6. Pour l\'inverse, on divise par 3,6.',
+      sol:'<p>' + fmt(kmh, 0) + ' ÷ 3,6 = ' + fmt(kmh / 3.6, 1) + ' m/s.</p><p>' + fmt(ms, 0) + ' × 3,6 = ' + fmt(ms * 3.6, 1) + ' km/h.</p>'};
+  }});
+
+  // 5. Distance ou durée
+  EX.push({title:'Trouver une distance ou une durée', skill:'d = v × t', make:function(){
+    var vk = pick([90, 108, 144, 216, 288]), t = pick([10, 20, 30, 45, 60]), d = vk / 3.6 * t;
+    var vk2 = pick([36, 72, 108, 144]), d2 = pick([50, 100, 200, 500]), t2 = d2 / (vk2 / 3.6);
+    return {fields:[{id:'d', label:'Distance parcourue', unit:'m', ans:d}, {id:'t', label:'Durée', unit:'s', ans:t2}],
+      stmt:'<p><b>a.</b> Un train roule à ' + vk + ' km/h pendant ' + t + ' s. Quelle distance parcourt-il, en mètres ?</p><p><b>b.</b> Une moto roule à ' + vk2 + ' km/h. Quelle durée lui faut-il pour parcourir ' + d2 + ' m ?</p>',
+      hint:'Convertis d\'abord la vitesse en m/s. Puis d = v × t et t = d ÷ v.',
+      sol:'<p>a. v = ' + vk + ' ÷ 3,6 = ' + fmt(vk / 3.6, 1) + ' m/s ; d = v × t = ' + fmt(vk / 3.6, 1) + ' × ' + t + ' = ' + fmt(d, 0) + ' m.</p><p>b. v = ' + vk2 + ' ÷ 3,6 = ' + fmt(vk2 / 3.6, 1) + ' m/s ; t = d ÷ v = ' + d2 + ' ÷ ' + fmt(vk2 / 3.6, 1) + ' = ' + fmt(t2, 1) + ' s.</p>'};
+  }});
+
+  // 6. Fréquence de rotation
+  EX.push({title:'Fréquence de rotation et période', skill:'Fréquence de rotation', make:function(){
+    var N = pick([3000, 6000, 9000, 12000]), n = N / 60;
+    var kind = pick(['terre', 'aiguille']);
+    var f2 = kind === 'terre' ? {ans:1 / (365.25 * 86400), label:'Terre autour du Soleil', txt:'La Terre fait un tour autour du Soleil en 365,25 jours.'} : {ans:1 / 3600, label:'Aiguille des minutes', txt:'L\'aiguille des minutes d\'une horloge fait un tour en 1 heure.'};
+    return {fields:[{id:'n1', label:'Disque de meuleuse', unit:'tr/s', ans:n}, {id:'n2', label:f2.label, unit:'tr/s', ans:f2.ans, sci:true}],
+      stmt:'<p><b>a.</b> Un disque de meuleuse effectue ' + fmt(N, 0) + ' tours par minute. Calcule sa fréquence de rotation en tr/s.</p><p><b>b.</b> ' + f2.txt + ' Calcule sa fréquence de rotation en tr/s. <span class="mono">(Réponds avec un nombre décimal ou en écriture scientifique du type 2,8e-4.)</span></p>',
+      hint:'n = nombre de tours ÷ durée en secondes. Une minute dure 60 s, une heure 3600 s, un jour 86 400 s.',
+      sol:'<p>a. n = ' + fmt(N, 0) + ' ÷ 60 = ' + fmt(n, 1) + ' tr/s.</p><p>b. ' + (kind === 'terre' ? 'Durée d\'un tour : 365,25 × 86 400 = ' + fmt(365.25 * 86400, 0) + ' s, donc n = 1 ÷ ' + fmt(365.25 * 86400, 0) + ' = ' + sci(f2.ans, 2) + ' tr/s.' : 'Durée d\'un tour : 3600 s, donc n = 1 ÷ 3600 = ' + sci(f2.ans, 2) + ' tr/s.') + '</p>'};
+  }});
+
+  // 7. Vitesse linéaire
+  EX.push({title:'Vitesse linéaire d\'un point en rotation', skill:'v = 2πRn', make:function(){
+    var R = pick([20, 25, 30, 35, 40]), n = pick([2, 3, 4, 5]), v = 2 * PI * R / 100 * n;
+    return {fields:[{id:'v', label:'Vitesse', unit:'m/s', ans:v}, {id:'k', label:'Vitesse', unit:'km/h', ans:v * 3.6}],
+      stmt:'<p>Une bicyclette est équipée de roues de rayon <b>' + R + ' cm</b>, qui tournent à la fréquence de rotation de <b>' + n + ' tr/s</b>. Calcule sa vitesse en m/s, puis en km/h.</p>',
+      hint:'Convertis le rayon en mètres, puis v = 2π × R × n.',
+      sol:'<p>R = ' + fmt(R / 100, 2) + ' m.</p><p>v = 2π × R × n = 2π × ' + fmt(R / 100, 2) + ' × ' + n + ' = ' + fmt(v, 2) + ' m/s.</p><p>En km/h : ' + fmt(v, 2) + ' × 3,6 = ' + fmt(v * 3.6, 1) + ' km/h.</p>'};
+  }});
+
+  // 8. Roue de voiture
+  EX.push({title:'Fréquence de rotation des roues', skill:'Vitesse et rotation', make:function(){
+    var vk = pick([72, 90, 108, 130]), D = pick([540, 580, 620]), v = vk / 3.6, per = PI * D / 1000, n = v / per;
+    return {fields:[{id:'v', label:'Vitesse', unit:'m/s', ans:v}, {id:'d', label:'Distance en 1 tour', unit:'m', ans:per}, {id:'n', label:'Fréquence de rotation', unit:'tr/s', ans:n}],
+      stmt:'<p>Une voiture roule à <b>' + vk + ' km/h</b>. Le diamètre de ses roues est <b>' + D + ' mm</b>. Convertis la vitesse en m/s, calcule la distance parcourue pendant un tour de roue, puis la fréquence de rotation des roues en tr/s.</p>',
+      hint:'En un tour, la roue avance de son périmètre π × D. Ensuite n = v ÷ (π × D).',
+      sol:'<p>v = ' + vk + ' ÷ 3,6 = ' + fmt(v, 1) + ' m/s.</p><p>Un tour : π × D = π × ' + fmt(D / 1000, 3) + ' = ' + fmt(per, 2) + ' m.</p><p>n = ' + fmt(v, 1) + ' ÷ ' + fmt(per, 2) + ' = ' + fmt(n, 1) + ' tr/s, soit ' + fmt(n * 60, 0) + ' tr/min.</p>'};
+  }});
+
+  // 9. Poulies
+  EX.push({title:'Poulies et courroie', skill:'Transmission', make:function(){
+    var d1 = pick([4, 5, 6]), N1 = pick([900, 1100, 1200, 1500]), n1 = N1 / 60, v = PI * d1 / 100 * n1, n2 = pick([10, 12, 15]), d2 = v / (PI * n2) * 100;
+    return {fields:[{id:'n1', label:'n₁', unit:'tr/s', ans:n1}, {id:'v', label:'Vitesse de la courroie', unit:'m/s', ans:v}, {id:'d2', label:'Diamètre d₂', unit:'cm', ans:d2}],
+      stmt:'<p>La poulie 1 de diamètre <b>' + d1 + ' cm</b> tourne à <b>' + N1 + ' tr/min</b> et entraîne par une courroie la poulie 2. Calcule la fréquence de rotation n₁ en tr/s, la vitesse linéaire d\'un point de la courroie, puis le diamètre d₂ de la poulie 2 pour qu\'elle tourne à <b>' + n2 + ' tr/s</b>.</p>',
+      hint:'La courroie a la même vitesse sur les deux poulies : π × d₁ × n₁ = π × d₂ × n₂. Utilise des mètres pour la vitesse.',
+      sol:'<p>n₁ = ' + N1 + ' ÷ 60 = ' + fmt(n1, 1) + ' tr/s.</p><p>v = π × d₁ × n₁ = π × ' + fmt(d1 / 100, 2) + ' × ' + fmt(n1, 1) + ' = ' + fmt(v, 2) + ' m/s.</p><p>d₂ = v ÷ (π × n₂) = ' + fmt(v, 2) + ' ÷ (π × ' + n2 + ') = ' + fmt(d2 / 100, 4) + ' m = ' + fmt(d2, 1) + ' cm.</p>'};
+  }});
+
+  // 10. Boîte de vitesses
+  EX.push({title:'Du moteur à la vitesse de la voiture', skill:'Chaîne de transmission', make:function(){
+    var N = pick([2000, 2500, 3000]), rb = pick([1.3, 1.9, 2.8]), rp = 3.3, D = 0.6;
+    var Nr = N / rb / rp, nr = Nr / 60, v = nr * PI * D;
+    return {fields:[{id:'Nr', label:'Fréquence des roues', unit:'tr/min', ans:Nr}, {id:'v', label:'Vitesse', unit:'m/s', ans:v}, {id:'k', label:'Vitesse', unit:'km/h', ans:v * 3.6}],
+      stmt:'<p>Le moteur tourne à <b>' + N + ' tr/min</b>. Le rapport de la boîte de vitesses est <b>' + fmt(rb, 1) + '</b> et le rapport du pont est <b>3,3</b>. Les roues ont un diamètre de <b>0,6 m</b>. Calcule la fréquence de rotation des roues en tr/min, puis la vitesse de la voiture en m/s et en km/h.</p>',
+      hint:'Divise le régime du moteur par le rapport de boîte, puis par le rapport du pont. Convertis en tr/s avant d\'utiliser v = π × D × n.',
+      sol:'<p>' + N + ' ÷ ' + fmt(rb, 1) + ' = ' + fmt(N / rb, 0) + ' tr/min, puis ÷ 3,3 = ' + fmt(Nr, 0) + ' tr/min pour les roues.</p><p>n = ' + fmt(Nr, 0) + ' ÷ 60 = ' + fmt(nr, 2) + ' tr/s.</p><p>v = π × D × n = π × 0,6 × ' + fmt(nr, 2) + ' = ' + fmt(v, 1) + ' m/s, soit ' + fmt(v, 1) + ' × 3,6 = ' + fmt(v * 3.6, 1) + ' km/h.</p>'};
+  }});
+
+  // 11. QCM
+  EX.push({title:'Questions de cours', skill:'Connaissances', make:function(){
+    return {fields:[
+      {id:'q1', label:'Dans un mouvement rectiligne uniforme, l\'objet parcourt…', type:'select', options:['Choisir…', 'des distances égales pendant des durées égales', 'des distances de plus en plus grandes pendant des durées égales', 'des distances de plus en plus petites pendant des durées égales'], ans:'des distances égales pendant des durées égales'},
+      {id:'q2', label:'Pour convertir une vitesse de m/s en km/h, on…', type:'select', options:['Choisir…', 'multiplie par 3,6', 'divise par 3,6', 'multiplie par 60'], ans:'multiplie par 3,6'},
+      {id:'q3', label:'La fréquence de rotation s\'exprime en…', type:'select', options:['Choisir…', 'mètres par seconde', 'tours par seconde', 'secondes'], ans:'tours par seconde'},
+      {id:'q4', label:'La vitesse linéaire d\'un point à la distance R de l\'axe est…', type:'select', options:['Choisir…', 'v = R × n', 'v = 2π × R × n', 'v = 2π × n ÷ R'], ans:'v = 2π × R × n'},
+      {id:'q5', label:'Dans un mouvement circulaire uniforme, la trajectoire est…', type:'select', options:['Choisir…', 'une droite', 'un cercle', 'une courbe quelconque'], ans:'un cercle'}],
+      stmt:'<p>Choisis la bonne réponse pour chaque question.</p>', block:true,
+      hint:'Relis les parties 2, 3 et 4 du cours.',
+      sol:'<p>1. Distances égales pendant des durées égales.</p><p>2. On multiplie par 3,6 (1 m/s = 3,6 km/h).</p><p>3. En tours par seconde (tr/s).</p><p>4. v = 2π × R × n.</p><p>5. Un cercle.</p>'};
+  }});
+
+  // 12. Orage
+  EX.push({title:'L\'éclair et le tonnerre', skill:'d = v × t', make:function(){
+    var t = pick([3, 5, 6, 8, 10]), v = 340, d = v * t;
+    return {fields:[{id:'d', label:'Distance de l\'orage', unit:'m', ans:d}, {id:'k', label:'Distance de l\'orage', unit:'km', ans:d / 1000}],
+      stmt:'<p>La lumière de l\'éclair arrive pratiquement instantanément. Le son du tonnerre se propage à environ <b>340 m/s</b>. Tu comptes <b>' + t + ' s</b> entre l\'éclair et le tonnerre. À quelle distance est l\'orage, en mètres puis en kilomètres ?</p>',
+      hint:'Seul le son met du temps à arriver : d = v × t.',
+      sol:'<p>d = v × t = 340 × ' + t + ' = ' + fmt(d, 0) + ' m, soit ' + fmt(d / 1000, 2) + ' km.</p>'};
+  }});
+
+  /* ================= moteur ================= */
+  var state = [];
+  var list = document.getElementById('list');
+
+  function ptsFor(spec){
+    // retourne des points (en coordonnées canvas) pour l'enregistrement
+    var pts = [], i;
+    if (spec.type === 'mru'){ for (i = 0; i < 10; i++) pts.push([30 + i * 56, 55]); }
+    else if (spec.type === 'mrua'){ var x = 30, step = 8; for (i = 0; i < 10; i++){ pts.push([x, 55]); x += step; step += 7; } }
+    else { var N = spec.N, c = [310, 70], r = 48; for (i = 0; i < N; i++){ var a = -Math.PI / 2 + 2 * Math.PI * i / N; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } }
+    return pts;
+  }
+  function drawRec(cv, spec){
+    var w = 620, h = 130, dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr; var x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, w, h);
+    var pts = ptsFor(spec);
+    if (spec.type === 'mcu'){ x.setLineDash([5, 4]); x.strokeStyle = '#b5c2d3'; x.lineWidth = 1.5; x.beginPath(); x.arc(310, 70, 48, 0, 7); x.stroke(); x.setLineDash([]); }
+    else { x.strokeStyle = '#c4cfdd'; x.lineWidth = 2; x.beginPath(); x.moveTo(10, 55); x.lineTo(610, 55); x.stroke(); }
+    pts.forEach(function(p){ x.beginPath(); x.arc(p[0], p[1], 7, 0, 7); x.fillStyle = '#e0560f'; x.fill(); });
+    x.font = '13px "Source Sans 3", sans-serif'; x.fillStyle = '#52647c'; x.textAlign = 'left';
+    if (spec.type !== 'mcu') x.fillText('Δt = 1 ms entre deux points', 12, 112);
+  }
+
+  function buildCard(i){
+    var ex = EX[i], m = ex.make();
+    var st = {m:m, solved:false, seen:false};
+    state[i] = st;
+    var card = document.createElement('article'); card.className = 'card'; card.id = 'ex' + (i + 1);
+    var html = '<h2><span class="n">' + (i + 1) + '</span>' + ex.title + '<span class="tag">' + ex.skill + '</span><span class="status" aria-live="polite"></span></h2><div class="stmt">' + m.stmt + '</div>';
+    if (m.draw) html += '<canvas class="rec" role="img" aria-label="Enregistrement des positions successives de l\'objet"></canvas>';
+    if (m.custom){
+      html += '<div class="tw"><table class="ref"><thead><tr><th>Observation</th><th>Personne au bord de la route</th><th>Passager dans la voiture</th><th>Caméra fixée sur la roue</th></tr></thead><tbody>';
+      m.rows.forEach(function(r, ri){ html += '<tr data-r="' + ri + '"><td>' + r[0] + '</td>' + [0, 1, 2].map(function(c){ return '<td><input type="checkbox" data-r="' + ri + '" data-c="' + c + '" aria-label="' + r[0] + ' : ' + ['route', 'passager', 'roue'][c] + '"></td>'; }).join('') + '</tr>'; });
+      html += '</tbody></table></div>';
+    } else {
+      html += '<div class="fields">';
+      m.fields.forEach(function(f){
+        html += '<div class="f"><label for="e' + i + f.id + '">' + f.label + '</label><div class="in">';
+        if (f.type === 'select'){ html += '<select id="e' + i + f.id + '" data-id="' + f.id + '">' + f.options.map(function(o){ return '<option>' + o + '</option>'; }).join('') + '</select>'; }
+        else html += '<input type="text" inputmode="decimal" autocomplete="off" id="e' + i + f.id + '" data-id="' + f.id + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '');
+        html += '</div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="actions"><button type="button" class="primary" data-act="check">Vérifier</button><button type="button" class="ghost" data-act="hint">Indice</button><button type="button" class="ghost" data-act="sol">Solution détaillée</button></div>';
+    html += '<p class="fb" aria-live="polite"></p><div class="hint" hidden>' + m.hint + '</div><div class="sol" hidden>' + m.sol + '</div>';
+    card.innerHTML = html;
+    if (m.draw) drawRec(card.querySelector('canvas'), m.spec);
+    card.addEventListener('click', function(e){
+      var act = e.target.getAttribute && e.target.getAttribute('data-act');
+      if (act === 'check') check(i, card);
+      else if (act === 'hint') card.querySelector('.hint').hidden = !card.querySelector('.hint').hidden;
+      else if (act === 'sol'){ card.querySelector('.sol').hidden = !card.querySelector('.sol').hidden; if (!card.querySelector('.sol').hidden && !st.solved){ st.seen = true; setStatus(card, 'seen', 'Solution consultée'); } }
+    });
+    return card;
+  }
+
+  function setStatus(card, cls, txt){ var s = card.querySelector('.status'); s.className = 'status ' + cls; s.textContent = txt; }
+
+  function check(i, card){
+    var st = state[i], m = st.m, fb = card.querySelector('.fb'), allOk = true, empty = 0;
+    if (m.custom){
+      var good = 0;
+      m.rows.forEach(function(r, ri){
+        var tr = card.querySelector('tr[data-r="' + ri + '"]'), ok = true;
+        [0, 1, 2].forEach(function(c){ var cb = card.querySelector('input[data-r="' + ri + '"][data-c="' + c + '"]'); if (cb.checked !== !!r[1][c]) ok = false; });
+        tr.className = ok ? 'ok' : 'ko'; if (ok) good++; else allOk = false;
+      });
+      fb.className = 'fb ' + (allOk ? 'ok' : 'ko');
+      fb.textContent = allOk ? 'Bravo, toutes les lignes sont correctes.' : good + ' ligne(s) correcte(s) sur ' + m.rows.length + '. Corrige les lignes en rouge.';
+    } else {
+      var nOk = 0;
+      m.fields.forEach(function(f){
+        var el = card.querySelector('[data-id="' + f.id + '"]'), ok;
+        if (f.type === 'select'){ if (el.selectedIndex === 0){ empty++; el.className = ''; allOk = false; return; } ok = el.value === f.ans; }
+        else {
+          var s = el.value.trim();
+          if (!s){ empty++; el.className = ''; allOk = false; return; }
+          var raw = s.replace(',', '.'), v = /e/i.test(raw) ? parseFloat(raw) : parse(s), tol = f.sci ? 0.05 : 0.02;
+          ok = isFinite(v) && Math.abs(v - f.ans) <= tol * Math.abs(f.ans);
+        }
+        el.className = ok ? 'ok' : 'ko'; if (ok) nOk++; else allOk = false;
+      });
+      if (allOk){ fb.className = 'fb ok'; fb.textContent = 'Bravo, tout est correct.'; }
+      else { fb.className = 'fb ko'; fb.textContent = empty ? 'Il reste ' + empty + ' réponse(s) à compléter.' : (nOk + ' réponse(s) correcte(s) sur ' + m.fields.length + '. Vérifie les calculs, les unités et les conversions.'); }
+    }
+    if (allOk && !st.solved){ st.solved = true; setStatus(card, 'ok', 'Réussi ✓'); }
+    else if (!allOk && !st.solved && !empty) setStatus(card, 'ko', 'À revoir');
+    updateScore();
+  }
+
+  function updateScore(){
+    var n = state.filter(function(s){ return s && s.solved; }).length;
+    document.getElementById('sc').textContent = n + ' / ' + EX.length;
+    document.getElementById('bar').style.width = (100 * n / EX.length) + '%';
+  }
+
+  function render(){
+    list.innerHTML = ''; state = [];
+    EX.forEach(function(e, i){ list.appendChild(buildCard(i)); });
+    updateScore();
+  }
+  document.getElementById('b-new').addEventListener('click', function(){ render(); window.scrollTo({top:0}); });
+  render();
+})();
+</script>
+</body>
+</html>

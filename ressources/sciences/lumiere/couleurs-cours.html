@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours interactif – Couleurs et lumière</title>
+<style>
+:root{--ink:#1d2733;--muted:#5d6b7a;--line:#d9e0e7;--bg:#e9edf1;--card:#fff;--accent:#c62f27;--blue:#0b64c0;--green:#14803c;--orange:#e07b00;--head:#243242;--ok:#e4f5e9;--okt:#0f5a28;--ko:#fdeadb;--kot:#8a3d00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+h1,h2,h3{line-height:1.2;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:#e8edf2}.btn.sm{padding:5px 10px;font-size:14px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=range]{accent-color:var(--accent);height:28px}
+input[type=text],select{font:inherit;padding:7px 10px;border:1px solid #b8c3ce;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+input.good{border-color:#2e9b55;background:#eaf8ef}input.bad{border-color:#d9822b;background:#fff3e6}
+.msg{margin-top:10px;padding:9px 12px;border-radius:9px;background:#f2f5f8;font-size:15px}
+.msg.good{background:var(--ok);color:var(--okt)}.msg.bad{background:var(--ko);color:var(--kot)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.i{color:var(--blue);font-weight:700}.r{color:var(--green);font-weight:700}
+svg{max-width:100%}
+.laser-glow{filter:drop-shadow(0 0 4px rgba(255,40,30,.7))}
+/*SPECIFIC_CSS*/
+.sw{display:inline-block;border:2px solid #1d2733;border-radius:5px;vertical-align:middle}
+.chip{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;font-size:12px;font-weight:700;background:#e4e8ec;color:#9aa5b0;margin-right:3px}
+.chip.on{color:#fff}
+.axis{position:relative;height:20px;font-size:12px;color:var(--muted)}
+.axis i{position:absolute;transform:translateX(-50%);font-style:normal}
+canvas.spec{width:100%;height:56px;display:block;border:2px solid var(--head);border-radius:6px}
+.swrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cbtn{width:42px;height:42px;border-radius:9px;border:3px solid #1d2733;cursor:pointer;padding:0}
+.cbtn.on{outline:4px solid #7fb4ff;outline-offset:2px}
+.big{font-size:20px;font-weight:700}
+.colorfig{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ex{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:16px}
+.ex.done{border-color:#2e9b55}
+.ex h3{margin:0 0 4px;font-size:19px}.ex h3 .no{display:inline-block;background:var(--head);color:#fff;border-radius:8px;padding:1px 9px;margin-right:8px;font-size:15px}
+.ex .intro{color:var(--muted);margin:0 0 8px;font-size:14.5px}
+.ex .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.opts2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sopt{display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:13px;border:2px solid #b8c3ce;background:#f7f9fb;border-radius:10px;padding:8px 10px;cursor:pointer;min-width:76px}
+.sopt:hover:not([disabled]){background:#eaf0f6}
+.sopt.ok{border-color:#2e9b55;background:var(--ok)}.sopt.ko{border-color:#d9822b;background:var(--ko)}
+.topt{font:inherit;border:1px solid #b8c3ce;background:#f7f9fb;border-radius:9px;padding:8px 12px;cursor:pointer;text-align:left}
+.topt:hover:not([disabled]){background:#eaf0f6}.topt.ok{background:var(--ok);border-color:#2e9b55;color:var(--okt);font-weight:600}.topt.ko{background:var(--ko);border-color:#d9822b;color:var(--kot)}
+.col{display:grid;gap:7px}
+.lvl{display:flex;gap:14px;margin:8px 0}.lvl div{text-align:center;font-size:13px}.lvl .b{width:44px;height:80px;border:2px solid #1d2733;border-radius:6px;position:relative;background:#222;overflow:hidden}.lvl .b i{position:absolute;bottom:0;left:0;right:0}
+.score{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.score .bar{width:180px}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.chk label{display:flex;gap:6px;align-items:center;border:1px solid #b8c3ce;border-radius:9px;padding:7px 12px;background:#f7f9fb;cursor:pointer}
+.vf{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin:6px 0}
+.vf button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid #b8c3ce;border-radius:7px;background:#f7f9fb;cursor:pointer}
+.vf.ok{background:var(--ok)}.vf.ko{background:var(--ko)}
+
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;max-width:1180px;margin:0 auto;padding:16px;align-items:start}
+nav.side{position:sticky;top:16px;background:var(--head);color:#fff;border-radius:14px;padding:16px 14px}
+nav.side h1{font-size:17px;margin-bottom:2px}
+nav.side p{margin:0 0 12px;color:#b9c7d6;font-size:13px}
+nav.side a{display:flex;gap:8px;align-items:center;color:#dbe5ef;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14.5px}
+nav.side a:hover{background:rgba(255,255,255,.1)}
+nav.side a .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8fa3b8;flex:none;display:grid;place-items:center;font-size:11px}
+nav.side a.done .dot{background:#2e9b55;border-color:#2e9b55;color:#fff}
+.prog{margin:14px 0 4px;font-size:13px;color:#b9c7d6}
+.bar{height:8px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;width:0;background:#5fd38b;transition:width .3s}
+.tolink{display:block;margin-top:14px;text-align:center;background:#fff;color:var(--head)!important;font-weight:700;border-radius:9px;padding:9px}
+main section.chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+main h2{font-size:24px;margin-bottom:4px}
+main h2 small{display:block;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+main h3{font-size:18px;margin:22px 0 6px}
+main p{margin:8px 0}
+.callout{border-left:5px solid var(--blue);background:#eef5ff;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout.warn{border-color:var(--orange);background:#fff5e8}
+.callout.key{border-color:var(--green);background:#eaf8ef}
+.callout b.t{display:block;font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.widget{border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:14px;margin:14px 0}
+.widget>h4{margin:0 0 8px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:#fff}
+.qa .q{font-weight:600;margin-bottom:8px}
+.qa .q::before{content:"À toi de jouer · ";color:var(--orange);font-weight:700}
+.qa .q.nolabel::before{content:""}
+.qa .opts{display:grid;gap:7px}
+.qa .opt{text-align:left;font:inherit;border:1px solid #b8c3ce;background:#f7f9fb;border-radius:9px;padding:8px 12px;cursor:pointer}
+.qa .opt:hover:not([disabled]){background:#eaf0f6}
+.qa .opt.ok{background:var(--ok);border-color:#2e9b55;color:var(--okt);font-weight:600}
+.qa .opt.ko{background:var(--ko);border-color:#d9822b;color:var(--kot)}
+.qa.done{border-color:#2e9b55}
+.isvg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+.isctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.isctl label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.isctl input[type=range]{flex:1;min-width:140px}
+.terms{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.terms button{font:inherit;font-size:14px;border:1px solid #b8c3ce;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.terms button.on{background:var(--head);color:#fff;border-color:var(--head)}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+table.t th{background:#f0f3f6}
+.scorebox{font-size:20px;font-weight:700;text-align:center;padding:14px;border-radius:12px;background:#eef5ff;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.readout{margin-top:10px;font-size:16px}
+.eqline{font-size:18px;font-weight:700;margin:6px 0}
+.sel{display:flex;gap:6px;align-items:center;font-weight:600}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav.side{position:static}main section.chap{padding:16px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" aria-label="Plan du cours">
+  <h1>Couleurs et lumière</h1>
+  <p>Cours interactif · Seconde bac pro</p>
+  <a href="#s0"><span class="dot"></span>Objectifs</a>
+  <a href="#s1"><span class="dot"></span>1. Lumière blanche et prisme</a>
+  <a href="#s2"><span class="dot"></span>2. Longueur d'onde</a>
+  <a href="#s3"><span class="dot"></span>3. Spectres</a>
+  <a href="#s4"><span class="dot"></span>4. Synthèse additive</a>
+  <a href="#s5"><span class="dot"></span>5. Synthèse soustractive</a>
+  <a href="#s6"><span class="dot"></span>6. Bilan et quiz</a>
+  <div class="prog"><span id="progTxt">0 / 0 activités réussies</span><div class="bar"><i id="progBar"></i></div></div>
+</nav>
+<main>
+<section class="chap" id="s0">
+  <h2><small>Chapitre</small>Couleurs et lumière</h2>
+  <p>Ce cours est interactif : <b>manipule</b> les simulations, <b>réponds</b> aux questions « À toi de jouer » et observe ce qui change.</p>
+  <div class="callout key"><b class="t">À la fin du chapitre, je sais…</b>
+    <ul style="margin:4px 0 0 18px;padding:0">
+      <li>expliquer que la lumière blanche est un mélange de radiations colorées ;</li>
+      <li>utiliser la <b>longueur d'onde</b> λ (en nm) et reconnaître le domaine du visible ;</li>
+      <li>distinguer un spectre <b>continu</b> d'un spectre de <b>raies</b> ;</li>
+      <li>prévoir une couleur par <b>synthèse additive</b> (lumières) ;</li>
+      <li>prévoir une couleur par <b>synthèse soustractive</b> (filtres, objets, peintures).</li></ul></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="chap" id="s1">
+  <h2><small>Partie 1</small>Lumière blanche et rayonnement monochromatique</h2>
+  <p>Un pinceau de <b>lumière blanche</b> qui traverse un <b>prisme</b> est décomposé en un <b>spectre</b> de plusieurs couleurs : c'est la <b>dispersion</b>. Chaque couleur est déviée d'un angle différent (le violet le plus, le rouge le moins).</p>
+  <div class="widget" data-act="prism"><h4>Expérience · le prisme</h4>
+    <svg id="prSvg" class="isvg" viewBox="0 0 640 300" style="background:#10151c"></svg>
+    <div class="isctl">
+      <label class="sel">Source : <select id="prSrc"></select></label>
+      <label><input type="checkbox" id="prRec"> Recomposer avec un 2ᵉ prisme</label>
+    </div>
+    <div class="readout" id="prRead"></div>
+  </div>
+  <div class="callout key"><b class="t">À retenir</b>La lumière blanche est un <b>mélange</b> de radiations colorées. Une lumière qui ne contient <b>qu'une seule radiation</b> (un laser par exemple) est dite <b>monochromatique</b> : le prisme la dévie mais ne la décompose pas.</div>
+  <div class="qa" data-qcm="q_laser"></div>
+  <div class="qa" data-qcm="q_prisme"></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chap" id="s2">
+  <h2><small>Partie 2</small>La longueur d'onde</h2>
+  <p>Chaque radiation est une onde électromagnétique caractérisée par sa <b>longueur d'onde λ</b> (lettre grecque « lambda »), la distance entre deux crêtes consécutives. On l'exprime en <b>nanomètres</b> (nm) : 1 nm = 10⁻⁹ m. La longueur d'onde <b>détermine la couleur</b>.</p>
+  <div class="widget" data-act="wl"><h4>Explore le spectre</h4>
+    <canvas id="wlCv" class="spec" width="800" height="56"></canvas><div id="wlAxis"></div>
+    <div class="isctl"><label style="flex:1">λ = <input type="range" id="wlR" min="300" max="900" value="532" step="1"> <b id="wlV">532 nm</b></label></div>
+    <div class="terms" id="wlPre"></div>
+    <div class="readout" id="wlRead"></div>
+  </div>
+  <div class="callout key"><b class="t">À retenir</b><b>Visible : de 400 nm (violet) à 700 nm (rouge).</b> En dessous de 400 nm : ultraviolets (UV). Au-dessus de 700 nm : infrarouges (IR). Ces rayonnements sont <b>invisibles</b>.</div>
+  <p>Conversions : 1 µm = 1000 nm = 10⁻⁶ m &nbsp;·&nbsp; 1 nm = 10⁻³ µm = 10⁻⁹ m.</p>
+  <div class="qa" data-qcm="q_wl1"></div>
+  <div class="qa" data-num="n_conv"></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chap" id="s3">
+  <h2><small>Partie 3</small>Spectres continus et spectres de raies</h2>
+  <p>Un solide ou un liquide <b>chauffé</b> émet un <b>spectre continu</b> (toutes les couleurs). Un <b>gaz</b> excité émet un <b>spectre de raies</b> : quelques radiations seulement, qui forment la « carte d'identité » de l'élément chimique.</p>
+  <div class="widget" data-act="spec"><h4>Un corps chauffé : plus il est chaud, plus le spectre s'étend vers le violet</h4>
+    <canvas id="cnCv" class="spec" width="800" height="56"></canvas><div id="cnAxis"></div>
+    <div class="isctl"><label style="flex:1">Température : <input type="range" id="cnT" min="1000" max="6000" step="50" value="2200"> <b id="cnV"></b></label></div>
+    <div class="readout" id="cnRead"></div>
+  </div>
+  <div class="widget" data-act="spec2"><h4>Un gaz : le spectre de raies</h4>
+    <div class="terms" id="rEl"></div>
+    <canvas id="rCv" class="spec" width="800" height="56"></canvas><div id="rAxis"></div>
+    <div class="readout" id="rRead"></div>
+  </div>
+  <div class="widget"><h4>Qui suis-je ? Identifie l'élément</h4>
+    <canvas id="idCv" class="spec" width="800" height="56"></canvas><div id="idAxis"></div>
+    <div class="qa" id="idQ" style="margin-top:10px"></div>
+    <button class="btn sm" id="idNew">🎲 Un autre spectre</button>
+  </div>
+  <div class="qa" data-qcm="q_cont"></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chap" id="s4">
+  <h2><small>Partie 4</small>La synthèse additive des couleurs</h2>
+  <p>L'œil possède trois types de cônes, sensibles au <b>rouge</b>, au <b>vert</b> et au <b>bleu</b>. Le cerveau reconstitue toutes les couleurs à partir des quantités de rouge, de vert et de bleu reçues. Quand on <b>superpose des lumières</b> colorées, leurs effets s'<b>ajoutent</b> : c'est la <b>synthèse additive</b>. Les écrans (téléviseur, téléphone) fonctionnent ainsi : chaque pixel contient trois petits points rouge, vert et bleu.</p>
+  <div class="widget" data-act="add"><h4>Trois projecteurs de lumière : rouge, vert, bleu</h4>
+    <div class="two">
+      <canvas id="adCv" width="360" height="300" style="width:100%;border-radius:10px;background:#000"></canvas>
+      <div>
+        <div class="isctl" style="flex-direction:column;align-items:stretch">
+          <label>Rouge <input type="range" id="adR" min="0" max="100" value="100"> <b id="adRv">100 %</b></label>
+          <label>Vert <input type="range" id="adG" min="0" max="100" value="100"> <b id="adGv">100 %</b></label>
+          <label>Bleu <input type="range" id="adB" min="0" max="100" value="0"> <b id="adBv">0 %</b></label>
+        </div>
+        <div class="terms" id="adBtn"></div>
+        <div class="readout" id="adRead"></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout key"><b class="t">À retenir</b>Couleurs primaires (lumières) : <b>rouge, vert, bleu</b>.<br>
+  Rouge + Vert = <b>Jaune</b> · Rouge + Bleu = <b>Magenta</b> · Vert + Bleu = <b>Cyan</b> · Rouge + Vert + Bleu = <b>Blanc</b>.</div>
+  <img class="colorfig" src="data:image/png;base64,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y2XIR3dOHyxYkIaNGJnrlAAAVKjqCh33KnPj7UPTaqutlo46ZL9G1/zHDbendfusVVQySkrHH37gkHTPsEfSmLET0rz5H6RBAzZMRx6yX1pn7d7Njn3x4sXpyutvTQP7b5h22m6r9K+7H0yTp75QVIO223qzdPgBQ1KXLp1rzxN7tGIsmwwckPbefafi9dHPTEjPjJ+Ydt5+cNp2q83qXXPU0+OLZYY7bzc4bbv1v383YfLU9OAjT6aXZ76eqqqq0sYbbZgO2X+vtP66fZod89K8P3tOGjn62bTbztvVG/MHHyxIV990x1Lf16VLl3TCJw+t/f2CBQvTsIdHpjFjn0vvvvd+6rXmGmmn7bZO++65S1HRa2jqCy+locMfSy++/GpxLwMHbJAO3nfPtGHfdesd+vDIp9LkqdPT8Z84ND359Pj08MjRxZgH9NsgfeLQ/YvPa/acuemOoQ8V87N4cU3acdsti8+34XVjnjYZ2D898PCTxXvjugAAdEwqWs0Y8fiY9MgTTzV51P0PjSy+nNcVx8fPOedfkW4fOjx17dolxfft+0eMTL88+4LiS3tzampqij1XcZ4z//e8NGHSlNR/w/WL12+4bWj69R8vLionJU3t0dpys0HpqWcnpj9fcnV6461ZtcdGiDrvsmvTuIlT0uabbFT7epz3V3/4axo7fnLqs3bvIshEc42f/OZPaeLz05sb8lKNnzglLVi4MG21+aB6xyyuWZymvziz0c/UF14u7r1uVWj+Bx+kX/3fX9MV191ahKCN+m2Q3nn3/XT5Nbek/zn3knpzEUY8Pjr9/HfnpyfGPFvsCVu795q19/LUs8/VG8f4ic8X14ugevk1Nxe/iwrhAw8/kc4658Ji7n7x+wvSo08+ndZYvUexLPD6f92TrrnpzibveavNN05vvj0rvfTKay2eMwAAKp+KVit45dXX0wbrr5N+97PvpK5duhRXiC/nt9w1rKgYHXbA3st11aig7L/XrumkEz5RWx257pa707/ufqCosETVZGl6dO+Wvnry8emscy5Kf7n0mvTjb34pLVq0OP35kquKwHbGKScWITBE+LjpjvvSLjtsk0774jG1Y37tjbfSL35/frrwiuvT//70Wy3aX/XchyFtk4361xtqt65d00++/eVGw4/w9Py0GemIg/et/d2Nt99XvBZ7vI496uDa16OLYSxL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" alt="Un pixel d'écran formé de trois sous-pixels rouge, vert et bleu" style="max-width:420px;display:block;margin:8px auto">
+  <div class="qa" data-qcm="q_add1"></div>
+  <div class="qa" data-qcm="q_add2"></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chap" id="s5">
+  <h2><small>Partie 5</small>La synthèse soustractive des couleurs</h2>
+  <p>Un <b>filtre coloré</b> (ou un pigment) <b>absorbe</b> une partie de la lumière blanche et ne laisse passer que certaines radiations. Plus on superpose de filtres, plus on <b>retire</b> de lumière : c'est la <b>synthèse soustractive</b>. Ses couleurs primaires sont <b>cyan, magenta, jaune</b> (cartouches d'imprimante, peinture).</p>
+  <table class="t" style="max-width:560px"><tr><th>Filtre</th><th>Laisse passer</th><th>Absorbe</th></tr>
+   <tr><td>Cyan</td><td>vert + bleu</td><td>rouge</td></tr><tr><td>Magenta</td><td>rouge + bleu</td><td>vert</td></tr><tr><td>Jaune</td><td>rouge + vert</td><td>bleu</td></tr></table>
+  <div class="widget" data-act="filt"><h4>Filtres devant un projecteur de lumière blanche (3 filtres maximum)</h4>
+    <div class="swrow" id="fBtn"></div>
+    <svg id="fSvg" class="isvg" viewBox="0 0 640 170" style="margin-top:10px"></svg>
+    <div class="readout" id="fRead"></div>
+    <button class="btn sm" id="fReset" style="margin-top:6px">Retirer les filtres</button>
+  </div>
+  <h3>Couleur d'un objet éclairé</h3>
+  <p>Un objet <b>diffuse</b> (renvoie) seulement les radiations qu'il n'absorbe pas. L'œil voit donc les radiations que <b>la lampe envoie ET que l'objet diffuse</b>. Un objet <b>blanc</b> diffuse tout, un objet <b>noir</b> absorbe tout.</p>
+  <div class="widget" data-act="obj"><h4>Lampe + objet</h4>
+    <div class="isctl"><label class="sel">Lampe <select id="oL"></select></label><label class="sel">Objet (couleur en lumière blanche) <select id="oO"></select></label></div>
+    <svg id="oSvg" class="isvg" viewBox="0 0 640 150" style="margin-top:10px"></svg>
+    <div class="readout" id="oRead"></div>
+  </div>
+  <h3>Gobelet coloré + boisson colorée</h3>
+  <div class="widget" data-act="cup"><h4>La lumière traverse le gobelet puis la boisson</h4>
+    <div class="isctl"><label class="sel">Gobelet <select id="cC"></select></label><label class="sel">Boisson <select id="cL"></select></label></div>
+    <svg id="cSvg" class="isvg" viewBox="0 0 640 150" style="margin-top:10px"></svg>
+    <div class="readout" id="cRead"></div>
+  </div>
+  <div class="callout key"><b class="t">À retenir</b>Couleurs primaires (filtres, pigments) : <b>cyan, magenta, jaune</b>. Cyan + Magenta = <b>Bleu</b> · Cyan + Jaune = <b>Vert</b> · Magenta + Jaune = <b>Rouge</b> · Cyan + Magenta + Jaune = <b>Noir</b>.<br>
+   Méthode : on écrit les composantes R, V, B qui passent à chaque étape, et on ne garde que celles qui passent <b>partout</b>.</div>
+  <div class="qa" data-qcm="q_sub1"></div>
+  <div class="qa" data-qcm="q_sub2"></div>
+  <div class="qa" data-qcm="q_sub3"></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="chap" id="s6">
+  <h2><small>Partie 6</small>Bilan et quiz final</h2>
+  <div class="callout key"><b class="t">Je retiens</b>
+    <ul style="margin:2px 0 0 18px;padding:0">
+      <li>Lumière blanche = mélange de radiations ; un prisme la décompose (dispersion).</li>
+      <li>Une radiation est caractérisée par sa longueur d'onde λ (nm) ; <b>visible : 400 à 700 nm</b>.</li>
+      <li>Spectre <b>continu</b> (corps chaud) ou spectre de <b>raies</b> (gaz) : empreinte de l'élément.</li>
+      <li><b>Additive</b> (lumières) : R + V = J, R + B = M, V + B = C, R + V + B = blanc.</li>
+      <li><b>Soustractive</b> (filtres, objets, pigments) : on ne garde que les composantes communes ; C + M + J = noir.</li></ul></div>
+  <h3>Quiz final (8 questions)</h3>
+  <div id="finalQuiz"></div>
+  <div class="scorebox" id="score" hidden></div>
+</section>
+</main>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const mk=(name,attrs={},parent)=>{const e=document.createElementNS(NS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const fx=(x,d=0)=>(+x).toFixed(d).replace('.',',');
+const parseNum=s=>{s=String(s).trim().replace(/\s| /g,'').replace(',','.').replace(/[x×*]10\^?\(?(-?\d+)\)?/i,'e$1');const v=Number(s);return s===''||!isFinite(v)?NaN:v;};
+const toSvg=(svg,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function drag(svg,el,onMove,onEnd){let on=false;el.style.cursor='grab';el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId);}catch(_){}el.style.cursor='grabbing';e.preventDefault();onMove(toSvg(svg,e),e);});
+  el.addEventListener('pointermove',e=>{if(on)onMove(toSvg(svg,e),e);});
+  const end=e=>{if(!on)return;on=false;el.style.cursor='grab';onEnd&&onEnd();};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+function arrowAt(parent,x1,y1,x2,y2,t=.55,color='#e0281d',s=9){
+  const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,a=Math.atan2(y2-y1,x2-x1);
+  const p=[[0,0],[-s*1.6,-s*.6],[-s*1.6,s*.6]].map(([u,v])=>`${(x+u*Math.cos(a)-v*Math.sin(a)).toFixed(1)},${(y+u*Math.sin(a)+v*Math.cos(a)).toFixed(1)}`).join(' ');
+  return mk('polygon',{points:p,fill:color},parent);}
+/* Indices optiques du chapitre */
+const AIR={id:'air',name:'Air',n:1.00,col:'#f3f8ff'};
+const MATS=[
+ {id:'glace',name:'Glace',n:1.31,col:'#cfeeff'},{id:'alcool',name:'Alcool pur',n:1.32,col:'#d3efe6'},
+ {id:'eau',name:'Eau',n:1.33,col:'#5eb4f0'},{id:'glycerine',name:'Glycérine',n:1.47,col:'#f0cf75'},
+ {id:'verre',name:'Verre',n:1.50,col:'#8fd3c4'},{id:'plexi',name:'Plexiglas',n:1.51,col:'#c3d8f7'},
+ {id:'crown',name:'Verre crown',n:1.52,col:'#a6dcb8'},{id:'quartz',name:'Quartz',n:1.55,col:'#e1c7f4'},
+ {id:'flint1',name:'Verre flint',n:1.56,col:'#aab6ee'},{id:'cristal',name:'Cristal',n:1.60,col:'#f0b4df'},
+ {id:'flint2',name:'Verre flint',n:1.65,col:'#8f9be0'},{id:'flint3',name:'Verre flint',n:1.89,col:'#6c78d4'},
+ {id:'diamant',name:'Diamant',n:2.42,col:'#7fe3f2'}];
+const MEDIA=[AIR,...MATS];
+const medLabel=m=>`${m.name} (n = ${fx(m.n,2)})`;
+/* Fresnel (non polarisé) pour l'intensité du rayon réfléchi */
+function fresnel(n1,n2,a){const s=n1/n2*Math.sin(rad(a));if(s>=1)return 1;const c1=Math.cos(rad(a)),c2=Math.sqrt(1-s*s);
+  const rs=((n1*c1-n2*c2)/(n1*c1+n2*c2))**2,rp=((n1*c2-n2*c1)/(n1*c2+n2*c1))**2;return(rs+rp)/2;}
+
+/* ===== Modèle de couleurs (partagé cours + exercices) ===== */
+const HEX={noir:'#1b1b1f',rouge:'#e8201c',vert:'#18b04c',bleu:'#2050e6',jaune:'#ffd400',cyan:'#12c4e6',magenta:'#e0289e',blanc:'#ffffff'};
+const BITS={noir:[0,0,0],rouge:[1,0,0],vert:[0,1,0],bleu:[0,0,1],jaune:[1,1,0],cyan:[0,1,1],magenta:[1,0,1],blanc:[1,1,1]};
+const nameOf=b=>Object.keys(BITS).find(k=>BITS[k].every((v,i)=>v===b[i]));
+const addC=(...c)=>nameOf([0,1,2].map(i=>Math.max(...c.map(x=>BITS[x][i]))));
+const subC=(...c)=>nameOf([0,1,2].map(i=>Math.min(...c.map(x=>BITS[x][i]))));
+const COLS=['rouge','vert','bleu','jaune','cyan','magenta','blanc','noir'];
+const sw=(c,s=26)=>`<span class="sw" style="width:${s}px;height:${s}px;background:${HEX[c]}" title="${c}"></span>`;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function wlRGB(w){let r=0,g=0,b=0;
+  if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}else return[0,0,0];
+  let f=1;if(w<420)f=.3+.7*(w-380)/40;else if(w>700)f=.3+.7*(780-w)/80;
+  return[r,g,b].map(c=>Math.round(255*Math.pow(c*f,.8)));}
+const wlCss=w=>{const[r,g,b]=wlRGB(w);return`rgb(${r},${g},${b})`};
+function wlName(w){if(w<400)return'ultraviolet (invisible)';if(w<=450)return'violet';if(w<=495)return'bleu';if(w<=570)return'vert';if(w<=590)return'jaune';if(w<=620)return'orange';if(w<=700)return'rouge';return'infrarouge (invisible)'}
+const ELEMENTS={'Hydrogène':[410,434,486,656],'Lithium':[460,497,610,670],'Sodium':[448,455,569,590],'Mercure':[405,436,546,578]};
+function drawSpectrum(cv,o={}){const W=cv.width,H=cv.height,x0=0,a=o.min||380,b=o.max||780,ctx=cv.getContext('2d');
+  const X=w=>(w-a)/(b-a)*W;ctx.clearRect(0,0,W,H);
+  if(o.mode==='lines'){ctx.fillStyle='#15171c';ctx.fillRect(0,0,W,H);(o.lines||[]).forEach(w=>{ctx.fillStyle=wlCss(w);ctx.fillRect(X(w)-2,0,4,H)})}
+  else{for(let px=0;px<W;px++){const w=a+px/W*(b-a);let[r,g,bl]=wlRGB(w);const lo=o.lo||0,hi=o.hi||9999;
+      if(o.mode==='cont'&&(w<lo||w>hi)){r*=.06;g*=.06;bl*=.06}
+      if(w<400||w>700){r=g=bl=225}
+      ctx.fillStyle=`rgb(${r|0},${g|0},${bl|0})`;ctx.fillRect(px,0,1.2,H)}}
+  if(o.marker){const m=X(o.marker);ctx.fillStyle='#1d2733';ctx.fillRect(m-1.5,0,3,H);ctx.beginPath();ctx.moveTo(m-8,0);ctx.lineTo(m+8,0);ctx.lineTo(m,10);ctx.fill()}}
+function axisHTML(a,b,step){let s='<div class="axis">';for(let w=Math.ceil(a/step)*step;w<=b;w+=step)s+=`<i style="left:${(w-a)/(b-a)*100}%">${w}</i>`;return s+'</div>'}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* chips R V B */
+const bitsChips=c=>BITS[c].map((v,i)=>`<span class="chip ${v?'on':''}" style="${v?`background:${['#e8201c','#18b04c','#2050e6'][i]}`:''}">${'RVB'[i]}</span>`).join('');
+
+(()=>{'use strict';
+/* ===== progression ===== */
+const done=new Set();let total=0;
+function updateProgress(){$('#progTxt').textContent=`${done.size} / ${total} activités réussies`;$('#progBar').style.width=(total?100*done.size/total:0)+'%';
+  $$('nav.side a[href^="#s"]').forEach(a=>{const id=a.getAttribute('href').slice(1);const items=$$('.qa,.widget[data-act]',$('#'+id));const all=items.length&&items.every(x=>x.classList.contains('done'));a.classList.toggle('done',!!all);a.querySelector('.dot').textContent=all?'✓':''})}
+const mark=(el,id)=>{el.classList.add('done');done.add(id);updateProgress()};
+/* ===== QCM ===== */
+const QCMS={
+ q_laser:{q:"Un laser rouge de longueur d'onde 635 nm traverse un prisme. Que voit-on sur l'écran ?",o:["Une seule tache rouge (déviée mais pas décomposée)","Un arc-en-ciel complet","Une tache blanche","Rien du tout"],a:0,e:"Un laser est monochromatique : une seule radiation, donc pas de décomposition."},
+ q_prisme:{q:"Quelle couleur est la plus déviée par le prisme ?",o:["Le violet","Le rouge","Le vert","Toutes pareil"],a:0,e:"Le violet (λ petit) est le plus dévié, le rouge (λ grand) le moins."},
+ q_wl1:{q:"Une radiation a pour longueur d'onde λ = 800 nm. Elle est…",o:["infrarouge, invisible","rouge, visible","ultraviolette, invisible","verte, visible"],a:0,e:"Le visible s'arrête vers 700 nm : 800 nm est dans l'infrarouge."},
+ q_cont:{q:"Un filament de lampe chauffé à 2 200 °C émet…",o:["un spectre continu","un spectre de raies","une seule radiation","aucun rayonnement"],a:0,e:"Un solide chauffé émet toutes les couleurs : spectre continu."},
+ q_add1:{q:"On superpose un projecteur rouge et un projecteur bleu sur un écran blanc. La couleur obtenue est…",o:["magenta","jaune","cyan","vert"],a:0,e:"Rouge + bleu = magenta (synthèse additive)."},
+ q_add2:{q:"Quelle couleur obtient-on en superposant les lumières rouge, verte et bleue en quantités égales ?",o:["blanc","noir","gris foncé","jaune"],a:0,e:"R + V + B = lumière blanche."},
+ q_sub1:{q:"On place un filtre cyan puis un filtre jaune devant un projecteur de lumière blanche. La lumière transmise est…",o:["verte","bleue","rouge","noire"],a:0,e:"Cyan = V + B ; jaune = R + V. Il ne reste que V : vert."},
+ q_sub2:{q:"Un objet rouge est éclairé par une lampe verte. Il paraît…",o:["noir","rouge","vert","jaune"],a:0,e:"L'objet rouge ne diffuse que du rouge, la lampe n'envoie que du vert : rien n'est renvoyé, l'objet paraît noir."},
+ q_sub3:{q:"Un objet blanc est éclairé par une lampe bleue. Il paraît…",o:["bleu","blanc","noir","cyan"],a:0,e:"L'objet blanc diffuse tout ce qu'il reçoit : il paraît de la couleur de la lampe."}};
+const NUMS={n_conv:{q:"Un laser a pour longueur d'onde λ = 635 nm. Exprime cette valeur en micromètres (µm).",a:.635,tol:.002,unit:'µm',h:"1 µm = 1000 nm : on divise par 1000.",e:"635 nm = 0,635 µm."}};
+const FINAL=[
+ {q:"Quel est le domaine des longueurs d'onde du visible ?",o:["400 nm à 700 nm","40 nm à 70 nm","4 µm à 7 µm","700 nm à 1000 nm"],a:0,e:"De 400 nm (violet) à 700 nm (rouge)."},
+ {q:"λ₁ = 520×10⁻⁹ m. Cette radiation est…",o:["visible (vert)","ultraviolette","infrarouge","rouge"],a:0,e:"520×10⁻⁹ m = 520 nm : visible, vert."},
+ {q:"Une lampe à vapeur de mercure émet…",o:["un spectre de raies","un spectre continu","un spectre sans couleur","de la lumière monochromatique"],a:0,e:"Les gaz émettent des spectres de raies."},
+ {q:"Rouge + Vert (lumières) =",o:["Jaune","Cyan","Magenta","Blanc"],a:0,e:"Synthèse additive : R + V = jaune."},
+ {q:"Un filtre magenta laisse passer…",o:["le rouge et le bleu","le vert et le bleu","le rouge et le vert","uniquement le vert"],a:0,e:"Magenta = R + B."},
+ {q:"Cyan + Jaune (filtres) =",o:["Vert","Rouge","Bleu","Noir"],a:0,e:"Cyan (V+B) et jaune (R+V) : il reste V."},
+ {q:"Un objet jaune éclairé en lumière verte paraît…",o:["vert","jaune","noir","rouge"],a:0,e:"L'objet jaune diffuse R et V ; la lampe envoie V : on voit du vert."},
+ {q:"Les pixels d'un écran utilisent la synthèse…",o:["additive (R, V, B)","soustractive (C, M, J)","des deux en même temps","aucune"],a:0,e:"Un écran émet de la lumière : synthèse additive."}];
+function buildQCM(el,d,id,onFirst){el.innerHTML=`<div class="q"></div><div class="opts"></div><div class="msg" hidden></div>`;
+  const q=el.querySelector('.q');q.textContent=d.q;if(el.dataset.final)q.classList.add('nolabel');
+  const box=el.querySelector('.opts'),msg=el.querySelector('.msg');let tries=0;
+  shuffle(d.o.map((_,k)=>k)).forEach(k=>{const b=document.createElement('button');b.className='opt';b.textContent=d.o[k];box.appendChild(b);
+    b.onclick=()=>{if(el.classList.contains('done'))return;tries++;
+      if(k===d.a){b.classList.add('ok');$$('.opt',box).forEach(x=>x.disabled=true);msg.hidden=false;msg.className='msg good';msg.innerHTML='✅ Exact. '+d.e;mark(el,id);onFirst&&onFirst(tries===1)}
+      else{b.classList.add('ko');b.disabled=true;msg.hidden=false;msg.className='msg bad';msg.textContent='Pas tout à fait, essaie encore.'}}})}
+function buildNum(el,d,id){el.innerHTML=`<div class="q"></div><div class="row"><input type="text" inputmode="decimal" aria-label="Ta réponse"> <span>${d.unit}</span> <button class="btn primary sm">Vérifier</button></div><div class="msg" hidden></div>`;
+  el.querySelector('.q').textContent=d.q;const inp=el.querySelector('input'),msg=el.querySelector('.msg');let tries=0;
+  const check=()=>{if(el.classList.contains('done'))return;const v=parseNum(inp.value);if(isNaN(v)){msg.hidden=false;msg.className='msg bad';msg.textContent='Écris un nombre.';return}
+    tries++;if(Math.abs(v-d.a)<=d.tol){inp.className='good';msg.hidden=false;msg.className='msg good';msg.innerHTML='✅ Bravo ! '+d.e;mark(el,id)}
+    else{inp.className='bad';msg.hidden=false;msg.className='msg bad';msg.innerHTML='Pas tout à fait. Indice : '+d.h+(tries>=3?`<br>Réponse : ${d.e}`:'')}};
+  el.querySelector('button').onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()})}
+$$('[data-qcm]').forEach(el=>buildQCM(el,QCMS[el.dataset.qcm],el.dataset.qcm));
+$$('[data-num]').forEach(el=>buildNum(el,NUMS[el.dataset.num],el.dataset.num));
+(()=>{const box=$('#finalQuiz');let first=0,answered=0;FINAL.forEach((d,k)=>{const el=document.createElement('div');el.className='qa';el.dataset.final=1;box.appendChild(el);
+  buildQCM(el,{...d,q:`${k+1}. ${d.q}`},'f'+k,ok=>{answered++;if(ok)first++;if(answered===FINAL.length){const s=$('#score');s.hidden=false;s.innerHTML=`Score : ${first} / ${FINAL.length} du premier coup `+(first===8?'🏆 Parfait !':first>=6?'👏 Très bien !':first>=4?'👍 Bien, relis le bilan.':'💪 Reprends le cours et recommence.')}})})})();
+
+/* ===== 1. prisme ===== */
+(()=>{const svg=$('#prSvg'),sel=$('#prSrc'),rec=$('#prRec');
+  const SRC={'Lumière blanche (soleil, lampe)':{w:Array.from({length:31},(_,i)=>400+i*10),t:'blanche'},'Laser rouge (635 nm)':{w:[635],t:'mono'},'Laser vert (532 nm)':{w:[532],t:'mono'},'Laser bleu (450 nm)':{w:[450],t:'mono'},'Lampe à vapeur de sodium':{w:ELEMENTS['Sodium'],t:'raies'},'Lampe à vapeur de mercure':{w:ELEMENTS['Mercure'],t:'raies'}};
+  Object.keys(SRC).forEach(k=>{const o=document.createElement('option');o.textContent=k;sel.appendChild(o)});
+  const Qx=305,Qy=170,SX=600,yl=w=>Qy+70-(w-400)/300*140;
+  function render(){svg.innerHTML='';const s=SRC[sel.value];
+    mk('polygon',{points:'215,250 335,250 275,90',fill:'rgba(160,220,205,.35)',stroke:'#6fc0aa','stroke-width':2},svg);
+    mk('line',{x1:30,y1:210,x2:245,y2:170,stroke:s.t==='mono'?wlCss(s.w[0]):'#fff','stroke-width':4,opacity:s.t==='mono'?1:.95},svg);
+    mk('line',{x1:245,y1:170,x2:Qx,y2:Qy,stroke:s.t==='mono'?wlCss(s.w[0]):'#fff','stroke-width':3},svg);
+    const R=rec.checked;
+    if(R){mk('polygon',{points:'395,110 505,110 450,235',fill:'rgba(160,220,205,.35)',stroke:'#6fc0aa','stroke-width':2},svg);
+      s.w.forEach(w=>{const xa=400,ya=Qy+(yl(w)-Qy)*(xa-Qx)/(SX-Qx);mk('line',{x1:Qx,y1:Qy,x2:xa,y2:ya,stroke:wlCss(w),'stroke-width':2},svg);mk('line',{x1:xa,y1:ya,x2:480,y2:170,stroke:wlCss(w),'stroke-width':2},svg)});
+      mk('line',{x1:480,y1:170,x2:SX,y2:170,stroke:s.t==='mono'?wlCss(s.w[0]):'#fff','stroke-width':4},svg);
+      mk('rect',{x:SX,y:40,width:14,height:220,fill:'#e9ecef',stroke:'#9aa5b0'},svg);mk('rect',{x:SX,y:150,width:14,height:40,fill:s.t==='mono'?wlCss(s.w[0]):'#fff'},svg)}
+    else{s.w.forEach(w=>mk('line',{x1:Qx,y1:Qy,x2:SX,y2:yl(w),stroke:wlCss(w),'stroke-width':s.t==='blanche'?3:3,opacity:.95},svg));
+      mk('rect',{x:SX,y:40,width:14,height:220,fill:'#e9ecef',stroke:'#9aa5b0'},svg);
+      s.w.forEach(w=>mk('rect',{x:SX,y:yl(w)-(s.t==='blanche'?3.4:3),width:14,height:s.t==='blanche'?6.8:6,fill:wlCss(w)},svg))}
+    const t=(x,y,s2,a='middle')=>{mk('text',{x,y,fill:'#aeb9c5','font-size':13,'text-anchor':a},svg).textContent=s2};
+    t(95,240,'source');t(275,275,'prisme');t(SX+7,282,'écran');if(R)t(450,262,'2ᵉ prisme (schéma simplifié)');
+    $('#prRead').innerHTML=R?'Le second prisme <b>recompose</b> la lumière : on retrouve un faisceau '+(s.t==='mono'?wlName(s.w[0]):'blanc')+'.':
+      s.t==='blanche'?'Décomposition : on voit un <b>spectre continu</b> du violet au rouge.':s.t==='mono'?`Une seule radiation (λ = ${s.w[0]} nm, ${wlName(s.w[0])}) : <b>lumière monochromatique</b>, une seule tache.`:`${s.w.length} radiations seulement : une <b>lampe à vapeur</b> donne quelques raies (lumière polychromatique, mais pas blanche).`}
+  sel.onchange=render;rec.onchange=render;render();
+  const act=$('[data-act=prism]');let seen=new Set();[sel,rec].forEach(e=>e.addEventListener('change',()=>{seen.add(sel.value+rec.checked);if(seen.size>=3)mark(act,'prism')}));})();
+
+/* ===== 2. longueur d'onde ===== */
+(()=>{const cv=$('#wlCv'),r=$('#wlR');$('#wlAxis').innerHTML=axisHTML(300,900,100).replace(/class="axis"/,'class="axis"');
+  const P=[['Violet 405',405],['Bleu 450',450],['Vert 532',532],['Jaune 589',589],['Rouge 635',635],['UV 350',350],['IR 850',850]];
+  P.forEach(([t,w])=>{const b=document.createElement('button');b.textContent=t+' nm';b.onclick=()=>{r.value=w;upd()};$('#wlPre').appendChild(b)});
+  const sci=x=>{const e=Math.floor(Math.log10(x));return fx(x/10**e,2)+' × 10<sup>'+e+'</sup>'};
+  const act=$('[data-act=wl]');let n=new Set();
+  function upd(){const w=+r.value;drawSpectrum(cv,{min:300,max:900,marker:w});$('#wlV').textContent=w+' nm';
+    const vis=w>=400&&w<=700;$('#wlRead').innerHTML=`${vis?`<span class="sw" style="width:26px;height:26px;background:${wlCss(w)}"></span>`:''} Couleur : <b>${wlName(w)}</b><br>λ = ${w} nm = ${fx(w/1000,3)} µm = ${sci(w*1e-9)} m<br>${vis?'<span class="badge a" style="background:#e4f5e9;color:#0f5a28">domaine du visible</span>':'<span class="badge b">rayonnement invisible</span>'}`;
+    n.add(Math.round(w/60));if(n.size>=5)mark(act,'wl')}
+  r.oninput=upd;upd()})();
+
+/* ===== 3. spectres ===== */
+(()=>{const cv=$('#cnCv'),T=$('#cnT');$('#cnAxis').innerHTML=axisHTML(400,700,50);
+  const act=$('[data-act=spec]'),act2=$('[data-act=spec2]');let tmin=9e9,tmax=0;
+  function upd(){const t=+T.value;tmin=Math.min(tmin,t);tmax=Math.max(tmax,t);const lo=Math.max(400,700-(t-1000)/5000*300);drawSpectrum(cv,{mode:'cont',lo,hi:700,min:400,max:700});
+    $('#cnV').textContent=t+' K ('+Math.round(t-273)+' °C)';
+    const col=t<1500?'rouge sombre':t<2500?'orange':t<3500?'jaune-orangé':t<5000?'blanc chaud':'blanc bleuté';
+    $('#cnRead').innerHTML=`Le spectre est <b>continu</b>. Le corps chauffé paraît <b>${col}</b>.<br>Radiations émises à partir de ≈ ${Math.round(lo)} nm : plus T augmente, plus le spectre se décale vers le <b>violet</b>.`;
+    if(tmax-tmin>3000)mark(act,'spec')}
+  T.oninput=upd;upd();
+  const rc=$('#rCv');$('#rAxis').innerHTML=axisHTML(400,700,50);let used=new Set();
+  Object.keys(ELEMENTS).forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$$('button',$('#rEl')).forEach(x=>x.classList.remove('on'));b.classList.add('on');drawSpectrum(rc,{mode:'lines',lines:ELEMENTS[e],min:400,max:700});
+    $('#rRead').innerHTML=`<b>${e}</b> : raies à ${ELEMENTS[e].join(' nm ; ')} nm. Chaque élément a ses raies : c'est son « code-barres ».`;used.add(e);if(used.size>=3)mark(act2,'spec2')};$('#rEl').appendChild(b);if(!i)b.click()});
+  /* identifier */
+  const ic=$('#idCv');$('#idAxis').innerHTML=axisHTML(400,700,50);
+  function newId(){const e=pick(Object.keys(ELEMENTS));drawSpectrum(ic,{mode:'lines',lines:ELEMENTS[e],min:400,max:700});const el=$('#idQ');el.classList.remove('done');
+    buildQCM(el,{q:'Ce spectre de raies appartient à quel élément ?',o:Object.keys(ELEMENTS),a:Object.keys(ELEMENTS).indexOf(e),e:`Raies à ${ELEMENTS[e].join(', ')} nm : ${e}.`},'id')}
+  $('#idNew').onclick=newId;newId()})();
+
+/* ===== 4. additive ===== */
+(()=>{const cv=$('#adCv'),ctx=cv.getContext('2d'),R=$('#adR'),G=$('#adG'),B=$('#adB');
+  const act=$('[data-act=add]');let seen=new Set();
+  function draw(){const r=R.value/100,g=G.value/100,b=B.value/100;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,360,300);ctx.globalCompositeOperation='lighter';
+    [[120,125,'255,0,0',r],[240,125,'0,255,0',g],[180,205,'0,0,255',b]].forEach(([x,y,c,a])=>{ctx.fillStyle=`rgba(${c},${a})`;ctx.beginPath();ctx.arc(x,y,92,0,7);ctx.fill()});
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('rouge',72,60);ctx.fillText('vert',290,60);ctx.fillText('bleu',180,292);
+    $('#adRv').textContent=R.value+' %';$('#adGv').textContent=G.value+' %';$('#adBv').textContent=B.value+' %';
+    const on=[r,g,b].map(v=>v>=.5?1:0),nm=nameOf(on);const rgb=`rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
+    const parts=['rouge','vert','bleu'].filter((_,i)=>on[i]);
+    $('#adRead').innerHTML=`<span class="sw" style="width:34px;height:34px;background:${rgb}"></span> Au centre de la zone commune :<div class="eqline">${parts.length?parts.map(cap).join(' + '):'Aucune lumière'} = <span style="text-decoration:underline">${nm}</span></div><span class="muted">En dosant les intensités, l'œil perçoit toutes les couleurs.</span>`;
+    seen.add(nm);if(seen.size>=5)mark(act,'add')}
+  [R,G,B].forEach(x=>x.oninput=draw);
+  [['R + V',[100,100,0]],['R + B',[100,0,100]],['V + B',[0,100,100]],['R + V + B',[100,100,100]],['Tout éteint',[0,0,0]]].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{R.value=v[0];G.value=v[1];B.value=v[2];draw()};$('#adBtn').appendChild(b)});
+  draw()})();
+
+/* ===== 5. soustractive ===== */
+(()=>{const lt=c=>({rouge:'R',vert:'V',bleu:'B'}),L=c=>BITS[c].map((v,i)=>v?'RVB'[i]:'').filter(Boolean).join(' + ')||'rien';
+  /* filtres */
+  const fl=[];const fb=$('#fBtn'),fs=$('#fSvg'),act=$('[data-act=filt]');let tried=new Set();
+  ['cyan','magenta','jaune','rouge','vert','bleu'].forEach(c=>{const b=document.createElement('button');b.className='cbtn';b.style.background=HEX[c];b.title='filtre '+c;b.onclick=()=>{if(fl.length<3)fl.push(c);fr()};fb.appendChild(b)});
+  $('#fReset').onclick=()=>{fl.length=0;fr()};
+  function fr(){fs.innerHTML='';mk('polygon',{points:'20,45 70,55 70,115 20,125',fill:'#3b4756',stroke:'#14191f','stroke-width':2},fs);mk('circle',{cx:38,cy:85,r:14,fill:'#fff'},fs);
+    let cur='blanc',x=70;const seg=(x1,x2,c)=>mk('rect',{x:x1,y:62,width:x2-x1,height:46,fill:HEX[c],stroke:'#c9d1d9'},fs);
+    const step=fl.length?(470-90)/fl.length:0;let steps=[];
+    if(!fl.length){seg(70,560,'blanc')}
+    fl.forEach((c,i)=>{const fx0=x+(i+1)*step*.55;seg(x,fx0,cur);mk('rect',{x:fx0-5,y:44,width:10,height:82,fill:HEX[c],stroke:'#1d2733','stroke-width':2,opacity:.9},fs);mk('text',{x:fx0,y:36,'text-anchor':'middle','font-size':13,fill:'#1d2733'},fs).textContent='filtre '+c;steps.push([c,cur]);cur=subC(cur,c);x=fx0+5});
+    if(fl.length)seg(x,560,cur);
+    mk('rect',{x:560,y:30,width:12,height:110,fill:'#e9ecef',stroke:'#9aa5b0'},fs);mk('rect',{x:575,y:58,width:46,height:54,fill:HEX[cur],stroke:'#1d2733','stroke-width':2},fs);mk('text',{x:598,y:130,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},fs).textContent='couleur vue';
+    $('#fRead').innerHTML=(fl.length?fl.map(c=>`Filtre <b>${c}</b> laisse passer ${L(c)}.`).join('<br>')+`<br>Il reste : <b>${L(cur)}</b> → <b>${cur}</b> ${bitsChips(cur)}`:'Lumière blanche : R + V + B ⇒ blanc. Ajoute un filtre !');
+    if(fl.length>=2){tried.add(fl.join());if(tried.size>=3)mark(act,'filt')}}
+  fr();
+  /* objet */
+  const oL=$('#oL'),oO=$('#oO'),os=$('#oSvg'),acto=$('[data-act=obj]');let seen=new Set();
+  ['blanc','rouge','vert','bleu','jaune','cyan','magenta'].forEach(c=>{oL.add(new Option(c,c))});['rouge','vert','bleu','jaune','cyan','magenta','blanc','noir'].forEach(c=>{oO.add(new Option(c,c))});oL.value='rouge';oO.value='magenta';
+  function ro(){const l=oL.value,o=oO.value,r=subC(l,o);os.innerHTML='';
+    mk('polygon',{points:'20,40 70,50 70,100 20,110',fill:'#3b4756',stroke:'#14191f','stroke-width':2},os);mk('circle',{cx:38,cy:75,r:13,fill:HEX[l],stroke:'#fff'},os);
+    mk('polygon',{points:'80,75 240,30 240,120',fill:HEX[l],opacity:.55},os);mk('rect',{x:240,y:25,width:90,height:100,fill:HEX[o],stroke:'#1d2733','stroke-width':2},os);
+    mk('line',{x1:335,y1:75,x2:455,y2:75,stroke:HEX[r],'stroke-width':6},os);mk('ellipse',{cx:500,cy:75,rx:42,ry:24,fill:'#fff',stroke:'#1d2733','stroke-width':2},os);mk('circle',{cx:500,cy:75,r:11,fill:'#1d2733'},os);
+    mk('rect',{x:570,y:45,width:56,height:60,fill:HEX[r],stroke:'#1d2733','stroke-width':2},os);
+    $('#oRead').innerHTML=`Lampe ${l} : <b>${L(l)}</b> envoyé.<br>Objet ${o} : diffuse <b>${L(o)}</b>.<br>Couleur vue : composantes communes = <b>${L(r)}</b> → <b>${r}</b> ${bitsChips(r)}`;
+    seen.add(l+o);if(seen.size>=3)mark(acto,'obj')}
+  oL.onchange=ro;oO.onchange=ro;ro();
+  /* gobelet */
+  const cC=$('#cC'),cL=$('#cL'),cs=$('#cSvg'),actc=$('[data-act=cup]');let seenc=new Set();
+  ['cyan','magenta','jaune'].forEach(c=>{cC.add(new Option(c,c));cL.add(new Option(c,c))});cC.value='cyan';cL.value='jaune';
+  function rc(){const c=cC.value,l=cL.value,r=subC(c,l);cs.innerHTML='';
+    mk('text',{x:10,y:80,'font-size':13,fill:'#5d6b7a'},cs).textContent='lumière blanche →';
+    mk('rect',{x:150,y:25,width:14,height:100,fill:HEX[c],stroke:'#1d2733','stroke-width':2,opacity:.9},cs);mk('rect',{x:164,y:25,width:200,height:100,fill:HEX[l],stroke:'#1d2733','stroke-width':2,opacity:.9},cs);mk('rect',{x:364,y:25,width:14,height:100,fill:HEX[c],stroke:'#1d2733','stroke-width':2,opacity:.9},cs);
+    mk('text',{x:157,y:145,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},cs).textContent='gobelet';mk('text',{x:264,y:145,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},cs).textContent='boisson';
+    mk('rect',{x:470,y:35,width:90,height:80,fill:HEX[r],stroke:'#1d2733','stroke-width':2},cs);mk('text',{x:420,y:80,'font-size':22,fill:'#1d2733'},cs).textContent='→';
+    $('#cRead').innerHTML=`Gobelet ${c} : ${L(c)} · boisson ${l} : ${L(l)}.<br>Couleur vue : <b>${L(r)}</b> → <b>${r}</b> ${bitsChips(r)}`;seenc.add(c+l);if(seenc.size>=4)mark(actc,'cup')}
+  cC.onchange=rc;cL.onchange=rc;rc()})();
+total=$$('.qa,.widget[data-act]').length;updateProgress();
+})();
+</script>
+</body>
+</html>

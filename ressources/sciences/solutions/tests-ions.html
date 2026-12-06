@@ -1,0 +1,521 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tests de reconnaissance d'ions</title>
+<style>
+/* Layout: bandeau de réactifs + paillasse (tube animé) en haut, journal des essais et
+   tableau de référence au centre, grille de conclusions (4 solutions) en bas. */
+:root{
+  --bg:#f3f1ec;
+  --surface:#ffffff;
+  --surface-2:#faf8f4;
+  --ink:#1a1a1a;
+  --ink-dim:#68645c;
+  --line:#ddd8cc;
+  --accent:#2f6f6b;
+  --accent-ink:#06201c;
+  --good:#3f8a52;
+  --bad:#b5432f;
+  --res-blanc:#dcd9d4;
+  --res-blanc-ink:#58544c;
+  --res-bleu:#3a6fd8;
+  --res-vert:#4f9b4f;
+  --res-rouille:#a3602f;
+  --res-rien:#eaf4f3;
+  --font-disp:'Fraunces', Georgia, serif;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1210; --surface:#171b19; --surface-2:#1c201e; --ink:#eceae4; --ink-dim:#9a978e;
+    --line:#2d322f; --accent:#5fcfc4; --accent-ink:#06201c;
+    --good:#6fcf85; --bad:#ff8b70;
+    --res-blanc:#4a4c48; --res-blanc-ink:#d8d6d2;
+    --res-bleu:#5f8fe8; --res-vert:#6fbf6f; --res-rouille:#c98350; --res-rien:#2a3d3a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1210; --surface:#171b19; --surface-2:#1c201e; --ink:#eceae4; --ink-dim:#9a978e;
+  --line:#2d322f; --accent:#5fcfc4; --accent-ink:#06201c;
+  --good:#6fcf85; --bad:#ff8b70;
+  --res-blanc:#4a4c48; --res-blanc-ink:#d8d6d2;
+  --res-bleu:#5f8fe8; --res-vert:#6fbf6f; --res-rouille:#c98350; --res-rien:#2a3d3a;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-sans);
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:26px 50px;
+}
+.wrap{max-width:1080px; margin:0 auto;}
+
+.eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px;}
+h1{font-family:var(--font-disp); font-weight:600; font-size:clamp(26px,4.4vw,38px); margin:0 0 8px; letter-spacing:-.01em; text-wrap:balance;}
+.lede{color:var(--ink-dim); font-size:14px; max-width:68ch; line-height:1.6; margin:0 0 22px;}
+
+h2{font-family:var(--font-disp); font-weight:600; font-size:19px; margin:0 0 4px;}
+.section{margin-top:32px;}
+.section .hint{color:var(--ink-dim); font-size:13px; margin:0 0 14px; line-height:1.5;}
+
+/* ---------- sélecteur de solutions ---------- */
+.flasks{display:flex; gap:10px; flex-wrap:wrap;}
+.flaskbtn{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:14px;
+  padding:10px 16px 8px; cursor:pointer; font-family:var(--font-sans);
+  transition:border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+.flaskbtn:hover{border-color:var(--accent); transform:translateY(-1px);}
+.flaskbtn.active{border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);}
+.flaskbtn svg{display:block;}
+.flaskbtn .lbl{font-weight:700; font-size:14px;}
+.flaskbtn .sub{font-family:var(--font-mono); font-size:10px; color:var(--ink-dim);}
+
+/* ---------- réactifs ---------- */
+.reagents{display:flex; gap:10px; flex-wrap:wrap;}
+.reagentbtn{
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:14px;
+  padding:9px 14px; cursor:pointer; font-family:var(--font-sans); text-align:left;
+  transition:border-color .15s ease, transform .1s ease, opacity .15s ease;
+}
+.reagentbtn:hover{border-color:var(--accent); transform:translateY(-1px);}
+.reagentbtn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+.reagentbtn .name{font-weight:600; font-size:13.5px; line-height:1.25;}
+.reagentbtn .formula{font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);}
+.reagentbtn.tested{border-color:var(--accent);}
+
+/* ---------- paillasse / tube ---------- */
+.bench{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:18px;
+  padding:26px 20px 18px; margin-top:18px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  position:relative; overflow:hidden;
+}
+.stage{position:relative; width:220px; height:300px;}
+.dropper{position:absolute; top:0; left:50%; transform:translateX(-50%); transition:transform .22s ease;}
+.dropper.squeeze{transform:translateX(-50%) scaleY(.88) translateY(4px);}
+.drop{
+  position:absolute; left:50%; top:88px; width:10px; height:10px; border-radius:50% 50% 60% 60%;
+  transform:translate(-50%,0); opacity:0; pointer-events:none;
+}
+.drop.fall{animation:dropfall .62s cubic-bezier(.5,0,.75,.9) forwards;}
+@keyframes dropfall{
+  0%{top:88px; opacity:1; transform:translate(-50%,0) scaleY(1);}
+  85%{top:176px; opacity:1; transform:translate(-50%,0) scaleY(1.3);}
+  100%{top:182px; opacity:0; transform:translate(-50%,0) scaleY(.4);}
+}
+.tube-wrap{position:absolute; left:50%; top:118px; transform:translateX(-50%);}
+.liquid{transition: fill 1s ease;}
+.obs-label{
+  font-family:var(--font-mono); font-size:13px; text-align:center; min-height:20px;
+  color:var(--ink-dim);
+}
+.obs-label strong{color:var(--ink); font-family:var(--font-sans); font-weight:700;}
+.particle{opacity:0; transform-origin:center;}
+.particle.show{animation:settle 1.3s ease forwards;}
+@keyframes settle{
+  0%{opacity:0; transform:translateY(-18px) scale(.4);}
+  60%{opacity:1;}
+  100%{opacity:1; transform:translateY(0) scale(1);}
+}
+
+/* ---------- journal ---------- */
+.logtable{width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px;}
+.logtable th, .logtable td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line);}
+.logtable th{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-dim); font-weight:600;}
+.logtable .empty-row td{color:var(--ink-dim); font-style:italic;}
+.swatch{display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:7px; vertical-align:-1px; border:1px solid var(--line);}
+
+/* ---------- tableau de référence ---------- */
+.reftable-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface);}
+.reftable{width:100%; border-collapse:collapse; min-width:560px; font-size:13px;}
+.reftable th, .reftable td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap;}
+.reftable thead th{background:var(--accent); color:#fff; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.05em; text-transform:uppercase;}
+.reftable tbody tr:last-child td{border-bottom:none;}
+.reftable td.ion{font-family:var(--font-mono); font-weight:600;}
+
+/* ---------- conclusions ---------- */
+.concl-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+@media (max-width:640px){.concl-grid{grid-template-columns:1fr;}}
+.concl-card{
+  background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px;
+  display:flex; flex-direction:column; gap:9px; transition:border-color .2s ease;
+}
+.concl-card.correct{border-color:var(--good);}
+.concl-card.incorrect{border-color:var(--bad);}
+.concl-card .head{display:flex; align-items:center; justify-content:space-between;}
+.concl-card .head .tag{font-family:var(--font-disp); font-weight:700; font-size:18px;}
+.concl-card .verdict{font-family:var(--font-mono); font-size:11px; font-weight:600;}
+.concl-card.correct .verdict{color:var(--good);}
+.concl-card.incorrect .verdict{color:var(--bad);}
+.concl-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.concl-row label{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-dim); width:66px; flex:none;}
+.concl-row select{
+  flex:1; min-width:140px; font-family:var(--font-sans); font-size:13px; padding:6px 8px;
+  border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink);
+}
+.reveal{font-size:12.5px; color:var(--ink-dim); min-height:16px;}
+.reveal strong{color:var(--ink);}
+
+.actions{display:flex; gap:10px; align-items:center; margin-top:16px; flex-wrap:wrap;}
+.btn{
+  font-family:var(--font-sans); font-weight:700; font-size:13.5px;
+  border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink);
+  border-radius:9px; padding:10px 18px; cursor:pointer;
+}
+.btn.secondary{background:var(--surface); color:var(--ink); border-color:var(--line);}
+.score{font-family:var(--font-mono); font-size:13px; color:var(--ink-dim);}
+
+footer{margin-top:30px; font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="wrap">
+  <p class="eyebrow">Chimie — ions en solution</p>
+  <h1>Tests de reconnaissance d'ions</h1>
+  <p class="lede">Quatre solutions mystère, notées A, B, C et D, contiennent chacune un cation et un anion dissous. Choisissez une solution, puis versez-y les réactifs un par un pour observer leurs réactions. Utilisez le tableau de référence pour identifier les ions présents dans chaque solution.</p>
+
+  <div class="section">
+    <h2>1 · Choisir une solution à tester</h2>
+    <p class="hint">Cliquez sur une solution, puis sur un réactif ci-dessous pour le verser dans le tube.</p>
+    <div class="flasks" id="flasks"></div>
+  </div>
+
+  <div class="section">
+    <h2>2 · Verser un réactif</h2>
+    <div class="reagents" id="reagents"></div>
+
+    <div class="bench">
+      <div class="stage" id="stage">
+        <svg id="dropperSvg" class="dropper" width="46" height="100" viewBox="0 0 46 100">
+          <rect x="14" y="0" width="18" height="40" rx="4" fill="var(--rg-color,#9aa3ad)" stroke="#0003" stroke-width="1"/>
+          <path d="M18 40 L28 40 L24 78 L22 78 Z" fill="#cfd7da" stroke="#0003" stroke-width="1"/>
+          <circle cx="23" cy="83" r="3.2" fill="#cfd7da" stroke="#0003" stroke-width="1"/>
+        </svg>
+        <div class="drop" id="drop" style="background:#9aa3ad"></div>
+        <div class="tube-wrap">
+          <svg width="90" height="180" viewBox="0 0 90 180">
+            <path d="M22 4 H68 V120 Q68 160 45 160 Q22 160 22 120 Z" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/>
+            <clipPath id="tubeClip"><path d="M24 6 H66 V120 Q66 156 45 156 Q24 156 24 120 Z"/></clipPath>
+            <g clip-path="url(#tubeClip)">
+              <rect id="liquidRect" class="liquid" x="24" y="96" width="42" height="64" fill="var(--res-rien)"/>
+              <g id="particles"></g>
+            </g>
+            <path d="M22 4 H68 V120 Q68 160 45 160 Q22 160 22 120 Z" fill="none" stroke="var(--line)" stroke-width="2.5"/>
+            <line x1="22" y1="4" x2="12" y2="4" stroke="var(--line)" stroke-width="2.5"/>
+            <line x1="68" y1="4" x2="78" y2="4" stroke="var(--line)" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="obs-label" id="obsLabel">Sélectionnez une solution, puis un réactif.</div>
+    </div>
+
+    <table class="logtable" id="logtable">
+      <thead><tr><th>Réactif versé</th><th>Observation</th></tr></thead>
+      <tbody id="logtbody"></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>3 · Tableau de référence des tests</h2>
+    <p class="hint">Chaque réactif permet de révéler la présence d'un ion précis, par apparition d'un précipité coloré (ou d'une absence de réaction).</p>
+    <div class="reftable-wrap">
+      <table class="reftable">
+        <thead><tr><th>Réactif</th><th>Ion recherché</th><th>Observation si présent</th></tr></thead>
+        <tbody id="reftbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>4 · Vos conclusions</h2>
+    <p class="hint">Pour chaque solution, indiquez le cation et l'anion que vous avez identifiés à partir de vos essais.</p>
+    <div class="concl-grid" id="conclGrid"></div>
+    <div class="actions">
+      <button class="btn" id="checkBtn">Vérifier mes réponses</button>
+      <button class="btn secondary" id="resetBtn">Recommencer</button>
+      <span class="score" id="scoreLabel"></span>
+    </div>
+  </div>
+
+  <footer>Tests réalisés à partir de solutions aqueuses diluées · les couleurs de précipité sont schématiques.</footer>
+</div>
+
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs={}, parent=null){
+  const n = document.createElementNS(SVGNS, tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+
+/* ===================== DONNÉES ===================== */
+const REAGENTS = [
+  {key:'baryum',  name:"Chlorure de baryum",   formula:'BaCl₂', color:'#c9b65a'},
+  {key:'argent',  name:"Nitrate d'argent",     formula:'AgNO₃', color:'#9aa3ad'},
+  {key:'oxalate', name:"Oxalate d'ammonium",   formula:'(NH₄)₂C₂O₄', color:'#7fb08f'},
+  {key:'soude',   name:"Hydroxyde de sodium",  formula:'NaOH', color:'#c97b9c'},
+];
+
+const RESULTS = {
+  rien:    {label:'Pas de réaction',    fill:'var(--res-rien)',    particle:null},
+  blanc:   {label:'Précipité blanc',    fill:'var(--res-blanc)',   particle:'var(--res-blanc-ink)'},
+  bleu:    {label:'Précipité bleu',     fill:'var(--res-bleu)',    particle:'#1f4a9c'},
+  vert:    {label:'Précipité vert',     fill:'var(--res-vert)',    particle:'#2d6b2d'},
+  rouille: {label:'Précipité rouille',  fill:'var(--res-rouille)', particle:'#7a431c'},
+};
+
+const SOLUTIONS = {
+  A: { cation:'Ca2+', anion:'SO4', name:'sulfate de calcium',
+       results:{ baryum:'blanc', argent:'rien', oxalate:'blanc', soude:'rien' } },
+  B: { cation:'Cu2+', anion:'Cl', name:'chlorure de cuivre',
+       results:{ baryum:'rien', argent:'blanc', oxalate:'rien', soude:'bleu' } },
+  C: { cation:'Fe3+', anion:'Cl', name:'chlorure de fer (III)',
+       results:{ baryum:'rien', argent:'blanc', oxalate:'rien', soude:'rouille' } },
+  D: { cation:'Fe2+', anion:'SO4', name:'sulfate de fer (II)',
+       results:{ baryum:'blanc', argent:'rien', oxalate:'rien', soude:'vert' } },
+};
+
+const CATIONS = [
+  {v:'', t:'— choisir —'},
+  {v:'Ca2+', t:'Ca²⁺  calcium'},
+  {v:'Mg2+', t:'Mg²⁺  magnésium'},
+  {v:'Cu2+', t:'Cu²⁺  cuivre'},
+  {v:'Fe2+', t:'Fe²⁺  fer (II)'},
+  {v:'Fe3+', t:'Fe³⁺  fer (III)'},
+  {v:'Al3+', t:'Al³⁺  aluminium'},
+  {v:'Zn2+', t:'Zn²⁺  zinc'},
+];
+const ANIONS = [
+  {v:'', t:'— choisir —'},
+  {v:'Cl', t:'Cl⁻  chlorure'},
+  {v:'SO4', t:'SO₄²⁻  sulfate'},
+];
+
+const REFTABLE = [
+  {reagent:'Chlorure de baryum', ion:'SO₄²⁻ sulfate', type:'blanc'},
+  {reagent:"Nitrate d'argent", ion:'Cl⁻ chlorure', type:'blanc'},
+  {reagent:"Oxalate d'ammonium", ion:'Ca²⁺ calcium', type:'blanc'},
+  {reagent:"Oxalate d'ammonium", ion:'Mg²⁺ magnésium', type:'blanc'},
+  {reagent:'Hydroxyde de sodium', ion:'Al³⁺ aluminium', type:'blanc'},
+  {reagent:'Hydroxyde de sodium', ion:'Cu²⁺ cuivre', type:'bleu'},
+  {reagent:'Hydroxyde de sodium', ion:'Fe²⁺ fer (II)', type:'vert'},
+  {reagent:'Hydroxyde de sodium', ion:'Fe³⁺ fer (III)', type:'rouille'},
+  {reagent:'Hydroxyde de sodium', ion:'Zn²⁺ zinc', type:'blanc'},
+];
+
+/* ===================== ÉTAT ===================== */
+let currentSolution = null;
+const logs = { A:{}, B:{}, C:{}, D:{} };
+
+/* ===================== RENDU : sélecteur de solutions ===================== */
+const flasksEl = document.getElementById('flasks');
+Object.keys(SOLUTIONS).forEach(key=>{
+  const b = document.createElement('button');
+  b.className = 'flaskbtn';
+  b.dataset.key = key;
+  b.innerHTML = `
+    <svg width="34" height="40" viewBox="0 0 34 40">
+      <path d="M13 2 H21 V14 L29 34 Q30 38 26 38 H8 Q4 38 5 34 L13 14 Z" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>
+      <path d="M8.3 25 H25.7 L29 34 Q30 38 26 38 H8 Q4 38 5 34 Z" fill="#cfe8e6" opacity=".55"/>
+    </svg>
+    <span class="lbl">Solution ${key}</span>
+    <span class="sub">?</span>`;
+  b.addEventListener('click', ()=> selectSolution(key));
+  flasksEl.appendChild(b);
+});
+
+function selectSolution(key){
+  currentSolution = key;
+  [...flasksEl.children].forEach(b=> b.classList.toggle('active', b.dataset.key===key));
+  resetTube();
+  renderLog();
+  updateReagentButtons();
+  document.getElementById('obsLabel').innerHTML = `Solution <strong>${key}</strong> sélectionnée. Choisissez un réactif à verser.`;
+}
+
+/* ===================== RENDU : réactifs ===================== */
+const reagentsEl = document.getElementById('reagents');
+REAGENTS.forEach(r=>{
+  const b = document.createElement('button');
+  b.className = 'reagentbtn';
+  b.dataset.key = r.key;
+  b.innerHTML = `
+    <svg width="20" height="26" viewBox="0 0 20 26">
+      <rect x="5" y="0" width="10" height="12" rx="2.5" fill="${r.color}" stroke="#0003"/>
+      <path d="M7 12 H13 L11.3 22 L8.7 22 Z" fill="#dfe6e8" stroke="#0003" stroke-width="1"/>
+    </svg>
+    <span>
+      <span class="name">${r.name}</span><br>
+      <span class="formula">${r.formula}</span>
+    </span>`;
+  b.addEventListener('click', ()=> testReagent(r.key));
+  reagentsEl.appendChild(b);
+});
+updateReagentButtons();
+
+function updateReagentButtons(){
+  [...reagentsEl.children].forEach(b=>{
+    b.disabled = !currentSolution;
+    b.classList.toggle('tested', !!(currentSolution && logs[currentSolution][b.dataset.key]));
+  });
+}
+
+/* ===================== TUBE / ANIMATION ===================== */
+const liquidRect = document.getElementById('liquidRect');
+const particlesG = document.getElementById('particles');
+const dropperSvg = document.getElementById('dropperSvg');
+const dropEl = document.getElementById('drop');
+const obsLabel = document.getElementById('obsLabel');
+
+function resetTube(){
+  liquidRect.style.fill = 'var(--res-rien)';
+  particlesG.innerHTML = '';
+}
+
+let animating = false;
+function testReagent(key){
+  if(!currentSolution || animating) return;
+  animating = true;
+  const reagent = REAGENTS.find(r=>r.key===key);
+  const resKey = SOLUTIONS[currentSolution].results[key];
+  const res = RESULTS[resKey];
+
+  dropEl.style.background = reagent.color;
+  dropperSvg.style.setProperty('--rg-color', reagent.color);
+  dropperSvg.classList.add('squeeze');
+  dropEl.classList.remove('fall'); void dropEl.offsetWidth;
+  dropEl.classList.add('fall');
+
+  setTimeout(()=> dropperSvg.classList.remove('squeeze'), 220);
+
+  setTimeout(()=>{
+    liquidRect.style.fill = res.fill;
+    if(res.particle){
+      for(let i=0;i<9;i++){
+        const c = el('circle', {
+          cx: 30 + Math.random()*30,
+          cy: 110 + Math.random()*40,
+          r: 2 + Math.random()*2.2,
+          fill: res.particle,
+          class: 'particle show',
+          style: `animation-delay:${(Math.random()*0.3).toFixed(2)}s`
+        }, particlesG);
+      }
+    }
+    logs[currentSolution][key] = resKey;
+    obsLabel.innerHTML = `${reagent.name} sur la solution <strong>${currentSolution}</strong> : <strong>${res.label}</strong>`;
+    renderLog();
+    updateReagentButtons();
+    animating = false;
+  }, 640);
+}
+
+function renderLog(){
+  const tbody = document.getElementById('logtbody');
+  tbody.innerHTML = '';
+  if(!currentSolution){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="2">Aucune solution sélectionnée.</td></tr>`;
+    return;
+  }
+  const entries = Object.entries(logs[currentSolution]);
+  if(entries.length===0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="2">Aucun réactif versé pour l'instant.</td></tr>`;
+    return;
+  }
+  REAGENTS.forEach(r=>{
+    if(!(r.key in logs[currentSolution])) return;
+    const resKey = logs[currentSolution][r.key];
+    const res = RESULTS[resKey];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.name}</td><td><span class="swatch" style="background:${res.fill.startsWith('var')? getComputedStyle(document.documentElement).getPropertyValue(res.fill.slice(4,-1)) : res.fill}"></span>${res.label}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ===================== TABLEAU DE RÉFÉRENCE ===================== */
+const reftbody = document.getElementById('reftbody');
+REFTABLE.forEach(row=>{
+  const res = RESULTS[row.type];
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${row.reagent}</td><td class="ion">${row.ion}</td><td><span class="swatch" style="background:${res.fill.startsWith('var')? '' : res.fill}; background-color:${res.fill.startsWith('var')?'':res.fill};"></span>${res.label}</td>`;
+  reftbody.appendChild(tr);
+});
+// couleurs des pastilles (résolues après insertion dans le document, pour lire les variables CSS)
+[...reftbody.querySelectorAll('.swatch')].forEach((sw,i)=>{
+  const res = RESULTS[REFTABLE[i].type];
+  if(res.fill.startsWith('var(')){
+    const varName = res.fill.slice(4,-1);
+    sw.style.background = getComputedStyle(document.documentElement).getPropertyValue(varName);
+  }
+});
+
+/* ===================== CONCLUSIONS ===================== */
+const conclGrid = document.getElementById('conclGrid');
+Object.keys(SOLUTIONS).forEach(key=>{
+  const card = document.createElement('div');
+  card.className = 'concl-card';
+  card.dataset.key = key;
+  card.innerHTML = `
+    <div class="head"><span class="tag">Solution ${key}</span><span class="verdict" id="verdict-${key}"></span></div>
+    <div class="concl-row"><label>Cation</label>
+      <select id="cation-${key}">${CATIONS.map(o=>`<option value="${o.v}">${o.t}</option>`).join('')}</select>
+    </div>
+    <div class="concl-row"><label>Anion</label>
+      <select id="anion-${key}">${ANIONS.map(o=>`<option value="${o.v}">${o.t}</option>`).join('')}</select>
+    </div>
+    <div class="reveal" id="reveal-${key}"></div>`;
+  conclGrid.appendChild(card);
+});
+
+document.getElementById('checkBtn').addEventListener('click', ()=>{
+  let score = 0;
+  Object.keys(SOLUTIONS).forEach(key=>{
+    const sol = SOLUTIONS[key];
+    const cationVal = document.getElementById(`cation-${key}`).value;
+    const anionVal = document.getElementById(`anion-${key}`).value;
+    const ok = cationVal === sol.cation && anionVal === sol.anion;
+    if(ok) score++;
+    const card = document.querySelector(`.concl-card[data-key="${key}"]`);
+    card.classList.toggle('correct', ok);
+    card.classList.toggle('incorrect', !ok);
+    document.getElementById(`verdict-${key}`).textContent = ok ? 'Correct' : 'À revoir';
+    document.getElementById(`reveal-${key}`).innerHTML = ok
+      ? `Il s'agit bien d'une solution de <strong>${sol.name}</strong>.`
+      : `Relisez vos observations dans le journal pour la solution ${key}, et comparez-les au tableau de référence.`;
+  });
+  document.getElementById('scoreLabel').textContent = `Score : ${score} / 4`;
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  Object.keys(logs).forEach(k=> logs[k] = {});
+  currentSolution = null;
+  [...flasksEl.children].forEach(b=> b.classList.remove('active'));
+  resetTube();
+  renderLog();
+  updateReagentButtons();
+  obsLabel.textContent = 'Sélectionnez une solution, puis un réactif.';
+  Object.keys(SOLUTIONS).forEach(key=>{
+    document.getElementById(`cation-${key}`).value = '';
+    document.getElementById(`anion-${key}`).value = '';
+    document.getElementById(`reveal-${key}`).textContent = '';
+    document.getElementById(`verdict-${key}`).textContent = '';
+    document.querySelector(`.concl-card[data-key="${key}"]`).classList.remove('correct','incorrect');
+  });
+  document.getElementById('scoreLabel').textContent = '';
+});
+
+renderLog();
+</script>
+
+</body></html>

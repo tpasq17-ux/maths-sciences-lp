@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fonction dérivée – Exercices interactifs</title><style>
+
+:root{--bleu:#1F4E79;--clair:#DCE6F2;--gris:#F2F2F2;--vert:#E2EFDA;--orange:#FFF2CC;--texte:#1d1d1d}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--texte);line-height:1.55;max-width:860px;margin:0 auto;padding:16px;background:#fff;font-size:17px}
+header.titre{text-align:center;border-bottom:4px solid var(--bleu);padding-bottom:12px;margin-bottom:18px}
+header.titre .niv{color:#666;font-weight:bold;letter-spacing:.08em;margin:0}
+header.titre h1{color:var(--bleu);font-size:2em;margin:.2em 0}
+h2{color:var(--bleu);border-bottom:2px solid var(--bleu);padding-bottom:3px;margin-top:2em}
+h3{color:#404040;margin-top:1.6em}
+.encadre{border:1px solid var(--bleu);border-left:8px solid var(--bleu);background:var(--clair);padding:10px 16px;margin:14px 0;border-radius:4px}
+.encadre.retenir{border-color:#BF8F00;background:var(--orange)}
+.encadre.alerte{border-color:#C00000;background:#fdecec}
+.encadre .t{font-weight:bold;color:var(--bleu);margin:0 0 4px}
+.encadre.retenir .t{color:#8a6500}
+.encadre.alerte .t{color:#C00000}
+.encadre p{margin:.4em 0}.encadre ul{margin:.3em 0 .3em 1.2em;padding:0}
+.formule{text-align:center;font-size:1.15em;margin:.5em 0}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #A6A6A6;padding:6px 9px;text-align:left}
+th{background:var(--bleu);color:#fff;text-align:center}
+td.c,.centre td,.centre th{text-align:center}
+tbody th{background:var(--gris);color:var(--texte);text-align:left}
+figure{margin:14px auto;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{font-style:italic;color:#595959;font-size:.92em;margin-top:4px}
+nav.sommaire{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+nav.sommaire ol{margin:.3em 0 .3em 1.2em;padding:0}
+nav.sommaire a{color:var(--bleu)}
+.rouge{color:#C00000}
+details{border:1px solid var(--bleu);border-radius:4px;margin:12px 0;padding:6px 14px;background:#f8fbff}
+summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
+@media print{body{max-width:none;font-size:12pt}details{display:block}}
+
+img{max-width:100%;height:auto}
+
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.cap{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+table.cell1{border:none}
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.centre{text-align:center}
+
+.barre{position:fixed;top:0;left:0;right:0;z-index:20;background:#fff;border-bottom:2px solid var(--bleu);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;font-size:.85em;font-weight:bold;color:var(--bleu)}
+.barre i{position:absolute;left:0;bottom:-2px;height:3px;background:#BF8F00;width:0}
+body{padding-top:44px}
+nav.sommaire a.on{font-weight:bold;text-decoration:underline;color:#BF8F00}
+.widget{border:2px solid #548235;border-radius:10px;background:#f6fbf2;padding:10px 14px;margin:18px 0}
+.widget .wt{font-weight:bold;color:#375623;margin:0 0 4px}
+.widget .wt small{font-weight:normal;color:#555}
+.widget svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto;background:#fff;border:1px solid #cfd8c8;border-radius:6px;touch-action:none;user-select:none}
+.widget .info{background:#fff;border:1px solid #cfd8c8;border-radius:6px;padding:6px 12px;margin-top:6px;line-height:2}
+.widget .info p{margin:.15em 0}
+.widget .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.widget input[type=range]{flex:1;min-width:150px}
+.badge{display:inline-block;border-radius:12px;padding:1px 12px;font-weight:bold;color:#fff}
+.badge.v{background:#2e7d32}.badge.o{background:#e65100}.badge.b{background:#1F4E79}
+.quiz{border:2px solid #BF8F00;border-radius:10px;background:#FFF8E1;padding:10px 14px;margin:18px 0}
+.quiz .qt{font-weight:bold;color:#8a6500;margin:0 0 4px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.quiz .opts button{background:#fff;min-width:7em;padding:8px 14px}
+.quiz .opts button.good{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;font-weight:bold}
+.quiz .opts button.bad{background:#fdecea;border-color:#c62828;color:#b71c1c}
+.quiz .ex{margin-top:6px;font-weight:bold}
+.quiz .ex.g{color:#2e7d32}.quiz .ex.r{color:#c62828}
+@media print{.barre,.widget,.quiz{display:none}body{padding-top:0}}
+.widget .gr svg,.widget .duo svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto;background:#fff;border:1px solid #cfd8c8;border-radius:6px}
+.duo{display:flex;gap:8px;flex-wrap:wrap}.duo>div{flex:1;min-width:250px}.duo svg{max-width:100%}
+.widget select,.widget input[type=text],.widget input:not([type]){font-size:1em;padding:3px 6px;border:2px solid #8ea4c0;border-radius:5px}
+table.tv{border-collapse:collapse;margin:8px auto;width:auto}table.tv th{background:#D5E8EC;color:#222;width:5.5em}table.tv td{min-width:3.6em;text-align:center;background:#fff;border:1px solid #888}
+table.tv .up{color:#2e7d32;font-size:1.5em}table.tv .dn{color:#C00000;font-size:1.5em}table.tv .sg{font-weight:bold;font-size:1.2em}table.tv .val{font-weight:bold}
+td.rev{cursor:pointer}td.rev.hid:not(.open){color:transparent;background:#e8eef6;text-shadow:none;position:relative}td.rev.hid:not(.open)::after{content:"?";color:#1F4E79;position:absolute;left:0;right:0;font-weight:bold}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.score{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--bleu);padding:6px 0;font-weight:bold;color:var(--bleu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exo{border:1px solid #b7c4d6;border-radius:8px;padding:12px 16px;margin:18px 0;background:#fcfdff}
+.exo h3{margin:.1em 0 .4em;color:var(--bleu)}.exo .comp{font-size:.72em;font-weight:normal;color:#555;background:var(--gris);border-radius:10px;padding:1px 8px;margin-left:6px}
+.exo .q p{margin:.4em 0}.fig{text-align:center;margin:6px 0}.fig svg{max-width:100%;height:auto;background:#fff;border:1px solid #ddd;border-radius:6px}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}.fld{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fld input,.fld select{font-size:1em;padding:5px 8px;border:2px solid #8ea4c0;border-radius:5px;width:6.5em}.fld select{width:auto}
+.fld input.ok,.fld select.ok{border-color:#2e7d32;background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:#c62828;background:#fdecea}
+button{font-size:.95em;padding:7px 14px;border-radius:6px;border:1px solid var(--bleu);background:#fff;color:var(--bleu);cursor:pointer}button.ok{background:var(--bleu);color:#fff}
+.fb{margin-top:8px;font-weight:bold}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:4px}.corr p{margin:.3em 0}.note{font-size:.9em;color:#555}
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:4px;padding:6px 14px;margin:6px 0 10px}.rap summary{color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}
+
+</style></head><body>
+<header class="titre"><p class="niv">MATHÉMATIQUES · PREMIÈRE BAC PRO</p><h1>Fonction dérivée et étude des variations</h1><p class="note">Exercices interactifs à valeurs variables</p></header>
+<p>Chaque exercice rappelle la théorie utile (encadré jaune). Les valeurs changent à chaque ouverture et avec « Nouvelles valeurs ». Réponds par un <b>nombre</b> (entier, décimal avec virgule ou point, ou fraction).</p>
+<div class="score"><span>Exercices réussis : <span id="score">0</span> / 7</span><span class="note">Chaque exercice peut être refait avec de nouvelles valeurs ↻</span></div>
+<div id="exos"></div>
+
+<script>
+const mn=(x,d=3)=>{let t=String(+(+x).toFixed(d)).replace('.',',');return t.replace('-','−')};
+const par=x=>x<0?'('+mn(x)+')':mn(x);
+function parseNum(s){s=String(s).trim().replace(/−|–|—/g,'-').replace(/\s+/g,'').replace(',','.');
+  if(s==='')return NaN;let m=s.match(/^(-?[\d.]+)\/(-?[\d.]+)$/);if(m)return(+m[1])/(+m[2]);
+  return /^-?\d*\.?\d+$/.test(s)?+s:NaN}
+/* terme polynomial : coefficient c devant variable v (ex: '2x') en gérant signes */
+function poly(terms){ // terms: [[coef,'x²'],[coef,'x'],[coef,'']]
+  let out='';
+  terms.forEach(([c,v])=>{c=Math.round(c*1000)/1000;if(c===0)return;
+    const neg=c<0,a=Math.abs(c);let body=(v&&a===1)?v:mn(a)+(v||'');
+    if(!out)out=(neg?'−':'')+body;else out+=(neg?' − ':' + ')+body});
+  return out||'0'}
+class Plot{
+  constructor(o){Object.assign(this,{x0:-5,x1:5,y0:-5,y1:5,U:34,PAD:20,step:1},o);
+    this.W=(this.x1-this.x0)*this.U+2*this.PAD;this.H=(this.y1-this.y0)*this.U+2*this.PAD;
+    this.id='c'+Math.random().toString(36).slice(2,7)}
+  X(x){return this.PAD+(x-this.x0)*this.U}Y(y){return this.PAD+(this.y1-y)*this.U}
+  grid(){let g='';const s=this.step;
+    for(let x=Math.ceil(this.x0);x<=this.x1;x++)g+=`<line x1="${this.X(x)}" y1="${this.Y(this.y0)}" x2="${this.X(x)}" y2="${this.Y(this.y1)}" stroke="${x==0?'#333':'#e3e3e3'}" stroke-width="${x==0?1.5:1}"/>`;
+    for(let y=Math.ceil(this.y0);y<=this.y1;y++)g+=`<line x1="${this.X(this.x0)}" y1="${this.Y(y)}" x2="${this.X(this.x1)}" y2="${this.Y(y)}" stroke="${y==0?'#333':'#e3e3e3'}" stroke-width="${y==0?1.5:1}"/>`;
+    for(let x=Math.ceil(this.x0);x<=this.x1;x++)if(x!=0&&x%s==0)g+=`<text x="${this.X(x)}" y="${this.Y(0)+13}" font-size="10" fill="#777" text-anchor="middle">${mn(x)}</text>`;
+    for(let y=Math.ceil(this.y0);y<=this.y1;y++)if(y!=0&&y%s==0)g+=`<text x="${this.X(0)-5}" y="${this.Y(y)+3}" font-size="10" fill="#777" text-anchor="end">${mn(y)}</text>`;
+    return g}
+  open(){return `<svg viewBox="0 0 ${this.W} ${this.H}" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${this.id}"><rect x="${this.X(this.x0)}" y="${this.Y(this.y1)}" width="${(this.x1-this.x0)*this.U}" height="${(this.y1-this.y0)*this.U}"/></clipPath></defs>`}
+  curve(f,a,b,col='#C00000',w=3,N=300){let d='',pen=false;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);
+      if(!isFinite(y)||Math.abs(y)>1e3){pen=false;continue}
+      d+=(pen?'L':'M')+this.X(x).toFixed(1)+','+this.Y(y).toFixed(1);pen=true}
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" clip-path="url(#${this.id})"/>`}
+  seg(a,b,c,d,col='#333',w=2,dash=''){return `<line x1="${this.X(a)}" y1="${this.Y(b)}" x2="${this.X(c)}" y2="${this.Y(d)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} clip-path="url(#${this.id})"/>`}
+  line(m,p,col='#333',w=2,dash=''){return this.seg(this.x0,m*this.x0+p,this.x1,m*this.x1+p,col,w,dash)}
+  pt(x,y,col='#1F4E79',r=6){return `<circle cx="${this.X(x)}" cy="${this.Y(y)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>`}
+  txt(x,y,t,col='#333',dx=0,dy=0,sz=13,anchor='middle'){return `<text x="${this.X(x)+dx}" y="${this.Y(y)+dy}" font-size="${sz}" font-weight="bold" fill="${col}" text-anchor="${anchor}">${t}</text>`}
+  close(){return '</svg>'}
+}
+
+(function(){
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[ri(0,a.length-1)];
+const RD='#E53935',BL='#1F4E79';
+const sg=x=>x<0?'−':'+';
+const NOTE='<p class="note">Réponds par un nombre (entier, décimal avec virgule ou point, ou fraction). Attention au signe « − ».</p>';
+const f0=(a,h,k)=>x=>a*(x-h)*(x-h)+k;
+function graph(P,inner){return `<div class="fig">${P.open()}${P.grid()}${inner}${P.close()}</div>`}
+function tv(a,b,c,L,R_){const f=x=>a*x*x+b*x+c;let xs,sgn,vl;
+  const ar=s=>s==='+'?'<span class="up">↗</span>':'<span class="dn">↘</span>';
+  if(a===0&&b===0)return '';
+  const x0=a!==0?-b/(2*a):null;
+  if(a!==0&&x0>L&&x0<R_){xs=[L,x0,R_];sgn=a>0?['−','+']:['+','−'];vl=[f(L),0,f(x0),0,f(R_)]}
+  else{const m=a===0?b:2*a*((L+R_)/2)+b,s=m>0?'+':'−';xs=[L,R_];sgn=[s];vl=[f(L),0,f(R_)]}
+  let r1='<th>x</th>',r2='<th>f′(x)</th>',r3='<th>f(x)</th>';
+  xs.forEach((x,i)=>{r1+=`<td>${mn(x)}</td>`;r2+=`<td>${i>0&&i<xs.length-1?'0':''}</td>`;r3+=`<td class="val">${mn(vl[2*i])}</td>`;
+    if(i<xs.length-1){r1+='<td></td>';r2+=`<td class="sg">${sgn[i]}</td>`;r3+=`<td>${ar(sgn[i])}</td>`}});
+  return `<div class="tablewrap"><table class="tv"><tr>${r1}</tr><tr>${r2}</tr><tr>${r3}</tr></table></div>`}
+const num=(id,label,ans)=>({id,label,kind:'num',ans});
+const sel=(id,label,ans,opts)=>({id,label,kind:'sel',ans,opts});
+const sol=(...l)=>`<div class="corr">${l.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const EXALL=[
+/* 1 */{t:'Lire des nombres dérivés',c:'Analyser',
+ r:'<ul><li>f′(x<sub>0</sub>) = <b>coefficient directeur de la tangente</b> en x<sub>0</sub>.</li><li>On avance de 1 vers la droite : de combien monte-t-on (positif) ou descend-on (négatif) ?</li><li>Tangente horizontale : f′(x<sub>0</sub>) = 0.</li></ul>',
+ gen(){const a=pick([1,-1]),h=ri(-1,2),k=ri(-2,2),f=f0(a,h,k);let xs;do{xs=[ri(h-3,h+3),ri(h-3,h+3),ri(h-3,h+3)]}while(new Set(xs).size<3);xs.sort((p,q)=>p-q);
+  const P=new Plot({x0:-5,x1:6,y0:-7,y1:8,U:28});let s=P.curve(f,-5,6,RD,3);
+  xs.forEach((x,i)=>{const m=2*a*(x-h),y=f(x);s+=P.line(m,y-m*x,'#333',1.6)+P.pt(x,y,'#5C6BC0',5)+P.txt(x+0.15,y+0.9,'T'+(i+1),'#222',0,0,13,'start')});
+  const q=`<p>Les droites T<sub>1</sub>, T<sub>2</sub>, T<sub>3</sub> sont les tangentes à la courbe de f aux points d'abscisses respectifs ${xs.map(mn).join(', ')}. Par lecture graphique, détermine les nombres dérivés.</p>`+graph(P,s)+NOTE;
+  return{q,fields:xs.map(x=>num('f'+x,`f′(${mn(x)}) =`,2*a*(x-h))),s:sol(...xs.map((x,i)=>`T<sub>${i+1}</sub> : on avance de 1 et on ${2*a*(x-h)>=0?'monte':'descend'} de ${Math.abs(2*a*(x-h))} : <b>f′(${mn(x)}) = ${mn(2*a*(x-h))}</b>.`))}}},
+/* 2 */{t:'Retrouver une abscisse',c:'Analyser',
+ r:'<ul><li>Cherche le point de la courbe où la tangente aurait le <b>coefficient directeur</b> demandé.</li><li>Pente négative : à gauche du sommet ; pente nulle : au sommet ; pente positive : à droite.</li></ul>',
+ gen(){const a=pick([1,-1]),h=ri(0,3),k=ri(-3,2),f=f0(a,h,k);
+  const xs=[];while(xs.length<3){const x=ri(h-3,h+3);if(x!==h&&!xs.includes(x))xs.push(x)}
+  const ms=xs.map(x=>2*a*(x-h)).sort((p,q)=>p-q);
+  const P=new Plot({x0:-3,x1:8,y0:-6,y1:8,U:28});
+  const q=`<p>Une fonction f est représentée ci-dessous. Détermine graphiquement l'abscisse du point de la courbe pour lequel le nombre dérivé est égal à :</p>`+graph(P,P.curve(f,-3,8,RD,3))+NOTE;
+  return{q,fields:ms.map(m=>num('m'+m,`f′( … ) = ${mn(m)} → abscisse :`,h+m/(2*a))),s:sol(`Le sommet est en x = ${h} (f′ = 0). Chaque fois qu'on s'éloigne d'une unité du sommet, la pente varie de ${2*a}.`,...ms.map(m=>`Pente ${mn(m)} : x = ${h} + (${mn(m)}) ÷ ${mn(2*a)} = <b>${mn(h+m/(2*a))}</b>.`))}}},
+/* 3 */{t:'Équation d\'une tangente (lecture)',c:'Réaliser',
+ r:'<ul><li>Tangente en A(x<sub>0</sub> ; y<sub>0</sub>) : <b>y = f′(x<sub>0</sub>)(x − x<sub>0</sub>) + y<sub>0</sub></b>.</li><li>Forme réduite : <b>y = mx + p</b> avec m = f′(x<sub>0</sub>) et p = y<sub>0</sub> − m x<sub>0</sub>.</li></ul>',
+ gen(){const a=pick([1,-1]),h=ri(1,3),k=ri(-3,1),f=f0(a,h,k);let x0;do{x0=ri(h-2,h+2)}while(x0===h);const y0=f(x0),m=2*a*(x0-h),p=y0-m*x0;
+  const P=new Plot({x0:-3,x1:7,y0:-7,y1:7,U:28});
+  const q=`<p>Une fonction f est représentée ci-dessous. On donne <b>f′(${mn(x0)}) = ${mn(m)}</b>. Détermine l'équation réduite de la tangente à C<sub>f</sub> au point A(${mn(x0)} ; ${mn(y0)}).</p>`+graph(P,P.curve(f,-3,7,RD,3)+P.pt(x0,y0,'#5C6BC0',6)+P.txt(x0+0.2,y0+0.8,'A','#5C6BC0',0,0,14,'start'))+NOTE;
+  return{q,fields:[num('m','y = (',m),num('p',') x + (',p)],tail:')',s:sol(`y = ${mn(m)} × (x − ${par(x0)}) + ${par(y0)}`,`y = ${mn(m)}x ${m*x0>0?'−':'+'} ${mn(Math.abs(m*x0))} ${y0<0?'−':'+'} ${mn(Math.abs(y0))} soit <b>y = ${poly([[m,'x'],[p,'']])}</b>.`)}}},
+/* 4 */{t:'Fonctions dérivées',c:'Réaliser',
+ r:'<ul><li>(constante)′ = 0 ; (ax + b)′ = a ; (x²)′ = 2x ; (k x²)′ = 2k x.</li><li>On dérive terme par terme.</li></ul>',
+ gen(){const T=[
+   ()=>{const c=ri(-6,9);return{s:poly([[c,'']]),p:0,q:0}},
+   ()=>{const a=pick([-4,-3,-2,2,3,4,5]),b=ri(-5,6);return{s:poly([[a,'x'],[b,'']]),p:0,q:a}},
+   ()=>{const k=pick([-3,-2,2,3,4,5]);return{s:poly([[k,'x²']]),p:2*k,q:0}},
+   ()=>{const b=ri(-5,6),c=ri(-5,8)||3;return{s:poly([[1,'x²'],[b,'x'],[c,'']]),p:2,q:b}},
+   ()=>{const k=pick([-3,-2,2,3,4]),b=pick([-6,-4,-2,2,3,5]);return{s:poly([[k,'x²'],[b,'x']]),p:2*k,q:b}}];
+  const idx=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,4),L=['f','g','h','j'],it=idx.map(i=>T[i]());
+  const fields=[];it.forEach((o,i)=>{fields.push(num(L[i]+'p',`${L[i]}(x) = ${o.s} → ${L[i]}′(x) = (`,o.p));fields.push(num(L[i]+'q',') x + (',o.q))});
+  return{q:'<p>Détermine la fonction dérivée de chaque fonction définie sur ℝ. Écris chaque dérivée sous la forme <b>f′(x) = (…) x + (…)</b>.</p>'+NOTE,fields,tail:')',pair:true,s:sol(...it.map((o,i)=>`${L[i]}(x) = ${o.s} → <b>${L[i]}′(x) = ${poly([[o.p,'x'],[o.q,'']])}</b>`))}}},
+/* 5 */{t:'Dérivée et tangente',c:'Réaliser',
+ r:'<ul><li>On calcule f′(x), puis le nombre dérivé f′(x<sub>0</sub>).</li><li>Tangente : y = f′(x<sub>0</sub>)(x − x<sub>0</sub>) + f(x<sub>0</sub>), puis forme réduite y = mx + p.</li></ul>',
+ gen(){const a=pick([1,2,-1,-2,3]),b=ri(-5,5),c=ri(-4,5),x0=ri(-2,3),f=x=>a*x*x+b*x+c,m=2*a*x0+b,y0=f(x0),p=y0-m*x0;
+  return{q:`<p>Pour f(x) = <b>${poly([[a,'x²'],[b,'x'],[c,'']])}</b> définie sur ℝ : détermine f′(x) sous la forme (…)x + (…), puis l'équation réduite <b>y = mx + p</b> de la tangente au point d'abscisse x<sub>0</sub> = ${mn(x0)}.</p>`+NOTE,
+   fields:[num('p1','f′(x) = (',2*a),num('q1',') x + (',b),num('m',') ; tangente : y = (',m),num('p2',') x + (',p)],tail:')',s:sol(`f′(x) = <b>${poly([[2*a,'x'],[b,'']])}</b>.`,`f′(${mn(x0)}) = ${mn(m)} et f(${mn(x0)}) = ${mn(y0)}.`,`y = ${mn(m)} × (x − ${par(x0)}) + ${par(y0)} soit <b>y = ${poly([[m,'x'],[p,'']])}</b>.`)}}},
+/* 6 */{t:'Tableaux de variations',c:'Analyser / Réaliser',
+ r:'<ul><li>Dérivée → signe de f′ → sens de variation → tableau.</li><li>Si f′ s\'annule en x<sub>0</sub> en passant de − à + : <b>minimum</b> ; de + à − : <b>maximum</b>.</li><li>f′(x) &gt; 0 ⇒ croissante ; f′(x) &lt; 0 ⇒ décroissante.</li></ul>',
+ gen(){const v=ri(0,3);
+  if(v===0){const m=pick([-3,-2,-1,1,2,3]),p=ri(-5,6),f=x=>m*x+p;
+   return{q:`<p>f(x) = <b>${poly([[m,'x'],[p,'']])}</b> sur [−10 ; 10]. Détermine f′(x), son signe, puis complète le tableau de variations.</p>${NOTE}`,
+    fields:[sel('v','Sens de variation de f :',m>0?'c':'d',[['c','croissante'],['d','décroissante']]),num('l','f(−10) =',f(-10)),num('r','f(10) =',f(10))],s:sol(`f′(x) = ${mn(m)} ${m>0?'> 0':'< 0'} : f est <b>${m>0?'croissante':'décroissante'}</b>.`,tv(0,m,p,-10,10))}}
+  if(v===1||v===2){const a=v===1?pick([1,2,3]):pick([-1,-2,-3]),x0=ri(-3,3),b=-2*a*x0,c=v===1?0:ri(-4,3),f=x=>a*x*x+b*x+c,type=a>0?'min':'max',L=v===1?-10:-10,Rr=10;
+   return{q:`<p>f(x) = <b>${poly([[a,'x²'],[b,'x'],[c,'']])}</b> sur [−10 ; 10]. Détermine f′(x), étudie son signe et complète le tableau de variations.</p>${NOTE}`,
+    fields:[num('x0','f′(x) s\'annule en x =',x0),sel('t','Au point de changement de signe, f admet un :',type,[['min','minimum'],['max','maximum']]),num('y0','Valeur de cet extremum :',f(x0)),num('l','f(−10) =',f(-10)),num('r','f(10) =',f(10))],
+    s:sol(`f′(x) = ${poly([[2*a,'x'],[b,'']])} ; f′(x) = 0 ⇔ x = ${mn(x0)}.`,`f′ est ${a>0?'négative avant, positive après':'positive avant, négative après'} : <b>${a>0?'minimum':'maximum'}</b> f(${mn(x0)}) = <b>${mn(f(x0))}</b>.`,tv(a,b,c,-10,10))}}
+  const k=pick([-3,-2,-1,1,2,3]);
+  return{q:`<p>f(x) = <b>${k===1?'1/x':k===-1?'−1/x':mn(k)+'/x'}</b> sur ]0 ; +∞[ (la dérivée de 1/x est −1/x²). Étudie le signe de f′ et le sens de variation de f.</p>`,
+   fields:[sel('s','Signe de f′(x) pour x > 0 :',k>0?'n':'p',[['p','positif'],['n','négatif']]),sel('v','f est :',k>0?'d':'c',[['c','croissante'],['d','décroissante']])],
+   s:sol(`f′(x) = ${mn(k)} × (−1/x²) = <b>${k>0?'−':''}${Math.abs(k)===1?'':mn(Math.abs(k))+'/'}${Math.abs(k)===1?'1/x²':'x²'}</b>${k<0?' (positif)':''}.`,`x² > 0, donc f′(x) est ${k>0?'<b>négatif</b>':'<b>positif</b>'} : f est <b>${k>0?'décroissante':'croissante'}</b> sur ]0 ; +∞[.`)}}},
+/* 7 */{t:'Produit minimal',c:'Raisonner',
+ r:'<ul><li>Choisir l\'inconnue x, exprimer le produit p(x), le dériver, chercher où p′(x) = 0.</li><li>Vérifier avec le signe de p′ qu\'il s\'agit bien d\'un minimum.</li></ul>',
+ gen(){const d=pick([8,10,12,14,16,20,24]);
+  return{q:`<p>Quelle est la valeur minimale du produit de deux nombres dont la différence est égale à <b>${d}</b> ?</p><p class="note">Indication : appelle x le plus petit nombre ; l'autre est x + ${d}. Le produit est p(x) = x² + ${d}x.</p>${NOTE}`,
+   fields:[num('x','Le plus petit nombre vaut :',-d/2),num('p','Valeur minimale du produit :',-d*d/4)],s:sol(`p(x) = x(x + ${d}) = x² + ${d}x ; p′(x) = 2x + ${d}.`,`p′(x) = 0 ⇔ x = ${mn(-d/2)} ; p′ passe de − à + : <b>minimum</b>.`,`p(${mn(-d/2)}) = ${mn(-d/2)} × ${mn(d/2)} = <b>${mn(-d*d/4)}</b>.`)}}},
+/* 8 */{t:'Verger de poiriers',c:'Modéliser',
+ r:'<ul><li>n = nombre d\'arbres <b>supplémentaires</b> : nombre d\'arbres (n<sub>0</sub> + n), rendement (y<sub>0</sub> − r n).</li><li>Rendement total R(n) = (n<sub>0</sub> + n)(y<sub>0</sub> − r n) : on dérive et on cherche le maximum.</li></ul>',
+ gen(){const n0=pick([40,50,60,70]),r=pick([4,5,6,8]),ns=ri(8,25),y0=r*(2*ns+n0);
+  const R=n=>(n0+n)*(y0-r*n);
+  return{q:`<p>Un propriétaire estime que, s'il plante <b>${n0}</b> poiriers, le rendement moyen sera de <b>${y0}</b> poires par arbre, et que ce rendement diminuera de <b>${r}</b> poires par arbre pour chaque poirier additionnel planté. Combien de poiriers doit-il planter pour que le rendement du verger soit maximal ?</p><p class="note">Indication : R(n) = (${n0} + n)(${y0} − ${r}n) avec n le nombre de poiriers additionnels.</p>${NOTE}`,
+   fields:[num('n','Poiriers additionnels n =',ns),num('t','Nombre total de poiriers :',n0+ns),num('R','Rendement total maximal (en poires) :',R(ns))],
+   s:sol(`R(n) = (${n0} + n)(${y0} − ${r}n) = ${poly([[-r,'n²'],[y0-r*n0,'n'],[n0*y0,'']])}.`,`R′(n) = ${poly([[-2*r,'n'],[y0-r*n0,'']])} = 0 ⇔ n = ${mn(ns)} ; R′ passe de + à − : <b>maximum</b>.`,`Total : ${n0} + ${ns} = <b>${n0+ns} poiriers</b> ; rendement ${mn(R(ns))} poires.`)}}}];
+
+const NEWA={t:'Calculer un nombre dérivé',c:'Réaliser',
+ r:'<ul><li>On calcule d\'abord la fonction dérivée f′(x) (terme par terme).</li><li>Puis on <b>remplace x</b> par la valeur demandée : f′(x<sub>0</sub>) est un nombre.</li></ul>',
+ gen(){const a=pick([1,2,3,-1,-2]),b=ri(-5,5),c=ri(-4,5);let xs=[];while(xs.length<3){const x=ri(-3,4);if(!xs.includes(x))xs.push(x)}xs.sort((p,q)=>p-q);
+  return{q:`<p>Pour f(x) = <b>${poly([[a,'x²'],[b,'x'],[c,'']])}</b>, détermine f′(x) sous la forme (…)x + (…), puis calcule les nombres dérivés f′(${xs.map(mn).join('), f′(')}).</p>${NOTE}`,
+   fields:[num('p','Dans f′(x) = (…)x + (…), le coefficient de x est :',2*a),num('q','et la constante est :',b),...xs.map(x=>num('v'+x,`f′(${mn(x)}) =`,2*a*x+b))],
+   s:sol(`f′(x) = <b>${poly([[2*a,'x'],[b,'']])}</b>.`,...xs.map(x=>`f′(${mn(x)}) = ${mn(2*a)} × ${par(x)} ${b<0?'−':'+'} ${mn(Math.abs(b))} = <b>${mn(2*a*x+b)}</b>`))}}};
+const NEWB={t:'Signe de la dérivée et sens de variation',c:'Analyser',
+ r:'<ul><li><b>f′(x) &gt; 0</b> sur un intervalle ⇒ f est <b>croissante</b> ; <b>f′(x) &lt; 0</b> ⇒ f est <b>décroissante</b>.</li><li>Pour f′(x) = mx + q, le signe change en x<sub>0</sub> = −q/m ; il est celui de m à droite de x<sub>0</sub>.</li><li>f′ passe de − à + : <b>minimum</b> ; de + à − : <b>maximum</b>.</li></ul>',
+ gen(){const m=pick([-3,-2,-1,1,2,3]),x0=ri(-5,5),q=-m*x0,X=mn(x0);
+  return{q:`<p>La dérivée d'une fonction f est <b>f′(x) = ${poly([[m,'x'],[q,'']])}</b>. Étudie son signe puis déduis-en les variations de f.</p>${NOTE}`,
+   fields:[num('x0','f′(x) s\'annule pour x =',x0),sel('s','f′(x) est strictement positive pour :',m>0?'r':'l',[['l','x < '+X],['r','x > '+X]]),
+    sel('a',`Sur ]−∞ ; ${X}], f est :`,m>0?'d':'c',[['c','croissante'],['d','décroissante']]),sel('b',`Sur [${X} ; +∞[, f est :`,m>0?'c':'d',[['c','croissante'],['d','décroissante']]),
+    sel('e',`En x = ${X}, f admet un :`,m>0?'min':'max',[['min','minimum'],['max','maximum']])],
+   s:sol(`f′(x) = 0 ⇔ ${mn(m)}x = ${mn(-q)} ⇔ <b>x = ${X}</b>.`,`Le coefficient ${mn(m)} est ${m>0?'positif':'négatif'} : f′(x) est ${m>0?'négative avant':'positive avant'} ${X} et ${m>0?'positive après':'négative après'}.`,`Donc f est <b>${m>0?'décroissante':'croissante'}</b> sur ]−∞ ; ${X}] et <b>${m>0?'croissante':'décroissante'}</b> sur [${X} ; +∞[ : <b>${m>0?'minimum':'maximum'}</b> en x = ${X}.`)}}};
+const EX=[EXALL[0],EXALL[3],NEWA,EXALL[2],EXALL[4],NEWB,EXALL[5]];
+/* ---- UI ---- */
+const root=$('exos'),done=new Set();
+function upd(){$('score').textContent=done.size}
+EX.forEach((E,i)=>{
+  const card=document.createElement('section');card.className='exo';
+  card.innerHTML=`<h3>Exercice ${i+1} – ${E.t} <span class="comp">${E.c}</span></h3><details class="rap"><summary>Rappel de cours</summary>${E.r}</details><div class="q"></div><div class="fields"></div><div class="btns"><button class="ok">Vérifier</button><button class="bs">Voir la correction</button><button class="bn">↻ Nouvelles valeurs</button></div><div class="fb"></div><div class="corrhost"></div>`;
+  root.appendChild(card);
+  let cur;
+  const Q=card.querySelector('.q'),F=card.querySelector('.fields'),fb=card.querySelector('.fb'),ch=card.querySelector('.corrhost');
+  function load(){cur=E.gen();Q.innerHTML=cur.q;fb.textContent='';fb.className='fb';ch.innerHTML='';F.innerHTML='';
+    let row=null;
+    cur.fields.forEach((f,k)=>{
+      if(cur.pair&&k%2===0||(!cur.pair&&(cur.tail||false)&&false)||!row||(!cur.pair&&!cur.tail)){row=document.createElement('div');row.className='fld';F.appendChild(row)}
+      if(cur.tail&&!cur.pair&&k===0){row=document.createElement('div');row.className='fld';F.appendChild(row)}
+      const lab=document.createElement('span');lab.innerHTML=f.label;row.appendChild(lab);
+      let el;if(f.kind==='sel'){el=document.createElement('select');el.innerHTML='<option value="">— choisir —</option>'+f.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
+      else{el=document.createElement('input');el.type='text';el.inputMode='text';el.autocomplete='off'}
+      el.id=`e${i}_${f.id}`;row.appendChild(el);
+      const last=cur.pair?k%2===1:k===cur.fields.length-1;if(cur.tail&&last){const t=document.createElement('span');t.textContent=cur.tail;row.appendChild(t)}
+      const mk=document.createElement('span');mk.className='mk';row.appendChild(mk)});
+  }
+  function check(){let ok=0;cur.fields.forEach(f=>{const el=$(`e${i}_${f.id}`),mk=el.parentNode.querySelectorAll('.mk');const m=mk[mk.length-1];
+      let good;if(f.kind==='sel')good=el.value===f.ans;else{const v=parseNum(el.value);good=!isNaN(v)&&Math.abs(v-f.ans)<1e-6}
+      el.className=good?'ok':'ko';if(good)ok++});
+    const n=cur.fields.length;
+    if(ok===n){fb.className='fb g';fb.textContent='✔ Bravo, tout est juste !';done.add(i);upd()}
+    else{fb.className='fb '+(ok?'o':'r');fb.textContent=ok?`${ok} / ${n} bonne(s) réponse(s) : corrige les cases rouges.`:'✘ Réessaie (ou clique sur « Voir la correction »).'}}
+  card.querySelector('.ok').onclick=check;
+  card.querySelector('.bs').onclick=()=>{ch.innerHTML=cur.s};
+  card.querySelector('.bn').onclick=load;
+  load();
+});
+})();
+</script>
+</body></html>

@@ -1,0 +1,503 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tableau périodique interactif</title>
+<style>
+/* Layout: grille CSS 18 colonnes pour le tableau principal, lanthanides/actinides en rangées détachées ;
+   infobulle flottante positionnée près de la case survolée/touchée, légende de catégories cliquable en filtre. */
+:root{
+  --bg:#f4f1ea;
+  --surface:#ffffff;
+  --ink:#1c1a17;
+  --ink-dim:#6b6358;
+  --line:#ddd6c8;
+  --accent:#2f6f6b;
+  --accent-ink:#ffffff;
+  --mono:'IBM Plex Mono', ui-monospace, monospace;
+  --sans:'IBM Plex Sans', system-ui, sans-serif;
+  --disp:'Fraunces', Georgia, serif;
+
+  --c-hydro:#7a8a99;      --c-hydro-ink:#1c242b;
+  --c-alkali:#c4552d;     --c-alkali-ink:#2b1208;
+  --c-alkaline:#cf9b2e;   --c-alkaline-ink:#2b2007;
+  --c-transition:#3f6fa8; --c-transition-ink:#0c1d31;
+  --c-posttrans:#4f9488;  --c-posttrans-ink:#07211d;
+  --c-metalloid:#937a3f;  --c-metalloid-ink:#241c0a;
+  --c-nonmetal:#5c8f4e;   --c-nonmetal-ink:#101f0c;
+  --c-halogen:#3f9b9b;    --c-halogen-ink:#082020;
+  --c-noble:#8558a8;      --c-noble-ink:#1c0f28;
+  --c-lanthanide:#c15e86; --c-lanthanide-ink:#2b0f1a;
+  --c-actinide:#a84f8f;   --c-actinide-ink:#260f20;
+
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c;
+    --surface:#1d2127;
+    --ink:#eae6dd;
+    --ink-dim:#9aa0a6;
+    --line:#333a42;
+    --accent:#5fb8ad;
+    --accent-ink:#06231f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c;
+  --surface:#1d2127;
+  --ink:#eae6dd;
+  --ink-dim:#9aa0a6;
+  --line:#333a42;
+  --accent:#5fb8ad;
+  --accent-ink:#06231f;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:28px 60px;
+}
+.wrap{max-width:1180px;margin:0 auto;}
+
+header.page{margin-bottom:22px;}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 6px;
+}
+h1{
+  font-family:var(--disp);
+  font-weight:600;
+  font-size:clamp(28px,5vw,44px);
+  letter-spacing:-0.01em;
+  margin:0 0 8px;
+  text-wrap:balance;
+}
+.lede{
+  color:var(--ink-dim);
+  font-size:14.5px;
+  max-width:62ch;
+  line-height:1.55;
+  margin:0;
+}
+
+.toolbar{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px;
+  margin:20px 0 16px;
+  padding:12px 14px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.search{
+  display:flex; align-items:center; gap:8px;
+  flex:1 1 220px;
+  min-width:0;
+}
+.search input{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  border-radius:7px;
+  padding:7px 10px;
+  font-family:var(--sans);
+  font-size:13.5px;
+}
+.search input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.legend{
+  display:flex; flex-wrap:wrap; gap:6px 8px;
+  min-width:0;
+}
+.swatch{
+  display:inline-flex; align-items:center; gap:6px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.02em;
+  padding:4px 8px 4px 6px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink-dim);
+  cursor:pointer;
+  user-select:none;
+  transition:opacity .15s ease, border-color .15s ease;
+}
+.swatch .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+.swatch.active{border-color:var(--accent); color:var(--ink);}
+.swatch:hover{color:var(--ink);}
+
+.tablebox{overflow-x:auto; padding-bottom:6px; margin:0 -2px;}
+.grid{
+  --cell:58px;
+  display:grid;
+  grid-template-columns:repeat(18, var(--cell));
+  gap:3px;
+  width:max-content;
+  margin:0 auto;
+  padding:2px;
+}
+.lagrid{
+  --cell:58px;
+  display:grid;
+  grid-template-columns:repeat(15, var(--cell));
+  gap:3px;
+  width:max-content;
+  margin:10px auto 0;
+  padding:2px;
+}
+@media (max-width:640px){
+  .grid, .lagrid{--cell:42px;}
+}
+
+.cell{
+  aspect-ratio:1/1;
+  border-radius:5px;
+  border:1px solid rgba(0,0,0,.12);
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  position:relative;
+  cursor:pointer;
+  padding:3px 2px 2px;
+  transition:transform .12s ease, box-shadow .12s ease, opacity .15s ease;
+}
+.cell:hover, .cell:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 4px 10px rgba(0,0,0,.22);
+  z-index:2;
+  outline:none;
+}
+.cell:focus-visible{box-shadow:0 0 0 2px var(--ink), 0 4px 10px rgba(0,0,0,.22);}
+.cell.dim{opacity:.18;}
+.cell .z{
+  position:absolute; top:3px; left:4px;
+  font-family:var(--mono); font-size:8.5px; font-weight:500;
+  opacity:.8;
+}
+.cell .sym{
+  font-family:var(--sans); font-weight:700;
+  font-size:16px; line-height:1;
+}
+.cell .mass{
+  font-family:var(--mono); font-size:7px; opacity:.75; margin-top:1px;
+}
+@media (max-width:640px){
+  .cell .sym{font-size:13px;}
+  .cell .z{font-size:7px;}
+  .cell .mass{display:none;}
+}
+.cell.ghost{
+  background:transparent!important; border:1px dashed var(--line);
+  cursor:default; color:var(--ink-dim);
+  font-family:var(--mono); font-size:9px; text-align:center;
+}
+.cell.ghost:hover{transform:none; box-shadow:none;}
+.spacer{visibility:hidden;}
+
+.la-label{
+  grid-column:1 / -1;
+  font-family:var(--mono); font-size:10px; color:var(--ink-dim);
+  padding:4px 2px 0;
+}
+
+/* Infobulle */
+#tip{
+  position:fixed;
+  z-index:50;
+  width:296px;
+  max-width:calc(100vw - 32px);
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.14);
+  opacity:0; transform:translateY(6px) scale(.98);
+  pointer-events:none;
+  transition:opacity .14s ease, transform .14s ease;
+  overflow:hidden;
+}
+#tip.show{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+#tip .tip-head{
+  padding:14px 16px 12px;
+  display:flex; align-items:baseline; gap:12px;
+  color:var(--cat-ink, #fff);
+  background:var(--cat-color, var(--accent));
+}
+#tip .tip-sym{font-family:var(--sans); font-weight:800; font-size:26px; line-height:1;}
+#tip .tip-headtext{min-width:0;}
+#tip .tip-name{font-family:var(--disp); font-weight:600; font-size:16px; line-height:1.15;}
+#tip .tip-z{font-family:var(--mono); font-size:10.5px; opacity:.85; margin-top:2px;}
+#tip .tip-close{
+  margin-left:auto; align-self:flex-start;
+  background:rgba(255,255,255,.22); border:none; color:inherit;
+  width:22px;height:22px;border-radius:50%;
+  font-size:13px; line-height:1; cursor:pointer;
+  display:none; align-items:center; justify-content:center;
+}
+#tip.pinned .tip-close{display:flex;}
+#tip .tip-body{padding:13px 16px 15px; display:flex; flex-direction:column; gap:10px;}
+#tip .row{display:flex; gap:10px; align-items:flex-start;}
+#tip .row .k{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-dim); width:76px; flex:none; padding-top:2px;
+}
+#tip .row .v{font-size:13.5px; line-height:1.4;}
+#tip .badges{display:flex; gap:6px; flex-wrap:wrap;}
+#tip .badge{
+  font-family:var(--mono); font-size:10.5px;
+  padding:2px 8px; border-radius:999px;
+  background:var(--bg); border:1px solid var(--line);
+}
+#tip .uses{margin:0; padding-left:16px; display:flex; flex-direction:column; gap:3px;}
+#tip .uses li{font-size:13px; line-height:1.4;}
+
+footer{
+  margin-top:26px; padding-top:14px; border-top:1px solid var(--line);
+  color:var(--ink-dim); font-size:11.5px; font-family:var(--mono);
+}
+
+.hint{
+  font-size:11.5px; color:var(--ink-dim); margin-top:8px;
+}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="wrap">
+  <header class="page">
+    <p class="eyebrow">Classification des éléments</p>
+    <h1>Tableau périodique interactif</h1>
+    <p class="lede">Survolez (ou touchez) un élément pour afficher sa nature, son état physique à 25&nbsp;°C, son année de découverte et quelques usages courants.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <input type="text" id="search" placeholder="Rechercher un élément (nom ou symbole)…" autocomplete="off">
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="tablebox">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="tablebox">
+    <div class="lagrid" id="lagrid"></div>
+  </div>
+  <p class="hint">Astuce&nbsp;: cliquez une catégorie pour la mettre en évidence · touchez une case pour épingler l'infobulle sur mobile.</p>
+
+  <footer>Tableau établi à partir de la classification périodique IUPAC — données de référence (masses, découverte, usages) à but pédagogique.</footer>
+</div>
+
+<div id="tip" role="tooltip">
+  <div class="tip-head">
+    <div class="tip-sym" id="tipSym"></div>
+    <div class="tip-headtext">
+      <div class="tip-name" id="tipName"></div>
+      <div class="tip-z" id="tipZ"></div>
+    </div>
+    <button class="tip-close" id="tipClose" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tip-body">
+    <div class="row">
+      <div class="k">Masse</div>
+      <div class="v" id="tipMass"></div>
+    </div>
+    <div class="row">
+      <div class="k">Nature</div>
+      <div class="v badges"><span class="badge" id="tipNature"></span></div>
+    </div>
+    <div class="row">
+      <div class="k">État (25&nbsp;°C)</div>
+      <div class="v badges"><span class="badge" id="tipState"></span></div>
+    </div>
+    <div class="row">
+      <div class="k">Découverte</div>
+      <div class="v" id="tipYear"></div>
+    </div>
+    <div class="row">
+      <div class="k">Usages</div>
+      <ul class="uses" id="tipUses"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const ELEMENTS = [{"z": 1, "sym": "H", "name": "Hydrogène", "mass": "1,008", "period": 1, "group": 1, "cat": "hydro", "nature": "Non-métal", "state": "Gaz", "year": "1766", "uses": ["Carburant de fusée", "Piles à combustible", "Fabrication de l'ammoniac"]}, {"z": 2, "sym": "He", "name": "Hélium", "mass": "4,003", "period": 1, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1868", "uses": ["Ballons et dirigeables", "Refroidissement des IRM", "Mélanges de plongée"]}, {"z": 3, "sym": "Li", "name": "Lithium", "mass": "6,94", "period": 2, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1817", "uses": ["Batteries rechargeables", "Alliages légers", "Traitement de troubles de l'humeur"]}, {"z": 4, "sym": "Be", "name": "Béryllium", "mass": "9,012", "period": 2, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1798", "uses": ["Fenêtres de tubes à rayons X", "Alliages aérospatiaux", "Ressorts électriques"]}, {"z": 5, "sym": "B", "name": "Bore", "mass": "10,81", "period": 2, "group": 13, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "1808", "uses": ["Verre Pyrex", "Détergents", "Dopage des semi-conducteurs"]}, {"z": 6, "sym": "C", "name": "Carbone", "mass": "12,01", "period": 2, "group": 14, "cat": "nonmetal", "nature": "Non-métal", "state": "Solide", "year": "Antiquité", "uses": ["Graphite des crayons", "Diamant", "Fabrication de l'acier"]}, {"z": 7, "sym": "N", "name": "Azote", "mass": "14,01", "period": 2, "group": 15, "cat": "nonmetal", "nature": "Non-métal", "state": "Gaz", "year": "1772", "uses": ["Engrais agricoles", "Conservation des aliments", "Gonflage des pneus"]}, {"z": 8, "sym": "O", "name": "Oxygène", "mass": "16,00", "period": 2, "group": 16, "cat": "nonmetal", "nature": "Non-métal", "state": "Gaz", "year": "1774", "uses": ["Oxygène médical", "Soudage et découpe", "Traitement de l'eau"]}, {"z": 9, "sym": "F", "name": "Fluor", "mass": "19,00", "period": 2, "group": 17, "cat": "halogen", "nature": "Non-métal", "state": "Gaz", "year": "1886", "uses": ["Dentifrices", "Téflon (PTFE)", "Gaz réfrigérants"]}, {"z": 10, "sym": "Ne", "name": "Néon", "mass": "20,18", "period": 2, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1898", "uses": ["Enseignes lumineuses", "Lasers", "Éclairage haute tension"]}, {"z": 11, "sym": "Na", "name": "Sodium", "mass": "22,99", "period": 3, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1807", "uses": ["Sel de table", "Lampes à vapeur de sodium", "Fabrication du savon"]}, {"z": 12, "sym": "Mg", "name": "Magnésium", "mass": "24,31", "period": 3, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1755", "uses": ["Alliages automobiles et aéronautiques", "Feux d'artifice", "Compléments alimentaires"]}, {"z": 13, "sym": "Al", "name": "Aluminium", "mass": "26,98", "period": 3, "group": 13, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "1825", "uses": ["Canettes de boisson", "Papier aluminium", "Carrosseries légères"]}, {"z": 14, "sym": "Si", "name": "Silicium", "mass": "28,09", "period": 3, "group": 14, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "1824", "uses": ["Puces électroniques", "Panneaux solaires", "Verre et silicones"]}, {"z": 15, "sym": "P", "name": "Phosphore", "mass": "30,97", "period": 3, "group": 15, "cat": "nonmetal", "nature": "Non-métal", "state": "Solide", "year": "1669", "uses": ["Allumettes", "Engrais agricoles", "Additifs alimentaires"]}, {"z": 16, "sym": "S", "name": "Soufre", "mass": "32,07", "period": 3, "group": 16, "cat": "nonmetal", "nature": "Non-métal", "state": "Solide", "year": "Antiquité", "uses": ["Vulcanisation du caoutchouc", "Acide sulfurique", "Fongicides agricoles"]}, {"z": 17, "sym": "Cl", "name": "Chlore", "mass": "35,45", "period": 3, "group": 17, "cat": "halogen", "nature": "Non-métal", "state": "Gaz", "year": "1774", "uses": ["Traitement de l'eau potable", "Désinfection des piscines", "Fabrication du PVC"]}, {"z": 18, "sym": "Ar", "name": "Argon", "mass": "39,95", "period": 3, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1894", "uses": ["Ampoules à incandescence", "Gaz de protection pour soudage", "Double vitrage"]}, {"z": 19, "sym": "K", "name": "Potassium", "mass": "39,10", "period": 4, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1807", "uses": ["Engrais agricoles", "Verre et savons", "Compléments alimentaires"]}, {"z": 20, "sym": "Ca", "name": "Calcium", "mass": "40,08", "period": 4, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1808", "uses": ["Ciment et béton", "Craie", "Nutrition (os et dents)"]}, {"z": 21, "sym": "Sc", "name": "Scandium", "mass": "44,96", "period": 4, "group": 3, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1879", "uses": ["Alliages aluminium-scandium aérospatiaux", "Lampes aux halogénures métalliques", "Équipements sportifs haut de gamme"]}, {"z": 22, "sym": "Ti", "name": "Titane", "mass": "47,87", "period": 4, "group": 4, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1791", "uses": ["Prothèses médicales", "Structures aéronautiques", "Pigment blanc des peintures"]}, {"z": 23, "sym": "V", "name": "Vanadium", "mass": "50,94", "period": 4, "group": 5, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1801", "uses": ["Aciers à outils", "Batteries à circulation redox", "Catalyseurs chimiques"]}, {"z": 24, "sym": "Cr", "name": "Chrome", "mass": "52,00", "period": 4, "group": 6, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1797", "uses": ["Acier inoxydable", "Chromage décoratif", "Pigments"]}, {"z": 25, "sym": "Mn", "name": "Manganèse", "mass": "54,94", "period": 4, "group": 7, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1774", "uses": ["Production d'acier", "Piles alcalines", "Engrais agricoles"]}, {"z": 26, "sym": "Fe", "name": "Fer", "mass": "55,85", "period": 4, "group": 8, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Poutres et armatures", "Fabrication de l'acier", "Outils"]}, {"z": 27, "sym": "Co", "name": "Cobalt", "mass": "58,93", "period": 4, "group": 9, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1735", "uses": ["Batteries lithium-ion", "Pigments bleus", "Alliages résistants à la chaleur"]}, {"z": 28, "sym": "Ni", "name": "Nickel", "mass": "58,69", "period": 4, "group": 10, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1751", "uses": ["Acier inoxydable", "Pièces de monnaie", "Batteries rechargeables"]}, {"z": 29, "sym": "Cu", "name": "Cuivre", "mass": "63,55", "period": 4, "group": 11, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Câbles électriques", "Plomberie", "Pièces de monnaie"]}, {"z": 30, "sym": "Zn", "name": "Zinc", "mass": "65,38", "period": 4, "group": 12, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Galvanisation anticorrosion", "Piles électriques", "Laiton"]}, {"z": 31, "sym": "Ga", "name": "Gallium", "mass": "69,72", "period": 4, "group": 13, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "1875", "uses": ["LED et semi-conducteurs", "Thermomètres sans mercure", "Panneaux solaires"]}, {"z": 32, "sym": "Ge", "name": "Germanium", "mass": "72,63", "period": 4, "group": 14, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "1886", "uses": ["Fibres optiques", "Composants électroniques", "Caméras infrarouges"]}, {"z": 33, "sym": "As", "name": "Arsenic", "mass": "74,92", "period": 4, "group": 15, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "Antiquité", "uses": ["Dopage des semi-conducteurs", "Alliages métalliques", "Conservation du bois (historique)"]}, {"z": 34, "sym": "Se", "name": "Sélénium", "mass": "78,97", "period": 4, "group": 16, "cat": "nonmetal", "nature": "Non-métal", "state": "Solide", "year": "1817", "uses": ["Photocopieurs", "Décoloration du verre", "Compléments alimentaires"]}, {"z": 35, "sym": "Br", "name": "Brome", "mass": "79,90", "period": 4, "group": 17, "cat": "halogen", "nature": "Non-métal", "state": "Liquide", "year": "1826", "uses": ["Retardateurs de flamme", "Désinfection des spas", "Photographie argentique"]}, {"z": 36, "sym": "Kr", "name": "Krypton", "mass": "83,80", "period": 4, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1898", "uses": ["Ampoules fluorescentes", "Flashs photographiques", "Vitrages isolants"]}, {"z": 37, "sym": "Rb", "name": "Rubidium", "mass": "85,47", "period": 5, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1861", "uses": ["Horloges atomiques", "Recherche scientifique", "Dopage de fibres optiques"]}, {"z": 38, "sym": "Sr", "name": "Strontium", "mass": "87,62", "period": 5, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1790", "uses": ["Feux d'artifice rouges", "Écrans (verre)", "Aimants en ferrite"]}, {"z": 39, "sym": "Y", "name": "Yttrium", "mass": "88,91", "period": 5, "group": 3, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1794", "uses": ["Lasers YAG", "Supraconducteurs", "Luminophores d'écrans"]}, {"z": 40, "sym": "Zr", "name": "Zirconium", "mass": "91,22", "period": 5, "group": 4, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1789", "uses": ["Gaines de combustible nucléaire", "Céramiques dentaires", "Bijouterie (zircon)"]}, {"z": 41, "sym": "Nb", "name": "Niobium", "mass": "92,91", "period": 5, "group": 5, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1801", "uses": ["Aciers spéciaux", "Aimants supraconducteurs", "Bijouterie"]}, {"z": 42, "sym": "Mo", "name": "Molybdène", "mass": "95,95", "period": 5, "group": 6, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1778", "uses": ["Aciers à outils", "Filaments électriques", "Catalyseurs industriels"]}, {"z": 43, "sym": "Tc", "name": "Technétium", "mass": "(98)", "period": 5, "group": 7, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1937", "uses": ["Imagerie médicale (scintigraphie)", "Recherche nucléaire"]}, {"z": 44, "sym": "Ru", "name": "Ruthénium", "mass": "101,1", "period": 5, "group": 8, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1844", "uses": ["Contacts électriques", "Catalyseurs chimiques", "Alliages anti-usure"]}, {"z": 45, "sym": "Rh", "name": "Rhodium", "mass": "102,9", "period": 5, "group": 9, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1803", "uses": ["Pots catalytiques automobiles", "Placage de bijoux", "Électrodes"]}, {"z": 46, "sym": "Pd", "name": "Palladium", "mass": "106,4", "period": 5, "group": 10, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1803", "uses": ["Pots catalytiques", "Composants électroniques", "Bijouterie"]}, {"z": 47, "sym": "Ag", "name": "Argent", "mass": "107,9", "period": 5, "group": 11, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Bijouterie", "Photographie argentique", "Contacts électriques"]}, {"z": 48, "sym": "Cd", "name": "Cadmium", "mass": "112,4", "period": 5, "group": 12, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1817", "uses": ["Batteries nickel-cadmium", "Pigments", "Revêtements anticorrosion"]}, {"z": 49, "sym": "In", "name": "Indium", "mass": "114,8", "period": 5, "group": 13, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "1863", "uses": ["Écrans tactiles (oxyde d'indium-étain)", "Soudures basse température", "Semi-conducteurs"]}, {"z": 50, "sym": "Sn", "name": "Étain", "mass": "118,7", "period": 5, "group": 14, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Soudure électronique", "Boîtes de conserve", "Bronze"]}, {"z": 51, "sym": "Sb", "name": "Antimoine", "mass": "121,8", "period": 5, "group": 15, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "Antiquité", "uses": ["Retardateurs de flamme", "Batteries plomb-acide", "Alliages d'imprimerie"]}, {"z": 52, "sym": "Te", "name": "Tellure", "mass": "127,6", "period": 5, "group": 16, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "1782", "uses": ["Panneaux solaires (CdTe)", "Alliages métallurgiques", "Céramiques"]}, {"z": 53, "sym": "I", "name": "Iode", "mass": "126,9", "period": 5, "group": 17, "cat": "halogen", "nature": "Non-métal", "state": "Solide", "year": "1811", "uses": ["Antiseptique médical", "Sel iodé", "Produits de contraste radiologique"]}, {"z": 54, "sym": "Xe", "name": "Xénon", "mass": "131,3", "period": 5, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1898", "uses": ["Phares au xénon", "Anesthésie médicale", "Propulsion ionique des satellites"]}, {"z": 55, "sym": "Cs", "name": "Césium", "mass": "132,9", "period": 6, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1860", "uses": ["Horloges atomiques (définition de la seconde)", "Fluides de forage pétrolier", "Cellules photoélectriques"]}, {"z": 56, "sym": "Ba", "name": "Baryum", "mass": "137,3", "period": 6, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1808", "uses": ["Bouillie baryte (radiographie)", "Feux d'artifice verts", "Fluides de forage"]}, {"z": 57, "sym": "La", "name": "Lanthane", "mass": "138,9", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1839", "uses": ["Objectifs optiques de précision", "Batteries NiMH", "Catalyseurs de raffinage"]}, {"z": 58, "sym": "Ce", "name": "Cérium", "mass": "140,1", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1803", "uses": ["Pierres à briquet", "Polissage du verre", "Catalyseurs automobiles"]}, {"z": 59, "sym": "Pr", "name": "Praséodyme", "mass": "140,9", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1885", "uses": ["Aimants puissants", "Verres de protection pour soudure", "Alliages aéronautiques"]}, {"z": 60, "sym": "Nd", "name": "Néodyme", "mass": "144,2", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1885", "uses": ["Aimants de haut-parleurs et moteurs", "Lasers", "Disques durs"]}, {"z": 61, "sym": "Pm", "name": "Prométhium", "mass": "(145)", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1945", "uses": ["Anciennes montres lumineuses", "Recherche scientifique"]}, {"z": 62, "sym": "Sm", "name": "Samarium", "mass": "150,4", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1879", "uses": ["Aimants samarium-cobalt", "Recherche nucléaire", "Lasers"]}, {"z": 63, "sym": "Eu", "name": "Europium", "mass": "152,0", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1901", "uses": ["Luminophores rouges des écrans", "Sécurité des billets de banque", "Lampes fluorescentes"]}, {"z": 64, "sym": "Gd", "name": "Gadolinium", "mass": "157,3", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1880", "uses": ["Produit de contraste pour IRM", "Réfrigération magnétique", "Barres de contrôle nucléaire"]}, {"z": 65, "sym": "Tb", "name": "Terbium", "mass": "158,9", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1843", "uses": ["Luminophores verts des écrans", "Alliages magnétostrictifs", "Lampes basse consommation"]}, {"z": 66, "sym": "Dy", "name": "Dysprosium", "mass": "162,5", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1886", "uses": ["Aimants d'éoliennes", "Véhicules électriques", "Barres de contrôle nucléaire"]}, {"z": 67, "sym": "Ho", "name": "Holmium", "mass": "164,9", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1878", "uses": ["Aimants parmi les plus puissants", "Lasers médicaux et dentaires", "Coloration du verre"]}, {"z": 68, "sym": "Er", "name": "Erbium", "mass": "167,3", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1843", "uses": ["Amplificateurs à fibre optique", "Lasers médicaux", "Coloration rose du verre"]}, {"z": 69, "sym": "Tm", "name": "Thulium", "mass": "168,9", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1879", "uses": ["Lasers médicaux portables", "Sources de rayons X mobiles", "Recherche scientifique"]}, {"z": 70, "sym": "Yb", "name": "Ytterbium", "mass": "173,0", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1878", "uses": ["Lasers à fibre", "Horloges atomiques optiques", "Capteurs de pression"]}, {"z": 71, "sym": "Lu", "name": "Lutécium", "mass": "175,0", "period": 6, "group": -1, "cat": "lanthanide", "nature": "Métal", "state": "Solide", "year": "1907", "uses": ["Détecteurs d'imagerie médicale (TEP)", "Catalyseurs pétroliers", "Recherche scientifique"]}, {"z": 72, "sym": "Hf", "name": "Hafnium", "mass": "178,5", "period": 6, "group": 4, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1923", "uses": ["Barres de contrôle nucléaire", "Transistors des puces électroniques", "Superalliages"]}, {"z": 73, "sym": "Ta", "name": "Tantale", "mass": "180,9", "period": 6, "group": 5, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1802", "uses": ["Condensateurs de smartphones", "Implants chirurgicaux", "Outils de coupe"]}, {"z": 74, "sym": "W", "name": "Tungstène", "mass": "183,8", "period": 6, "group": 6, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1783", "uses": ["Filaments d'ampoules", "Outils de coupe (carbure)", "Électrodes de soudage"]}, {"z": 75, "sym": "Re", "name": "Rhénium", "mass": "186,2", "period": 6, "group": 7, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1925", "uses": ["Superalliages de turbines d'avion", "Catalyseurs pétroliers", "Thermocouples"]}, {"z": 76, "sym": "Os", "name": "Osmium", "mass": "190,2", "period": 6, "group": 8, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1803", "uses": ["Pointes de stylos-plumes", "Contacts électriques", "Instruments de précision"]}, {"z": 77, "sym": "Ir", "name": "Iridium", "mass": "192,2", "period": 6, "group": 9, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1803", "uses": ["Bougies d'allumage longue durée", "Creusets résistants à la chaleur", "Étalons de mesure historiques"]}, {"z": 78, "sym": "Pt", "name": "Platine", "mass": "195,1", "period": 6, "group": 10, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "1735", "uses": ["Bijouterie", "Pots catalytiques", "Électrodes médicales"]}, {"z": 79, "sym": "Au", "name": "Or", "mass": "197,0", "period": 6, "group": 11, "cat": "transition", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Bijouterie", "Connecteurs électroniques", "Réserve de valeur"]}, {"z": 80, "sym": "Hg", "name": "Mercure", "mass": "200,6", "period": 6, "group": 12, "cat": "transition", "nature": "Métal", "state": "Liquide", "year": "Antiquité", "uses": ["Thermomètres anciens", "Lampes fluorescentes", "Amalgames dentaires (historique)"]}, {"z": 81, "sym": "Tl", "name": "Thallium", "mass": "204,4", "period": 6, "group": 13, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "1861", "uses": ["Détecteurs infrarouges", "Composants électroniques", "Imagerie cardiaque (historique)"]}, {"z": 82, "sym": "Pb", "name": "Plomb", "mass": "207,2", "period": 6, "group": 14, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "Antiquité", "uses": ["Batteries automobiles", "Protection anti-rayonnement", "Plombs de pêche"]}, {"z": 83, "sym": "Bi", "name": "Bismuth", "mass": "209,0", "period": 6, "group": 15, "cat": "posttrans", "nature": "Métal", "state": "Solide", "year": "1753", "uses": ["Médicaments digestifs", "Soudures sans plomb", "Cosmétiques nacrés"]}, {"z": 84, "sym": "Po", "name": "Polonium", "mass": "(209)", "period": 6, "group": 16, "cat": "metalloid", "nature": "Métalloïde", "state": "Solide", "year": "1898", "uses": ["Élimination de l'électricité statique", "Anciennes sources de chaleur spatiales", "Recherche scientifique"]}, {"z": 85, "sym": "At", "name": "Astate", "mass": "(210)", "period": 6, "group": 17, "cat": "halogen", "nature": "Non-métal", "state": "Solide", "year": "1940", "uses": ["Recherche médicale expérimentale"]}, {"z": 86, "sym": "Rn", "name": "Radon", "mass": "(222)", "period": 6, "group": 18, "cat": "noble", "nature": "Non-métal", "state": "Gaz", "year": "1900", "uses": ["Radiothérapie (historique)", "Détection sismique (recherche)"]}, {"z": 87, "sym": "Fr", "name": "Francium", "mass": "(223)", "period": 7, "group": 1, "cat": "alkali", "nature": "Métal", "state": "Solide", "year": "1939", "uses": ["Recherche scientifique uniquement"]}, {"z": 88, "sym": "Ra", "name": "Radium", "mass": "(226)", "period": 7, "group": 2, "cat": "alkaline", "nature": "Métal", "state": "Solide", "year": "1898", "uses": ["Peintures luminescentes (historique)", "Radiothérapie (historique)"]}, {"z": 89, "sym": "Ac", "name": "Actinium", "mass": "(227)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1899", "uses": ["Source de neutrons (recherche)", "Radiothérapie expérimentale"]}, {"z": 90, "sym": "Th", "name": "Thorium", "mass": "232,0", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1829", "uses": ["Manchons à gaz (historique)", "Combustible nucléaire potentiel", "Alliages aérospatiaux"]}, {"z": 91, "sym": "Pa", "name": "Protactinium", "mass": "231,0", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1913", "uses": ["Recherche scientifique uniquement"]}, {"z": 92, "sym": "U", "name": "Uranium", "mass": "238,0", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1789", "uses": ["Combustible nucléaire", "Propulsion navale militaire", "Coloration du verre (historique)"]}, {"z": 93, "sym": "Np", "name": "Neptunium", "mass": "(237)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1940", "uses": ["Détecteurs de neutrons", "Recherche nucléaire"]}, {"z": 94, "sym": "Pu", "name": "Plutonium", "mass": "(244)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1940", "uses": ["Combustible nucléaire", "Générateurs des sondes spatiales"]}, {"z": 95, "sym": "Am", "name": "Américium", "mass": "(243)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1944", "uses": ["Détecteurs de fumée domestiques", "Jauges industrielles"]}, {"z": 96, "sym": "Cm", "name": "Curium", "mass": "(247)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1944", "uses": ["Générateurs des sondes spatiales", "Recherche nucléaire"]}, {"z": 97, "sym": "Bk", "name": "Berkélium", "mass": "(247)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1949", "uses": ["Recherche scientifique uniquement"]}, {"z": 98, "sym": "Cf", "name": "Californium", "mass": "(251)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1950", "uses": ["Détecteurs de métaux et d'explosifs", "Démarrage de réacteurs nucléaires"]}, {"z": 99, "sym": "Es", "name": "Einsteinium", "mass": "(252)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1952", "uses": ["Recherche scientifique uniquement"]}, {"z": 100, "sym": "Fm", "name": "Fermium", "mass": "(257)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1952", "uses": ["Recherche scientifique uniquement"]}, {"z": 101, "sym": "Md", "name": "Mendélévium", "mass": "(258)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1955", "uses": ["Recherche scientifique uniquement"]}, {"z": 102, "sym": "No", "name": "Nobélium", "mass": "(259)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1958", "uses": ["Recherche scientifique uniquement"]}, {"z": 103, "sym": "Lr", "name": "Lawrencium", "mass": "(262)", "period": 7, "group": -1, "cat": "actinide", "nature": "Métal", "state": "Solide", "year": "1961", "uses": ["Recherche scientifique uniquement"]}, {"z": 104, "sym": "Rf", "name": "Rutherfordium", "mass": "(267)", "period": 7, "group": 4, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1964", "uses": ["Recherche scientifique uniquement"]}, {"z": 105, "sym": "Db", "name": "Dubnium", "mass": "(268)", "period": 7, "group": 5, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1968", "uses": ["Recherche scientifique uniquement"]}, {"z": 106, "sym": "Sg", "name": "Seaborgium", "mass": "(269)", "period": 7, "group": 6, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1974", "uses": ["Recherche scientifique uniquement"]}, {"z": 107, "sym": "Bh", "name": "Bohrium", "mass": "(270)", "period": 7, "group": 7, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1981", "uses": ["Recherche scientifique uniquement"]}, {"z": 108, "sym": "Hs", "name": "Hassium", "mass": "(269)", "period": 7, "group": 8, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1984", "uses": ["Recherche scientifique uniquement"]}, {"z": 109, "sym": "Mt", "name": "Meitnérium", "mass": "(278)", "period": 7, "group": 9, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1982", "uses": ["Recherche scientifique uniquement"]}, {"z": 110, "sym": "Ds", "name": "Darmstadtium", "mass": "(281)", "period": 7, "group": 10, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1994", "uses": ["Recherche scientifique uniquement"]}, {"z": 111, "sym": "Rg", "name": "Roentgenium", "mass": "(282)", "period": 7, "group": 11, "cat": "transition", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1994", "uses": ["Recherche scientifique uniquement"]}, {"z": 112, "sym": "Cn", "name": "Copernicium", "mass": "(285)", "period": 7, "group": 12, "cat": "transition", "nature": "Métal (prédit)", "state": "Gaz (prédit)", "year": "1996", "uses": ["Recherche scientifique uniquement"]}, {"z": 113, "sym": "Nh", "name": "Nihonium", "mass": "(286)", "period": 7, "group": 13, "cat": "posttrans", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "2004", "uses": ["Recherche scientifique uniquement"]}, {"z": 114, "sym": "Fl", "name": "Flérovium", "mass": "(289)", "period": 7, "group": 14, "cat": "posttrans", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "1998", "uses": ["Recherche scientifique uniquement"]}, {"z": 115, "sym": "Mc", "name": "Moscovium", "mass": "(290)", "period": 7, "group": 15, "cat": "posttrans", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "2003", "uses": ["Recherche scientifique uniquement"]}, {"z": 116, "sym": "Lv", "name": "Livermorium", "mass": "(293)", "period": 7, "group": 16, "cat": "posttrans", "nature": "Métal (prédit)", "state": "Solide (prédit)", "year": "2000", "uses": ["Recherche scientifique uniquement"]}, {"z": 117, "sym": "Ts", "name": "Tennesse", "mass": "(294)", "period": 7, "group": 17, "cat": "halogen", "nature": "Non-métal (prédit)", "state": "Solide (prédit)", "year": "2010", "uses": ["Recherche scientifique uniquement"]}, {"z": 118, "sym": "Og", "name": "Oganesson", "mass": "(294)", "period": 7, "group": 18, "cat": "noble", "nature": "Non-métal (prédit)", "state": "Gaz (prédit)", "year": "2002", "uses": ["Recherche scientifique uniquement"]}];
+
+const CATS = [
+  {key:'hydro', label:'Hydrogène'},
+  {key:'alkali', label:'Métaux alcalins'},
+  {key:'alkaline', label:'Alcalino-terreux'},
+  {key:'transition', label:'Métaux de transition'},
+  {key:'posttrans', label:'Autres métaux'},
+  {key:'metalloid', label:'Métalloïdes'},
+  {key:'nonmetal', label:'Non-métaux'},
+  {key:'halogen', label:'Halogènes'},
+  {key:'noble', label:'Gaz nobles'},
+  {key:'lanthanide', label:'Lanthanides'},
+  {key:'actinide', label:'Actinides'},
+];
+
+const grid = document.getElementById('grid');
+const lagrid = document.getElementById('lagrid');
+const legend = document.getElementById('legend');
+const tip = document.getElementById('tip');
+
+// --- légende ---
+let activeCat = null;
+CATS.forEach(c=>{
+  const b = document.createElement('button');
+  b.className = 'swatch';
+  b.type = 'button';
+  b.dataset.cat = c.key;
+  b.innerHTML = `<span class="dot" style="background:var(--c-${c.key})"></span>${c.label}`;
+  b.addEventListener('click', ()=>{
+    activeCat = (activeCat === c.key) ? null : c.key;
+    legend.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active', s.dataset.cat===activeCat));
+    applyFilter();
+  });
+  legend.appendChild(b);
+});
+
+// --- grille principale (7 lignes x 18 colonnes) ---
+const byPos = {};
+ELEMENTS.forEach(e=>{ byPos[e.period+'-'+e.group] = e; });
+
+for(let p=1; p<=7; p++){
+  for(let g=1; g<=18; g++){
+    const e = byPos[p+'-'+g];
+    if(e){
+      grid.appendChild(makeCell(e));
+    } else if(p<=7 && g>=1 && g<=18 && !( (p===1 && g>1 && g<18) )){
+      // case vide "classique" (ex: groupes 3-12 pour périodes 1-3, case 57-71/89-103)
+      const ghost = document.createElement('div');
+      if((p===6 && g===3) ){ ghost.className='cell ghost'; ghost.textContent='57–71'; }
+      else if((p===7 && g===3)){ ghost.className='cell ghost'; ghost.textContent='89–103'; }
+      else { ghost.className='cell spacer'; }
+      grid.appendChild(ghost);
+    } else {
+      const spacer = document.createElement('div');
+      spacer.className='cell spacer';
+      grid.appendChild(spacer);
+    }
+  }
+}
+
+// lanthanides / actinides (period 6/7, group -1), rangées 15 colonnes
+const lant = ELEMENTS.filter(e=>e.cat==='lanthanide').sort((a,b)=>a.z-b.z);
+const act = ELEMENTS.filter(e=>e.cat==='actinide').sort((a,b)=>a.z-b.z);
+lant.forEach(e=>lagrid.appendChild(makeCell(e)));
+act.forEach(e=>lagrid.appendChild(makeCell(e)));
+
+function makeCell(e){
+  const d = document.createElement('div');
+  d.className = 'cell';
+  d.tabIndex = 0;
+  d.setAttribute('role','button');
+  d.setAttribute('aria-label', e.name + ', élément ' + e.z);
+  d.dataset.cat = e.cat;
+  d.dataset.z = e.z;
+  d.dataset.name = e.name.toLowerCase();
+  d.dataset.sym = e.sym.toLowerCase();
+  d.style.background = `var(--c-${e.cat})`;
+  d.style.color = `var(--c-${e.cat}-ink)`;
+  d.innerHTML = `<span class="z">${e.z}</span><span class="sym">${e.sym}</span><span class="mass">${e.mass}</span>`;
+
+  let pinned = false;
+
+  const show = ()=> openTip(d, e);
+  d.addEventListener('mouseenter', ()=>{ if(!tip.classList.contains('pinned')) show(); });
+  d.addEventListener('mouseleave', ()=>{ if(!tip.classList.contains('pinned')) hideTip(); });
+  d.addEventListener('focus', show);
+  d.addEventListener('blur', ()=>{ if(!tip.classList.contains('pinned')) hideTip(); });
+  d.addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    if(tip.classList.contains('pinned') && tip.dataset.z === String(e.z)){
+      tip.classList.remove('pinned');
+      hideTip();
+    } else {
+      openTip(d, e);
+      tip.classList.add('pinned');
+    }
+  });
+  d.addEventListener('keydown', (ev)=>{
+    if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); d.click(); }
+  });
+  return d;
+}
+
+document.body.addEventListener('click', ()=>{
+  tip.classList.remove('pinned');
+  hideTip();
+});
+document.getElementById('tipClose').addEventListener('click', (ev)=>{
+  ev.stopPropagation();
+  tip.classList.remove('pinned');
+  hideTip();
+});
+tip.addEventListener('click', (ev)=>ev.stopPropagation());
+
+function openTip(cellEl, e){
+  tip.dataset.z = e.z;
+  tip.style.setProperty('--cat-color', `var(--c-${e.cat})`);
+  tip.style.setProperty('--cat-ink', `var(--c-${e.cat}-ink)`);
+  document.getElementById('tipSym').textContent = e.sym;
+  document.getElementById('tipName').textContent = e.name;
+  document.getElementById('tipZ').textContent = 'Numéro atomique ' + e.z;
+  document.getElementById('tipMass').textContent = e.mass + ' (masse atomique relative)';
+  document.getElementById('tipNature').textContent = e.nature;
+  document.getElementById('tipState').textContent = e.state;
+  document.getElementById('tipYear').textContent = (e.year === 'Antiquité') ? 'Connu depuis l\'Antiquité' : (e.year + (e.year.length===4 ? '' : ''));
+  const ul = document.getElementById('tipUses');
+  ul.innerHTML = '';
+  e.uses.forEach(u=>{
+    const li = document.createElement('li');
+    li.textContent = u;
+    ul.appendChild(li);
+  });
+
+  tip.classList.add('show');
+  positionTip(cellEl);
+}
+function hideTip(){
+  tip.classList.remove('show');
+}
+function positionTip(cellEl){
+  const r = cellEl.getBoundingClientRect();
+  const tw = tip.offsetWidth || 296;
+  const th = tip.offsetHeight || 260;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let left = r.right + 10;
+  let top = r.top;
+  if(left + tw > vw - 12){ left = r.left - tw - 10; }
+  if(left < 12){ left = Math.min(Math.max(12, r.left), vw - tw - 12); top = r.bottom + 10; }
+  if(top + th > vh - 12){ top = vh - th - 12; }
+  if(top < 12){ top = 12; }
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+window.addEventListener('scroll', ()=>{ if(tip.classList.contains('show')) hideTip(); }, true);
+
+// --- recherche + filtre catégorie combinés ---
+const search = document.getElementById('search');
+search.addEventListener('input', applyFilter);
+
+function applyFilter(){
+  const q = search.value.trim().toLowerCase();
+  document.querySelectorAll('.cell[data-z]').forEach(c=>{
+    const matchQ = !q || c.dataset.name.includes(q) || c.dataset.sym.includes(q);
+    const matchCat = !activeCat || c.dataset.cat === activeCat;
+    c.classList.toggle('dim', !(matchQ && matchCat));
+  });
+}
+</script>
+
+</body></html>

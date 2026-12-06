@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le raffinage du pétrole : animation et exercices</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ac2:#1F4E79;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:110px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}
+.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.anim{background:#fff8ee;border-color:#f0cf9c}.tab.anim.on{background:#ffefd5;border-color:#e8912a;box-shadow:0 0 0 2px rgba(232,145,42,.2)}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+.card[hidden]{display:none}
+.card h2{margin:0 0 4px;font-size:21px;color:var(--ac2)}.card .lead{margin:0 0 10px;color:var(--mu)}
+canvas#cv{display:block;width:100%;height:560px;border-radius:12px;border:1px solid var(--ln);background:linear-gradient(#f6f9ff,#e9eff9);cursor:default}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;padding:10px 14px;background:#fafbff;border:1px solid var(--ln);border-radius:12px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14.5px}.ctl input[type=range]{width:150px}.ctl b{min-width:3.4em;display:inline-block;text-align:right}
+.btn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ac2);background:#fff;color:var(--ac2);padding:8px 14px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--ac2);color:#fff;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(260px,4fr) 8fr;gap:16px;margin-top:6px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}.box h3{margin:0 0 6px;font-size:16px}
+table.ft{border-collapse:collapse;width:100%;font-size:14.5px}.ft th{color:var(--mu);font-weight:500;font-size:12.5px;text-align:left;border-bottom:1px solid var(--ln);padding:3px 6px}.ft td{padding:6px;border-bottom:1px solid #e6ebf6;vertical-align:top}
+.ft tr.fr{cursor:pointer}.ft tr.fr:hover{background:#f0f5ff}.ft tr.sel{background:#fff3d6}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.4);vertical-align:-2px;margin-right:6px}
+.warn{color:#b4580a;font-weight:700}
+#sv{width:100%;height:auto;display:block;background:#fbfcff;border:1px solid var(--ln);border-radius:12px}
+.flow{stroke-dasharray:7 9;animation:fl .9s linear infinite}@keyframes fl{to{stroke-dashoffset:-16}}
+.nd{cursor:pointer}.nd:hover rect{filter:brightness(.96)}.nd text{pointer-events:none;font-family:'Space Grotesk',sans-serif}
+.lg{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0;font-size:14px;color:var(--mu)}.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+/* exercices */
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:6px;padding:6px 14px;margin:6px 0 12px}.rap summary{cursor:pointer;font-weight:700;color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}.rap p{margin:.3em 0}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fld label{flex:1 1 330px;min-width:200px}
+.fld input,.fld select{font:inherit;font-size:17px;padding:5px 8px;border:2px solid #8ea4c0;border-radius:8px;width:9em}.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:var(--ko);background:#fdecea}
+.fld .u{min-width:3em;color:var(--mu)}.fld .mk{font-weight:700;min-width:1.2em}.fld .h{flex-basis:100%;font-size:13.5px;color:#8e1f20}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fb{margin-top:8px;font-weight:700}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:6px}.corr p{margin:.3em 0}
+.fig{text-align:center;margin:8px 0}.fig svg{max-width:100%;height:auto}
+.note{font-size:13.5px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>🛢️ Le raffinage du pétrole</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card" id="p1">
+ <h2>La colonne de distillation fractionnée</h2>
+ <p class="lead">Le pétrole brut est chauffé puis envoyé dans une colonne où la température <b>diminue avec la hauteur</b>. Chaque famille de molécules se condense là où la température passe sous sa température de liquéfaction : les plus légères sortent en haut, les plus lourdes en bas. Clique sur une fraction pour en savoir plus. <span class="note">(Vue simplifiée : en réalité les fractions les plus lourdes sont séparées sous vide ; les températures sont des équivalents à pression atmosphérique.)</span></p>
+ <canvas id="cv"></canvas>
+ <div class="ctl"><button class="btn main" id="pl">⏸ Pause</button><label>Vitesse <input type="range" id="sp" min="0.3" max="3" step="0.1" value="1"></label><label>Température du four <input type="range" id="tf" min="150" max="600" step="10" value="560"><b id="tfv">560 °C</b></label><button class="btn" id="rs">↺ Remettre les compteurs à zéro</button><span id="tw" class="warn"></span></div>
+ <div class="two"><div class="box" id="info"></div><div class="box"><h3>Les fractions du pétrole</h3><div id="tbl"></div></div></div>
+</section>
+<section class="card" id="p2" hidden>
+ <h2>Du pétrole brut aux produits : le schéma d'une raffinerie</h2>
+ <p class="lead">Après la distillation (<b>séparation physique</b>), certaines fractions sont transformées par des <b>réactions chimiques</b> pour fabriquer des carburants propres et de qualité. Clique sur une installation pour la découvrir.</p>
+ <div class="lg"><span><i style="background:#cdeccb"></i>séparation / traitement physique</span><span><i style="background:#ffd9a6"></i>transformation chimique</span><span><i style="background:#dfe6f2"></i>produit fini</span></div>
+ <svg id="sv" viewBox="0 0 1000 540"></svg>
+ <div class="box" id="d2" style="margin-top:10px"></div>
+</section>
+<section class="card" id="p3" hidden>
+ <div id="intro"></div>
+ <details class="rap" open><summary>Rappel de cours</summary><div id="rap"></div></details>
+ <div class="fig" id="fig"></div><div id="q"></div><div class="fields" id="fields"></div>
+ <div class="bar"><button class="btn main" id="ver">✔ Vérifier</button><button class="btn" id="cor">Voir la correction</button><button class="btn" id="nw">🎲 Nouvelles valeurs</button></div>
+ <div class="fb" id="fb" aria-live="polite"></div><div class="corr" id="corr" hidden></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R={ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)],sh:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}};
+const sb=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const alc=n=>`C${sb(n)}H${sb(2*n+2)}`;
+const fm=(x,d=3)=>String(+(+x).toPrecision(d)).replace('.',',');
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const FR=[
+ {k:'gaz',n:'Gaz de pétrole',sn:'Gaz',c:'C₁ à C₄',t:'< 30 °C',lo:0,hi:30,col:'#ffd166',pct:3,thr:60,use:'Gaz domestique : butane et propane en bouteille, carburant GPL.',ex:'méthane, éthane, propane, butane'},
+ {k:'ess',n:'Essence',sn:'Essence',c:'C₅ à C₈',t:'30 à 110 °C',lo:30,hi:110,col:'#ffc12e',pct:12,thr:130,use:'Carburant des voitures à essence.',ex:'pentane, hexane, heptane'},
+ {k:'nap',n:'Naphta',sn:'Naphta',c:'C₈ à C₁₀',t:'110 à 180 °C',lo:110,hi:180,col:'#ffa51a',pct:10,thr:200,use:'Matière première de la pétrochimie : plastiques, solvants.',ex:'octane, nonane, décane'},
+ {k:'ker',n:'Kérosène',sn:'Kérosène',c:'C₁₀ à C₁₄',t:'180 à 250 °C',lo:180,hi:250,col:'#f7861e',pct:10,thr:270,use:'Carburant des avions (carburéacteur).',ex:'undécane, dodécane'},
+ {k:'die',n:'Diesel (gazole)',sn:'Diesel',c:'C₁₄ à C₂₀',t:'250 à 350 °C',lo:250,hi:350,col:'#ee5a32',pct:20,thr:340,use:'Carburant des moteurs diesel (camions, voitures), fioul domestique.',ex:'hexadécane (cétane)'},
+ {k:'fio',n:'Fioul lourd',sn:'Fioul lourd',c:'C₂₀ à C₃₀',t:'350 à 450 °C',lo:350,hi:450,col:'#c8102e',pct:15,thr:420,use:'Combustible des gros moteurs de navires (cargos, pétroliers) et des centrales.',ex:'triacontane'},
+ {k:'hui',n:'Huile lubrifiante',sn:'Huile lubrifiante',c:'C₃₀ à C₄₀',t:'450 à 550 °C',lo:450,hi:550,col:'#7a4420',pct:7,thr:520,use:'Huiles moteur et graisses pour lubrifier les mécanismes.',ex:'molécules à longues chaînes'},
+ {k:'asp',n:'Asphalte (bitume, goudrons)',sn:'Asphalte',c:'plus de C₄₀',t:'> 550 °C',lo:550,hi:999,col:'#1c1c1c',pct:23,thr:9999,use:'Bitume et goudrons : revêtement des routes, étanchéité des toitures.',ex:'molécules à très longues chaînes'}
+];
+const fracOf=t=>t<30?0:t<110?1:t<180?2:t<250?3:t<350?4:t<450?5:t<550?6:7;
+/* ---- icônes d'utilisation (SVG intégrés) ---- */
+const ICONS={
+ plane:'<ellipse cx="24" cy="24" rx="21" ry="4.5" fill="#eef2f9" stroke="#1F4E79" stroke-width="1.6"/><polygon points="19,24 30,24 17,40 12,40" fill="#4a6fa5" stroke="#1F4E79" stroke-width="1.2"/><polygon points="19,24 30,24 17,8 12,8" fill="#6f8fc2" stroke="#1F4E79" stroke-width="1.2"/><polygon points="6,22 2,11 7,11 13,22" fill="#4a6fa5" stroke="#1F4E79" stroke-width="1.2"/><circle cx="38" cy="23" r="1.2" fill="#1F4E79"/><circle cx="34" cy="23" r="1.2" fill="#1F4E79"/><circle cx="30" cy="23" r="1.2" fill="#1F4E79"/>',
+ car:'<path d="M4 30 Q4 25 9 25 L12 25 L17 16 L32 16 L38 25 L42 25 Q46 26 46 30 L46 35 L4 35 Z" fill="#d62828" stroke="#7a1010" stroke-width="1.5"/><polygon points="19,18 24,18 24,25 15,25" fill="#bfe0ff"/><polygon points="26,18 31,18 35,25 26,25" fill="#bfe0ff"/><circle cx="15" cy="35" r="5.5" fill="#222"/><circle cx="15" cy="35" r="2.2" fill="#aaa"/><circle cx="36" cy="35" r="5.5" fill="#222"/><circle cx="36" cy="35" r="2.2" fill="#aaa"/>',
+ truck:'<rect x="2" y="14" width="29" height="19" rx="9" fill="#b5651d" stroke="#6b3b0e" stroke-width="1.5"/><rect x="9" y="11" width="15" height="4" rx="2" fill="#6b3b0e"/><path d="M32 20 L40 20 L46 27 L46 33 L32 33 Z" fill="#2f6df6" stroke="#1b3d8f" stroke-width="1.5"/><polygon points="34,22 39,22 42.5,27 34,27" fill="#bfe0ff"/><circle cx="11" cy="35" r="5" fill="#222"/><circle cx="11" cy="35" r="2" fill="#aaa"/><circle cx="23" cy="35" r="5" fill="#222"/><circle cx="23" cy="35" r="2" fill="#aaa"/><circle cx="39" cy="35" r="5" fill="#222"/><circle cx="39" cy="35" r="2" fill="#aaa"/>',
+ jerry:'<path d="M12 14 L12 42 L36 42 L36 14 L30 8 L18 8 Z" fill="#7a4420" stroke="#3d2108" stroke-width="1.5"/><rect x="17" y="4" width="8" height="5" fill="#3d2108"/><path d="M40 6 Q44 12 40 16 Q36 12 40 6Z" fill="#e8912a"/><rect x="16" y="22" width="16" height="9" rx="2" fill="#d9b27c"/>',
+ can:'<rect x="10" y="12" width="26" height="30" rx="4" fill="#d9dee8" stroke="#556" stroke-width="1.5"/><rect x="14" y="6" width="10" height="7" rx="1.5" fill="#556"/><path d="M23 38 Q15 33 20 26 Q21 30 24 28 Q23 22 28 20 Q27 26 31 28 Q33 34 23 38Z" fill="#ff8a1f"/>',
+ bottle:'<rect x="14" y="14" width="20" height="28" rx="7" fill="#e8601c" stroke="#8a3200" stroke-width="1.5"/><rect x="14" y="24" width="20" height="7" fill="#fff" opacity=".85"/><rect x="20" y="8" width="8" height="7" rx="1.5" fill="#555"/><rect x="15" y="5" width="18" height="3.5" rx="1.7" fill="#333"/><path d="M24 31 Q20 36 24 40 Q28 36 24 31Z" fill="#ffd54a"/>',
+ road:'<polygon points="15,4 33,4 46,44 2,44" fill="#3a2f2a" stroke="#1b1512" stroke-width="1.5"/><rect x="23" y="7" width="2" height="6" fill="#fff"/><rect x="22.5" y="18" width="3" height="8" fill="#fff"/><rect x="22" y="31" width="4" height="11" fill="#fff"/>',
+ ship:'<polygon points="3,29 45,29 38,39 10,39" fill="#26394f" stroke="#101c2a" stroke-width="1.4"/><rect x="6" y="22" width="10" height="7" fill="#e8912a"/><rect x="17" y="22" width="10" height="7" fill="#2f9d55"/><rect x="28" y="20" width="11" height="9" fill="#fff" stroke="#26394f"/><rect x="31" y="11" width="5" height="9" fill="#d62828"/><path d="M2 43 Q8 40 14 43 T26 43 T38 43 T46 43" fill="none" stroke="#4a8fd1" stroke-width="2"/>',
+ pump:'<rect x="9" y="8" width="20" height="33" rx="3" fill="#d62828" stroke="#7a1010" stroke-width="1.5"/><rect x="12" y="12" width="14" height="9" rx="1.5" fill="#bfe0ff"/><rect x="7" y="40" width="24" height="5" rx="1.5" fill="#555"/><path d="M29 19 Q38 19 38 28 L38 36" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><rect x="35" y="35" width="6" height="7" rx="1.5" fill="#222"/>'
+};
+const ICN={gaz:['bottle'],ess:['car'],nap:['can'],ker:['plane'],die:['truck'],fio:['ship'],hui:['jerry'],asp:['road']};
+const icoSvg=(n,s=30)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" style="vertical-align:middle">${ICONS[n]}</svg>`;
+const ICIMG={};Object.keys(ICONS).forEach(n=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96">${ICONS[n]}</svg>`);ICIMG[n]=im;});
+
+/* ================= ANIMATION 1 : colonne ================= */
+const A={parts:[],tank:FR.map(()=>0),acc:0,Tf:560,run:true,spd:1,sel:null,t:0,G:null};
+function geo(W,H){const g={W,H,cx:.37*W,hw:.085*W,y1:.93*H};g.y0=Math.max(.075*H,.04*H+g.hw*.55);g.l=g.cx-g.hw;g.r=g.cx+g.hw;g.bh=(g.y1-g.y0)/FR.length;g.yo=FR.map((f,k)=>g.y0+(k+.5)*g.bh);g.ax=.64*W;g.isz=Math.min(.06*W,g.bh*.92);g.inlet=g.y1-.45*g.bh;
+  g.path=[[.045,.4],[.045,.6],[.08,.6],[.19,.6],[.19,.69],[.1,.69],[.1,.77],[.19,.77]].map(p=>[p[0]*W,p[1]*H]);g.path.push([g.l+4,g.inlet]);g.path[g.path.length-2][1]=g.inlet;
+  g.cum=[0];for(let i=1;i<g.path.length;i++)g.cum.push(g.cum[i-1]+Math.hypot(g.path[i][0]-g.path[i-1][0],g.path[i][1]-g.path[i-1][1]));g.len=g.cum[g.cum.length-1];return g;}
+function onPath(g,s){let i=1;while(i<g.cum.length-1&&g.cum[i]<s)i++;const u=(s-g.cum[i-1])/(g.cum[i]-g.cum[i-1]||1),a=g.path[i-1],b=g.path[i];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+function spawn(){let r=Math.random()*100,k=0;while(k<FR.length-1&&r>=FR[k].pct){r-=FR[k].pct;k++}A.parts.push({k,ko:k,ph:'crude',s:0,x:0,y:0});}
+function step(dt){const g=A.G;if(!g)return;const sc=g.W/1100;A.acc+=dt*A.spd*12;while(A.acc>=1){A.acc--;if(A.parts.length<650)spawn()}
+  for(let i=A.parts.length-1;i>=0;i--){const p=A.parts[i];
+    if(p.ph==='crude'){p.s+=dt*A.spd*130*sc;const q=onPath(g,Math.min(p.s,g.len));p.x=q[0];p.y=q[1];
+      if(p.s>=g.len){if(p.k<FR.length-1&&A.Tf>=FR[p.k].thr){p.ph='vap';p.tx=g.l+14+Math.random()*(g.r-g.l-28);p.yc=g.yo[p.k]+(Math.random()-.5)*g.bh*.5;p.v=(45+Math.random()*25)*sc;p.w=Math.random()*6}
+        else{p.ko=FR.length-1;p.ph='res';p.tx=g.l+14+Math.random()*(g.r-g.l-28);p.yc=g.y1-g.bh*.5+Math.random()*g.bh*.35;}}}
+    else if(p.ph==='vap'){p.y-=p.v*dt*A.spd;p.x+=(p.tx-p.x)*Math.min(1,dt*2)+Math.sin(A.t*4+p.w)*.25;if(p.y<=p.yc){p.y=p.yc;p.ph='out'}}
+    else if(p.ph==='res'){p.y+=60*sc*dt*A.spd;p.x+=(p.tx-p.x)*Math.min(1,dt*2);if(p.y>=p.yc){p.y=p.yc;p.ph='out'}}
+    else if(p.ph==='out'){const tx=g.r-2,ty=g.yo[p.ko],dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),sp=120*sc*dt*A.spd;if(d<=sp){p.x=tx;p.y=ty;p.ph='pipe'}else{p.x+=dx/d*sp;p.y+=dy/d*sp}}
+    else if(p.ph==='pipe'){p.x+=140*sc*dt*A.spd;if(p.x>=g.ax){A.tank[p.ko]++;A.parts.splice(i,1)}}}}
+function sizeCv(c){const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*DPR)||c.height!==Math.round(h*DPR)){c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return [x,w,h];}
+function pipe(c,pts,w){c.lineCap='round';c.lineJoin='round';c.strokeStyle='#7d8798';c.lineWidth=w+4;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.strokeStyle='#c9d1de';c.lineWidth=w;c.stroke();}
+function drawA(){const [c,W,H]=sizeCv($('#cv'));A.G=geo(W,H);const g=A.G;c.clearRect(0,0,W,H);c.textBaseline='middle';
+  const tot=A.tank.reduce((a,b)=>a+b,0)||1;
+  /* flèches de sortie */
+  FR.forEach((f,k)=>{const y=g.yo[k],sel=A.sel===k;c.fillStyle=f.col;c.strokeStyle=f.col;
+    if(k===0){c.lineWidth=g.bh*.32;c.lineCap='butt';const tp=g.y0-g.hw*.55;c.beginPath();c.moveTo(g.cx,tp+8);c.bezierCurveTo(g.cx,tp-12,g.cx+g.hw*1.15,tp-12,g.cx+g.hw*1.15,tp+(y-tp)*.8);c.lineTo(g.cx+g.hw*1.15,y);c.lineTo(g.ax-14,y);c.stroke();}
+    else{c.lineWidth=g.bh*.32;c.lineCap='butt';c.beginPath();c.moveTo(g.r-4,y);c.lineTo(g.ax-14,y);c.stroke();}
+    c.beginPath();c.moveTo(g.ax-18,y-g.bh*.3);c.lineTo(g.ax+10,y);c.lineTo(g.ax-18,y+g.bh*.3);c.closePath();c.fill();
+    c.textAlign='left';c.fillStyle=sel?'#c25b00':'#1b2438';c.font=`700 ${Math.max(13,Math.min(16,W/70))}px Space Grotesk,sans-serif`;c.fillText(f.sn+' · '+(A.tank[k]?Math.round(100*A.tank[k]/tot):0)+' %',g.r+.02*W,y-g.bh*.36);
+    c.font='12px Space Grotesk,sans-serif';c.fillStyle='#5d6b88';
+    const im=ICIMG[ICN[f.k][0]];if(im.complete&&im.naturalWidth)c.drawImage(im,g.ax+.03*W,y-g.isz/2,g.isz,g.isz);
+    if(sel){c.strokeStyle='#e8912a';c.lineWidth=3;c.setLineDash([6,4]);c.strokeRect(g.r+.012*W,y-g.bh*.5+2,g.ax+.03*W+g.isz-g.r-.004*W+10,g.bh-4);c.setLineDash([]);}});
+  /* tuyau de brut et four */
+  pipe(c,g.path,9);
+  const bx=.015*W,bw=.06*W;c.fillStyle='#2b2b2b';c.beginPath();c.roundRect(bx,.22*H,bw,.2*H,10);c.fill();c.fillStyle='#fff';c.font='700 12px Space Grotesk,sans-serif';c.textAlign='center';c.fillText('Pétrole',bx+bw/2,.31*H);c.fillText('brut',bx+bw/2,.31*H+15);
+  const fx=.06*W,fw=.15*W,fy=.54*H,fh=.34*H;const fg=c.createLinearGradient(0,fy,0,fy+fh);fg.addColorStop(0,'#8d5a3b');fg.addColorStop(1,'#b8603a');c.fillStyle=fg;c.beginPath();c.roundRect(fx,fy,fw,fh,10);c.fill();c.strokeStyle='#5b3a28';c.lineWidth=3;c.stroke();
+  const hot=Math.min(1,Math.max(0,(A.Tf-150)/450));for(let i=0;i<7;i++){const x=fx+fw*(.1+.13*i),fl=(10+16*hot)+Math.sin(A.t*9+i*1.7)*5*hot;c.fillStyle=`rgba(255,${120+60*Math.sin(A.t*7+i)},30,${.35+.6*hot})`;c.beginPath();c.moveTo(x-8,fy+fh);c.quadraticCurveTo(x,fy+fh-fl*1.6,x+8,fy+fh);c.fill();}
+  c.fillStyle='#1b2438';c.font='700 13px Space Grotesk,sans-serif';c.textAlign='center';c.fillText('Four',fx+fw/2,fy+fh+14);
+  pipe(c,g.path.slice(2),7);
+  /* colonne en capsule à bandes de couleur */
+  const top=g.y0-g.hw*.55,bot=g.y1+g.hw*.1;c.save();c.beginPath();c.roundRect(g.l,top,g.r-g.l,bot-top,g.hw);c.clip();
+  FR.forEach((f,k)=>{c.fillStyle=f.col;c.fillRect(g.l,k===0?top:g.y0+k*g.bh,g.r-g.l,k===0?g.bh+g.y0-top:(k===FR.length-1?bot-(g.y0+k*g.bh):g.bh));});
+  c.fillStyle='rgba(255,255,255,.3)';c.fillRect(g.l+6,top,g.hw*.28,bot-top);c.restore();
+  c.strokeStyle='#cfd5df';c.lineWidth=5;c.beginPath();c.roundRect(g.l,top,g.r-g.l,bot-top,g.hw);c.stroke();
+  /* échelle de température : limites des bandes */
+  c.font='12px Space Grotesk,sans-serif';c.textAlign='right';c.fillStyle='#334';c.strokeStyle='#8795ab';c.lineWidth=1.5;
+  FR.forEach((f,k)=>{if(k===0)return;const y=g.y0+k*g.bh;c.beginPath();c.moveTo(g.l-9,y);c.lineTo(g.l,y);c.stroke();c.fillText(f.lo+' °C',g.l-12,y);});
+  c.save();c.translate(g.l-68,(g.y0+g.y1)/2);c.rotate(-Math.PI/2);c.textAlign='center';c.font='700 13px Space Grotesk,sans-serif';c.fillText('température  →  plus chaud vers le bas',0,0);c.restore();
+    /* particules */
+  A.parts.forEach(p=>{const f=FR[p.k];let col=f.col,r=3.6,al=.95;
+    if(p.ph==='crude'){const u=p.s/g.len,hk=Math.max(0,Math.min(1,(u-.18)/.6));col=`rgb(${Math.round(40+215*hk)},${Math.round(35+70*hk)},${Math.round(35*(1-hk))})`;r=3.8}
+    else if(p.ph==='vap'){al=.8;r=3.3}else{r=4.2}
+    c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();if(p.ph!=='vap'&&p.ph!=='crude'){c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=1;c.stroke();}c.globalAlpha=1;});
+}
+let tick0=0;function loopA(ts){const dt=Math.min(.05,(ts-tick0)/1000);tick0=ts;if(!$('#p1').hidden){A.t+=dt;if(A.run)step(dt);drawA();}requestAnimationFrame(loopA);}
+function selFr(k){A.sel=k;buildTbl();}
+function buildTbl(){const k=A.sel;$('#tbl').innerHTML='<table class="ft"><tr><th>Fraction</th><th>Atomes de C</th><th>Température de condensation</th><th>Rendement typique</th><th>Usages</th></tr>'+FR.map((f,i)=>`<tr class="fr${i===k?' sel':''}" data-i="${i}"><td><i class="dot" style="background:${f.col}"></i><b>${f.n}</b></td><td>${f.c}</td><td>${f.t}</td><td>${f.pct} %</td><td>${ICN[f.k].map(n=>icoSvg(n,34)).join('')} ${f.use}</td></tr>`).join('')+'</table>';
+  $$('#tbl tr.fr').forEach(r=>r.onclick=()=>selFr(+r.dataset.i));
+  $('#info').innerHTML=k===null?`<h3>Comment ça marche ?</h3><p style="margin:0">Les <b>particules noires</b> sont le pétrole brut ; elles chauffent dans le four puis entrent dans la colonne sous forme de <b>vapeur</b>. Elles montent tant qu'il fait assez chaud, puis se <b>liquéfient</b> à la hauteur où la température devient inférieure à leur température de condensation : les molécules les plus petites montent le plus haut.</p>`:`<h3><i class="dot" style="background:${FR[k].col}"></i>${FR[k].n} ${ICN[FR[k].k].map(n=>icoSvg(n,44)).join('')}</h3><p style="margin:0 0 6px"><b>Molécules :</b> ${FR[k].c} (${FR[k].ex}).<br><b>Se condense entre :</b> ${FR[k].t}.<br><b>Usages :</b> ${FR[k].use}</p>`;}
+const hitFr=e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=A.G;if(!g)return null;let h=null;FR.forEach((f,k)=>{if(x>=g.r&&x<=g.ax+.03*g.W+g.isz+10&&Math.abs(y-g.yo[k])<=g.bh/2)h=k});return h};
+$('#cv').addEventListener('click',e=>{const h=hitFr(e);if(h!==null)selFr(h)});
+$('#cv').addEventListener('mousemove',e=>{e.target.style.cursor=hitFr(e)!==null?'pointer':'default'});
+$('#pl').onclick=()=>{A.run=!A.run;$('#pl').textContent=A.run?'⏸ Pause':'▶ Reprendre'};
+$('#sp').oninput=e=>A.spd=+e.target.value;
+$('#tf').oninput=e=>{A.Tf=+e.target.value;$('#tfv').textContent=A.Tf+' °C';const bad=FR.slice(1,-1).filter(f=>A.Tf<f.thr).map(f=>f.sn.toLowerCase());$('#tw').textContent=bad.length?'⚠ Four trop froid : '+bad.join(', ')+' ne se vaporisent pas et restent dans le fond (asphalte).':''};
+$('#rs').onclick=()=>{A.tank=FR.map(()=>0)};
+/* ================= ANIMATION 2 : schéma raffinerie ================= */
+const ND=[
+ {id:'brut',x:20,y:228,w:100,h:44,t:'store',lab:['Pétrole brut'],d:'Mélange de milliers d\'hydrocarbures (molécules formées de carbone et d\'hydrogène), extrait du sous-sol et transporté par pétroliers ou oléoducs.'},
+ {id:'dess',x:150,y:228,w:110,h:44,t:'phys',lab:['Dessalage'],d:'On lave le brut à l\'eau pour éliminer le sel et les boues, qui corroderaient les installations. Opération purement physique.'},
+ {id:'four',x:290,y:228,w:90,h:44,t:'phys',lab:['Four','≈ 360 °C'],d:'Le brut est chauffé à environ 360 °C dans un four : il est en grande partie vaporisé avant d\'entrer dans la colonne.'},
+ {id:'col',x:410,y:40,w:96,h:400,t:'phys',lab:['Distillation','atmosphérique'],d:'Séparation <b>physique</b> en fractions selon leur température de condensation. Aucune molécule n\'est transformée : on trie seulement les molécules par taille. Les petites molécules (gaz) sortent en haut, les grosses (résidu) en bas.'},
+ {id:'gaz',x:555,y:68,w:140,h:44,t:'phys',lab:['Épuration','des gaz'],d:'Les gaz (méthane, éthane, propane, butane) sont purifiés ; propane et butane sont liquéfiés par compression pour former le GPL.'},
+ {id:'nap',x:555,y:148,w:140,h:44,t:'chem',lab:['Reformage','catalytique'],d:'Transformation <b>chimique</b> : un catalyseur et la chaleur réarrangent les molécules du naphta (chaînes droites → molécules ramifiées ou cycliques) pour obtenir une essence qui brûle mieux (indice d\'octane plus élevé). Il se forme aussi du dihydrogène.'},
+ {id:'ker',x:555,y:228,w:140,h:44,t:'chem',lab:['Hydro-','traitement'],d:'Transformation <b>chimique</b> : le dihydrogène élimine le soufre du kérosène sous forme de sulfure d\'hydrogène H₂S, qui est ensuite récupéré.'},
+ {id:'gas',x:555,y:308,w:140,h:44,t:'chem',lab:['Hydro-','désulfuration'],d:'Transformation <b>chimique</b> : le soufre contenu dans le gazole est retiré (réaction avec le dihydrogène). Cela limite les rejets de dioxyde de soufre à la combustion.'},
+ {id:'vide',x:555,y:388,w:140,h:44,t:'phys',lab:['Distillation','sous vide'],d:'Le résidu est distillé à pression très réduite : à basse pression les molécules lourdes se vaporisent à une température plus basse, sans se décomposer. On obtient des distillats sous vide (envoyés au craquage) et un résidu très lourd : bitume, goudrons et fioul lourd.'},
+ {id:'fcc',x:555,y:478,w:140,h:44,t:'chem',lab:['Craquage','catalytique'],d:'Transformation <b>chimique</b> : les grosses molécules des distillats lourds sont « cassées » en molécules plus petites et plus utiles. Exemple : C₁₆H₃₄ → C₈H₁₈ + C₈H₁₆ (un alcane et un alcène).'},
+ {id:'p1',ic:'bottle',x:770,y:68,w:170,h:44,t:'prod',lab:['GPL (butane, propane)'],d:'Gaz de pétrole liquéfié : chauffage, cuisson, carburant.'},
+ {id:'p2',ic:'car',x:770,y:148,w:170,h:44,t:'prod',lab:['Essences SP95 / SP98'],d:'Carburant des moteurs à essence.'},
+ {id:'p3',ic:'plane',x:770,y:228,w:170,h:44,t:'prod',lab:['Carburéacteur (avions)'],d:'Kérosène utilisé par les avions de ligne.'},
+ {id:'p4',ic:'truck',x:770,y:308,w:170,h:44,t:'prod',lab:['Gazole, fioul','domestique'],d:'Carburant des moteurs diesel et chauffage domestique.'},
+ {id:'p5',ic:'road',x:770,y:360,w:170,h:44,t:'prod',lab:['Bitume, goudrons'],d:'Le bitume et les goudrons servent de revêtement des routes et à l\'étanchéité des toitures.'},
+ {id:'p7',ic:'ship',x:770,y:412,w:170,h:44,t:'prod',lab:['Fioul lourd','(bateaux)'],d:'Le fioul lourd est le combustible des gros moteurs de navires (cargos, pétroliers) et de certaines centrales.'},
+ {id:'p6',ic:'pump',x:770,y:478,w:170,h:44,t:'prod',lab:['Essence, GPL,','gazole léger'],d:'Produits supplémentaires obtenus par craquage : on transforme du lourd peu utile en produits légers recherchés.'}
+];
+const PIPES=[[[120,250],[150,250],'#222'],[[260,250],[290,250],'#222'],[[380,250],[410,250],'#222'],
+ [[506,90],[555,90],FR[0].col],[[506,170],[555,170],FR[1].col],[[506,250],[555,250],FR[3].col],[[506,330],[555,330],FR[4].col],[[506,410],[555,410],FR[7].col],
+ [[695,90],[770,90],FR[0].col],[[695,170],[770,170],FR[1].col],[[695,250],[770,250],FR[3].col],[[695,330],[770,330],FR[4].col],[[695,395],[770,395],'#3a2f2a'],[[695,425],[770,425],'#3a2f2a'],[[625,432],[625,478],'#8a5a2b'],[[695,500],[770,500],'#c98b4a']];
+let nsel=null;
+function buildSv(){let s='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e1efff"/><stop offset="1" stop-color="#ffd9c2"/></linearGradient></defs>';
+  PIPES.forEach(p=>{s+=`<line x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[1][0]}" y2="${p[1][1]}" stroke="#aeb7c6" stroke-width="9" stroke-linecap="round"/><line class="flow" x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[1][0]}" y2="${p[1][1]}" stroke="${p[2]}" stroke-width="5" stroke-linecap="round"/>`});
+  const fill={phys:'#cdeccb',chem:'#ffd9a6',prod:'#dfe6f2',store:'#2b2b2b'};
+  ND.forEach(n=>{const sel=nsel===n.id;s+=`<g class="nd" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.id==='col'?'url(#cg)':fill[n.t]}" stroke="${sel?'#e8912a':'#4a5568'}" stroke-width="${sel?5:2.5}"/>`;
+    if(n.id==='col'){for(let i=1;i<14;i++){const y=n.y+n.h*i/14;s+=`<line x1="${n.x+4}" y1="${y}" x2="${n.x+n.w-4}" y2="${y}" stroke="#6b7688" stroke-width="1.6"/>`}s+=`<text x="${n.x+n.w/2}" y="${n.y+n.h+22}" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E79">Distillation</text><text x="${n.x+n.w/2}" y="${n.y+n.h+38}" text-anchor="middle" font-size="13" font-weight="700" fill="#1F4E79">atmosphérique</text>`}
+    else n.lab.forEach((t,i)=>{const y=n.y+n.h/2+(i-(n.lab.length-1)/2)*16;s+=`<text x="${n.x+n.w/2}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${n.w<130||n.w===140?13:13.5}" font-weight="700" fill="${n.t==='store'?'#fff':'#1b2438'}">${t}</text>`});if(n.ic)s+=`<g transform="translate(${n.x+n.w+8} ${n.y-2}) scale(.96)">${ICONS[n.ic]}</g>`;s+='</g>'});
+  $('#sv').innerHTML=s;$$('#sv .nd').forEach(g=>g.onclick=()=>{nsel=g.dataset.id;buildSv();showNd()});}
+function showNd(){const n=ND.find(x=>x.id===nsel);const k={phys:'Séparation / traitement physique',chem:'Transformation chimique',prod:'Produit fini',store:'Matière première'};
+  $('#d2').innerHTML=n?`<h3>${n.ic?icoSvg(n.ic,40)+' ':''}${n.lab.join(' ')} <span class="note">· ${k[n.t]}</span></h3><p style="margin:0">${n.d}</p>`:`<h3>Physique ou chimique ?</h3><p style="margin:0">La <b>distillation</b> ne fait que <b>séparer</b> les molécules déjà présentes. Le <b>craquage</b>, le <b>reformage</b> et l'<b>hydrodésulfuration</b> sont des <b>réactions chimiques</b> : des molécules sont transformées en d'autres. Clique sur les installations pour les découvrir.</p>`;}
+
+/* ================= EXERCICES ================= */
+const ALC=[{n:3,nm:'propane',t:-42},{n:4,nm:'butane',t:-1},{n:5,nm:'pentane',t:36},{n:6,nm:'hexane',t:69},{n:7,nm:'heptane',t:98},{n:8,nm:'octane',t:126},{n:9,nm:'nonane',t:151},{n:10,nm:'décane',t:174},{n:11,nm:'undécane',t:196},{n:12,nm:'dodécane',t:216},{n:16,nm:'hexadécane',t:287},{n:20,nm:'icosane',t:343},{n:30,nm:'triacontane',t:449},{n:40,nm:'tétracontane',t:525}];
+const NAMES={5:'pentane',6:'hexane',7:'heptane',8:'octane',9:'nonane',10:'décane',11:'undécane',12:'dodécane',13:'tridécane',14:'tétradécane'};
+const RAPF=`<table class="ft" style="width:auto"><tr><th>Fraction</th><th>Température de condensation</th><th>Atomes de C</th></tr>`+FR.map(f=>`<tr><td><i class="dot" style="background:${f.col}"></i>${f.n}</td><td>${f.t}</td><td>${f.c}</td></tr>`).join('')+`</table>`;
+const EX=[
+{tab:'Fractions',lvl:1,title:'Dans quelle fraction ? ',rap:`<ul><li>Dans la colonne, la température <b>diminue quand on monte</b>.</li><li>Une molécule se liquéfie à l'endroit où la température devient <b>inférieure à sa température d'ébullition</b> : plus la chaîne est courte, plus la température d'ébullition est basse, plus elle monte haut.</li></ul>${RAPF}`,
+ gen(){const it=R.sh(ALC).slice(0,4),opts=FR.map(f=>f.n);
+  return{intro:'Chaque alcane a une température d\'ébullition (T<sub>éb</sub>). D\'après le tableau du rappel, indique dans quelle fraction on le récupère.',
+   f:[...it.map(a=>({l:`${alc(a.n)} (${a.nm}), T<sub>éb</sub> = ${a.t} °C`,sel:opts,a:opts[fracOf(a.t)]})),{l:'En montant dans la colonne, la température…',sel:['diminue','augmente'],a:'diminue'}],
+   s:[...it.map(a=>`${alc(a.n)} : ${a.t} °C ∈ « ${FR[fracOf(a.t)].t} » → <b>${FR[fracOf(a.t)].n}</b>.`),'La température <b>diminue</b> avec la hauteur (≈ 360 °C en bas, ≈ 30 °C en haut).']}}},
+{tab:'Alcanes',lvl:1,title:'Formule et masse molaire des alcanes',rap:`<ul><li>Un <b>alcane</b> est un hydrocarbure de formule <b>C<sub>n</sub>H<sub>2n+2</sub></b>.</li><li>Masse molaire : <b>M = 12 n + 1 × (2n + 2) = 14 n + 2</b> (g/mol), avec M(C) = 12 g/mol et M(H) = 1 g/mol.</li></ul>`,
+ gen(){const n=R.ri(5,14),m=R.ri(6,24),n2=R.ri(6,16);
+  return{intro:`Les molécules du pétrole sont surtout des alcanes de formule C<sub>n</sub>H<sub>2n+2</sub>.`,
+   f:[{l:`Nombre d'atomes d'hydrogène dans le ${NAMES[n]} (n = ${n} atomes de carbone)`,a:2*n+2,tol:0,u:'atomes'},{l:`Nombre d'atomes de carbone d'un alcane qui possède ${2*m+2} atomes d'hydrogène`,a:m,tol:0,u:'atomes'},{l:`Masse molaire de l'alcane à ${n2} atomes de carbone (M(C) = 12 g/mol ; M(H) = 1 g/mol)`,a:14*n2+2,tol:.005,u:'g/mol'}],
+   s:[`${NAMES[n]} : 2 × ${n} + 2 = <b>${2*n+2}</b> atomes d'hydrogène (${alc(n)}).`,`2n + 2 = ${2*m+2} donc n = (${2*m+2} − 2) / 2 = <b>${m}</b>.`,`C<sub>${n2}</sub>H<sub>${2*n2+2}</sub> : M = 12 × ${n2} + ${2*n2+2} = <b>${14*n2+2} g/mol</b>.`]}}},
+{tab:'Plateaux',lvl:2,title:'Les plateaux de la colonne',rap:`<ul><li>La colonne contient des <b>plateaux</b> numérotés de bas en haut, sur lesquels les vapeurs se condensent.</li><li>La température décroît <b>linéairement</b> : à chaque plateau, elle diminue de la même valeur ΔT.<br><b>T(k) = T<sub>bas</sub> − (k − 1) × ΔT</b>, avec ΔT = (T<sub>bas</sub> − T<sub>haut</sub>) / (N − 1).</li></ul>`,
+ gen(){const N=R.pick([11,12,16]),Tb=360,Th=30,dT=(Tb-Th)/(N-1),k1=R.ri(2,N-1);let k2;do{k2=R.ri(2,N-1)}while(k2===k1);const T2=Tb-(k2-1)*dT;
+  let fig=`<svg viewBox="0 0 360 230" width="360"><rect x="130" y="10" width="100" height="210" rx="10" fill="#e9f1ff" stroke="#4a5568" stroke-width="3"/>`;for(let i=1;i<N;i++){const y=10+210*i/N;fig+=`<line x1="132" y1="${y}" x2="228" y2="${y}" stroke="#6b7688" stroke-width="1.5"/>`}
+  fig+=`<text x="120" y="212" text-anchor="end" font-size="13" fill="#1b2438" font-weight="700">plateau 1 : ${Tb} °C</text><text x="120" y="26" text-anchor="end" font-size="13" fill="#1b2438" font-weight="700">plateau ${N} : ${Th} °C</text><text x="240" y="115" font-size="13" fill="#5d6b88">N = ${N} plateaux</text></svg>`;
+  return{fig,intro:`Une colonne comporte <b>N = ${N} plateaux</b> numérotés de 1 (en bas, ${Tb} °C) à ${N} (en haut, ${Th} °C). La température diminue de la même valeur d'un plateau au suivant.`,
+   f:[{l:'Diminution de température ΔT entre deux plateaux consécutifs',a:dT,tol:.005,u:'°C'},{l:`Température du plateau n°${k1}`,a:Tb-(k1-1)*dT,tol:.005,u:'°C'},{l:`Numéro du plateau où la température est de ${T2} °C`,a:k2,tol:0,u:''},{l:'Le kérosène (≈ 215 °C) est soutiré…',sel:['au-dessus du diesel (≈ 300 °C)','au-dessous du diesel (≈ 300 °C)'],a:'au-dessus du diesel (≈ 300 °C)'}],
+   s:[`ΔT = (${Tb} − ${Th}) / (${N} − 1) = ${Tb-Th} / ${N-1} = <b>${fm(dT)} °C</b>.`,`T(${k1}) = ${Tb} − (${k1} − 1) × ${fm(dT)} = <b>${fm(Tb-(k1-1)*dT)} °C</b>.`,`${T2} = ${Tb} − (k − 1) × ${fm(dT)} donc k − 1 = ${fm((Tb-T2)/dT)} et k = <b>${k2}</b>.`,'Plus la température d\'ébullition est basse, plus on est haut : le kérosène (215 °C) est <b>au-dessus</b> du diesel (300 °C).']}}},
+{tab:'Bilan matière',lvl:2,title:'Que sort-il de la raffinerie ?',rap:`<ul><li>Masse d'une fraction = masse de brut traité × rendement (en %) ÷ 100.</li><li>Volume = masse ÷ masse volumique : <b>V = m / ρ</b>. Pour le gazole, ρ = 0,84 t/m³ (840 kg/m³).</li><li>Les rendements de toutes les fractions totalisent 100 %.</li></ul>`,
+ gen(){const Q=R.ri(5,20)*1000,g=R.ri(2,4),na=R.ri(20,26),ke=R.ri(10,14),gz=R.ri(20,25),re=100-g-na-ke-gz,m=p=>Q*p/100;
+  const tab=`<table class="ft" style="width:auto"><tr><th>Fraction</th><th>Gaz</th><th>Naphta</th><th>Kérosène</th><th>Gazole</th><th>Résidu</th></tr><tr><td>Rendement</td><td>${g} %</td><td>${na} %</td><td>${ke} %</td><td>${gz} %</td><td>${re} %</td></tr></table>`;
+  return{fig:tab,intro:`Une raffinerie distille <b>${Q.toLocaleString('fr-FR')} tonnes de pétrole brut par jour</b>. Les rendements de la distillation sont donnés dans le tableau.`,
+   f:[{l:'Masse de naphta obtenue par jour',a:m(na),tol:.01,u:'t'},{l:'Masse de gazole obtenue par jour',a:m(gz),tol:.01,u:'t'},{l:'Masse de résidu obtenue par jour',a:m(re),tol:.01,u:'t'},{l:'Volume de gazole obtenu par jour (ρ = 0,84 t/m³)',a:m(gz)/.84,tol:.01,u:'m³'}],
+   s:[`m(naphta) = ${Q} × ${na} / 100 = <b>${fm(m(na))} t</b>.`,`m(gazole) = ${Q} × ${gz} / 100 = <b>${fm(m(gz))} t</b>.`,`m(résidu) = ${Q} × ${re} / 100 = <b>${fm(m(re))} t</b>.`,`V = m / ρ = ${fm(m(gz))} / 0,84 = <b>${fm(m(gz)/.84)} m³</b>.`]}}},
+{tab:'Craquage',lvl:2,title:'Le craquage : une transformation chimique',rap:`<ul><li>Le <b>craquage</b> casse une grosse molécule en molécules plus petites : c'est une <b>réaction chimique</b> (la distillation, elle, est un simple tri).</li><li>Un alcane C<sub>n</sub>H<sub>2n+2</sub> donne un alcane plus petit et un <b>alcène</b> de formule C<sub>q</sub>H<sub>2q</sub>.</li><li>Les atomes se conservent : nombre de C et nombre de H identiques avant et après.</li></ul>`,
+ gen(){const n=R.ri(12,20),p=R.ri(6,n-3),q=n-p;
+  return{intro:`On craque l'alcane ${alc(n)} selon la réaction : <b>${alc(n)} → ${alc(p)} + C<sub>q</sub>H<sub>?</sub></b> (un alcène de formule C<sub>q</sub>H<sub>2q</sub>).`,
+   f:[{l:'Nombre q d\'atomes de carbone de l\'alcène (conservation du carbone)',a:q,tol:0,u:'atomes'},{l:'Nombre d\'atomes d\'hydrogène de l\'alcène',a:2*q,tol:0,u:'atomes'},{l:`Nombre total d'atomes d'hydrogène des produits (doit égaler celui de ${alc(n)})`,a:2*n+2,tol:0,u:'atomes'},{l:'Le craquage est une transformation…',sel:['physique','chimique'],a:'chimique'}],
+   s:[`Carbone : ${n} = ${p} + q donc q = <b>${q}</b>.`,`Alcène C<sub>${q}</sub>H<sub>${2*q}</sub> : <b>${2*q}</b> atomes d'hydrogène.`,`(2 × ${p} + 2) + ${2*q} = ${2*p+2} + ${2*q} = <b>${2*n+2}</b> = 2 × ${n} + 2 ✓.`,'Des molécules sont transformées en d\'autres : <b>chimique</b>.']}}},
+{tab:'Combustion',lvl:3,title:'Brûler un carburant : le CO₂ rejeté',rap:`<ul><li>Combustion complète d'un alcane : <b>C<sub>n</sub>H<sub>2n+2</sub> + (3n+1)/2 O₂ → n CO₂ + (n+1) H₂O</b>.</li><li>Quantité de matière : <b>n = m / M</b>. M(C) = 12, M(H) = 1, M(O) = 16 g/mol donc M(CO₂) = 44 g/mol.</li><li>1 mole d'alcane produit <b>n moles</b> de CO₂.</li></ul>`,
+ gen(){const n=R.pick([6,7,8,9,10]),M=14*n+2,m=R.ri(2,20)*10,na=m/M,nc=n*na;
+  return{intro:`On brûle complètement <b>${m} g</b> de ${NAMES[n]} (${alc(n)}), un constituant de l'essence.`,
+   f:[{l:`Masse molaire du ${NAMES[n]}`,a:M,tol:.01,u:'g/mol'},{l:`Quantité de matière de ${NAMES[n]} brûlé`,a:na,tol:.01,u:'mol'},{l:'Quantité de matière de CO₂ formé',a:nc,tol:.01,u:'mol'},{l:'Masse de CO₂ formé (M(CO₂) = 44 g/mol)',a:nc*44,tol:.01,u:'g'}],
+   s:[`M = 12 × ${n} + ${2*n+2} = <b>${M} g/mol</b>.`,`n = m / M = ${m} / ${M} = <b>${fm(na)} mol</b>.`,`D'après l'équation, 1 mol de ${alc(n)} donne ${n} mol de CO₂ : n(CO₂) = ${n} × ${fm(na)} = <b>${fm(nc)} mol</b>.`,`m(CO₂) = n × M = ${fm(nc)} × 44 = <b>${fm(nc*44)} g</b>.`]}}}
+];
+/* ================= interface ================= */
+const NT=2+EX.length;let cur=0;const S=EX.map(()=>({C:null,solved:false,ans:[]}));
+function newEx(i){S[i].C=EX[i].gen();S[i].ans=[];}EX.forEach((_,i)=>newEx(i));
+function score(){const d=S.filter(s=>s.solved).length;$('#score').innerHTML=`Exercices réussis : <b>${d} / ${EX.length}</b>`+(d===EX.length?' 🎉 Bravo !':'');$$('#tabs .tab').forEach((b,i)=>{if(i>1)b.classList.toggle('done',S[i-2].solved)});}
+function buildTabs(){$('#tabs').innerHTML=[['🎬 La colonne','animation'],['🏭 La raffinerie','animation']].map((x,i)=>`<button class="tab anim${cur===i?' on':''}" data-i="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')+EX.map((e,i)=>`<button class="tab${cur===i+2?' on':''}" data-i="${i+2}"><b>${i+1}. ${e.tab}</b><small>${'★'.repeat(e.lvl)}${'☆'.repeat(3-e.lvl)}</small></button>`).join('');
+  $$('#tabs .tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;show();});score();}
+function show(){$('#p1').hidden=cur!==0;$('#p2').hidden=cur!==1;$('#p3').hidden=cur<2;buildTabs();if(cur>=2)buildEx();}
+function buildEx(){const i=cur-2,e=EX[i],C=S[i].C;$('#intro').innerHTML=`<h2>${i+1}. ${e.title} <small style="font-weight:400;color:var(--mu);font-size:14px">· difficulté ${'★'.repeat(e.lvl)}</small></h2><p class="lead">${C.intro}</p>`;
+  $('#rap').innerHTML=e.rap;$('#fig').innerHTML=C.fig||'';$('#q').innerHTML='';
+  $('#fields').innerHTML=C.f.map((f,k)=>`<div class="fld"><label for="f${k}">${f.l}</label>`+(f.sel?`<select id="f${k}"><option value="">— choisir —</option>${f.sel.map(o=>`<option${S[i].ans[k]===o?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f${k}" type="text" inputmode="decimal" autocomplete="off" value="${S[i].ans[k]||''}">`)+`<span class="u">${f.u||''}</span><span class="mk"></span><span class="h" hidden></span></div>`).join('');
+  $$('#fields input,#fields select').forEach((el,k)=>{el.oninput=el.onchange=()=>{S[i].ans[k]=el.value;el.className='';const p=el.parentNode;p.querySelector('.mk').textContent='';p.querySelector('.h').hidden=true;$('#fb').textContent=''};el.onkeydown=ev=>{if(ev.key==='Enter')verify()}});
+  $('#fb').textContent='';$('#corr').hidden=true;}
+function num(s){s=String(s).replace(/[\s  ]/g,'').replace(/,/g,'.');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function verify(){const i=cur-2,C=S[i].C;let ok=0,empty=0;
+  C.f.forEach((f,k)=>{const el=$('#f'+k),p=el.parentNode,mk=p.querySelector('.mk'),h=p.querySelector('.h');el.className='';mk.textContent='';h.hidden=true;
+    if(f.sel){if(!el.value){empty++;return}if(el.value===f.a){ok++;el.className='ok';mk.textContent='✓'}else{el.className='ko';mk.textContent='✗';h.textContent='Revois le rappel de cours.';h.hidden=false}return}
+    const v=num(el.value);if(isNaN(v)){empty++;return}const good=Math.abs(v-f.a)<=Math.max(f.tol*Math.abs(f.a),f.tol?0:1e-9)+1e-9;
+    if(good){ok++;el.className='ok';mk.textContent='✓'}else{el.className='ko';mk.textContent='✗';let m='Résultat incorrect : revois la formule et les valeurs utilisées.';
+      if(f.a!==0&&[1e3,1e-3,10,.1,100,.01].some(x=>Math.abs(v-f.a*x)<=.01*Math.abs(f.a*x)))m='Vérifie les unités et les puissances de 10.';
+      else if(f.a!==0&&f.tol&&Math.abs(v-f.a)<=.05*Math.abs(f.a))m='Proche : garde plus de décimales dans tes calculs intermédiaires.';
+      h.textContent=m;h.hidden=false}});
+  const fb=$('#fb');if(empty){fb.className='fb o';fb.textContent='Réponds à toutes les questions avant de vérifier.';return}
+  if(ok===C.f.length){fb.className='fb g';fb.textContent='✔ Bravo, tout est correct !';S[i].solved=true;score()}else{fb.className='fb r';fb.textContent=`✘ ${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''} sur ${C.f.length}. Relis le rappel de cours puis réessaie, ou regarde la correction.`}}
+$('#ver').onclick=verify;
+$('#cor').onclick=()=>{const c=$('#corr'),C=S[cur-2].C;if(!c.hidden){c.hidden=true;return}c.innerHTML=C.s.map(x=>`<p>${x}</p>`).join('');c.hidden=false};
+$('#nw').onclick=()=>{newEx(cur-2);buildEx()};
+buildSv();showNd();buildTbl();buildTabs();show();requestAnimationFrame(loopA);
+</script>
+</body>
+</html>

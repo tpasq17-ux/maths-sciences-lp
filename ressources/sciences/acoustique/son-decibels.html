@@ -1,0 +1,360 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Le son et les décibels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : lecture en colonne ; 1 onde et distance (scène animée), 2 pourquoi le logarithme,
+   3 addition de sources, 4 durée d'exposition, 5 repères. Ondes en turquoise, niveaux sonores en ambre. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#14213D; --muted:#566178; --line:#D3DAE6;
+  --accent:#1F4E9C; --accent-soft:#E6EEFA; --accent-ink:#FFFFFF;
+  --wave:#0B7A6E; --level:#D9822B; --level-soft:#FBEBD6;
+  --ok:#166534; --ok-soft:#E3F4EA; --mid:#8A5A00; --mid-soft:#FFF1CC; --bad:#A33A12; --bad-soft:#FCEBE2;
+  --stage:#101A30; --stage-line:#27385C;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1322; --surface:#151F34; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0C1322;
+  --wave:#4FD1BF; --level:#F0A04F; --level-soft:#3A2A14;
+  --ok:#7BD99A; --ok-soft:#14301F; --mid:#F2C14E; --mid-soft:#3A3114; --bad:#F7A98A; --bad-soft:#3A2116;
+  --stage:#0A1120; --stage-line:#22314F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1322; --surface:#151F34; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0C1322;
+  --wave:#4FD1BF; --level:#F0A04F; --level-soft:#3A2A14;
+  --ok:#7BD99A; --ok-soft:#14301F; --mid:#F2C14E; --mid-soft:#3A3114; --bad:#F7A98A; --bad-soft:#3A2116;
+  --stage:#0A1120; --stage-line:#22314F; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;margin:0;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:940px;margin:0 auto}
+header{padding:42px 0 8px}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font:700 clamp(32px,6vw,52px)/1.08 var(--serif);margin:0 0 14px;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0;font-size:19px}
+section{padding-top:50px}
+h2{font:600 clamp(23px,3.6vw,30px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px;max-width:64ch}
+h3{font:600 17px/1.3 var(--sans);margin:0 0 6px}
+p{margin:0 0 12px}
+sup,sub{line-height:0}
+.m{font-family:var(--serif)}
+button,select{font:600 15px var(--sans)}
+select{font-weight:500;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.recap b{display:block;font:600 22px var(--serif);color:var(--accent);margin-bottom:2px}
+.recap span{font-size:15px;color:var(--muted)}
+
+.stagebox{background:var(--stage);border-radius:14px;padding:14px;color:#DCE5F6;border:1px solid var(--stage-line)}
+.cv{display:block;width:100%;height:auto;border-radius:8px;background:rgba(255,255,255,.03)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 22px;margin-top:14px}
+.ctrl label{display:grid;gap:4px;font-size:14px;color:#C9D5EE}
+.ctrl label b{font:600 15px var(--sans);color:#fff}
+input[type=range]{width:100%;accent-color:var(--accent);min-width:0}
+.stagebox input[type=range]{accent-color:#7FB0FF}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.read div{background:rgba(255,255,255,.06);border:1px solid var(--stage-line);border-radius:8px;padding:10px 12px}
+.read span{display:block;font:500 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#9FB0D4}
+.read b{font:600 20px var(--serif);color:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.card .ctrl label{color:var(--muted)} .card .ctrl label b{color:var(--ink)}
+.msg{margin:16px 0 0;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.msg b{font-family:var(--serif)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.big{font:700 clamp(26px,5vw,38px)/1.1 var(--serif);margin:4px 0}
+.big small{font:500 16px var(--sans);color:var(--muted)}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.track{height:22px;border-radius:6px;background:var(--accent-soft);overflow:hidden;position:relative;border:1px solid var(--line)}
+.fill{height:100%;background:var(--level);min-width:2px;transition:width .12s linear}
+.fill.lin{background:var(--accent)}
+.ex{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--level-soft);font-size:15px;min-height:46px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:30px}
+.dots i{width:26px;height:26px;border-radius:50%;background:var(--level);display:grid;place-items:center;font:600 11px var(--mono);color:#fff;font-style:normal}
+.tag{display:inline-block;font:600 14px var(--sans);padding:6px 12px;border-radius:999px;margin-top:6px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.mid{background:var(--mid-soft);color:var(--mid)} .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.zones{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px}
+.zones i{display:block}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--accent-soft);font-size:14px}
+td.num{font-family:var(--mono);font-size:15px;white-space:nowrap}
+.rbar{height:10px;border-radius:5px;background:var(--level);min-width:3px}
+tr.hl td{background:var(--accent-soft)}
+tr[data-l]{cursor:pointer}
+tr[data-l]:hover td{background:var(--accent-soft)}
+.hint{color:var(--muted);font-size:15px;margin:10px 0 0}
+footer{margin-top:50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Physique-chimie · mathématiques</p>
+  <h1>Le son et les décibels</h1>
+  <p class="lead">L’oreille perçoit des sons dont l’intensité varie d’un facteur mille milliards. Pour s’y retrouver, on mesure le niveau sonore avec un logarithme : le décibel.</p>
+  <div class="recap">
+    <div><b>L = 10 × log(I ÷ I<sub>0</sub>)</b><span>niveau sonore en dB, avec I<sub>0</sub> = 10<sup>−12</sup> W/m²</span></div>
+    <div><b>+ 10 dB</b><span>intensité multipliée par 10</span></div>
+    <div><b>+ 3 dB</b><span>intensité multipliée par 2</span></div>
+    <div><b>− 6 dB</b><span>chaque fois que l’on double la distance à la source</span></div>
+  </div>
+</header>
+
+<section id="distance">
+  <h2>1. Un son qui s’éloigne s’affaiblit</h2>
+  <p class="sub">Une source ponctuelle rayonne dans toutes les directions : la même puissance se répartit sur une sphère de plus en plus grande, donc l’intensité diminue comme 1 ÷ d². Déplace l’auditeur et change la puissance de la source.</p>
+  <div class="stagebox">
+    <canvas id="waves" class="cv" width="760" height="300" role="img" aria-label="Ondes sonores qui partent d’une source et atteignent un auditeur"></canvas>
+    <canvas id="scope" class="cv" width="760" height="90" style="margin-top:8px" role="img" aria-label="Oscillation de la pression acoustique à l’endroit de l’auditeur"></canvas>
+    <div class="ctrl">
+      <label>Niveau de la source à 1 m : <b id="vLs">90 dB</b><input type="range" id="ls" min="50" max="120" value="90"></label>
+      <label>Distance de l’auditeur : <b id="vD">8 m</b><input type="range" id="dist" min="0" max="1000" value="500" aria-label="Distance de l’auditeur à la source"></label>
+    </div>
+    <div class="read">
+      <div><span>Niveau reçu</span><b id="rL">72 dB</b></div>
+      <div><span>Intensité</span><b id="rI">1,6 × 10⁻⁵ W/m²</b></div>
+      <div><span>Perte par rapport à 1 m</span><b id="rLoss">18 dB</b></div>
+      <div><span>Pression acoustique</span><b id="rP">0,08 Pa</b></div>
+    </div>
+  </div>
+  <div class="msg"><b>À observer.</b> L’axe des distances est logarithmique : les graduations 1, 2, 4, 8, 16… sont régulièrement espacées, et à chaque doublement le niveau perd toujours 6 dB. En effet L(d) = L(1 m) − 20 × log(d), car l’intensité est divisée par d² et 10 × log(d²) = 20 × log(d). La courbe verte sous le dessin montre la pression acoustique à l’endroit de l’auditeur : à 2 m son amplitude est deux fois plus petite qu’à 1 m, à 4 m quatre fois plus petite. Comme L = 20 × log(p ÷ p<sub>0</sub>), diviser la pression par 2 retire 6 dB.</div>
+</section>
+
+<section id="echelle">
+  <h2>2. Pourquoi une échelle logarithmique ?</h2>
+  <p class="sub">Entre le plus faible son audible (10<sup>−12</sup> W/m²) et le seuil de la douleur (environ 10 W/m²), l’intensité est multipliée par 10<sup>13</sup>. Fais glisser le curseur : l’échelle linéaire écrase tous les sons faibles, l’échelle en décibels les répartit.</p>
+  <div class="card">
+    <div class="ctrl" style="margin-top:0"><label>Niveau sonore : <b id="eL">60 dB</b><input type="range" id="lev" min="0" max="140" value="60" aria-label="Niveau sonore en décibels"></label></div>
+    <div class="two" style="margin-top:12px">
+      <div><div class="hint" style="margin:0">Intensité I</div><div class="big" id="eI">10⁻⁶ W/m²</div><div class="hint" style="margin:0" id="eR"></div></div>
+      <div class="bars">
+        <div class="bar"><span>Barre en échelle linéaire (jusqu’à 100 W/m²)</span><div class="track"><div class="fill lin" id="barLin"></div></div></div>
+        <div class="bar"><span>Barre en décibels (jusqu’à 140 dB)</span><div class="track"><div class="fill" id="barDb"></div></div></div>
+      </div>
+    </div>
+    <div class="ex" id="eEx"></div>
+  </div>
+  <p class="hint">Quand L augmente de 10 dB, I est multiplié par 10 : L = 10 × log(I ÷ I<sub>0</sub>) ⇔ I = I<sub>0</sub> × 10<sup>L ÷ 10</sup>. À 0 dB, I = I<sub>0</sub> : c’est le seuil d’audition à 1 000 Hz.</p>
+</section>
+
+<section id="sources">
+  <h2>3. Additionner des sources sonores</h2>
+  <p class="sub">Ce sont les <b>intensités</b> qui s’additionnent, pas les décibels. Deux machines à 80 dB ne font pas 160 dB.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Plusieurs machines identiques</h3>
+      <div class="ctrl" style="margin-top:6px">
+        <label>Niveau d’une machine : <b id="m1">82 dB</b><input type="range" id="lm" min="50" max="100" value="82"></label>
+        <label>Nombre de machines : <b id="mN">3</b><input type="range" id="nm" min="1" max="32" value="3"></label>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="big" id="mT" style="margin-top:12px">86,8 dB</div>
+      <p class="hint" id="mMsg" style="margin:0"></p>
+      <div class="hint" style="margin-top:10px">L<sub>total</sub> = 10 × log(n × I) − 10 × log(I<sub>0</sub>) = L + 10 × log(n)</div>
+    </div>
+    <div class="card">
+      <h3>Deux sources différentes</h3>
+      <div class="ctrl" style="margin-top:6px">
+        <label>Source A : <b id="aA">85 dB</b><input type="range" id="la" min="40" max="110" value="85"></label>
+        <label>Source B : <b id="aB">75 dB</b><input type="range" id="lb" min="40" max="110" value="75"></label>
+      </div>
+      <div class="big" id="aT" style="margin-top:14px">85,4 dB</div>
+      <p class="hint" id="aMsg" style="margin:0"></p>
+      <div class="hint" style="margin-top:10px">L<sub>total</sub> = 10 × log(10<sup>L<sub>A</sub>÷10</sup> + 10<sup>L<sub>B</sub>÷10</sup>)</div>
+    </div>
+  </div>
+</section>
+
+<section id="exposition">
+  <h2>4. Combien de temps peut-on rester dans le bruit ?</h2>
+  <p class="sub">La réglementation du travail repère l’exposition sur une journée de 8 heures. Chaque fois que le niveau augmente de 3 dB, l’énergie reçue double : la durée acceptable est divisée par 2.</p>
+  <div class="card">
+    <div class="ctrl" style="margin-top:0"><label>Niveau sonore au poste de travail : <b id="xL">88 dB(A)</b><input type="range" id="xl" min="70" max="110" value="88" aria-label="Niveau au poste de travail"></label></div>
+    <div class="zones" aria-hidden="true"><i style="width:25%;background:var(--ok)"></i><i style="width:12.5%;background:var(--mid)"></i><i style="width:5%;background:var(--level)"></i><i style="flex:1;background:var(--bad)"></i></div>
+    <div class="hint" style="position:relative;height:22px;margin:4px 0 0"><span style="position:absolute;left:0">70</span><span style="position:absolute;left:25%;transform:translateX(-50%)">80</span><span style="position:absolute;left:37.5%;transform:translateX(-60%)">85</span><span style="position:absolute;left:42.5%;transform:translateX(-5%)">87</span><span style="position:absolute;right:0">110</span></div>
+    <div class="big" id="xT" style="margin-top:10px">4 h</div>
+    <div class="hint" style="margin:0" id="xSub"></div>
+    <span class="tag ok" id="xTag"></span>
+  </div>
+  <div class="scroll" style="margin-top:14px"><table>
+    <thead><tr><th>Niveau en dB(A)</th><th>Durée maximale par jour pour atteindre 85 dB(A) sur 8 h</th><th>Formule</th></tr></thead>
+    <tbody id="xTab"></tbody>
+  </table></div>
+  <p class="hint">Durée maximale : T = 8 h × 10<sup>(85 − L) ÷ 10</sup>. Repères du code du travail pour une journée de 8 h : 80 dB(A) valeur inférieure déclenchant des actions de prévention (information, protecteurs à disposition) ; 85 dB(A) valeur supérieure (protecteurs obligatoires, surveillance de l’audition) ; 87 dB(A) valeur limite d’exposition, protecteurs auditifs portés pris en compte.</p>
+</section>
+
+<section id="reperes">
+  <h2>5. Quelques repères</h2>
+  <p class="sub">Ordres de grandeur courants (ils varient selon la distance et la source). Clique sur une ligne pour régler le curseur de la partie 2.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Source</th><th>Niveau</th><th>Intensité</th><th>Fois le seuil d’audition</th><th></th></tr></thead>
+    <tbody id="tab"></tbody>
+  </table></div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h3>Un peu d’histoire</h3><p>Le « bel » honore Alexander Graham Bell. Cette unité est née dans les années 1920 aux laboratoires Bell pour exprimer l’affaiblissement des signaux le long des lignes téléphoniques. Le décibel, dixième de bel, est devenu l’unité usuelle du son, des télécommunications et de l’électronique.</p></div>
+    <div class="card"><h3>Intensité ou pression ?</h3><p>Un microphone mesure une pression acoustique p, avec p<sub>0</sub> = 20 µPa. L’intensité est proportionnelle à p², donc L = 20 × log(p ÷ p<sub>0</sub>). Les sonomètres utilisent aussi la pondération A, notée dB(A), qui tient compte de la sensibilité de l’oreille selon la fréquence.</p></div>
+  </div>
+</section>
+
+<footer>Les valeurs sont des ordres de grandeur pédagogiques. Pour une situation réelle (atelier, concert), se référer aux mesures effectuées sur site et au code du travail (articles R. 4431-1 et suivants).</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function nf(x,d){return x.toLocaleString('fr-FR',{maximumFractionDigits:d===undefined?0:d,minimumFractionDigits:0}).replace(/[ ]/g,' ')}
+var SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function supNum(n){var s=String(Math.abs(n)),o=n<0?'⁻':'';for(var i=0;i<s.length;i++)o+=SUPD[+s[i]];return o}
+function sci(x){ // notation a × 10^n propre
+  if(x===0)return '0';var e=Math.floor(Math.log10(x)+1e-9),a=x/Math.pow(10,e);
+  a=Math.round(a*10)/10;if(a>=10){a/=10;e++}
+  return (a===1?'':nf(a,1)+' × ')+'10'+supNum(e);
+}
+var I0=1e-12,P0=20e-6;
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function hidpi(cv,w,h){var r=window.devicePixelRatio||1,c=cv.getContext('2d');cv.width=w*r;cv.height=h*r;c.setTransform(r,0,0,r,0,0);return c}
+
+/* ---------- 1. ondes et distance ---------- */
+var cw=$('waves'),cx=hidpi(cw,760,300),sc=$('scope'),sx=hidpi(sc,760,90);
+var W=760,H=300,SRCX=70,AX0=150,AX1=700,AXY=262;   // axe log : 1 m -> 64 m
+function dFromSlider(){return Math.pow(64,parseInt($('dist').value,10)/1000)}      // 1..64 m
+function xOfD(d){return AX0+Math.log(d)/Math.log(64)*(AX1-AX0)}
+var t0=performance.now(),RINGS_PERIOD=0.9,SPEED=1;
+function levelAt(Ls,d){return Ls-20*Math.log10(d)}
+function drawWaves(ts){
+  var Ls=parseInt($('ls').value,10),d=dFromSlider(),L=levelAt(Ls,d),t=(ts-t0)/1000*(reduce?0:1);
+  cx.clearRect(0,0,W,H);
+  var wave=css('--wave');
+  // anneaux : le rayon en pixels suit la même échelle logarithmique que l'axe
+  var cy=130,n=7;
+  for(var k=0;k<n;k++){
+    var ph=((t/RINGS_PERIOD)+k/n)%1,dd=Math.pow(64,ph),r=Math.max(3,xOfD(dd)-AX0),lev=levelAt(Ls,dd);
+    var a=Math.max(0.06,Math.min(1,(lev+10)/130));
+    cx.beginPath();cx.arc(SRCX,cy,r,0,6.2832);cx.strokeStyle=wave;cx.globalAlpha=a*(ph>0.92?(1-ph)/0.08:1);cx.lineWidth=2.2;cx.stroke();
+  }
+  cx.globalAlpha=1;
+  // source
+  cx.beginPath();cx.arc(SRCX,cy,13,0,6.2832);cx.fillStyle=css('--level');cx.fill();
+  cx.fillStyle='#fff';cx.font='600 12px '+css('--sans');cx.textAlign='center';cx.fillText('♪',SRCX,cy+4);
+  cx.fillStyle='#C9D5EE';cx.fillText('source',SRCX,cy+32);
+  // auditeur (sur l'axe horizontal à la hauteur cy)
+  var ax=xOfD(d)-(AX0-SRCX)+0;   // position de l'auditeur sur la scène
+  var lx=SRCX+(xOfD(d)-AX0)+ (AX0-SRCX)*0;  // identique, lisibilité
+  lx=SRCX+(xOfD(d)-xOfD(1));
+  cx.beginPath();cx.moveTo(SRCX,cy);cx.lineTo(lx,cy);cx.strokeStyle='rgba(255,255,255,.25)';cx.setLineDash([4,5]);cx.lineWidth=1;cx.stroke();cx.setLineDash([]);
+  cx.beginPath();cx.arc(lx,cy,9,0,6.2832);cx.fillStyle='#fff';cx.fill();
+  cx.fillStyle='#fff';cx.font='600 13px '+css('--sans');cx.textAlign='center';cx.fillText(nf(L,0)+' dB',lx,cy-20);
+  // axe logarithmique des distances
+  var ox=SRCX-xOfD(1);
+  cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(SRCX,AXY);cx.lineTo(SRCX+(AX1-AX0),AXY);cx.stroke();
+  cx.fillStyle='#B7C4E0';cx.font='12px '+css('--sans');cx.textAlign='center';
+  [1,2,4,8,16,32,64].forEach(function(v){var x=SRCX+(xOfD(v)-xOfD(1));cx.beginPath();cx.moveTo(x,AXY-5);cx.lineTo(x,AXY+5);cx.stroke();cx.fillText(v+' m',x,AXY+20);
+    cx.fillStyle='#9FB0D4';cx.fillText(nf(levelAt(Ls,v),0)+' dB',x,AXY-12);cx.fillStyle='#B7C4E0'});
+}
+function drawScope(ts){
+  var Ls=parseInt($('ls').value,10),d=dFromSlider(),L=levelAt(Ls,d),p=P0*Math.pow(10,L/20),pmax=P0*Math.pow(10,Ls/20);
+  var t=(ts-t0)/1000*(reduce?0:1),w=760,h=90,amp=Math.max(1.2,(p/pmax)*38);
+  sx.clearRect(0,0,w,h);sx.strokeStyle='rgba(255,255,255,.2)';sx.beginPath();sx.moveTo(0,45);sx.lineTo(w,45);sx.stroke();
+  sx.beginPath();for(var x=0;x<=w;x+=3){var y=45-amp*Math.sin(x/38-t*9);(x?sx.lineTo:sx.moveTo).call(sx,x,y)}
+  sx.strokeStyle=css('--wave');sx.lineWidth=2.4;sx.stroke();
+  sx.fillStyle='#B7C4E0';sx.font='12px '+css('--sans');sx.textAlign='left';sx.fillText('pression acoustique chez l’auditeur (la hauteur maximale correspond à la pression à 1 m de la source)',8,14);
+}
+function updWaves(){
+  var Ls=parseInt($('ls').value,10),d=dFromSlider(),L=levelAt(Ls,d),I=I0*Math.pow(10,L/10),p=P0*Math.pow(10,L/20);
+  $('vLs').textContent=Ls+' dB';$('vD').textContent=nf(d,d<10?1:0)+' m';
+  $('rL').textContent=nf(L,1)+' dB';$('rI').textContent=sci(I)+' W/m²';$('rLoss').textContent=nf(Ls-L,1)+' dB';
+  $('rP').textContent=(p<0.01?nf(p*1000,2)+' mPa':nf(p,2)+' Pa');
+}
+['ls','dist'].forEach(function(id){$(id).addEventListener('input',updWaves)});
+updWaves();
+function frame(ts){drawWaves(ts);drawScope(ts);if(!reduce)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+if(reduce){['ls','dist'].forEach(function(id){$(id).addEventListener('input',function(){requestAnimationFrame(frame)})})}
+
+/* ---------- 2. échelle logarithmique ---------- */
+var EX=[
+ [0,'Seuil d’audition','à 1 000 Hz'],[10,'Respiration calme','dans une pièce très silencieuse'],[20,'Feuilles qui bruissent','campagne par temps calme'],
+ [30,'Chuchotement','à 1 m'],[40,'Bibliothèque','salle de lecture'],[50,'Conversation à voix basse','bureau calme'],
+ [60,'Conversation normale','à 1 m'],[70,'Aspirateur','ou rue animée'],[80,'Circulation dense','ou réveil sonore'],
+ [90,'Tondeuse à gazon','à l’oreille de l’utilisateur'],[100,'Marteau-piqueur','ou discothèque'],[110,'Concert de rock','près des enceintes'],
+ [120,'Décollage d’un avion','à proximité, seuil de la douleur'],[130,'Marteau pneumatique','sans protection, seuil de danger immédiat'],[140,'Réacteur d’avion','à quelques mètres']
+];
+function nearest(L){var b=EX[0],dm=1e9;EX.forEach(function(e){var d=Math.abs(e[0]-L);if(d<dm){dm=d;b=e}});return {e:b,d:dm}}
+function updEchelle(){
+  var L=parseInt($('lev').value,10),I=I0*Math.pow(10,L/10);
+  $('eL').textContent=L+' dB';$('eI').textContent=sci(I)+' W/m²';
+  $('eR').textContent='soit '+(L===0?'1 fois':sci(Math.pow(10,L/10))+' fois')+' l’intensité du seuil d’audition';
+  $('barLin').style.width=Math.min(100,I/100*100)+'%';$('barDb').style.width=(L/140*100)+'%';
+  var n=nearest(L);
+  $('eEx').innerHTML=n.d===0?'<b>'+n.e[1]+'</b> : '+n.e[2]+'.':'Le repère le plus proche est <b>'+n.e[1]+'</b> ('+n.e[0]+' dB) : '+n.e[2]+'.';
+  Array.prototype.forEach.call(document.querySelectorAll('#tab tr'),function(r){r.classList.toggle('hl',+r.getAttribute('data-l')===n.e[0]&&n.d<=5)});
+}
+$('lev').addEventListener('input',updEchelle);
+var tb=$('tab');tb.innerHTML=EX.map(function(e){
+  var I=I0*Math.pow(10,e[0]/10);
+  return '<tr data-l="'+e[0]+'" tabindex="0" title="Régler le curseur sur '+e[0]+' dB"><td><b>'+e[1]+'</b><br><span style="color:var(--muted);font-size:14px">'+e[2]+'</span></td><td class="num">'+e[0]+' dB</td><td class="num">'+sci(I)+' W/m²</td><td class="num">'+(e[0]===0?'1':sci(Math.pow(10,e[0]/10)))+'</td><td style="width:20%"><div class="rbar" style="width:'+(e[0]/140*100)+'%"></div></td></tr>';
+}).join('');
+Array.prototype.forEach.call(tb.querySelectorAll('tr'),function(r){
+  var go=function(){$('lev').value=r.getAttribute('data-l');updEchelle();$('echelle').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+  r.addEventListener('click',go);r.addEventListener('keydown',function(e){if(e.key==='Enter'){go()}});
+});
+updEchelle();
+
+/* ---------- 3. addition de sources ---------- */
+function updSources(){
+  var L1=parseInt($('lm').value,10),n=parseInt($('nm').value,10),tot=L1+10*Math.log10(n);
+  $('m1').textContent=L1+' dB';$('mN').textContent=n;
+  $('mT').textContent=nf(tot,1)+' dB';
+  $('mMsg').textContent=n===1?'Une seule machine : le niveau ne change pas.':'Soit '+nf(tot-L1,1)+' dB de plus que '+(n===2?'l’une des deux':'chaque machine seule')+' : l’intensité est multipliée par '+n+', pas le niveau en dB'+(n===2?' (environ +3 dB).':'.');
+  var d=$('dots');d.innerHTML='';for(var i=1;i<=n;i++){var e=document.createElement('i');e.textContent=i;d.appendChild(e)}
+  var A=parseInt($('la').value,10),B=parseInt($('lb').value,10),T=10*Math.log10(Math.pow(10,A/10)+Math.pow(10,B/10)),mx=Math.max(A,B);
+  $('aA').textContent=A+' dB';$('aB').textContent=B+' dB';$('aT').textContent=nf(T,1)+' dB';
+  var diff=Math.abs(A-B);
+  $('aMsg').textContent='Gain de '+nf(T-mx,1)+' dB sur la source la plus bruyante. '+(diff>=10?'Avec 10 dB d’écart ou plus, la source la plus faible est pratiquement négligeable.':(diff===0?'Deux sources égales : +3 dB.':'Plus l’écart est faible, plus le gain approche +3 dB.'));
+}
+['lm','nm','la','lb'].forEach(function(id){$(id).addEventListener('input',updSources)});updSources();
+
+/* ---------- 4. durée d'exposition ---------- */
+function fmtDur(h){
+  var m=h*60;
+  if(h>=1){var m5=Math.round(m/5)*5,hh=Math.floor(m5/60),mm=m5%60;return hh+' h'+(mm?' '+('0'+mm).slice(-2):'')}
+  if(m>=1)return nf(m,m<10?1:0)+' min';
+  return nf(m*60,0)+' s';
+}
+function updExpo(){
+  var L=parseInt($('xl').value,10),T=8*Math.pow(10,(85-L)/10);
+  $('xL').textContent=L+' dB(A)';
+  $('xT').textContent=T>=8?'8 h (journée entière)':fmtDur(T);
+  $('xSub').textContent=T>=8?'Au-delà de 8 h par jour, le niveau d’exposition resterait en dessous de 85 dB(A) tant que L ≤ 85 dB(A).':'Au-delà, l’exposition sur 8 h dépasse 85 dB(A) : c’est la durée d’énergie équivalente à 85 dB(A) sur 8 h.';
+  var tag=$('xTag');
+  if(L<80){tag.className='tag ok';tag.textContent='Sous le seuil de 80 dB(A) : pas d’action réglementaire'}
+  else if(L<85){tag.className='tag mid';tag.textContent='Entre 80 et 85 dB(A) : protecteurs à disposition, information des salariés'}
+  else if(L<=87){tag.className='tag bad';tag.textContent='Entre 85 et 87 dB(A) : protecteurs auditifs obligatoires'}
+  else{tag.className='tag bad';tag.textContent='Au-dessus de 87 dB(A) : valeur limite d’exposition, à respecter en tenant compte des protecteurs portés'}
+}
+$('xl').addEventListener('input',updExpo);updExpo();
+$('xTab').innerHTML=[85,88,91,94,97,100,103,106,109].map(function(L){
+  var T=8*Math.pow(10,(85-L)/10);
+  return '<tr><td class="num">'+L+' dB(A)</td><td><b>'+fmtDur(T)+'</b></td><td class="num">8 × 10<sup style="font-family:var(--sans)">(85 − '+L+') ÷ 10</sup></td></tr>';
+}).join('');
+})();
+</script>
+
+</body></html>

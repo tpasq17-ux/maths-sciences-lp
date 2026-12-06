@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les ondes électromagnétiques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : rappels en tête, trois activités en onglets (onde, classification, œil), chacune avec ses outils de mesure et sa zone « Je vérifie ». */
+:root{
+  --paper:#f3f6fa; --card:#ffffff; --ink:#12263f; --muted:#52647c; --line:#d3dce8;
+  --a:#0b7f86; --b:#e0560f; --ok:#1f8a4c; --ko:#c0332b;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+.page{max-width:1000px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.lead{margin:0;max-width:65ch;color:var(--muted)}
+h2{font-family:var(--font-display);font-size:22px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stage{padding:0;overflow:hidden}
+canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rappels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.rappels div{border-left:4px solid var(--a);padding:2px 12px;font-variant-numeric:tabular-nums}
+.rappels b{display:block;font-size:19px}
+.rappels span{font-size:14px;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:15px;line-height:1.25}
+.seg label:hover{border-color:var(--muted)}
+.seg input:checked + label{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible + label{outline:3px solid var(--a);outline-offset:2px}
+.seg.small label{padding:5px 10px;font-size:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:700;font-size:15px;margin-bottom:6px}
+button,select,input[type=text],input[type=number]{font:inherit;font-size:15px}
+button{font-weight:600;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#243f63}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.chrono{font-family:var(--font-display);font-weight:700;font-size:28px;font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;border-radius:10px;padding:2px 16px;min-width:170px;text-align:center}
+.chrono small{font-size:15px;font-weight:600;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px}
+.param{display:flex;flex-direction:column;gap:2px}
+.param label{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.param output{font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:#4a5d78}
+.m1{accent-color:var(--a)!important} .m2{accent-color:var(--b)!important}
+.sep{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;align-items:center}
+.opts label{display:flex;gap:8px;align-items:center}
+.readout{display:flex;flex-wrap:wrap;gap:6px 24px;font-variant-numeric:tabular-nums;font-size:18px}
+.readout b.a{color:var(--a)} .readout b.b{color:var(--b)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:15px;color:#fff;background:var(--muted)}
+.info{display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.info p{margin:0;max-width:70ch}
+.swatch{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;margin-top:8px}
+.ans label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+.ans input{padding:7px 10px;border:1.5px solid var(--line);border-radius:6px;font-variant-numeric:tabular-nums}
+.fb{margin:10px 0 0;display:flex;flex-direction:column;gap:2px;font-weight:600;font-variant-numeric:tabular-nums}
+.fb .ok{color:var(--ok)} .fb .ko{color:var(--ko)}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0;max-width:70ch}
+.tab{display:none;flex-direction:column;gap:20px}
+.tab.on{display:flex}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Ondes électromagnétiques</div>
+    <h1>Les ondes électromagnétiques</h1>
+    <p class="lead">Mesure une longueur d'onde et une période, repère les ondes dans leur classification, puis trouve la couleur à laquelle l'œil est le plus sensible. Les consignes détaillées sont dans le document de TP.</p>
+  </header>
+
+  <section class="card" aria-label="Rappels">
+    <div class="rappels">
+      <div><b>c = 3 × 10⁸ m/s</b><span>vitesse de l'onde dans le vide</span></div>
+      <div><b>f = 1 ÷ T</b><span>fréquence (Hz) et période (s)</span></div>
+      <div><b>λ = c × T = c ÷ f</b><span>longueur d'onde (m)</span></div>
+      <div><b>1 nm = 10⁻⁹ m</b><span>1 µm = 10⁻⁶ m · 1 fs = 10⁻¹⁵ s</span></div>
+    </div>
+  </section>
+
+  <fieldset class="seg" id="tabs" aria-label="Activités" style="gap:8px">
+    <input type="radio" name="tab" id="t1" value="onde" checked><label for="t1">1 · Mesurer λ et T</label>
+    <input type="radio" name="tab" id="t2" value="classe"><label for="t2">2 · Classer les ondes</label>
+    <input type="radio" name="tab" id="t3" value="oeil"><label for="t3">3 · Sensibilité de l'œil</label>
+  </fieldset>
+
+  <!-- ===================== ACTIVITÉ 1 ===================== -->
+  <div class="tab on" id="tab-onde">
+    <section class="card stage" aria-label="Graphiques de l'onde">
+      <canvas id="cv-space" role="img" aria-label="Onde lumineuse à un instant donné : amplitude en fonction de la position en nanomètres"></canvas>
+      <div class="legend"><span>Onde à l'instant t : amplitude en fonction de la position x (en nm). Mets en pause pour mesurer.</span></div>
+      <canvas id="cv-time" role="img" aria-label="Oscillation en un point de l'espace : amplitude en fonction du temps en femtosecondes" style="border-top:1px solid var(--line)"></canvas>
+      <div class="legend"><span>En un point fixe (x = 0) : amplitude en fonction du temps t (en fs). Ici, l'onde est ralentie de 10¹⁵ fois pour qu'on la voie.</span></div>
+    </section>
+
+    <section class="card">
+      <div class="bar">
+        <div class="chrono" id="chrono">t = 0,00 <small>fs</small></div>
+        <button type="button" class="primary" id="b-play">Pause</button>
+        <fieldset>
+          <legend>Vitesse de l'animation</legend>
+          <div class="seg small" id="seg-speed">
+            <input type="radio" name="speed" id="sp-1" value="1" checked><label for="sp-1">×1</label>
+            <input type="radio" name="speed" id="sp-2" value="0.5"><label for="sp-2">÷2</label>
+            <input type="radio" name="speed" id="sp-4" value="0.25"><label for="sp-4">÷4</label>
+          </div>
+        </fieldset>
+        <button type="button" id="b-new">Nouvelle onde</button>
+      </div>
+      <div class="grid sep">
+        <div class="param"><label for="r-t">Curseur du temps <output id="o-t"></output></label><input type="range" id="r-t" min="0" max="8" step="0.01" value="0"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Marqueurs de mesure</h2>
+      <div class="two">
+        <div>
+          <h3>Sur le graphique des positions (nm)</h3>
+          <div class="grid">
+            <div class="param"><label for="m-s1">Marqueur 1 <output id="o-s1"></output></label><input class="m1" type="range" id="m-s1" min="0" max="1600" step="5" value="200"></div>
+            <div class="param"><label for="m-s2">Marqueur 2 <output id="o-s2"></output></label><input class="m2" type="range" id="m-s2" min="0" max="1600" step="5" value="700"></div>
+          </div>
+          <p class="readout" style="margin:10px 0 0">Écart : <b id="r-dx"></b></p>
+        </div>
+        <div>
+          <h3>Sur le graphique du temps (fs)</h3>
+          <div class="grid">
+            <div class="param"><label for="m-q1">Marqueur 1 <output id="o-q1"></output></label><input class="m1" type="range" id="m-q1" min="0" max="8" step="0.05" value="1"></div>
+            <div class="param"><label for="m-q2">Marqueur 2 <output id="o-q2"></output></label><input class="m2" type="range" id="m-q2" min="0" max="8" step="0.05" value="2.5"></div>
+          </div>
+          <p class="readout" style="margin:10px 0 0">Écart : <b id="r-dt"></b></p>
+        </div>
+      </div>
+      <p class="note">Tu peux aussi faire glisser les marqueurs directement sur les graphiques.</p>
+      <div class="opts sep"><label><input type="checkbox" id="c-real"> Montrer les valeurs réelles (pour corriger)</label></div>
+      <p class="fb" id="real" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Je vérifie</h2>
+      <p class="note" style="margin-top:0">Entre tes résultats, puis clique sur « Vérifier ».</p>
+      <div class="ans">
+        <label for="a-lam">Longueur d'onde λ (nm)<input type="text" inputmode="decimal" id="a-lam" autocomplete="off"></label>
+        <label for="a-T">Période T (fs)<input type="text" inputmode="decimal" id="a-T" autocomplete="off"></label>
+        <label for="a-f">Fréquence f (× 10¹⁴ Hz)<input type="text" inputmode="decimal" id="a-f" autocomplete="off"></label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="b-check1">Vérifier</button></div>
+      <div class="fb" id="fb1" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- ===================== ACTIVITÉ 2 ===================== -->
+  <div class="tab" id="tab-classe">
+    <section class="card stage" aria-label="Classification">
+      <canvas id="cv-class" role="img" aria-label="Classification des ondes électromagnétiques selon leur longueur d'onde, sur une échelle logarithmique"></canvas>
+      <div class="legend"><span>Échelle logarithmique : chaque graduation est 10 fois plus grande que la précédente. Fais glisser le curseur vertical.</span></div>
+      <canvas id="cv-vis" role="img" aria-label="Zoom sur le rayonnement visible de 400 à 800 nanomètres" style="border-top:1px solid var(--line)"></canvas>
+      <div class="legend"><span>Zoom sur le visible (échelle linéaire, de 400 nm à 800 nm).</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Choisis une longueur d'onde</h2>
+      <div class="grid">
+        <div class="param"><label for="r-lam">Curseur de λ <output id="o-lam"></output></label><input type="range" id="r-lam" min="-13" max="5" step="0.005" value="-6.19"></div>
+        <div>
+          <div class="legend" style="padding:0;border:0;color:var(--ink);font-weight:600">Ou tape une valeur</div>
+          <div class="bar" style="gap:8px;margin-top:6px">
+            <input type="text" inputmode="decimal" id="i-val" value="650" style="width:110px;padding:7px 10px;border:1.5px solid var(--line);border-radius:6px" aria-label="Valeur de la longueur d'onde">
+            <select id="i-unit" aria-label="Unité" style="padding:7px 8px;border:1.5px solid var(--line);border-radius:6px">
+              <option value="-12">pm</option><option value="-9" selected>nm</option><option value="-6">µm</option><option value="-3">mm</option><option value="0">m</option><option value="3">km</option>
+            </select>
+            <button type="button" id="b-go">Placer le curseur</button>
+          </div>
+        </div>
+      </div>
+      <div class="info sep" id="info" aria-live="polite"></div>
+      <div class="opts sep"><label><input type="checkbox" id="c-f"> Afficher la fréquence f = c ÷ λ et la période T (pour vérifier)</label></div>
+      <p class="fb" id="finfo" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Je vérifie</h2>
+      <p class="note" style="margin-top:0">Place le curseur sur la longueur d'onde donnée, puis indique le domaine et la couleur.</p>
+      <div class="ans">
+        <label for="q-lam">Longueur d'onde à étudier
+          <select id="q-lam" style="padding:7px 10px;border:1.5px solid var(--line);border-radius:6px">
+            <option value="650">650 nm (laser de découpe)</option>
+            <option value="580">580 nm (lampe au sodium)</option>
+            <option value="530">530 nm</option>
+            <option value="0.1">0,1 nm</option>
+            <option value="10000">10 µm</option>
+            <option value="3000000000">3 m</option>
+          </select>
+        </label>
+        <label for="q-dom">Domaine
+          <select id="q-dom" style="padding:7px 10px;border:1.5px solid var(--line);border-radius:6px">
+            <option value="">Choisir…</option><option>Rayons gamma</option><option>Rayons X</option><option>Ultraviolets (UV)</option><option>Visible</option><option>Infrarouges (IR)</option><option>Ondes radioélectriques</option>
+          </select>
+        </label>
+        <label for="q-col">Couleur (si visible)
+          <select id="q-col" style="padding:7px 10px;border:1.5px solid var(--line);border-radius:6px">
+            <option value="">Choisir…</option><option>violet</option><option>bleu</option><option>vert</option><option>jaune</option><option>orange</option><option>rouge</option><option value="-">sans objet</option>
+          </select>
+        </label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="b-check2">Vérifier</button></div>
+      <div class="fb" id="fb2" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- ===================== ACTIVITÉ 3 ===================== -->
+  <div class="tab" id="tab-oeil">
+    <section class="card stage" aria-label="Sensibilité de l'œil">
+      <canvas id="cv-eye" role="img" aria-label="Courbe de sensibilité spectrale de l'œil humain, de 400 à 800 nanomètres"></canvas>
+      <div class="legend"><span>Efficacité lumineuse relative V en fonction de la longueur d'onde λ. Fais glisser le curseur pour repérer la sensibilité maximale.</span></div>
+    </section>
+    <section class="card">
+      <div class="grid">
+        <div class="param"><label for="r-eye">Curseur <output id="o-eye"></output></label><input type="range" id="r-eye" min="400" max="750" step="1" value="500"></div>
+      </div>
+      <p class="readout sep" aria-live="polite"><span>λ = <b class="a" id="e-lam"></b></span><span>V = <b class="b" id="e-v"></b></span><span id="e-col"></span></p>
+      <div class="opts sep"><label><input type="checkbox" id="c-max"> Montrer le maximum (pour corriger)</label></div>
+    </section>
+    <section class="card">
+      <h2>Je vérifie</h2>
+      <div class="ans">
+        <label for="a-max">Longueur d'onde de sensibilité maximale (nm)<input type="text" inputmode="decimal" id="a-max" autocomplete="off"></label>
+        <label for="a-fmax">Fréquence correspondante (× 10¹⁴ Hz)<input type="text" inputmode="decimal" id="a-fmax" autocomplete="off"></label>
+      </div>
+      <div style="margin-top:12px"><button type="button" class="primary" id="b-check3">Vérifier</button></div>
+      <div class="fb" id="fb3" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var INK = '#12263f', MUTED = '#52647c', CA = '#0b7f86', CB = '#e0560f', GRID = '#e2e8f0';
+  var FONT = '"Source Sans 3", system-ui, sans-serif';
+  var C = 3e8, dpr = window.devicePixelRatio || 1;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+  function num(s){ return parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); }
+  var SUP = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  function sup(n){ return String(n).split('').map(function(c){ return SUP[c] || c; }).join(''); }
+  function sci(x, d){
+    if (x === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+    if (Math.abs(m).toFixed(d) === '10.' + '0'.repeat(d) || Math.round(m * Math.pow(10, d)) / Math.pow(10, d) >= 10){ m = m / 10; e += 1; }
+    return fmt(m, d) + ' × 10' + sup(e);
+  }
+  function wl2rgb(w){
+    var r = 0, g = 0, b = 0, f;
+    if (w < 440){ r = -(w - 440) / 60; b = 1; } else if (w < 490){ g = (w - 440) / 50; b = 1; }
+    else if (w < 510){ g = 1; b = -(w - 510) / 20; } else if (w < 580){ r = (w - 510) / 70; g = 1; }
+    else if (w < 645){ r = 1; g = -(w - 645) / 65; } else { r = 1; }
+    if (w < 420) f = 0.3 + 0.7 * (w - 380) / 40; else if (w <= 700) f = 1; else f = Math.max(0.3, 0.3 + 0.7 * (780 - w) / 80);
+    return [Math.round(255 * Math.pow(Math.max(0, r * f), 0.8)), Math.round(255 * Math.pow(Math.max(0, g * f), 0.8)), Math.round(255 * Math.pow(Math.max(0, b * f), 0.8))];
+  }
+  function rgb(a, k){ k = k == null ? 1 : k; return 'rgb(' + Math.round(a[0] * k) + ',' + Math.round(a[1] * k) + ',' + Math.round(a[2] * k) + ')'; }
+
+  /* ---------- canevas ---------- */
+  function setup(c, h){
+    var w = c.parentElement.clientWidth || 600;
+    c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return {c:c, x:x, w:w, h:h};
+  }
+  function text(x, s, px, py, color, size, weight, align, base){
+    x.font = (weight || 400) + ' ' + (size || 13) + 'px ' + FONT; x.fillStyle = color || INK;
+    x.textAlign = align || 'center'; x.textBaseline = base || 'alphabetic'; x.fillText(s, px, py);
+  }
+  function pill(x, s, px, py, color){
+    x.font = '700 13px ' + FONT; var w = x.measureText(s).width + 14;
+    x.beginPath(); if (x.roundRect) x.roundRect(px - w / 2, py - 11, w, 22, 11); else x.rect(px - w / 2, py - 11, w, 22);
+    x.fillStyle = '#fff'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = color; x.stroke();
+    x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, px, py + 0.5);
+  }
+  function vline(x, px, y0, y1, color, label, dashed){
+    x.strokeStyle = color; x.lineWidth = 2.5; if (dashed) x.setLineDash([6, 4]);
+    x.beginPath(); x.moveTo(px, y0); x.lineTo(px, y1); x.stroke(); x.setLineDash([]);
+    x.beginPath(); x.moveTo(px, y0); x.lineTo(px - 8, y0 - 12); x.lineTo(px + 8, y0 - 12); x.closePath(); x.fillStyle = color; x.fill();
+    if (label) text(x, label, px, y0 - 16, color, 13, 700);
+  }
+
+  var gSpace, gTime, gClass, gVis, gEye;
+  function resize(){
+    gSpace = setup($('cv-space'), 256); gTime = setup($('cv-time'), 226);
+    gClass = setup($('cv-class'), 230); gVis = setup($('cv-vis'), 140);
+    gEye = setup($('cv-eye'), 300);
+  }
+
+  /* ===================== ACTIVITÉ 1 ===================== */
+  var lam = 560, t = 0, playing = !reduced, speed = 1;
+  var s1 = 200, s2 = 700, q1 = 1, q2 = 2.5;
+  var XW = 1600, TW = 8, L1 = 58, R1 = 18;
+  function Tfs(){ return lam / 300; }   // T = λ/c, λ en nm → T en fs
+  function newWave(){
+    lam = Math.round((420 + Math.random() * 340) / 5) * 5;
+    $('c-real').checked = false; t = 0;
+    ['a-lam', 'a-T', 'a-f'].forEach(function(i){ $(i).value = ''; }); $('fb1').innerHTML = '';
+    sync1();
+  }
+  function sX(g, nm){ return L1 + nm * (g.w - L1 - R1) / XW; }
+  function sT(g, f){ return L1 + f * (g.w - L1 - R1) / TW; }
+
+  function drawSpace(){
+    var g = gSpace, x = g.x, w = g.w, h = g.h, ax = h - 38, mid = 116, amp = 62, col = rgb(wl2rgb(lam), 0.82), i;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = GRID; x.lineWidth = 1; x.beginPath(); x.moveTo(L1, mid); x.lineTo(w - R1, mid); x.stroke();
+    // axe x
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L1, ax); x.lineTo(w - R1, ax); x.stroke();
+    for (i = 0; i <= XW; i += 20){
+      var px = sX(g, i), big = i % 100 === 0;
+      x.beginPath(); x.moveTo(px, ax); x.lineTo(px, ax + (big ? 10 : 5)); x.stroke();
+      if (i % 200 === 0) text(x, String(i), px, ax + 25, INK, 12, big ? 600 : 400);
+    }
+    text(x, 'x (nm)', w - R1, ax + 33, MUTED, 12, 400, 'right');
+    text(x, 'amplitude', 6, 16, MUTED, 12, 400, 'left');
+    // courbe
+    x.strokeStyle = col; x.lineWidth = 3.5; x.lineJoin = 'round'; x.beginPath();
+    var n = Math.max(200, Math.round(w)), T = Tfs();
+    for (i = 0; i <= n; i++){
+      var xn = i / n * XW, y = mid - amp * Math.cos(2 * Math.PI * (xn / lam - t / T));
+      if (i === 0) x.moveTo(sX(g, xn), y); else x.lineTo(sX(g, xn), y);
+    }
+    x.stroke();
+    // propagation
+    x.strokeStyle = MUTED; x.fillStyle = MUTED; x.lineWidth = 2; x.beginPath(); x.moveTo(w - 130, 22); x.lineTo(w - 60, 22); x.stroke();
+    x.beginPath(); x.moveTo(w - 60, 22); x.lineTo(w - 70, 17); x.lineTo(w - 70, 27); x.closePath(); x.fill();
+    text(x, 'propagation', w - 135, 26, MUTED, 12, 400, 'right');
+    // valeurs réelles
+    if ($('c-real').checked){
+      var ph = t / T, x0 = lam * (ph - Math.floor(ph)) + lam, x1 = x0 + lam, yb = mid - amp - 14;
+      if (x1 > XW){ x0 -= lam; x1 -= lam; }
+      x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sX(g, x0), yb); x.lineTo(sX(g, x1), yb); x.stroke();
+      x.beginPath(); x.moveTo(sX(g, x0), yb - 5); x.lineTo(sX(g, x0), yb + 5); x.moveTo(sX(g, x1), yb - 5); x.lineTo(sX(g, x1), yb + 5); x.stroke();
+      pill(x, 'λ = ' + fmt(lam, 0) + ' nm', (sX(g, x0) + sX(g, x1)) / 2, yb - 14, INK);
+    }
+    vline(x, sX(g, s1), 40, ax, CA, '1', true); vline(x, sX(g, s2), 40, ax, CB, '2', true);
+  }
+
+  function drawTime(){
+    var g = gTime, x = g.x, w = g.w, h = g.h, ax = h - 38, mid = 106, amp = 56, col = rgb(wl2rgb(lam), 0.82), i, T = Tfs();
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = GRID; x.lineWidth = 1; x.beginPath(); x.moveTo(L1, mid); x.lineTo(w - R1, mid); x.stroke();
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L1, ax); x.lineTo(w - R1, ax); x.stroke();
+    for (i = 0; i <= 80; i++){
+      var f = i / 10, px = sT(g, f), big = i % 10 === 0;
+      x.beginPath(); x.moveTo(px, ax); x.lineTo(px, ax + (big ? 10 : (i % 5 === 0 ? 7 : 4))); x.stroke();
+      if (big) text(x, String(f), px, ax + 25, INK, 12, 600);
+    }
+    text(x, 't (fs)', w - R1, ax + 33, MUTED, 12, 400, 'right');
+    text(x, 'amplitude', 6, 16, MUTED, 12, 400, 'left');
+    x.strokeStyle = col; x.lineWidth = 3.5; x.beginPath();
+    var n = Math.max(200, Math.round(w));
+    for (i = 0; i <= n; i++){
+      var tn = i / n * TW, y = mid - amp * Math.cos(2 * Math.PI * tn / T);
+      if (i === 0) x.moveTo(sT(g, tn), y); else x.lineTo(sT(g, tn), y);
+    }
+    x.stroke();
+    // point mobile
+    var px2 = sT(g, t), py2 = mid - amp * Math.cos(2 * Math.PI * t / T);
+    x.strokeStyle = 'rgba(18,38,63,.35)'; x.lineWidth = 1; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(px2, mid); x.lineTo(px2, py2); x.stroke(); x.setLineDash([]);
+    x.beginPath(); x.arc(px2, py2, 8, 0, Math.PI * 2); x.fillStyle = col; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#fff'; x.stroke();
+    if ($('c-real').checked){
+      var yb = mid - amp - 14;
+      x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sT(g, T), yb); x.lineTo(sT(g, 2 * T), yb); x.moveTo(sT(g, T), yb - 5); x.lineTo(sT(g, T), yb + 5); x.moveTo(sT(g, 2 * T), yb - 5); x.lineTo(sT(g, 2 * T), yb + 5); x.stroke();
+      pill(x, 'T = ' + fmt(T, 2) + ' fs', (sT(g, T) + sT(g, 2 * T)) / 2, yb - 14, INK);
+    }
+    vline(x, sT(g, q1), 38, ax, CA, '1', true); vline(x, sT(g, q2), 38, ax, CB, '2', true);
+  }
+
+  function sync1(){
+    $('chrono').innerHTML = 't = ' + fmt(t, 2) + ' <small>fs</small>';
+    if (document.activeElement !== $('r-t')) $('r-t').value = t;
+    $('o-t').textContent = fmt(t, 2) + ' fs';
+    $('b-play').textContent = playing ? 'Pause' : 'Lecture';
+    $('o-s1').textContent = fmt(s1, 0) + ' nm'; $('o-s2').textContent = fmt(s2, 0) + ' nm';
+    $('o-q1').textContent = fmt(q1, 2) + ' fs'; $('o-q2').textContent = fmt(q2, 2) + ' fs';
+    $('r-dx').textContent = fmt(Math.abs(s2 - s1), 0) + ' nm'; $('r-dt').textContent = fmt(Math.abs(q2 - q1), 2) + ' fs';
+    [['m-s1', s1], ['m-s2', s2], ['m-q1', q1], ['m-q2', q2]].forEach(function(p){ if (document.activeElement !== $(p[0])) $(p[0]).value = p[1]; });
+    var r = $('real');
+    if ($('c-real').checked){
+      var T = Tfs(), f = 1 / (T * 1e-15);
+      r.textContent = 'Valeurs réelles : λ = ' + fmt(lam, 0) + ' nm, T = λ ÷ c = ' + fmt(T, 2) + ' fs, f = 1 ÷ T = ' + fmt(f / 1e14, 2) + ' × 10¹⁴ Hz.';
+    } else r.textContent = '';
+  }
+
+  $('b-play').addEventListener('click', function(){ playing = !playing; sync1(); });
+  $('r-t').addEventListener('input', function(){ playing = false; t = parseFloat(this.value); sync1(); });
+  $('seg-speed').addEventListener('change', function(){ speed = parseFloat(document.querySelector('input[name=speed]:checked').value); });
+  $('b-new').addEventListener('click', newWave);
+  $('c-real').addEventListener('change', sync1);
+  [['m-s1', function(v){ s1 = v; }], ['m-s2', function(v){ s2 = v; }], ['m-q1', function(v){ q1 = v; }], ['m-q2', function(v){ q2 = v; }]].forEach(function(p){
+    $(p[0]).addEventListener('input', function(){ p[1](parseFloat(this.value)); sync1(); });
+  });
+
+  // glisser les marqueurs sur les graphiques
+  function dragSetup(canvasId, getG, get1, get2, set, unitPerPx, snap, max){
+    var cv = $(canvasId), cur = null;
+    function px(g, v){ return L1 + v * (g.w - L1 - R1) / max; }
+    function val(g, mx){ var v = (mx - L1) / ((g.w - L1 - R1) / max); v = Math.round(v / snap) * snap; return Math.min(max, Math.max(0, v)); }
+    cv.addEventListener('pointerdown', function(e){
+      var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, g = getG();
+      var d1 = Math.abs(mx - px(g, get1())), d2 = Math.abs(mx - px(g, get2()));
+      if (Math.min(d1, d2) > 24) return;
+      cur = d1 <= d2 ? 1 : 2; cv.setPointerCapture(e.pointerId); e.preventDefault(); set(cur, val(g, mx)); sync1();
+    });
+    cv.addEventListener('pointermove', function(e){
+      var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, g = getG();
+      if (cur){ set(cur, val(g, mx)); sync1(); }
+      else cv.style.cursor = Math.min(Math.abs(mx - px(g, get1())), Math.abs(mx - px(g, get2()))) < 24 ? 'ew-resize' : 'default';
+    });
+    function end(){ cur = null; }
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  }
+  dragSetup('cv-space', function(){ return gSpace; }, function(){ return s1; }, function(){ return s2; }, function(k, v){ if (k === 1) s1 = v; else s2 = v; }, 0, 5, XW);
+  dragSetup('cv-time', function(){ return gTime; }, function(){ return q1; }, function(){ return q2; }, function(k, v){ if (k === 1) q1 = v; else q2 = v; }, 0, 0.05, TW);
+
+  function line(ok, msg){ return '<span class="' + (ok ? 'ok' : 'ko') + '">' + (ok ? '✓ ' : '✗ ') + msg + '</span>'; }
+  $('b-check1').addEventListener('click', function(){
+    var a = num($('a-lam').value), b = num($('a-T').value), c = num($('a-f').value), out = [], T = Tfs();
+    if (!isFinite(a) && !isFinite(b) && !isFinite(c)){ $('fb1').innerHTML = '<span>Entre au moins une valeur.</span>'; return; }
+    if (isFinite(a)){ var okA = Math.abs(a - lam) / lam <= 0.05; out.push(line(okA, okA ? 'λ est correcte (à 5 % près).' : 'λ s\'écarte de la valeur réelle. Mesure de nouveau la distance entre deux crêtes consécutives.')); }
+    if (isFinite(b)){ var okB = Math.abs(b - T) / T <= 0.05; out.push(line(okB, okB ? 'T est correcte (à 5 % près).' : 'T s\'écarte de la valeur réelle. Mesure la durée entre deux maxima consécutifs.')); }
+    if (isFinite(c)){
+      var fr = isFinite(b) && b > 0 ? 1 / (b * 1e-15) / 1e14 : 1 / (T * 1e-15) / 1e14, okC = Math.abs(c - fr) / fr <= 0.05;
+      out.push(line(okC, okC ? 'f est cohérente avec T (f = 1 ÷ T).' : 'f n\'est pas cohérente : calcule f = 1 ÷ T avec T en secondes (1 fs = 10⁻¹⁵ s).'));
+    }
+    $('fb1').innerHTML = out.join('');
+  });
+
+  /* ===================== ACTIVITÉ 2 ===================== */
+  var DOMS = [
+    {n:'Rayons gamma', lo:-13, hi:-11, col:'#8e6bbf', ap:'radioactivité, certains traitements médicaux'},
+    {n:'Rayons X', lo:-11, hi:-8, col:'#5b7fcf', ap:'imagerie médicale : radiographie, scanner'},
+    {n:'Ultraviolets (UV)', lo:-8, hi:Math.log10(4e-7), col:'#9b5fc0', ap:'lampes à UV, bronzage, désinfection'},
+    {n:'Visible', lo:Math.log10(4e-7), hi:Math.log10(8e-7), col:'#2ca25f', ap:'rayonnement détecté par l\'œil humain'},
+    {n:'Infrarouges (IR)', lo:Math.log10(8e-7), hi:-3, col:'#d1495b', ap:'chauffage, télécommandes, caméras thermiques'},
+    {n:'Ondes radioélectriques', lo:-3, hi:5, col:'#4a5d78', ap:'télécommunications : radio, TV, téléphones, satellites, puces RFID ; imagerie médicale : IRM'}
+  ];
+  var COLS = [{n:'violet', lo:400, hi:461}, {n:'bleu', lo:461, hi:500}, {n:'vert', lo:500, hi:577}, {n:'jaune', lo:577, hi:597}, {n:'orange', lo:597, hi:625}, {n:'rouge', lo:625, hi:800}];
+  var E0 = -13, E1 = 5, lamE = Math.log10(6.5e-7);
+  function domOf(e){ for (var i = 0; i < DOMS.length; i++) if (e >= DOMS[i].lo && e < DOMS[i].hi) return DOMS[i]; return DOMS[DOMS.length - 1]; }
+  function colorOf(nm){ for (var i = 0; i < COLS.length; i++) if (nm >= COLS[i].lo && nm < COLS[i].hi) return COLS[i].n; return null; }
+  var L2 = 20, R2 = 20;
+  function cX(g, e){ return L2 + (e - E0) / (E1 - E0) * (g.w - L2 - R2); }
+
+  function lamText(m){
+    var nm = m * 1e9, s = sci(m, 2) + ' m';
+    var alt = '';
+    if (m < 1e-9) alt = fmt(m * 1e12, 2) + ' pm'; else if (m < 1e-6) alt = fmt(nm, nm < 10 ? 2 : 1) + ' nm'; else if (m < 1e-3) alt = fmt(m * 1e6, 2) + ' µm'; else if (m < 1) alt = fmt(m * 1e3, 2) + ' mm'; else if (m < 1000) alt = fmt(m, 2) + ' m'; else alt = fmt(m / 1000, 2) + ' km';
+    return alt + ' = ' + s;
+  }
+
+  function drawClass(){
+    var g = gClass, x = g.x, w = g.w, h = g.h, by = 70, bh = 62, ax = by + bh + 14, i;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    DOMS.forEach(function(d){
+      var x0 = cX(g, d.lo), x1 = cX(g, d.hi);
+      if (d.n === 'Visible'){
+        var gr = x.createLinearGradient(x0, 0, x1, 0);
+        for (var k = 0; k <= 8; k++){ gr.addColorStop(k / 8, rgb(wl2rgb(400 + k * 50))); }
+        x.fillStyle = gr;
+      } else x.fillStyle = d.col;
+      x.fillRect(x0, by, x1 - x0, bh);
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(x0, by, 1.5, bh);
+      var label = d.n, wd = x1 - x0;
+      if (d.n === 'Visible'){
+        x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.moveTo((x0 + x1) / 2, by); x.lineTo((x0 + x1) / 2, by - 12); x.lineTo(x0 - 6, by - 12); x.stroke();
+        text(x, 'visible', x0 - 8, by - 16, INK, 13, 700, 'right');
+      } else {
+        x.font = '700 13px ' + FONT;
+        if (x.measureText(label).width + 8 > wd) label = d.n.indexOf('gamma') > -1 ? 'γ' : (d.n.indexOf('X') > -1 ? 'X' : (d.n.indexOf('UV') > -1 ? 'UV' : (d.n.indexOf('IR') > -1 ? 'IR' : d.n)));
+        x.font = '700 13px ' + FONT;
+        if (x.measureText(label).width + 8 > wd) label = '';
+        text(x, label, (x0 + x1) / 2, by + bh / 2 + 5, '#fff', 14, 700);
+      }
+    });
+    // axe logarithmique
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L2, ax); x.lineTo(w - R2, ax); x.stroke();
+    var labs = {'-12':'1 pm', '-9':'1 nm', '-6':'1 µm', '-3':'1 mm', '0':'1 m', '3':'1 km'};
+    for (i = E0; i <= E1; i++){
+      var px = cX(g, i), lab = labs[String(i)];
+      x.beginPath(); x.moveTo(px, ax); x.lineTo(px, ax + (lab ? 12 : 6)); x.stroke();
+      if (lab) text(x, lab, px, ax + 28, INK, 13, 700);
+    }
+    text(x, 'longueur d\'onde λ (échelle logarithmique)', w - R2, h - 6, MUTED, 12, 400, 'right');
+    // curseur
+    var cp = cX(g, lamE); vline(x, cp, 26, ax + 4, CB, '', false);
+    pill(x, lamText(Math.pow(10, lamE)).split(' = ')[0], Math.min(Math.max(cp, 40), w - 40), 12, CB);
+  }
+
+  function drawVis(){
+    var g = gVis, x = g.x, w = g.w, h = g.h, L = 24, R = 24, by = 40, bh = 36, ax = by + bh + 10;
+    function vX(nm){ return L + (nm - 400) / 400 * (w - L - R); }
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    for (var i = 0; i <= w - L - R; i++){ var nm = 400 + i / (w - L - R) * 400; x.fillStyle = rgb(wl2rgb(nm)); x.fillRect(L + i, by, 1.6, bh); }
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L, ax); x.lineTo(w - R, ax); x.stroke();
+    for (var v = 400; v <= 800; v += 20){ var px = vX(v); x.beginPath(); x.moveTo(px, ax); x.lineTo(px, ax + (v % 100 === 0 ? 10 : 5)); x.stroke(); if (v % 100 === 0) text(x, String(v), px, ax + 25, INK, 12, 600); }
+    text(x, 'λ (nm)', w - R, ax + 42, MUTED, 12, 400, 'right');
+    COLS.forEach(function(c){
+      var xm = (vX(c.lo) + vX(Math.min(c.hi, 800))) / 2;
+      x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(vX(c.lo), by); x.lineTo(vX(c.lo), by + bh); x.stroke();
+      text(x, c.n, xm, by - 8, INK, 12, 600);
+    });
+    var nmc = Math.pow(10, lamE) * 1e9;
+    if (nmc >= 400 && nmc <= 800){ vline(x, vX(nmc), by - 2 + 0, ax, CB, '', false); pill(x, fmt(nmc, 0) + ' nm', vX(nmc), 14, CB); }
+    else text(x, 'Le curseur est en dehors du visible.', w / 2, 18, MUTED, 13, 600);
+  }
+
+  function sync2(fromSlider){
+    var m = Math.pow(10, lamE), d = domOf(lamE), nm = m * 1e9;
+    $('o-lam').textContent = lamText(m).split(' = ')[0];
+    if (document.activeElement !== $('r-lam')) $('r-lam').value = lamE;
+    var col = (nm >= 400 && nm < 800) ? colorOf(nm) : null;
+    $('info').innerHTML = '<p><span class="pill" style="background:' + d.col + '">' + d.n + '</span></p>' +
+      '<p>λ = ' + lamText(m) + '</p>' +
+      (col ? '<p><span class="swatch" style="background:' + rgb(wl2rgb(nm)) + '"></span>Couleur : <b>' + col + '</b></p>' : '') +
+      '<p>Applications : ' + d.ap + '.</p>';
+    if ($('c-f').checked){ var f = C / m; $('finfo').textContent = 'f = c ÷ λ = ' + sci(f, 2) + ' Hz, T = 1 ÷ f = ' + sci(1 / f, 2) + ' s.'; } else $('finfo').textContent = '';
+  }
+  $('r-lam').addEventListener('input', function(){ lamE = parseFloat(this.value); sync2(); });
+  $('c-f').addEventListener('change', sync2);
+  function goVal(){
+    var v = num($('i-val').value), u = parseFloat($('i-unit').value);
+    if (!(v > 0)) return;
+    var e = Math.log10(v) + u; lamE = Math.min(E1, Math.max(E0, e)); sync2();
+  }
+  $('b-go').addEventListener('click', goVal);
+  $('i-val').addEventListener('keydown', function(e){ if (e.key === 'Enter') goVal(); });
+  (function(){
+    var cv = $('cv-class'), dr = false;
+    function set(e){ var r = cv.getBoundingClientRect(), mx = e.clientX - r.left; lamE = Math.min(E1, Math.max(E0, E0 + (mx - L2) / (gClass.w - L2 - R2) * (E1 - E0))); sync2(); }
+    cv.addEventListener('pointerdown', function(e){ dr = true; cv.setPointerCapture(e.pointerId); set(e); e.preventDefault(); });
+    cv.addEventListener('pointermove', function(e){ if (dr) set(e); });
+    cv.addEventListener('pointerup', function(){ dr = false; }); cv.addEventListener('pointercancel', function(){ dr = false; });
+    cv.style.cursor = 'ew-resize';
+  })();
+  $('b-check2').addEventListener('click', function(){
+    var q = parseFloat($('q-lam').value), m = q * 1e-9, e = Math.log10(m), d = domOf(e), dom = $('q-dom').value, col = $('q-col').value, out = [];
+    if (!dom){ $('fb2').innerHTML = '<span>Choisis un domaine.</span>'; return; }
+    out.push(line(dom === d.n, dom === d.n ? 'Le domaine est correct : ' + d.n + '.' : 'Le domaine est incorrect. Place le curseur sur λ = ' + fmt(q, q < 1 ? 1 : 0) + ' nm et regarde la zone traversée.'));
+    var vis = d.n === 'Visible', want = vis ? colorOf(q) : '-';
+    if (col){
+      var okc = col === want;
+      out.push(line(okc, okc ? (vis ? 'La couleur est correcte : ' + want + '.' : 'Correct : cette onde n\'a pas de couleur, l\'œil ne la voit pas.') : (vis ? 'La couleur est incorrecte. Lis la couleur sous le curseur dans le zoom sur le visible.' : 'Cette onde n\'est pas visible : elle n\'a pas de couleur.')));
+    } else out.push('<span>Choisis aussi une couleur (ou « sans objet »).</span>');
+    $('fb2').innerHTML = out.join('');
+  });
+
+  /* ===================== ACTIVITÉ 3 ===================== */
+  var VT = {400:0.0004,410:0.0012,420:0.0040,430:0.0116,440:0.023,450:0.038,460:0.060,470:0.091,480:0.139,490:0.208,500:0.323,510:0.503,520:0.710,530:0.862,540:0.954,550:0.995,555:1.0,560:0.995,570:0.952,580:0.870,590:0.757,600:0.631,610:0.503,620:0.381,630:0.265,640:0.175,650:0.107,660:0.061,670:0.032,680:0.017,690:0.0082,700:0.0041,710:0.0021,720:0.00105,730:0.00052,740:0.00025,750:0.00012,760:0.00006,770:0.00003,780:0.000015,790:0.000007,800:0.000004};
+  var VK = Object.keys(VT).map(Number).sort(function(a, b){ return a - b; });
+  function V(nm){
+    if (nm <= 400) return VT[400]; if (nm >= 800) return VT[800];
+    var lo = 400, hi = 800;
+    for (var i = 0; i < VK.length - 1; i++) if (nm >= VK[i] && nm <= VK[i + 1]){ lo = VK[i]; hi = VK[i + 1]; break; }
+    return VT[lo] + (VT[hi] - VT[lo]) * (nm - lo) / (hi - lo);
+  }
+  var eyeNm = 500, LE = 56, RE = 20;
+  function eX(g, nm){ return LE + (nm - 400) / 400 * (g.w - LE - RE); }
+  function eY(g, v){ return 24 + (1 - v) * (g.h - 24 - 70); }
+
+  function drawEye(){
+    var g = gEye, x = g.x, w = g.w, h = g.h, ax = h - 70, i;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    for (i = 0; i <= 10; i++){
+      var yy = eY(g, i / 10);
+      x.strokeStyle = GRID; x.lineWidth = 1; x.beginPath(); x.moveTo(LE, yy); x.lineTo(w - RE, yy); x.stroke();
+      text(x, fmt(i / 10, 1), LE - 8, yy + 4, MUTED, 11, 400, 'right');
+    }
+    text(x, 'V', 20, 18, INK, 14, 700);
+    // spectre coloré sous l'axe
+    for (i = 0; i < w - LE - RE; i++){ var nm = 400 + i / (w - LE - RE) * 400; x.fillStyle = rgb(wl2rgb(nm)); x.fillRect(LE + i, ax + 6, 1.6, 12); }
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(LE, ax); x.lineTo(w - RE, ax); x.stroke();
+    for (var v = 400; v <= 800; v += 10){ var px = eX(g, v); x.beginPath(); x.moveTo(px, ax); x.lineTo(px, ax + (v % 50 === 0 ? 8 : 4)); x.stroke(); if (v % 50 === 0) text(x, String(v), px, ax + 36, INK, 12, 600); }
+    text(x, 'λ (nm)', w - RE, ax + 54, MUTED, 12, 400, 'right');
+    x.strokeStyle = CA; x.lineWidth = 3.5; x.lineJoin = 'round'; x.beginPath();
+    for (i = 0; i <= 400; i++){ var n2 = 400 + i; if (i === 0) x.moveTo(eX(g, n2), eY(g, V(n2))); else x.lineTo(eX(g, n2), eY(g, V(n2))); }
+    x.stroke();
+    if ($('c-max').checked){
+      x.setLineDash([5, 4]); x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(eX(g, 555), eY(g, 1)); x.lineTo(eX(g, 555), ax); x.stroke(); x.setLineDash([]);
+      pill(x, 'max : 555 nm', eX(g, 555), eY(g, 1) - 12 < 14 ? 14 : eY(g, 1) - 12, INK);
+    }
+    var cx = eX(g, eyeNm), cy2 = eY(g, V(eyeNm));
+    vline(x, cx, 30, ax, CB, '', true);
+    x.beginPath(); x.arc(cx, cy2, 7, 0, Math.PI * 2); x.fillStyle = CB; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#fff'; x.stroke();
+  }
+  function sync3(){
+    $('o-eye').textContent = fmt(eyeNm, 0) + ' nm';
+    if (document.activeElement !== $('r-eye')) $('r-eye').value = eyeNm;
+    $('e-lam').textContent = fmt(eyeNm, 0) + ' nm'; $('e-v').textContent = fmt(V(eyeNm), 3);
+    var c = colorOf(eyeNm); $('e-col').innerHTML = c ? '<span class="swatch" style="background:' + rgb(wl2rgb(eyeNm)) + '"></span>' + c : '';
+  }
+  $('r-eye').addEventListener('input', function(){ eyeNm = parseFloat(this.value); sync3(); });
+  $('c-max').addEventListener('change', function(){ });
+  (function(){
+    var cv = $('cv-eye'), dr = false;
+    function set(e){ var r = cv.getBoundingClientRect(), mx = e.clientX - r.left; eyeNm = Math.min(750, Math.max(400, Math.round(400 + (mx - LE) / (gEye.w - LE - RE) * 400))); sync3(); }
+    cv.addEventListener('pointerdown', function(e){ dr = true; cv.setPointerCapture(e.pointerId); set(e); e.preventDefault(); });
+    cv.addEventListener('pointermove', function(e){ if (dr) set(e); });
+    cv.addEventListener('pointerup', function(){ dr = false; }); cv.addEventListener('pointercancel', function(){ dr = false; });
+    cv.style.cursor = 'ew-resize';
+  })();
+  $('b-check3').addEventListener('click', function(){
+    var a = num($('a-max').value), b = num($('a-fmax').value), out = [];
+    if (!isFinite(a) && !isFinite(b)){ $('fb3').innerHTML = '<span>Entre au moins une valeur.</span>'; return; }
+    if (isFinite(a)){ var ok = Math.abs(a - 555) <= 10; out.push(line(ok, ok ? 'La sensibilité maximale est bien vers 555 nm (jaune-vert).' : 'Ce n\'est pas le maximum. Déplace le curseur pour repérer le sommet de la courbe.')); }
+    if (isFinite(b)){
+      var lamUse = isFinite(a) ? a : 555, fe = C / (lamUse * 1e-9) / 1e14, okb = Math.abs(b - fe) / fe <= 0.03;
+      out.push(line(okb, okb ? 'La fréquence est cohérente : f = c ÷ λ.' : 'Revois ton calcul : f = c ÷ λ avec λ en mètres (1 nm = 10⁻⁹ m) et c = 3 × 10⁸ m/s.'));
+    }
+    $('fb3').innerHTML = out.join('');
+  });
+
+  /* ---------- onglets et boucle ---------- */
+  var tab = 'onde';
+  function showTab(){
+    tab = document.querySelector('input[name=tab]:checked').value;
+    ['onde', 'classe', 'oeil'].forEach(function(k){ $('tab-' + k).classList.toggle('on', k === tab); });
+    resize();
+  }
+  $('tabs').addEventListener('change', showTab);
+
+  var last = performance.now();
+  function loop(now){
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (tab === 'onde'){
+      if (playing){ t += dt * 0.5 * speed; if (t >= TW) t -= TW; sync1(); }
+      drawSpace(); drawTime();
+    } else if (tab === 'classe'){ drawClass(); drawVis(); }
+    else drawEye();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', resize);
+  resize(); newWave(); sync2(); sync3();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

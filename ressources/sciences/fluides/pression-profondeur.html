@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pression et profondeur — sous-marin</title>
+<style>
+  :root{--bg:#0f141b;--panel:#171e28;--line:#27313f;--txt:#e6edf5;--mut:#8a98ab}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  canvas{display:block;width:100%;height:auto;border-radius:8px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap;gap:10px}
+  .t{font-size:18px;font-weight:600}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .p{font-size:34px;font-weight:700;color:#ffd54f;text-align:right;line-height:1.1}
+  .p small{font-size:16px;color:var(--mut);font-weight:400}
+  .p2{font-size:13px;color:var(--mut);text-align:right}
+  .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .row label{font-weight:600}
+  .val{font-size:20px;color:#a5d6a7}
+  input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;border-radius:3px;background:var(--line);outline:none;color:#a5d6a7}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:currentColor;cursor:pointer;border:2px solid #0b1016}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:currentColor;cursor:pointer;border:2px solid #0b1016}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  button{flex:1;background:var(--line);color:var(--txt);border:0;border-radius:8px;padding:9px 12px;font-size:14px;cursor:pointer}
+  button:hover{background:#34414f}
+  button.on{background:#2b6cb0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top">
+      <div class="t">P = P₀ + ρ·g·h</div>
+      <div>
+        <div class="p mono"><span id="P">—</span> <small>kPa</small></div>
+        <div class="p2 mono" id="P2">—</div>
+      </div>
+    </div>
+    <canvas id="sim" width="860" height="420"></canvas>
+  </div>
+  <div class="card">
+    <div class="row"><label for="rh">Profondeur h</label><span class="val mono" id="vh"></span></div>
+    <input type="range" id="rh" min="0" max="1000" step="1" value="0">
+    <div class="btns">
+      <button id="bDown">▼ Descendre</button>
+      <button id="bStop">■ Stop</button>
+      <button id="bUp">▲ Remonter</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const P0 = 101.325, RHO = 1025, G = 9.81, HMAX = 1000, SPEED = 20; // kPa, kg/m³, m/s², m, m/s
+  const PXM = 3; // pixels par mètre
+  const cv = document.getElementById('sim'), ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const fmt = (x,d) => x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  let h = 0, dir = 0, t = 0;
+  const rh = $('rh');
+  const bubbles = Array.from({length:14},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:20+Math.random()*30}));
+
+  function ui(){
+    const dp = RHO*G*h/1000;
+    $('vh').textContent = fmt(h,0)+' m';
+    $('P').textContent = fmt(P0+dp,1);
+    $('P2').textContent = fmt((P0+dp)/100,2)+' bar  ·  '+fmt((P0+dp)/101.325,2)+' atm  ·  ρgh = '+fmt(dp,1)+' kPa';
+    rh.value = h;
+  }
+  rh.addEventListener('input',()=>{h=+rh.value;dir=0;mark();ui();});
+  const mark=()=>{$('bDown').classList.toggle('on',dir>0);$('bUp').classList.toggle('on',dir<0);};
+  $('bDown').onclick=()=>{dir=1;mark();};
+  $('bUp').onclick=()=>{dir=-1;mark();};
+  $('bStop').onclick=()=>{dir=0;mark();};
+
+  const lerp=(a,b,k)=>a+(b-a)*k;
+  function waterColor(d){
+    const k=Math.min(1,d/600);
+    return `rgb(${Math.round(lerp(40,3,k))},${Math.round(lerp(130,10,k))},${Math.round(lerp(190,30,k))})`;
+  }
+
+  function sub(cx,cy){
+    ctx.save();ctx.translate(cx,cy);
+    ctx.fillStyle='#e0b43a';
+    ctx.beginPath();ctx.ellipse(0,0,95,26,0,0,6.283);ctx.fill();
+    ctx.fillStyle='#c99a22';
+    ctx.beginPath();ctx.ellipse(0,8,90,14,0,0,3.1416);ctx.fill();
+    ctx.fillStyle='#e0b43a';
+    ctx.fillRect(-18,-46,36,26);               // kiosque
+    ctx.fillStyle='#c99a22';ctx.fillRect(8,-60,3,16);ctx.fillRect(8,-60,14,3); // périscope
+    ctx.fillStyle='#e0b43a';
+    ctx.beginPath();ctx.moveTo(-90,0);ctx.lineTo(-112,-18);ctx.lineTo(-112,18);ctx.closePath();ctx.fill(); // queue
+    ctx.fillStyle='#b08418';ctx.fillRect(-118,-3,8,6);
+    ctx.fillStyle='#bfe9ff';
+    for(const x of [-45,-15,15,45]){ctx.beginPath();ctx.arc(x,-2,6,0,6.283);ctx.fill();}
+    ctx.fillStyle='#e0b43a';ctx.fillRect(40,20,26,5);
+    ctx.restore();
+  }
+
+  function draw(dt){
+    const W=cv.width,H=cv.height,cy=H/2;
+    // fond : le monde défile, le sous-marin reste au centre
+    const yOf = d => cy + (d-h)*PXM;
+    ctx.fillStyle=waterColor(h);ctx.fillRect(0,0,W,H);
+    const ys=yOf(0);
+    if(ys>0){
+      const g=ctx.createLinearGradient(0,0,0,ys);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#e8f6ff');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,Math.min(H,ys));
+      // eau sous la surface
+      const g2=ctx.createLinearGradient(0,ys,0,ys+300);
+      g2.addColorStop(0,'rgb(40,130,190)');g2.addColorStop(1,waterColor(h+ (H-ys)/PXM));
+      ctx.fillStyle=g2;ctx.fillRect(0,ys,W,H-ys);
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();
+      for(let x=0;x<=W;x+=10){const y=ys+Math.sin(x*0.04+t*2)*2;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+      ctx.stroke();
+    }
+    // graduations
+    ctx.font='12px ui-monospace,Menlo,monospace';ctx.textAlign='left';
+    const dTop=h-cy/PXM, dBot=h+(H-cy)/PXM;
+    for(let d=Math.max(0,Math.ceil(dTop/10)*10); d<=dBot; d+=10){
+      const y=yOf(d),big=d%50===0;
+      ctx.strokeStyle=big?'rgba(255,255,255,.55)':'rgba(255,255,255,.25)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(big?30:16,y);ctx.stroke();
+      if(big){
+        const txt=d+' m  —  '+fmt(P0+RHO*G*d/1000,d===0?1:0)+' kPa';
+        if(d===0){
+          ctx.font='bold 16px ui-monospace,Menlo,monospace';
+          const w=ctx.measureText(txt).width;
+          ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(34,y+6,w+12,24);
+          ctx.fillStyle='#e00000';ctx.fillText(txt,40,y+23);
+          ctx.font='12px ui-monospace,Menlo,monospace';
+        } else {
+          ctx.fillStyle='rgba(255,255,255,.85)';
+          ctx.fillText(txt,38,y+4);
+        }
+      }
+    }
+    // bulles
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    for(const b of bubbles){
+      b.y-=b.v*dt/H; b.y+= (dir>0?-1:dir<0?1:0)*0; if(b.y<0){b.y=1;b.x=Math.random();}
+      ctx.beginPath();ctx.arc(b.x*W,b.y*H,b.r,0,6.283);ctx.fill();
+    }
+    // sous-marin
+    sub(W/2+40,cy+Math.sin(t*1.5)*2);
+    // flèches de pression
+    ctx.strokeStyle='rgba(255,213,79,.9)';ctx.fillStyle='rgba(255,213,79,.9)';ctx.lineWidth=2;
+    const L=14+Math.min(40,(h/HMAX)*40);
+    for(const a of [0,1,2,3,4,5,6,7]){
+      const ang=a*Math.PI/4, ex=W/2+40+Math.cos(ang)*(135), ey=cy+Math.sin(ang)*(95);
+      const ix=ex-Math.cos(ang)*L, iy=ey-Math.sin(ang)*L;
+      if(a===4)continue;
+      ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ix+Math.cos(ang)*0,iy);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ix,iy);
+      ctx.lineTo(ix+Math.cos(ang-0.5)*8,iy+Math.sin(ang-0.5)*8);
+      ctx.lineTo(ix+Math.cos(ang+0.5)*8,iy+Math.sin(ang+0.5)*8);ctx.closePath();ctx.fill();
+    }
+  }
+
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
+    if(dir){
+      h+=dir*SPEED*dt;
+      if(h>=HMAX){h=HMAX;dir=0;mark();}
+      if(h<=0){h=0;dir=0;mark();}
+      ui();
+    }
+    draw(dt);requestAnimationFrame(frame);
+  }
+  ui();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

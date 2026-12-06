@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation 1 – Loi de la réflexion</title>
+<style>
+:root{
+  --ink:#1d2733; --muted:#5d6b7a; --line:#d9e0e7; --bg:#e9edf1; --card:#ffffff;
+  --accent:#c62f27; --blue:#0b64c0; --green:#14803c; --orange:#e07b00; --head:#243242;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.4}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1500px;margin:0 auto;align-items:start}
+.stagewrap{position:sticky;top:16px}
+.stage{width:min(100%,calc(100vh - 32px));margin:0 auto;background:#2b3743;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(20,30,40,.35)}
+svg#sim{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:none;user-select:none;-webkit-user-select:none}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel header{background:var(--head);color:#fff;border-radius:12px;padding:14px 16px}
+.panel h1{margin:0;font-size:20px;letter-spacing:.2px}
+.panel header p{margin:2px 0 0;color:#b9c7d6;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 4px;font-weight:600}
+.lbl b{font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}
+.slrow{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+input[type=checkbox]{accent-color:var(--head);width:17px;height:17px;margin:0}
+label.chk{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{background:#e8edf2}
+.btn.sm{padding:5px 10px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}
+.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.hint{margin:6px 0 0;color:var(--muted);font-size:13px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:10px;padding:8px 12px;border:1px solid var(--line);background:#f7f9fb}
+.tile span{display:block;font-size:12px;color:var(--muted)}
+.tile strong{font-size:26px;font-variant-numeric:tabular-nums}
+.tile.i strong{color:var(--blue)} .tile.r strong{color:var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+th{background:#f0f3f6;font-weight:600}
+td.ok{color:var(--green);font-weight:700}
+.msg{margin-top:10px;padding:9px 11px;border-radius:9px;background:#f2f5f8;font-size:14px}
+.msg.good{background:#e4f5e9;color:#0f5a28} .msg.bad{background:#fdeadb;color:#8a3d00}
+details summary{cursor:pointer;font-weight:600}
+details .law{margin-top:8px;padding:10px 12px;background:#eef5ff;border-left:4px solid var(--blue);border-radius:6px}
+.law .big{font-size:22px;font-weight:700;text-align:center;margin:6px 0}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .stagewrap{position:static}
+  .stage{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stagewrap">
+    <div class="stage">
+<svg id="sim" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Table d'optique : laser, disque gradué et miroir plan">
+  <defs>
+    <linearGradient id="tableGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36444f"/><stop offset="1" stop-color="#222c36"/></linearGradient>
+    <pattern id="holes" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="3" fill="#121920"/>
+      <circle cx="15" cy="15" r="3" fill="none" stroke="#56646f" stroke-width=".7"/>
+    </pattern>
+    <radialGradient id="diskGrad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e9e6"/></radialGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9e0e6"/><stop offset=".5" stop-color="#8c98a4"/><stop offset="1" stop-color="#c3ccd4"/></linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6672"/><stop offset=".3" stop-color="#e3e9ee"/><stop offset=".55" stop-color="#9ba7b3"/><stop offset="1" stop-color="#4b5560"/></linearGradient>
+    <linearGradient id="mirrorSurf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd9e1"/><stop offset="1" stop-color="#8d9baa"/></linearGradient>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#8795a3" stroke-width="1.6"/>
+    </pattern>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+    <filter id="shadowS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>
+
+  <!-- Table d'optique (plaque perforée) -->
+  <rect width="900" height="900" fill="url(#tableGrad)"/>
+  <rect width="900" height="900" fill="url(#holes)"/>
+  <rect x="3" y="3" width="894" height="894" fill="none" stroke="#7d8b97" stroke-width="3"/>
+
+  <!-- Disque gradué -->
+  <g filter="url(#shadow)">
+    <circle cx="450" cy="450" r="271" fill="url(#alu)"/>
+    <circle cx="450" cy="450" r="263" fill="#aab4be"/>
+    <circle cx="450" cy="450" r="262" fill="url(#diskGrad)"/>
+  </g>
+  <g id="disk"></g>
+
+  <!-- Miroir plan -->
+  <g id="mirror" filter="url(#shadowS)">
+    <rect x="165" y="461" width="570" height="12" fill="url(#hatch)"/>
+    <rect x="165" y="458" width="570" height="3" fill="#2e3944"/>
+    <rect x="165" y="453" width="570" height="5" fill="#b9d3e4" opacity=".85"/>
+    <rect x="165" y="450" width="570" height="3" fill="url(#mirrorSurf)"/>
+    <g>
+      <rect x="735" y="441" width="28" height="30" rx="4" fill="#3a4551" stroke="#10161c" stroke-width="1.5"/>
+      <circle cx="749" cy="456" r="4.5" fill="#aab4be" stroke="#10161c"/>
+      <rect x="137" y="441" width="28" height="30" rx="4" fill="#3a4551" stroke="#10161c" stroke-width="1.5"/>
+      <circle cx="151" cy="456" r="4.5" fill="#aab4be" stroke="#10161c"/>
+    </g>
+  </g>
+
+  <!-- Normale et angles -->
+  <line id="normal" x1="450" y1="170" x2="450" y2="730" stroke="#14191f" stroke-width="1.6" stroke-dasharray="9 6"/>
+  <g id="angleLayer">
+    <path id="arcI"  fill="none" stroke="#0b64c0" stroke-width="3.2" stroke-linecap="round"/>
+    <path id="arcR"  fill="none" stroke="#14803c" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Rail circulaire -->
+  <g id="rail">
+    <path id="railPath" fill="none" stroke="#1a2028" stroke-width="20" stroke-linecap="butt"/>
+    <path id="railPath2" fill="none" stroke="#6d7a87" stroke-width="15" stroke-linecap="butt"/>
+    <path id="railPath3" fill="none" stroke="#a9b6c2" stroke-width="3" stroke-linecap="butt" opacity=".8"/>
+  </g>
+
+  <!-- Faisceaux -->
+  <g id="beams" fill="none" stroke-linecap="round">
+    <g id="bInc"><line class="gl" stroke="#ff2a1d" stroke-opacity=".38" stroke-width="13" filter="url(#glow)"/><line class="md" stroke="#ff3b2f" stroke-width="3.6"/><line class="co" stroke="#ffd2cc" stroke-width="1.3"/></g>
+    <g id="bRef"><line class="gl" stroke="#ff2a1d" stroke-opacity=".38" stroke-width="13" filter="url(#glow)"/><line class="md" stroke="#ff3b2f" stroke-width="3.6"/><line class="co" stroke="#ffd2cc" stroke-width="1.3"/></g>
+    <circle id="spot" cx="450" cy="450" r="6" fill="#fff" stroke="#ff3b2f" stroke-width="2.5"/>
+  </g>
+  <circle cx="450" cy="450" r="2" fill="#14191f"/>
+
+  <!-- Laser -->
+  <g id="laser" tabindex="0" role="slider" aria-label="Laser : angle d'incidence" aria-valuemin="-85" aria-valuemax="85" style="cursor:grab;outline:none">
+    <path d="M0,-406 C0,-440 34,-436 34,-480" fill="none" stroke="#0d1115" stroke-width="5" stroke-linecap="round"/>
+    <g filter="url(#shadowS)">
+      <rect x="-37" y="-353" width="74" height="42" rx="5" fill="#29313a" stroke="#0d1216" stroke-width="1.6"/>
+      <rect x="-31" y="-347" width="62" height="30" rx="3" fill="#3b4753"/>
+      <circle cx="-27" cy="-349" r="2.8" fill="#aab4be"/><circle cx="27" cy="-349" r="2.8" fill="#aab4be"/>
+      <circle cx="-27" cy="-315" r="2.8" fill="#aab4be"/><circle cx="27" cy="-315" r="2.8" fill="#aab4be"/>
+      <rect x="-18" y="-399" width="36" height="94" rx="5" fill="url(#steelH)" stroke="#262d34" stroke-width="1.3"/>
+      <rect x="-18" y="-345" width="36" height="12" fill="#c62f27" opacity=".92"/>
+      <rect x="-12" y="-306" width="24" height="10" rx="2" fill="#1f2831" stroke="#0d1216"/>
+      <rect x="-14" y="-408" width="28" height="9" rx="2" fill="#171c22"/>
+      <circle cx="0" cy="-296" r="3.6" fill="#ff6a5e"/>
+      <text transform="translate(0,-377) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#222a31" font-family="system-ui,Arial,sans-serif" letter-spacing="1.2">LASER</text>
+    </g>
+    <rect x="-42" y="-412" width="84" height="120" fill="transparent"/>
+  </g>
+
+  <!-- Défi : repère à placer -->
+  <g id="guess" style="display:none;cursor:grab" tabindex="0" role="slider" aria-label="Repère du rayon réfléchi prévu">
+    <line id="guessLine" x1="450" y1="450" x2="450" y2="450" stroke="#e07b00" stroke-width="3.5" stroke-dasharray="3 8" stroke-linecap="round"/>
+    <circle id="guessDot" r="17" fill="#ffb347" stroke="#8a4a00" stroke-width="3" filter="url(#shadowS)"/>
+    <text id="guessQ" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="#5a2f00" font-family="system-ui,Arial,sans-serif">?</text>
+  </g>
+
+  <!-- Étiquettes -->
+  <g id="labels" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="700" style="paint-order:stroke;stroke-linejoin:round">
+    <text id="lblI" fill="#0b64c0" stroke="#fff" stroke-width="5" font-size="19" text-anchor="middle" dominant-baseline="central"></text>
+    <text id="lblR" fill="#14803c" stroke="#fff" stroke-width="5" font-size="19" text-anchor="middle" dominant-baseline="central"></text>
+    <text id="lblBI" fill="#a3201a" stroke="#fff" stroke-width="5" font-size="15"></text>
+    <text id="lblBR" fill="#a3201a" stroke="#fff" stroke-width="5" font-size="15"></text>
+    <text x="462" y="752" fill="#14191f" stroke="#fff" stroke-width="5" font-size="15" id="lblN">Normale</text>
+  </g>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="700" fill="#e9eef3" font-size="16">
+    <text x="22" y="508">Miroir plan</text>
+  </g>
+</svg>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <header>
+      <h1>Simulation 1 · La réflexion</h1>
+      <p>Seconde bac pro – Lois de la lumière</p>
+    </header>
+
+    <section class="card">
+      <h2>Le laser</h2>
+      <label class="chk"><input type="checkbox" id="power" checked> Laser allumé</label>
+      <div class="lbl"><span>Angle d'incidence</span><b id="angOut">35°</b></div>
+      <div class="slrow">
+        <button class="btn sm" id="m1" aria-label="Diminuer de 1 degré">−1°</button>
+        <input type="range" id="ang" min="0" max="85" step="1" value="35" aria-label="Angle d'incidence i">
+        <button class="btn sm" id="p1" aria-label="Augmenter de 1 degré">+1°</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="flip">⇄ Changer de côté</button></div>
+      <p class="hint">Astuce : tu peux aussi faire glisser le laser directement sur son rail.</p>
+    </section>
+
+    <section class="card">
+      <h2>Affichage</h2>
+      <label class="chk"><input type="checkbox" id="optNormal" checked> La normale</label>
+      <label class="chk"><input type="checkbox" id="optAngles" checked> Les angles i et i'</label>
+      <label class="chk"><input type="checkbox" id="optValues" checked> Les valeurs des angles</label>
+      <p class="hint" style="margin:0 0 0 25px">Décoche pour mesurer toi-même avec le rapporteur.</p>
+    </section>
+
+    <section class="card">
+      <h2>Mesures</h2>
+      <div class="read">
+        <div class="tile i"><span>Angle d'incidence i</span><strong id="vI">35°</strong></div>
+        <div class="tile r"><span>Angle de réflexion i'</span><strong id="vR">35°</strong></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="save">＋ Enregistrer la mesure</button>
+        <button class="btn" id="clear">Effacer</button>
+      </div>
+      <table id="tab" hidden>
+        <thead><tr><th>N°</th><th>i (°)</th><th>i' (°)</th><th>i' − i</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="msg" id="tabMsg" hidden>Compare i et i' sur chaque ligne. Que remarques-tu ?</div>
+    </section>
+
+    <section class="card">
+      <h2>Mode défi</h2>
+      <label class="chk"><input type="checkbox" id="optChal"> Prévoir la direction du rayon réfléchi</label>
+      <div id="chalBox" hidden>
+        <p class="hint" style="margin-top:4px">Fais glisser le repère orange <b style="color:var(--orange)">?</b> pour indiquer où partira le rayon réfléchi, puis vérifie.</p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="check">Vérifier</button>
+          <button class="btn" id="newChal">Nouvel angle</button>
+        </div>
+        <div class="msg" id="chalMsg" hidden></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Rappel de cours : la loi de la réflexion</summary>
+        <div class="law">
+          Un rayon lumineux qui arrive sur un miroir (ou une surface lisse) est <b>réfléchi</b>.
+          <ul style="margin:6px 0 6px 18px;padding:0">
+            <li>La <b>normale</b> est perpendiculaire à la surface, là où arrive le rayon incident.</li>
+            <li>Le rayon incident, la normale et le rayon réfléchi sont dans un même plan.</li>
+          </ul>
+          <div class="big">i = i'</div>
+          L'angle d'incidence <i>i</i> et l'angle de réflexion <i>i'</i> sont égaux.
+        </div>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const CX = 450, CY = 450, R = 262, RAIL = 330, LR = 300, AMAX = 85, GUESS_R = 296;
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const pt = (phi, r) => [CX + r * Math.sin(rad(phi)), CY - r * Math.cos(rad(phi))];   // phi : angle horaire depuis la verticale (haut)
+const fx = (x, d = 0) => (+x).toFixed(d).replace('.', ',');
+const mk = (name, attrs, parent) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const arcPath = (p0, p1, r) => { const [x0, y0] = pt(p0, r), [x1, y1] = pt(p1, r); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 ${p1 > p0 ? 1 : 0} ${x1.toFixed(2)},${y1.toFixed(2)}`; };
+
+const S = { a: 35, laser: true, normal: true, angles: true, values: true, chal: false, g: 0, checked: false, rows: [] };
+
+/* ---------- Disque gradué (rapporteur) ---------- */
+(function buildDisk() {
+  const g = $('disk');
+  [60, 120, 180].forEach(r => mk('circle', { cx: CX, cy: CY, r, fill: 'none', stroke: '#b3bbc2', 'stroke-width': .8 }, g));
+  let d1 = '', d5 = '', d10 = '';
+  for (let d = 0; d < 360; d++) {
+    const len = d % 10 === 0 ? 20 : d % 5 === 0 ? 14 : 8;
+    const [x1, y1] = pt(d, R - 1), [x2, y2] = pt(d, R - 1 - len);
+    const seg = `M${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}`;
+    if (d % 10 === 0) d10 += seg; else if (d % 5 === 0) d5 += seg; else d1 += seg;
+  }
+  mk('path', { d: d1, stroke: '#2a3138', 'stroke-width': .7, fill: 'none' }, g);
+  mk('path', { d: d5, stroke: '#2a3138', 'stroke-width': 1.1, fill: 'none' }, g);
+  mk('path', { d: d10, stroke: '#14191f', 'stroke-width': 1.7, fill: 'none' }, g);
+  for (let d = 0; d < 360; d += 10) {
+    const v = d <= 90 ? d : d <= 180 ? 180 - d : d <= 270 ? d - 180 : 360 - d;
+    const [x, y] = pt(d, R - 36);
+    const flip = d > 90 && d < 270 ? 180 : 0;
+    const t = mk('text', { transform: `translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${d + flip})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 14, 'font-weight': 600, fill: '#14191f', 'font-family': 'system-ui,Arial,sans-serif' }, g);
+    t.textContent = v;
+  }
+  mk('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: '#14191f', 'stroke-width': 1.5 }, g);
+  // rail
+  const dR = arcPath(-88, 88, RAIL);
+  ['railPath', 'railPath2', 'railPath3'].forEach(id => $(id).setAttribute('d', dR));
+})();
+
+/* ---------- Faisceaux ---------- */
+const beam = id => { const g = $(id); return { g, parts: [...g.querySelectorAll('line')] }; };
+const B = { inc: beam('bInc'), ref: beam('bRef') };
+function setBeam(b, x1, y1, x2, y2, on, op = 1) {
+  b.g.style.display = on ? '' : 'none';
+  b.g.style.opacity = op;
+  b.parts.forEach(l => { l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); });
+}
+function placeBeamLabel(el, text, phi, r) {
+  const [bx, by] = pt(phi, r);
+  let side = Math.sign(Math.sin(2 * rad(phi))) || 1;
+  const px = side * Math.cos(rad(phi)), py = side * Math.sin(rad(phi));
+  const off = 14;
+  el.setAttribute('x', (bx + px * off).toFixed(1));
+  el.setAttribute('y', (by + py * off).toFixed(1));
+  el.setAttribute('text-anchor', px > .5 ? 'start' : px < -.5 ? 'end' : 'middle');
+  el.setAttribute('dominant-baseline', 'central');
+  el.textContent = text;
+}
+
+/* ---------- Rendu ---------- */
+function render() {
+  const a = S.a, mag = Math.abs(a);
+  const reveal = !S.chal || S.checked;
+  $('laser').setAttribute('transform', `translate(${CX},${CY}) rotate(${a})`);
+  $('laser').setAttribute('aria-valuenow', a);
+
+  const [lx, ly] = pt(a, LR), [rx, ry] = pt(-a, 720);
+  setBeam(B.inc, lx, ly, CX, CY, S.laser);
+  setBeam(B.ref, CX, CY, rx, ry, S.laser && reveal);
+  $('spot').style.display = S.laser ? '' : 'none';
+
+  $('normal').style.display = S.normal ? '' : 'none';
+  $('lblN').style.display = S.normal ? '' : 'none';
+
+  const showArcs = S.angles && mag >= 1;
+  const showR = showArcs && reveal;
+  $('arcI').style.display = showArcs ? '' : 'none';
+  $('arcR').style.display = showR ? '' : 'none';
+  $('lblI').style.display = showArcs ? '' : 'none';
+  $('lblR').style.display = showR ? '' : 'none';
+  if (showArcs) {
+    $('arcI').setAttribute('d', arcPath(0, a, 72));
+    $('arcR').setAttribute('d', arcPath(0, -a, 72));
+    const rl = mag < 25 ? 125 : 96;
+    const [ix, iy] = pt(a / 2, rl), [jx, jy] = pt(-a / 2, rl);
+    const li = $('lblI'), lr = $('lblR');
+    const sg = a > 0 ? 1 : -1;               // i du côté du laser, i' de l'autre côté : on écarte les textes de la normale
+    li.setAttribute('x', ix + sg * 8); li.setAttribute('y', iy); li.setAttribute('text-anchor', sg > 0 ? 'start' : 'end');
+    lr.setAttribute('x', jx - sg * 8); lr.setAttribute('y', jy); lr.setAttribute('text-anchor', sg > 0 ? 'end' : 'start');
+    li.textContent = S.values ? `i = ${mag}°` : 'i';
+    lr.textContent = S.values ? `i' = ${mag}°` : "i'";
+  }
+
+  placeBeamLabel($('lblBI'), 'Rayon incident', a, 175);
+  $('lblBI').style.display = S.laser ? '' : 'none';
+  placeBeamLabel($('lblBR'), 'Rayon réfléchi', -a, 175);
+  $('lblBR').style.display = S.laser && reveal ? '' : 'none';
+
+  // défi
+  $('guess').style.display = S.chal ? '' : 'none';
+  if (S.chal) {
+    const [gx, gy] = pt(S.g, GUESS_R);
+    $('guessLine').setAttribute('x2', gx); $('guessLine').setAttribute('y2', gy);
+    $('guessDot').setAttribute('cx', gx); $('guessDot').setAttribute('cy', gy);
+    $('guessQ').setAttribute('x', gx); $('guessQ').setAttribute('y', gy + 1);
+  }
+
+  // panneau
+  $('ang').value = mag;
+  $('angOut').textContent = S.values ? mag + '°' : '?';
+  $('vI').textContent = S.values ? mag + '°' : '?';
+  $('vR').textContent = !reveal ? '?' : S.values ? mag + '°' : '?';
+  $('chalBox').hidden = !S.chal;
+  renderTable();
+}
+
+function renderTable() {
+  const t = $('tab');
+  t.hidden = S.rows.length === 0;
+  t.tBodies[0].innerHTML = S.rows.map((r, k) => `<tr><td>${k + 1}</td><td>${r.i}</td><td>${r.ir}</td><td class="ok">${r.ir - r.i}</td></tr>`).join('');
+  $('tabMsg').hidden = S.rows.length < 3;
+}
+
+/* ---------- Interactions ---------- */
+const svg = $('sim');
+const toSvg = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+const clampA = a => Math.max(-AMAX, Math.min(AMAX, Math.round(a)));
+const angleOf = p => deg(Math.atan2(p.x - CX, -(p.y - CY)));
+
+function setA(a) { S.a = clampA(a); if (S.chal && !S.checked) hideChalMsg(); render(); }
+
+function makeDrag(el, onMove) {
+  let on = false;
+  el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; e.preventDefault(); onMove(toSvg(e)); });
+  el.addEventListener('pointermove', e => { if (on) onMove(toSvg(e)); });
+  const end = e => { on = false; el.style.cursor = 'grab'; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+makeDrag($('laser'), p => setA(angleOf(p)));
+makeDrag($('guess'), p => { if (S.checked) return; S.g = clampA(angleOf(p)); render(); });
+
+$('laser').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setA(S.a + 1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setA(S.a - 1); e.preventDefault(); }
+});
+$('guess').addEventListener('keydown', e => {
+  if (S.checked) return;
+  if (e.key === 'ArrowRight') { S.g = clampA(S.g + 1); render(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { S.g = clampA(S.g - 1); render(); e.preventDefault(); }
+});
+
+$('ang').addEventListener('input', e => { const m = +e.target.value; setA((S.a < 0 ? -1 : 1) * m); });
+$('m1').onclick = () => { const m = Math.max(0, Math.abs(S.a) - 1); setA((S.a < 0 ? -1 : 1) * m); };
+$('p1').onclick = () => { const m = Math.min(AMAX, Math.abs(S.a) + 1); setA((S.a < 0 ? -1 : 1) * m); };
+$('flip').onclick = () => setA(-S.a);
+$('power').onchange = e => { S.laser = e.target.checked; render(); };
+$('optNormal').onchange = e => { S.normal = e.target.checked; render(); };
+$('optAngles').onchange = e => { S.angles = e.target.checked; render(); };
+$('optValues').onchange = e => { S.values = e.target.checked; render(); };
+
+$('save').onclick = () => { const m = Math.abs(S.a); S.rows.push({ i: m, ir: m }); if (S.rows.length > 12) S.rows.shift(); renderTable(); };
+$('clear').onclick = () => { S.rows = []; renderTable(); };
+
+/* ---------- Défi ---------- */
+function hideChalMsg() { const m = $('chalMsg'); m.hidden = true; m.className = 'msg'; }
+function newChallenge() {
+  const mag = 10 + Math.floor(Math.random() * 15) * 5;         // 10 … 80
+  const sgn = Math.random() < .5 ? -1 : 1;
+  S.a = sgn * mag; S.checked = false;
+  const target = -S.a;
+  S.g = clampA(target + (target >= 0 ? -30 : 30));
+  if (Math.abs(S.g - target) < 15) S.g = clampA(target > 0 ? 20 : -20);
+  hideChalMsg(); render();
+}
+$('optChal').onchange = e => {
+  S.chal = e.target.checked;
+  if (S.chal) newChallenge(); else { S.checked = false; hideChalMsg(); render(); }
+};
+$('newChal').onclick = newChallenge;
+$('check').onclick = () => {
+  const target = -S.a, err = Math.abs(S.g - target);
+  S.checked = true;
+  const m = $('chalMsg'); m.hidden = false;
+  if (err <= 2) { m.className = 'msg good'; m.innerHTML = `✅ Bien joué ! Le rayon réfléchi part avec i' = ${Math.abs(S.a)}°, comme i.`; }
+  else {
+    m.className = 'msg bad';
+    const wrongSide = S.g * target <= 0;
+    m.innerHTML = wrongSide
+      ? `Pas tout à fait : ton repère n'est pas du bon côté de la normale. Le rayon réfléchi part de l'autre côté que le rayon incident, avec i' = i = ${Math.abs(S.a)}°. Observe-le et réessaie avec « Nouvel angle ».`
+      : `Pas tout à fait : ton repère est à ${Math.abs(S.g)}° de la normale, mais i' = i = ${Math.abs(S.a)}°. Observe le rayon réfléchi et réessaie avec « Nouvel angle ».`;
+  }
+  render();
+};
+
+render();
+})();
+</script>
+</body>
+</html>

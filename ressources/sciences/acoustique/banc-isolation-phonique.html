@@ -1,0 +1,736 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Banc d'Isolation Phonique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout concept: a cutaway lab bench — buzzer / test chamber with removable panels / sonomètre — read left to right like the real setup. */
+  :root{
+    --bg:#f2f6f6; --surface:#ffffff; --surface-2:#eaf1f1;
+    --ink:#132226; --ink-soft:#56696d; --border:rgba(19,34,38,.12);
+    --teal:#1f6f78; --teal-dark:#134a51; --blue:#1a5276; --warn:#b9770e; --danger:#b0392b;
+    --paper:#eef4f6; --paper-line:rgba(26,82,118,.12); --paper-ink:#1a5276;
+    --sel-ink:#134a51;
+    --radius:16px;
+    --font-display:"Space Grotesk",Inter,system-ui,sans-serif;
+    --font-body:Inter,system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e1718; --surface:#162426; --surface-2:#1b2c2e;
+      --ink:#e9f3f2; --ink-soft:#9fb4b4; --border:rgba(233,243,242,.14);
+      --paper:#132226; --paper-line:rgba(159,214,207,.14); --paper-ink:#bfe3de;
+      --sel-ink:#9fe3dc;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e1718; --surface:#162426; --surface-2:#1b2c2e;
+    --ink:#e9f3f2; --ink-soft:#9fb4b4; --border:rgba(233,243,242,.14);
+    --paper:#132226; --paper-line:rgba(159,214,207,.14); --paper-ink:#bfe3de;
+    --sel-ink:#9fe3dc;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body);
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:28px 56px;
+  }
+  main, header, footer{ max-width:1020px; margin:0 auto; }
+  h1,h2,h3{ font-family:var(--font-display); margin:0; text-wrap:balance; }
+  .eyebrow{ font-family:var(--font-mono); font-size:12.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--teal); margin:0 0 8px; }
+  header.hero{ padding-top:12px; padding-bottom:22px; }
+  header.hero h1{ font-size:clamp(26px,4.8vw,38px); font-weight:700; }
+  header.hero .lede{ margin:12px 0 0; max-width:66ch; color:var(--ink-soft); font-size:16px; line-height:1.55; }
+
+  main{ display:flex; flex-direction:column; gap:22px; }
+
+  /* ---------- Caisson panel ---------- */
+  .caisson-panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:calc(var(--radius) + 4px);
+    padding:18px; box-shadow:0 18px 40px -28px rgba(0,0,0,.35);
+  }
+  .readouts{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .readout-item{ background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 12px; min-width:0; }
+  .r-label{ display:block; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--teal); font-family:var(--font-mono); margin-bottom:3px; }
+  .r-value{ font-family:var(--font-mono); font-weight:600; font-size:19px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .r-unit{ font-family:var(--font-mono); font-size:12px; color:var(--ink-soft); margin-left:3px; }
+
+  .caisson-stage{ position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  #caissonCanvas{ display:block; width:100%; height:clamp(220px,34vw,300px); }
+  .caisson-foot{ margin-top:10px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft); }
+
+  /* ---------- Controls ---------- */
+  .controls{ display:flex; flex-direction:column; gap:20px; }
+  .control-block{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 18px 20px; }
+  .control-label{ display:block; font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:12px; }
+  .control-label .hint{ font-family:var(--font-body); font-weight:400; font-size:13px; color:var(--ink-soft); margin-left:6px; }
+
+  .mode-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .mode-tab{
+    font-family:var(--font-body); text-align:left; padding:12px 14px; border-radius:12px;
+    border:1.5px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer;
+  }
+  .mode-tab strong{ display:block; font-family:var(--font-display); font-size:14.5px; margin-bottom:2px; }
+  .mode-tab span{ font-size:12.5px; color:var(--ink-soft); }
+  .mode-tab[aria-pressed="true"]{ border-color:var(--teal); background:rgba(31,111,120,.1); box-shadow:0 0 0 3px rgba(31,111,120,.12); }
+  .mode-tab[aria-pressed="true"] strong{ color:var(--sel-ink); }
+
+  .mat-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  select{
+    font-family:var(--font-body); font-size:14.5px; font-weight:600; color:var(--ink);
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 12px;
+    flex:1 1 180px; min-width:0;
+  }
+  input[type="range"]{
+    flex:1 1 180px; min-width:0; appearance:none; height:8px; border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),var(--blue)); outline:none; cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{ appearance:none; width:20px; height:20px; border-radius:50%; background:var(--surface); border:3px solid var(--teal); box-shadow:0 1px 4px rgba(0,0,0,.25); cursor:pointer; }
+  input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:50%; background:var(--surface); border:3px solid var(--teal); cursor:pointer; }
+  .thick-wrap{ display:flex; align-items:center; gap:10px; flex:1 1 220px; min-width:0; }
+  .thick-wrap span{ font-family:var(--font-mono); font-size:13.5px; font-weight:600; min-width:62px; text-align:right; font-variant-numeric:tabular-nums; }
+  .mass-readout{ margin-top:10px; font-size:13.5px; color:var(--ink-soft); }
+  .mass-readout strong{ color:var(--ink); font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .freq-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .freq-num{ display:flex; align-items:center; gap:6px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:6px 10px; flex:0 0 auto; }
+  .freq-num span{ font-family:var(--font-mono); font-size:13px; color:var(--ink-soft); }
+  .freq-num strong{ font-family:var(--font-mono); font-size:16px; font-variant-numeric:tabular-nums; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip{ font-family:var(--font-body); font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer; }
+  .chip:hover{ background:var(--teal); color:#fff; border-color:var(--teal); }
+  .chip[aria-pressed="true"]{ background:var(--teal); color:#fff; border-color:var(--teal); }
+
+  .volume-row{ display:flex; align-items:center; gap:14px; }
+  .volume-row input[type="range"]{ background:linear-gradient(90deg,var(--teal),var(--warn)); }
+  #emitVal{ font-family:var(--font-mono); font-weight:600; min-width:46px; text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* ---------- Chart ---------- */
+  .chart-wrap{ width:100%; overflow-x:auto; }
+  #rChart{ display:block; width:100%; height:auto; min-width:280px; }
+  .chart-legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:var(--ink-soft); }
+  .chart-legend .sw{ display:inline-block; width:14px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+
+  .synth{ font-size:14.5px; line-height:1.6; color:var(--ink-soft); margin-top:12px; padding-top:12px; border-top:1px dashed var(--border); }
+  .synth strong{ color:var(--ink); }
+
+  footer{ margin-top:30px; font-size:12.5px; color:var(--ink-soft); text-align:center; }
+
+  @media (prefers-reduced-motion: reduce){ .chip, .mode-tab{ transition:none; } }
+  @media (max-width:560px){ .readouts{ grid-template-columns:repeat(2,1fr); } .mode-tabs{ grid-template-columns:1fr; } }
+</style>
+
+<header class="hero">
+  <p class="eyebrow">Acoustique &middot; Mesure d'isolation</p>
+  <h1>Banc d'Isolation Phonique</h1>
+  <p class="lede">Un buzzer émet un son à fréquence réglable dans un caisson ; un sonomètre mesure ce qui ressort de l'autre côté. Placez un matériau (loi de masse) ou deux matériaux séparés par une lame d'air (système masse-ressort-masse) au milieu, et observez l'effet sur le niveau transmis.</p>
+</header>
+
+<main>
+
+  <section class="caisson-panel" aria-label="Caisson de mesure">
+    <div class="readouts">
+      <div class="readout-item"><span class="r-label">Niveau émis</span><span><span class="r-value" id="roEmit">95</span><span class="r-unit">dB</span></span></div>
+      <div class="readout-item"><span class="r-label">Fréquence</span><span><span class="r-value" id="roFreq">500</span><span class="r-unit">Hz</span></span></div>
+      <div class="readout-item"><span class="r-label">Niveau transmis</span><span><span class="r-value" id="roTrans">—</span><span class="r-unit">dB</span></span></div>
+      <div class="readout-item"><span class="r-label">Indice d'affaiblissement R</span><span><span class="r-value" id="roR">—</span><span class="r-unit">dB</span></span></div>
+    </div>
+    <div class="caisson-stage">
+      <canvas id="caissonCanvas" width="1000" height="300" role="img" aria-label="Coupe du caisson : buzzer, matériau testé, sonomètre"></canvas>
+    </div>
+    <p class="caisson-foot">Longueur d'onde et amplitude des vibrations représentées de façon illustrative (non à l'échelle) — un panneau plus léger ou plus proche de la résonance vibre visiblement plus.</p>
+  </section>
+
+  <section class="controls">
+
+    <div class="control-block">
+      <span class="control-label">Paroi testée</span>
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab" id="tabSimple" type="button" aria-pressed="true">
+          <strong>Paroi simple</strong><span>un matériau — loi de masse</span>
+        </button>
+        <button class="mode-tab" id="tabDouble" type="button" aria-pressed="false">
+          <strong>Double paroi</strong><span>deux matériaux + lame d'air — masse-ressort-masse</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="control-block" id="blockA">
+      <label class="control-label" for="matASelect">Matériau <span class="hint" id="labelASuffix"></span></label>
+      <div class="mat-row">
+        <select id="matASelect"></select>
+        <div class="thick-wrap"><input type="range" id="thickA"><span id="thickAVal"></span></div>
+      </div>
+      <div class="mass-readout">Masse surfacique : <strong id="massA">—</strong> kg/m²</div>
+    </div>
+
+    <div class="control-block" id="blockB" hidden>
+      <label class="control-label" for="matBSelect">Matériau B <span class="hint">deuxième paroi</span></label>
+      <div class="mat-row">
+        <select id="matBSelect"></select>
+        <div class="thick-wrap"><input type="range" id="thickB"><span id="thickBVal"></span></div>
+      </div>
+      <div class="mass-readout">Masse surfacique : <strong id="massB">—</strong> kg/m²</div>
+    </div>
+
+    <div class="control-block" id="blockGap" hidden>
+      <label class="control-label" for="fillingSelect">Entre les deux parois <span class="hint">remplissage et épaisseur</span></label>
+      <div class="mat-row">
+        <select id="fillingSelect"></select>
+        <div class="thick-wrap"><input type="range" id="gapSlider" min="6" max="100" step="1" value="16"><span id="gapVal">16 mm</span></div>
+      </div>
+      <div class="chips">
+        <button class="chip" id="presetVitrage" type="button">Double vitrage (verre + air)</button>
+        <button class="chip" id="presetPlaco" type="button">Placo + laine de verre + placo</button>
+      </div>
+    </div>
+
+    <div class="control-block">
+      <label class="control-label" for="freqSlider">Fréquence du buzzer <span class="hint">50 Hz – 8 000 Hz, échelle logarithmique</span></label>
+      <div class="freq-row">
+        <input type="range" id="freqSlider" min="1.69897" max="3.90309" step="0.002" value="2.69897">
+        <div class="freq-num"><strong id="freqNumDisp">500</strong><span>Hz</span></div>
+      </div>
+      <div class="chips" id="octaveChips"></div>
+    </div>
+
+    <div class="control-block">
+      <label class="control-label" for="emitSlider">Niveau émis par le buzzer</label>
+      <div class="volume-row">
+        <input type="range" id="emitSlider" min="60" max="110" step="1" value="95">
+        <span id="emitVal">95 dB</span>
+      </div>
+    </div>
+
+    <div class="control-block">
+      <span class="control-label">Indice d'affaiblissement R en fonction de la fréquence</span>
+      <div class="chart-wrap"><svg id="rChart" viewBox="0 0 760 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="chart-legend">
+        <span><span class="sw" style="background:var(--teal);"></span>paroi testée</span>
+        <span id="legendRef" hidden><span class="sw" style="background:var(--ink-soft); border-top:2px dashed var(--ink-soft); background:transparent;"></span>paroi simple de masse équivalente (référence)</span>
+      </div>
+      <p class="synth" id="synthText"></p>
+    </div>
+
+  </section>
+</main>
+
+<footer>Banc d'Isolation Phonique — loi de masse et système masse-ressort-masse</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Matériaux (densités réelles approchées, kg/m³) ----------
+  const MATERIALS = [
+    { id:"polystyrene", name:"Polystyrène expansé", density:20,   min:20, max:200, step:5,  def:80,  fill:"#f4e7c9", stroke:"#caa24a" },
+    { id:"bois",        name:"Bois aggloméré",       density:700,  min:10, max:40,  step:1,  def:20,  fill:"#c9966b", stroke:"#8a5a35" },
+    { id:"platre",      name:"Plâtre (placo)",       density:900,  min:10, max:30,  step:1,  def:13,  fill:"#dbe4e6", stroke:"#8fa3a8" },
+    { id:"verre",       name:"Verre",                density:2500, min:3,  max:15,  step:1,  def:4,   fill:"#bfe0ec", stroke:"#4a90a4" },
+    { id:"beton",       name:"Béton",                density:2300, min:50, max:300, step:10, def:150, fill:"#a3aab0", stroke:"#5b6267" }
+  ];
+  function matById(id){ return MATERIALS.find(function(m){ return m.id === id; }); }
+
+  // Remplissage de la lame entre les deux parois (mode double).
+  // "damping" réduit le creux de résonance masse-ressort-masse : l'air le laisse
+  // intact, un isolant fibreux (laine de verre) absorbe une partie de l'énergie
+  // vibratoire et atténue fortement ce creux — c'est pourquoi une cloison réelle
+  // associe toujours un isolant aux deux plaques de plâtre plutôt qu'une simple
+  // lame d'air.
+  const FILLINGS = [
+    { id:"air",   name:"Air" },
+    { id:"laine", name:"Laine de verre", damping:0.32 }
+  ];
+  function fillingById(id){ return FILLINGS.find(function(f){ return f.id === id; }); }
+
+  const OCTAVES = [125,250,500,1000,2000,4000];
+  const FREQ_MIN = 50, FREQ_MAX = 8000;
+
+  // ---------- État ----------
+  let mode = "simple";
+  let matAId = "platre", thickA = 13;
+  let matBId = "verre", thickB = 4;
+  let gapMm = 16;
+  let fillId = "air";
+  let freq = 500;
+  let emitDb = 95;
+
+  // ---------- Physique ----------
+  function massOf(id, thicknessMm){ return matById(id).density * thicknessMm / 1000; }
+
+  function RSingle(m, f){ return Math.max(0, 20 * Math.log10(Math.max(m * f, 1e-6)) - 47); }
+
+  function resonanceFreq(m1, m2, gapMmVal){
+    const d = gapMmVal / 1000, rho0 = 1.2, c0 = 343;
+    return (c0 / (2 * Math.PI)) * Math.sqrt(rho0 * (1 / m1 + 1 / m2) / d);
+  }
+
+  function RDouble(f, m1, m2, f0, damping){
+    if (damping == null) damping = 1;
+    const mTotal = m1 + m2;
+    const lowAtF0 = RSingle(mTotal, f0);
+    const base = f < f0 ? RSingle(mTotal, f) : lowAtF0 + 18 * Math.log2(f / f0);
+    const oct = Math.log2(f / f0);
+    const dip = 18 * damping * Math.exp(-(oct * oct) / (2 * 0.4 * 0.4));
+    return Math.max(0, base - dip);
+  }
+
+  function currentR(f){
+    const mA = massOf(matAId, thickA);
+    if (mode === "simple") return { R: RSingle(mA, f), mA: mA };
+    const mB = massOf(matBId, thickB);
+    const f0 = resonanceFreq(mA, mB, gapMm);
+    const filling = fillingById(fillId);
+    const damping = filling.damping == null ? 1 : filling.damping;
+    return { R: RDouble(f, mA, mB, f0, damping), mA: mA, mB: mB, f0: f0, damping: damping };
+  }
+
+  // ---------- Formatage ----------
+  function frnum(x, d){ return x.toFixed(d).replace(".", ","); }
+  function frInt(x){ return Math.round(x).toLocaleString("fr-FR"); }
+
+  // ---------- Construction UI ----------
+  function fillSelect(sel, selectedId){
+    sel.innerHTML = "";
+    MATERIALS.forEach(function(m){
+      const opt = document.createElement("option");
+      opt.value = m.id; opt.textContent = m.name;
+      if (m.id === selectedId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+  function setupThickSlider(input, mat, value){
+    input.min = mat.min; input.max = mat.max; input.step = mat.step; input.value = value;
+  }
+
+  const matASelect = document.getElementById("matASelect");
+  const matBSelect = document.getElementById("matBSelect");
+  const thickAInput = document.getElementById("thickA");
+  const thickBInput = document.getElementById("thickB");
+  const fillingSelect = document.getElementById("fillingSelect");
+
+  fillSelect(matASelect, matAId);
+  fillSelect(matBSelect, matBId);
+  setupThickSlider(thickAInput, matById(matAId), thickA);
+  setupThickSlider(thickBInput, matById(matBId), thickB);
+
+  fillingSelect.innerHTML = "";
+  FILLINGS.forEach(function(f){
+    const opt = document.createElement("option");
+    opt.value = f.id; opt.textContent = f.name;
+    if (f.id === fillId) opt.selected = true;
+    fillingSelect.appendChild(opt);
+  });
+
+  const octaveWrap = document.getElementById("octaveChips");
+  OCTAVES.forEach(function(f){
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "chip"; btn.id = "oct-" + f;
+    btn.textContent = f + " Hz";
+    btn.addEventListener("click", function(){ setFreq(f); });
+    octaveWrap.appendChild(btn);
+  });
+
+  // ---------- Mise à jour UI ----------
+  function updateChipState(){
+    document.querySelectorAll(".chip").forEach(function(c){
+      c.setAttribute("aria-pressed", c.id === "oct-" + Math.round(freq) ? "true" : "false");
+    });
+  }
+
+  function updateMassReadouts(){
+    document.getElementById("massA").textContent = frnum(massOf(matAId, thickA), 1);
+    document.getElementById("thickAVal").textContent = thickA + " mm";
+    if (mode === "double") {
+      document.getElementById("massB").textContent = frnum(massOf(matBId, thickB), 1);
+      document.getElementById("thickBVal").textContent = thickB + " mm";
+    }
+  }
+
+  function updateReadouts(){
+    const res = currentR(freq);
+    const transmis = Math.max(0, emitDb - res.R);
+    document.getElementById("roEmit").textContent = emitDb;
+    document.getElementById("roFreq").textContent = freq < 100 ? frnum(freq, 0) : frInt(freq);
+    document.getElementById("roTrans").textContent = frnum(transmis, 1);
+    document.getElementById("roR").textContent = frnum(res.R, 1);
+    document.getElementById("freqNumDisp").textContent = freq < 100 ? frnum(freq, 0) : frInt(freq);
+    return res;
+  }
+
+  function updateSynthesis(res){
+    const matA = matById(matAId);
+    let text;
+    if (mode === "simple") {
+      text = "Masse surfacique de la paroi : <strong>" + frnum(res.mA, 1) + " kg/m²</strong> (" + matA.name.toLowerCase() + ", " + thickA + " mm). " +
+        "D'après la loi de masse, R augmente de 6 dB chaque fois que l'on double la masse surfacique ou la fréquence : R = 20·log(m·f) − 47.";
+    } else {
+      const matB = matById(matBId);
+      const filling = fillingById(fillId);
+      const fillLabel = filling.id === "air" ? "d'air" : "de laine de verre";
+      const zone = freq < res.f0 / 1.3 ? "en dessous" : (freq > res.f0 * 1.3 ? "au-dessus" : "proche");
+      let verdict;
+      if (zone === "proche") {
+        if (filling.id === "air") {
+          verdict = "Vous êtes près de la fréquence de résonance masse-ressort-masse : avec une simple lame d'air, c'est la pire zone pour une double paroi, qui isole alors moins bien qu'une paroi simple de même masse totale.";
+        } else {
+          verdict = "Vous êtes près de la résonance, mais la laine de verre absorbe une partie de l'énergie vibratoire : le creux de résonance est bien moins marqué qu'avec de l'air seul. C'est pour cela qu'une cloison placo / laine de verre / placo isole toujours mieux, même à la résonance, qu'une double paroi à simple lame d'air.";
+        }
+      } else if (zone === "au-dessus") {
+        verdict = "Au-dessus de la résonance, R augmente très vite (environ 18 dB par octave, contre 6 dB/octave pour une paroi simple) : à masse égale, la double paroi isole ici bien mieux qu'une paroi simple.";
+      } else {
+        verdict = "En dessous de la résonance, les deux parois vibrent comme un seul bloc : l'isolement suit la loi de masse de la masse totale (m1 + m2), comme pour une paroi simple.";
+      }
+      text = "Masses surfaciques : <strong>" + frnum(res.mA, 1) + " kg/m²</strong> (" + matA.name.toLowerCase() + ") et <strong>" + frnum(res.mB, 1) + " kg/m²</strong> (" + matB.name.toLowerCase() + "), lame " + fillLabel + " " + gapMm + " mm. " +
+        "Fréquence de résonance du système : <strong>f₀ ≈ " + frInt(res.f0) + " Hz</strong>. " + verdict;
+    }
+    document.getElementById("synthText").innerHTML = text;
+  }
+
+  // ---------- Graphique R(f) ----------
+  const svgNS = "http://www.w3.org/2000/svg";
+  const chart = document.getElementById("rChart");
+  const CH_X0 = 56, CH_X1 = 740, CH_Y0 = 16, CH_Y1 = 210, CH_YMAX = 80;
+  const freqToX = function(f){ return CH_X0 + (Math.log10(f) - Math.log10(FREQ_MIN)) / (Math.log10(FREQ_MAX) - Math.log10(FREQ_MIN)) * (CH_X1 - CH_X0); };
+  const RtoY = function(R){ return CH_Y1 - Math.min(R, CH_YMAX) / CH_YMAX * (CH_Y1 - CH_Y0); };
+
+  function buildPath(fn){
+    const N = 90;
+    let d = "";
+    for (let i = 0; i <= N; i++) {
+      const f = FREQ_MIN * Math.pow(FREQ_MAX / FREQ_MIN, i / N);
+      const x = freqToX(f), y = RtoY(fn(f));
+      d += (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+    }
+    return d;
+  }
+
+  function drawChart(res){
+    while (chart.firstChild) chart.removeChild(chart.firstChild);
+    const ink = getComputedStyle(document.body).getPropertyValue("--ink-soft").trim() || "#56696d";
+    const inkStrong = getComputedStyle(document.body).getPropertyValue("--ink").trim() || "#132226";
+    const teal = getComputedStyle(document.body).getPropertyValue("--teal").trim() || "#1f6f78";
+    const border = getComputedStyle(document.body).getPropertyValue("--border").trim() || "rgba(0,0,0,.12)";
+
+    function el(tag, attrs){
+      const e = document.createElementNS(svgNS, tag);
+      Object.keys(attrs).forEach(function(k){ e.setAttribute(k, attrs[k]); });
+      chart.appendChild(e);
+      return e;
+    }
+
+    // grille horizontale (dB)
+    [0, 20, 40, 60, 80].forEach(function(db){
+      const y = RtoY(db);
+      el("line", { x1: CH_X0, x2: CH_X1, y1: y, y2: y, stroke: border, "stroke-width": 1 });
+      el("text", { x: CH_X0 - 10, y: y + 4, fill: ink, "font-size": 11, "font-family": "IBM Plex Mono, monospace", "text-anchor": "end" }).textContent = db;
+    });
+    // graduations fréquence
+    [50, 100, 200, 500, 1000, 2000, 4000, 8000].forEach(function(f){
+      const x = freqToX(f);
+      el("line", { x1: x, x2: x, y1: CH_Y0, y2: CH_Y1, stroke: border, "stroke-width": 1 });
+      el("text", { x: x, y: CH_Y1 + 18, fill: ink, "font-size": 11, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle" }).textContent = f >= 1000 ? (f / 1000) + "k" : f;
+    });
+    el("text", { x: (CH_X0 + CH_X1) / 2, y: CH_Y1 + 36, fill: ink, "font-size": 11.5, "font-family": "Inter, sans-serif", "text-anchor": "middle" }).textContent = "Fréquence (Hz, échelle log.)";
+    el("text", { x: 16, y: (CH_Y0 + CH_Y1) / 2, fill: ink, "font-size": 11.5, "font-family": "Inter, sans-serif", "text-anchor": "middle", transform: "rotate(-90 16 " + ((CH_Y0 + CH_Y1) / 2) + ")" }).textContent = "R (dB)";
+
+    // courbe de référence (double mode) : paroi simple de masse totale équivalente
+    if (mode === "double") {
+      const mTotal = res.mA + res.mB;
+      el("path", { d: buildPath(function(f){ return RSingle(mTotal, f); }), fill: "none", stroke: ink, "stroke-width": 1.6, "stroke-dasharray": "5 4" });
+    }
+
+    // courbe principale
+    const fn = mode === "simple" ? function(f){ return RSingle(res.mA, f); } : function(f){ return RDouble(f, res.mA, res.mB, res.f0, res.damping); };
+    el("path", { d: buildPath(fn), fill: "none", stroke: teal, "stroke-width": 2.6 });
+
+    // repère de résonance (double mode)
+    if (mode === "double") {
+      const xf0 = freqToX(res.f0);
+      el("line", { x1: xf0, x2: xf0, y1: CH_Y0, y2: CH_Y1, stroke: "#b0392b", "stroke-width": 1.2, "stroke-dasharray": "3 3" });
+      el("text", { x: xf0, y: CH_Y0 + 12, fill: "#b0392b", "font-size": 10.5, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle" }).textContent = "f₀≈" + frInt(res.f0) + "Hz";
+    }
+
+    // point courant
+    const x = freqToX(freq), y = RtoY(res.R);
+    el("circle", { cx: x, cy: y, r: 5.5, fill: inkStrong, stroke: "#fff", "stroke-width": 1.5 });
+
+    document.getElementById("legendRef").hidden = mode !== "double";
+  }
+
+  // ---------- Canvas : coupe du caisson ----------
+  const canvas = document.getElementById("caissonCanvas");
+  const cx = canvas.getContext("2d");
+  let dpr = 1;
+
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(400, Math.round(rect.width * dpr));
+    canvas.height = Math.max(180, Math.round(rect.height * dpr));
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  function wavelengthPx(f, w){
+    // mapping log illustratif : plus la fréquence est élevée, plus les fronts d'onde sont resserrés (non à l'échelle réelle)
+    const t = (Math.log10(f) - Math.log10(FREQ_MIN)) / (Math.log10(FREQ_MAX) - Math.log10(FREQ_MIN));
+    return w * (0.26 - t * 0.19);
+  }
+
+  let phase = 0;
+  function drawCaisson(res){
+    const w = canvas.width, h = canvas.height;
+    const paper = getComputedStyle(document.body).getPropertyValue("--paper").trim() || "#eef4f6";
+    const paperLine = getComputedStyle(document.body).getPropertyValue("--paper-line").trim() || "rgba(26,82,118,.12)";
+    const paperInk = getComputedStyle(document.body).getPropertyValue("--paper-ink").trim() || "#1a5276";
+
+    cx.fillStyle = paper; cx.fillRect(0, 0, w, h);
+    cx.strokeStyle = paperLine; cx.lineWidth = 1;
+    const grid = 22 * dpr;
+    for (let gx = 0; gx < w; gx += grid) { cx.beginPath(); cx.moveTo(gx, 0); cx.lineTo(gx, h); cx.stroke(); }
+    for (let gy = 0; gy < h; gy += grid) { cx.beginPath(); cx.moveTo(0, gy); cx.lineTo(w, gy); cx.stroke(); }
+
+    const margin = 26 * dpr;
+    const boxX0 = margin, boxX1 = w - margin, boxY0 = margin, boxY1 = h - margin;
+    cx.lineWidth = 3 * dpr;
+    cx.strokeStyle = paperInk;
+    cx.strokeRect(boxX0, boxY0, boxX1 - boxX0, boxY1 - boxY0);
+
+    const midY = (boxY0 + boxY1) / 2;
+    const innerLeft = boxX0 + 70 * dpr, innerRight = boxX1 - 70 * dpr;
+
+    // zone matériau (centrée)
+    const gapPx = mode === "double" ? Math.max(18, Math.min(70, gapMm)) * dpr * 0.9 : 0;
+    const panelW = 16 * dpr;
+    const centerX = (innerLeft + innerRight) / 2;
+    const panelAx = mode === "double" ? centerX - gapPx / 2 - panelW / 2 : centerX - panelW / 2;
+    const panelBx = centerX + gapPx / 2 + panelW / 2;
+
+    // amplitude de vibration
+    const ampA = Math.max(1.2, Math.min(13, 13 * Math.pow(10, -(mode === "simple" ? res.R : RSingle(res.mA, freq)) / 55))) * dpr;
+    let ampB = 0, resFactor = 0;
+    if (mode === "double") {
+      const oct = Math.log2(freq / res.f0);
+      const damping = res.damping == null ? 1 : res.damping;
+      resFactor = Math.exp(-(oct * oct) / (2 * 0.4 * 0.4)) * damping;
+      ampB = (1.5 + 11 * resFactor) * dpr;
+    }
+    const wobbleA = Math.sin(phase * 2.1) * ampA;
+    const wobbleB = Math.sin(phase * 2.1 + 0.6) * ampB;
+
+    // ---- ondes incidentes (buzzer -> matériau) ----
+    const lambda = wavelengthPx(freq, w);
+    cx.lineWidth = 2.2 * dpr;
+    cx.strokeStyle = "rgba(31,111,120,0.75)";
+    cx.beginPath();
+    for (let x = innerLeft; x <= panelAx; x += 2 * dpr) {
+      const yy = midY + Math.sin((x / lambda) * Math.PI * 2 - phase * 6) * 16 * dpr;
+      if (x === innerLeft) cx.moveTo(x, yy); else cx.lineTo(x, yy);
+    }
+    cx.stroke();
+
+    // ---- matériau (panneau A) ----
+    const matA = matById(matAId);
+    cx.save();
+    cx.translate(wobbleA, 0);
+    cx.fillStyle = matA.fill; cx.strokeStyle = matA.stroke; cx.lineWidth = 2 * dpr;
+    cx.fillRect(panelAx - panelW / 2, boxY0 + 10 * dpr, panelW, boxY1 - boxY0 - 20 * dpr);
+    cx.strokeRect(panelAx - panelW / 2, boxY0 + 10 * dpr, panelW, boxY1 - boxY0 - 20 * dpr);
+    cx.restore();
+
+    if (mode === "double") {
+      // ressort (lame d'air) entre A et B
+      cx.save();
+      cx.strokeStyle = paperInk; cx.lineWidth = 1.6 * dpr;
+      const springY = midY;
+      const zig = 6; const sx0 = panelAx + panelW / 2 + wobbleA, sx1 = panelBx - panelW / 2 + wobbleB;
+      cx.beginPath();
+      cx.moveTo(sx0, springY);
+      for (let i = 0; i <= zig; i++) {
+        const xx = sx0 + (sx1 - sx0) * (i / zig);
+        const yy = springY + (i % 2 === 0 ? -10 * dpr : 10 * dpr);
+        cx.lineTo(xx, yy);
+      }
+      cx.lineTo(sx1, springY);
+      cx.stroke();
+      cx.restore();
+
+      // panneau B
+      const matB = matById(matBId);
+      cx.save();
+      cx.translate(wobbleB, 0);
+      cx.fillStyle = matB.fill; cx.strokeStyle = matB.stroke; cx.lineWidth = 2 * dpr;
+      cx.fillRect(panelBx - panelW / 2, boxY0 + 10 * dpr, panelW, boxY1 - boxY0 - 20 * dpr);
+      cx.strokeRect(panelBx - panelW / 2, boxY0 + 10 * dpr, panelW, boxY1 - boxY0 - 20 * dpr);
+      cx.restore();
+    }
+
+    // ---- ondes transmises (matériau -> sonomètre), atténuées ----
+    const transRatio = Math.pow(10, -res.R / 20);
+    const opacity = Math.max(0.05, Math.min(1, transRatio * 2.2));
+    const ampWave = Math.max(2, Math.min(16, 16 * transRatio)) * dpr;
+    const startX = mode === "double" ? panelBx : panelAx;
+    cx.lineWidth = 2.2 * dpr;
+    cx.strokeStyle = "rgba(31,111,120," + opacity.toFixed(2) + ")";
+    cx.beginPath();
+    for (let x = startX; x <= innerRight; x += 2 * dpr) {
+      const yy = midY + Math.sin((x / lambda) * Math.PI * 2 - phase * 6) * ampWave;
+      if (x === startX) cx.moveTo(x, yy); else cx.lineTo(x, yy);
+    }
+    cx.stroke();
+
+    // ---- buzzer (icône) ----
+    cx.save();
+    cx.translate(innerLeft - 34 * dpr, midY);
+    cx.fillStyle = paperInk;
+    cx.beginPath(); cx.arc(0, 0, 13 * dpr, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = paperInk; cx.lineWidth = 2 * dpr;
+    [8, 14, 20].forEach(function(r){
+      cx.beginPath();
+      cx.arc(0, 0, r * dpr, -0.5, 0.5);
+      cx.globalAlpha = 0.55;
+      cx.stroke();
+    });
+    cx.globalAlpha = 1;
+    cx.restore();
+    cx.fillStyle = paperInk;
+    cx.font = (11 * dpr) + "px Inter, sans-serif";
+    cx.textAlign = "center";
+    cx.fillText("buzzer", innerLeft - 34 * dpr, boxY1 - 8 * dpr);
+
+    // ---- sonomètre (icône + lecture) ----
+    const sonoX = innerRight + 34 * dpr, sonoY = midY;
+    cx.save();
+    cx.translate(sonoX, sonoY);
+    cx.fillStyle = "#0b1511";
+    cx.strokeStyle = paperInk; cx.lineWidth = 2 * dpr;
+    const bw = 44 * dpr, bh = 30 * dpr;
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(-bw / 2, -bh / 2, bw, bh, 5 * dpr); else cx.rect(-bw / 2, -bh / 2, bw, bh);
+    cx.fill(); cx.stroke();
+    const transmisDb = Math.max(0, emitDb - res.R);
+    cx.fillStyle = "#39ff6a";
+    cx.font = "600 " + (11.5 * dpr) + "px 'IBM Plex Mono', monospace";
+    cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText(frnum(transmisDb, 1), 0, -2 * dpr);
+    cx.font = (8 * dpr) + "px 'IBM Plex Mono', monospace";
+    cx.fillText("dB", 0, 10 * dpr);
+    cx.restore();
+    cx.fillStyle = paperInk; cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+    cx.font = (11 * dpr) + "px Inter, sans-serif";
+    cx.fillText("sonomètre", sonoX, boxY1 - 8 * dpr);
+  }
+
+  function animate(){
+    requestAnimationFrame(animate);
+    phase += 0.045;
+    const res = currentR(freq);
+    drawCaisson(res);
+  }
+
+  // ---------- Logique de mode ----------
+  let enteredDoubleOnce = false;
+  function setMode(newMode){
+    mode = newMode;
+    if (mode === "double" && !enteredDoubleOnce) {
+      // Vitrine par défaut : double vitrage classique (deux vitres de 4 mm, lame d'air 16 mm).
+      enteredDoubleOnce = true;
+      matAId = "verre"; thickA = 4;
+      matASelect.value = "verre";
+      setupThickSlider(thickAInput, matById("verre"), 4);
+    }
+    document.getElementById("tabSimple").setAttribute("aria-pressed", mode === "simple" ? "true" : "false");
+    document.getElementById("tabDouble").setAttribute("aria-pressed", mode === "double" ? "true" : "false");
+    document.getElementById("blockB").hidden = mode !== "double";
+    document.getElementById("blockGap").hidden = mode !== "double";
+    document.getElementById("labelASuffix").textContent = mode === "double" ? "(paroi A, côté buzzer)" : "";
+    refresh();
+  }
+
+  function setFreq(f){
+    freq = Math.min(FREQ_MAX, Math.max(FREQ_MIN, f));
+    document.getElementById("freqSlider").value = Math.log10(freq);
+    updateChipState();
+    refresh();
+  }
+
+  function refresh(){
+    updateMassReadouts();
+    const res = updateReadouts();
+    updateSynthesis(res);
+    drawChart(res);
+  }
+
+  // ---------- Écouteurs ----------
+  document.getElementById("tabSimple").addEventListener("click", function(){ setMode("simple"); });
+  document.getElementById("tabDouble").addEventListener("click", function(){ setMode("double"); });
+
+  matASelect.addEventListener("change", function(e){
+    matAId = e.target.value;
+    const m = matById(matAId);
+    thickA = m.def;
+    setupThickSlider(thickAInput, m, thickA);
+    refresh();
+  });
+  matBSelect.addEventListener("change", function(e){
+    matBId = e.target.value;
+    const m = matById(matBId);
+    thickB = m.def;
+    setupThickSlider(thickBInput, m, thickB);
+    refresh();
+  });
+  thickAInput.addEventListener("input", function(e){ thickA = Number(e.target.value); refresh(); });
+  thickBInput.addEventListener("input", function(e){ thickB = Number(e.target.value); refresh(); });
+  document.getElementById("gapSlider").addEventListener("input", function(e){
+    gapMm = Number(e.target.value);
+    document.getElementById("gapVal").textContent = gapMm + " mm";
+    refresh();
+  });
+  fillingSelect.addEventListener("change", function(e){
+    fillId = e.target.value;
+    refresh();
+  });
+
+  function applyPreset(cfg){
+    matAId = cfg.matA; thickA = cfg.thickA;
+    matBId = cfg.matB; thickB = cfg.thickB;
+    fillId = cfg.fill; gapMm = cfg.gap;
+    matASelect.value = matAId; matBSelect.value = matBId; fillingSelect.value = fillId;
+    setupThickSlider(thickAInput, matById(matAId), thickA);
+    setupThickSlider(thickBInput, matById(matBId), thickB);
+    document.getElementById("gapSlider").value = gapMm;
+    document.getElementById("gapVal").textContent = gapMm + " mm";
+    refresh();
+  }
+  document.getElementById("presetVitrage").addEventListener("click", function(){
+    applyPreset({ matA:"verre", thickA:4, matB:"verre", thickB:4, fill:"air", gap:16 });
+  });
+  document.getElementById("presetPlaco").addEventListener("click", function(){
+    applyPreset({ matA:"platre", thickA:13, matB:"platre", thickB:13, fill:"laine", gap:45 });
+  });
+  document.getElementById("freqSlider").addEventListener("input", function(e){
+    freq = Math.pow(10, Number(e.target.value));
+    updateChipState();
+    refresh();
+  });
+  document.getElementById("emitSlider").addEventListener("input", function(e){
+    emitDb = Number(e.target.value);
+    document.getElementById("emitVal").textContent = emitDb + " dB";
+    refresh();
+  });
+
+  // ---------- Démarrage ----------
+  resizeCanvas();
+  setMode("simple");
+  updateChipState();
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</body></html>

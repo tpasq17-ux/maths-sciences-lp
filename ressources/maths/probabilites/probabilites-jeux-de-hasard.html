@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Probabilités : jeux de hasard (roue, roulette, dés, cartes, jetons, boules)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#1F4E79;--ac2:#2f6df6;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}
+.tab.on{border-color:var(--ac2);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+#intro h2{margin:0 0 4px;font-size:21px;color:var(--ac)}#intro p{margin:0 0 10px;color:var(--mu)}
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:6px;padding:6px 14px;margin:6px 0 12px}
+.rap summary{cursor:pointer;font-weight:700;color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}.rap p{margin:.3em 0}
+.game{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.game{grid-template-columns:1fr}}
+#stage{min-height:330px;background:linear-gradient(#f8faff,#eef3fc);border:1px solid var(--ln);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:10px;position:relative;overflow:hidden}
+.side{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}
+#res{min-height:48px;font-size:17px;margin-bottom:8px}#res .big{font-weight:700;color:var(--ac)}
+#log{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}#log span{font-size:12.5px;background:#e8eefb;border-radius:10px;padding:1px 8px;color:#334}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button.btn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ac);background:#fff;color:var(--ac);padding:8px 14px;cursor:pointer}
+button.btn:hover{filter:brightness(.95)}button.btn.main{background:var(--ac);color:#fff;font-weight:700}button.btn:disabled{opacity:.5;cursor:default}
+table.ft{border-collapse:collapse;width:100%;font-size:14.5px}.ft th{color:var(--mu);font-weight:500;font-size:12.5px;text-align:left;border-bottom:1px solid var(--ln);padding:3px 4px}.ft td{padding:4px;border-bottom:1px solid #e6ebf6}
+.fbar{display:inline-block;width:80px;height:9px;background:#e3e9f6;border-radius:5px;vertical-align:middle;margin-right:6px;overflow:hidden}.fbar i{display:block;height:100%;background:#2f6df6}
+.note{font-size:13.5px;color:var(--mu)}
+.exo{margin-top:16px;border:1px solid #b7c4d6;border-radius:12px;padding:12px 16px;background:#fcfdff}
+.exo h3{margin:.1em 0 .5em;color:var(--ac);font-size:18px}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fld label{flex:1 1 260px;min-width:200px}
+.fld input,.fld select{font:inherit;font-size:17px;padding:5px 8px;border:2px solid #8ea4c0;border-radius:8px;width:9em}.fld select{width:auto}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:var(--ko);background:#fdecea}.fld input.near,.fld select.near{border-color:#e65100;background:#fff3e0}
+.fld .mk{font-weight:700;min-width:1.2em}.fld .h{flex-basis:100%;font-size:13.5px;color:#8e1f20;margin-left:2px}
+.fb{margin-top:8px;font-weight:700}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:6px}.corr p{margin:.3em 0}
+/* jeux */
+.wheelsvg{width:100%;max-width:360px;height:auto}
+.dice{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.die{width:74px;height:74px;background:#fff;border:2px solid #333;border-radius:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.die i{place-self:center;width:13px;height:13px;border-radius:50%}.die i.on{background:#222}
+.dsum{font-size:22px;font-weight:700;color:var(--ac);margin-top:10px;text-align:center;width:100%}
+.cardzone{display:flex;gap:26px;align-items:center;justify-content:center}
+.deck{width:92px;height:132px;border-radius:10px;background:repeating-linear-gradient(45deg,#1F4E79,#1F4E79 6px,#2b6aa8 6px,#2b6aa8 12px);border:3px solid #fff;box-shadow:3px 3px 0 #c9d4e8,6px 6px 0 #b5c3de}
+.pc{width:100px;height:142px;perspective:700px}.pc .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.pc.flip .in{transform:rotateY(180deg)}
+.pc .f{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;border:2px solid #444;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.pc .bk{background:repeating-linear-gradient(45deg,#8e1f20,#8e1f20 6px,#b72c2e 6px,#b72c2e 12px);border:3px solid #fff;outline:1px solid #444}
+.pc .fr{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
+.pc .fr b{position:absolute;top:5px;left:8px;font-size:19px;line-height:1}.pc .fr em{position:absolute;bottom:5px;right:8px;font-size:19px;font-style:normal;transform:rotate(180deg);line-height:1}.pc .fr span{font-size:52px;line-height:1}
+.bag{position:relative;width:300px;height:210px;border-radius:30px 30px 60px 60px;background:#d9c39a;border:3px solid #a58a55}
+.bag .tk{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,0,0,.35);box-shadow:inset -3px -3px 6px rgba(0,0,0,.25);transition:opacity .3s,transform .3s}
+.bag .tk.off{opacity:.18}.bag .tk.hl{transform:scale(1.35);box-shadow:0 0 0 4px #fff,0 0 0 7px #222}
+.slots{display:flex;gap:16px;margin-top:12px;justify-content:center}.slot{width:62px;height:62px;border-radius:50%;border:2px dashed #8ea4c0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mu);text-align:center}
+.slot .tk2{width:50px;height:50px;border-radius:50%;border:3px solid rgba(0,0,0,.35);animation:pop .3s}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.balls text{pointer-events:none}.sortie{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;border:4px solid rgba(0,0,0,.3);box-shadow:inset -6px -6px 12px rgba(0,0,0,.25);animation:pop .3s}
+</style>
+</head>
+<body>
+<header><h1>🎲 Probabilités : jeux de hasard</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main><section class="card">
+ <div id="intro"></div>
+ <details class="rap" open><summary>Rappel de cours</summary><div id="rap"></div></details>
+ <div class="game"><div id="stage"></div>
+  <div class="side"><div id="res"></div><div id="log"></div>
+   <div class="btns"><button class="btn main" id="b1">🎯 Tirer (animé)</button><button class="btn" id="b10">×10</button><button class="btn" id="b100">×100</button><button class="btn" id="b1000">×1000</button><button class="btn" id="b0">↺ Remise à zéro</button></div>
+   <div id="freq"></div><div class="note" style="margin-top:6px">La simulation donne un ordre de grandeur pour <b>vérifier</b> tes réponses : la fréquence observée se rapproche de la probabilité quand on fait beaucoup de tirages.</div></div></div>
+ <div class="exo"><h3>Exercice</h3><div id="q"></div><div class="fields" id="fields"></div>
+  <div class="btns"><button class="btn main" id="ver">✔ Vérifier</button><button class="btn" id="cor">Voir la correction</button><button class="btn" id="nw">🎲 Nouvelles valeurs</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div><div class="corr" id="corr" hidden></div></div>
+</section></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R={ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)],sh:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fz=(a,b)=>{if(!a)return '0';const g=gcd(a,b);return b/g===1?String(a/g):`${a/g}/${b/g}`};
+const dec=x=>String(Number(x.toFixed(3))).replace('.',',');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const COL={rouge:'#e53935',bleu:'#1e88e5',vert:'#2e9d4f',jaune:'#f2b705',noir:'#2b2b2b'};
+function num(s){if(s==null)return NaN;s=String(s).replace(/[\s  ]/g,'').replace(/,/g,'.');const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[2]?parseFloat(m[1])/parseFloat(m[2]):NaN;return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+
+/* ---- roue générique (roue de loterie et roulette) ---- */
+function makeWheel(el,slots,o={}){const n=slots.length,R0=140,cx=150,cy=165,a=360/n,P=(d,r)=>[cx+r*Math.sin(d*Math.PI/180),cy-r*Math.cos(d*Math.PI/180)];
+  let s=`<svg viewBox="0 0 300 320" class="wheelsvg"><g class="rot" style="transform-origin:${cx}px ${cy}px">`;
+  slots.forEach((sl,i)=>{const [x1,y1]=P(i*a,R0),[x2,y2]=P((i+1)*a,R0);s+=`<path d="M${cx},${cy} L${x1},${y1} A${R0},${R0} 0 0 1 ${x2},${y2} Z" fill="${sl.fill}" stroke="#fff" stroke-width="${o.sw||2}"/>`;
+    const [tx,ty]=P((i+.5)*a,R0*(o.tr||.74));s+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i+.5)*a} ${tx} ${ty})" fill="${sl.tc||'#fff'}" font-size="${o.fs||17}" font-weight="700">${sl.txt}</text>`;});
+  s+=`<circle cx="${cx}" cy="${cy}" r="${o.hub||15}" fill="#fff" stroke="#888"/></g>`;
+  if(o.ball)s+=`<g class="bl" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy-R0*.93}" r="6" fill="#fff" stroke="#555" stroke-width="1.5"/></g>`;
+  s+=`<polygon points="${cx-12},8 ${cx+12},8 ${cx},${cy-R0+12}" fill="#222" stroke="#fff" stroke-width="2"/></svg>`;el.innerHTML=s;
+  const g=el.querySelector('.rot'),bl=el.querySelector('.bl');let rot=0,brot=0;
+  return{spin(i){const t=-(i+.5)*a,d=(((t-rot)%360)+360)%360;rot+=360*R.ri(3,5)+d;g.style.transition='transform 3.4s cubic-bezier(.12,.7,.1,1)';g.style.transform=`rotate(${rot}deg)`;
+      if(bl){brot-=360*R.ri(4,6);bl.style.transition='transform 3.4s cubic-bezier(.25,.6,.2,1)';bl.style.transform=`rotate(${brot}deg)`;}return wait(3500);},
+    set(i){rot=-(i+.5)*a;g.style.transition='none';g.style.transform=`rotate(${rot}deg)`;if(bl){brot=0;bl.style.transition='none';bl.style.transform='none';}}};}
+
+/* ---- dé ---- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieHTML=v=>`<div class="die">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${PIPS[v].includes(k)?'on':''}"></i>`).join('')}</div>`;
+
+/* ---- cartes ---- */
+const RANKS=[['7','7'],['8','8'],['9','9'],['10','10'],['V','valet'],['D','dame'],['R','roi'],['A','as']];
+const SUITS=[['♥','cœur','#d62828'],['♦','carreau','#d62828'],['♣','trèfle','#222'],['♠','pique','#222']];
+const RAP0=`<ul><li><b>P(A) = nombre de cas favorables ÷ nombre de cas possibles</b> (issues équiprobables).</li><li>0 ≤ P(A) ≤ 1 ; P = 0 : événement impossible ; P = 1 : événement certain.</li></ul>`;
+const RAPC=`<li><b>Événement contraire</b> : P(non A) = 1 − P(A).</li>`;
+const RAPOU=`<li><b>A et B</b> : issues communes aux deux ; <b>A ou B</b> : au moins l'un des deux.<br><b>P(A ou B) = P(A) + P(B) − P(A et B)</b>.</li>`;
+const un=n=>({valet:'un valet',dame:'une dame',roi:'un roi',as:'un as','cœur':'un cœur',carreau:'un carreau','trèfle':'un trèfle',pique:'un pique'}[n]||n);
+const sumTab=()=>'<table class="ft" style="width:auto"><tr><th>+</th>'+[1,2,3,4,5,6].map(j=>`<th>${j}</th>`).join('')+'</tr>'+[1,2,3,4,5,6].map(i=>`<tr><th>${i}</th>`+[1,2,3,4,5,6].map(j=>`<td>${i+j}</td>`).join('')+'</tr>').join('')+'</table>';
+const TABS=[
+/* 1 ---------------------------------------------------------------- ROUE */
+{tab:'Roue de loterie',lvl:1,title:'La roue de loterie',rap:RAP0+`<ul>${RAPC}</ul>`,
+ gen(){let n,r,b,v,j;do{n=R.pick([8,10,12,16,20]);const m=Math.max(2,Math.floor(n/3));r=R.ri(2,m);b=R.ri(2,m);v=R.ri(1,3);j=n-r-b-v}while(j<1);
+  const cols=R.sh([...Array(r).fill('rouge'),...Array(b).fill('bleu'),...Array(v).fill('vert'),...Array(j).fill('jaune')]),space=cols.map((c,i)=>({col:c,num:i+1})),k=R.pick([2,3,4]);let w;
+  return{space,desc:o=>`n°${o.num} ${o.col}`,intro:`Une roue de loterie est partagée en <b>${n} secteurs identiques</b>, numérotés de 1 à ${n} et colorés. On la fait tourner : elle s'arrête au hasard devant la flèche noire. <b>Les secteurs verts sont gagnants.</b> Observe la roue (ou fais plusieurs tirages) puis calcule les probabilités.`,
+   events:[{l:'P(le secteur est rouge)',f:o=>o.col==='rouge'},{l:'P(le secteur est bleu ou jaune)',f:o=>o.col==='bleu'||o.col==='jaune'},{l:'P(ne pas gagner)',f:o=>o.col!=='vert',t:`1 − P(gagner) = 1 − ${v}/${n}`},{l:`P(le numéro est un multiple de ${k})`,f:o=>o.num%k===0}],
+   mount(el){w=makeWheel(el,space.map(o=>({fill:COL[o.col],txt:o.num,tc:o.col==='jaune'?'#222':'#fff'})),{fs:n>12?14:17})},play:i=>w.spin(i),show:i=>w.set(i)};}},
+/* 2 ---------------------------------------------------------------- ROULETTE */
+{tab:'Roulette de casino',lvl:2,title:'La roulette de casino',rap:RAP0+`<ul>${RAPC}${RAPOU}</ul><p>À la roulette, le <b>0 est vert</b> : il n'est ni pair, ni impair, ni rouge, ni noir.</p>`,
+ gen(){const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),col=n=>n===0?'vert':RED.has(n)?'rouge':'noir',space=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  const k=R.ri(1,36),c1=R.pick(['rouge','noir']),m=R.ri(20,32),c2=R.pick(['rouge','noir']),par=R.pick(['pair','impair']),op=R.pick(['et','ou']),pf=par==='pair'?(n=>n>0&&n%2===0):(n=>n%2===1);let w;
+  return{space,desc:n=>`${n} ${col(n)}`,intro:`Une roulette européenne comporte <b>37 cases</b> : le 0 (vert) et les numéros de 1 à 36 (rouges ou noirs). La boule s'arrête au hasard dans une case, devant la flèche noire. Le 0 n'est ni pair, ni impair, ni rouge, ni noir.`,
+   events:[{l:`P(la boule s'arrête sur le ${k})`,f:n=>n===k},{l:`P(la case est ${c1==='rouge'?'rouge':'noire'})`,f:n=>col(n)===c1},{l:`P(le numéro est supérieur ou égal à ${m})`,f:n=>n>=m},{l:`P(la case est ${c2} ${op} ${par})`,f:op==='et'?(n=>col(n)===c2&&pf(n)):(n=>col(n)===c2||pf(n)),t:op==='ou'?`P(${c2}) + P(${par}) − P(${c2} et ${par})`:undefined}],
+   mount(el){w=makeWheel(el,space.map(n=>({fill:n===0?COL.vert:col(n)==='rouge'?COL.rouge:'#222',txt:n})),{fs:10,tr:.84,hub:11,sw:1,ball:1})},play:i=>w.spin(i),show:i=>w.set(i)};}},
+/* 3 ---------------------------------------------------------------- DÉS */
+{tab:'Dés',lvl:2,title:'Deux dés',rap:RAP0+`<p>On lance deux dés équilibrés à 6 faces : <b>36 issues équiprobables</b> (6 × 6). Tableau des sommes :</p>${sumTab()}`,
+ gen(){const space=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)space.push([a,b]);const s=R.ri(4,10),t=R.ri(8,11),x=R.ri(1,6);
+  const e4=R.pick([{l:`P(au moins un ${x})`,f:o=>o[0]===x||o[1]===x},{l:'P(la somme est paire)',f:o=>(o[0]+o[1])%2===0},{l:'P(la somme est un multiple de 3)',f:o=>(o[0]+o[1])%3===0}]);let e1,e2,ds;
+  return{space,desc:o=>`(${o[0]} ; ${o[1]}) somme ${o[0]+o[1]}`,intro:`On lance <b>deux dés équilibrés</b> à 6 faces et on s'intéresse aux numéros obtenus et à leur somme.`,
+   events:[{l:`P(la somme est égale à ${s})`,f:o=>o[0]+o[1]===s},{l:`P(la somme est supérieure ou égale à ${t})`,f:o=>o[0]+o[1]>=t},{l:'P(obtenir un double)',f:o=>o[0]===o[1]},e4],
+   mount(el){el.innerHTML=`<div><div class="dice"><div id="d1"></div><div id="d2"></div></div><div class="dsum" id="ds">Lance les dés !</div></div>`;e1=el.querySelector('#d1');e2=el.querySelector('#d2');ds=el.querySelector('#ds')},
+   show(i){const o=space[i];e1.innerHTML=dieHTML(o[0]);e2.innerHTML=dieHTML(o[1]);ds.textContent=`${o[0]} + ${o[1]} = ${o[0]+o[1]}`},
+   async play(i){ds.textContent='…';for(let k=0;k<9;k++){e1.innerHTML=dieHTML(R.ri(1,6));e2.innerHTML=dieHTML(R.ri(1,6));await wait(85)}this.show(i)}};}},
+/* 4 ---------------------------------------------------------------- CARTES */
+{tab:'Jeu de cartes',lvl:2,title:'Le jeu de 32 cartes',rap:RAP0+`<ul>${RAPC}${RAPOU}</ul><p>Un jeu de 32 cartes comporte 4 « couleurs » (cœur, carreau, trèfle, pique) de 8 cartes : 7, 8, 9, 10, valet, dame, roi, as. Les <b>figures</b> sont les valets, dames et rois.</p>`,
+ gen(){const space=[];SUITS.forEach(s=>RANKS.forEach(r=>space.push({r:r[0],rn:r[1],s:s[0],sn:s[1],c:s[2]})));
+  const su=R.pick(SUITS),ra=R.pick(RANKS.slice(4)),su2=R.pick(SUITS),ra2=R.pick(RANKS.slice(4)),op=R.pick(['et','ou']);let pc,fr;
+  const setFace=i=>{const c=space[i];fr.style.color=c.c;fr.innerHTML=`<b>${c.r}<br>${c.s}</b><span>${c.s}</span><em>${c.r}<br>${c.s}</em>`};
+  return{space,desc:o=>`${o.rn} de ${o.sn}`,intro:`On mélange un <b>jeu de 32 cartes</b> et on tire une carte au hasard.`,
+   events:[{l:`P(tirer ${un(su[1])})`,f:o=>o.s===su[0]},{l:`P(tirer ${un(ra[1])})`,f:o=>o.rn===ra[1]},{l:`P(tirer ${un(ra2[1])} ${op} ${un(su2[1])})`,f:op==='et'?(o=>o.rn===ra2[1]&&o.s===su2[0]):(o=>o.rn===ra2[1]||o.s===su2[0]),t:op==='ou'?`P(${ra2[1]}) + P(${su2[1]}) − P(${ra2[1]} de ${su2[1]})`:undefined},{l:'P(ne pas tirer une figure)',f:o=>!['valet','dame','roi'].includes(o.rn),t:'1 − P(figure) = 1 − 12/32'}],
+   mount(el){el.innerHTML=`<div class="cardzone"><div class="deck"></div><div class="pc" id="pc"><div class="in"><div class="f bk"></div><div class="f fr" id="fr"></div></div></div></div>`;pc=el.querySelector('#pc');fr=el.querySelector('#fr')},
+   show(i){setFace(i);pc.classList.add('flip')},
+   async play(i){pc.classList.remove('flip');await wait(450);setFace(i);await wait(60);pc.classList.add('flip');await wait(750)}};}},
+/* 5 ---------------------------------------------------------------- JETONS */
+{tab:'Sac de jetons',lvl:3,title:'Tirages de jetons',rap:RAP0+`<ul><li>Pour un tirage en deux étapes, on construit un <b>arbre</b> : sur un chemin on <b>multiplie</b> les probabilités ; pour plusieurs chemins on <b>additionne</b>.</li><li><b>Sans remise</b> : après le 1ᵉʳ tirage il reste un jeton de moins. <b>Avec remise</b> : le sac retrouve sa composition initiale.</li>${RAPC}</ul>`,
+ gen(){const r=R.ri(2,4),b=R.ri(2,4),v=R.ri(1,3),N=r+b+v,rem=Math.random()<.35,tk=R.sh([...Array(r).fill('rouge'),...Array(b).fill('bleu'),...Array(v).fill('vert')]),space=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(rem||i!==j)space.push([i,j]);const M=rem?N:N-1,rr=rem?r:r-1,vv=rem?v:v-1,bb=rem?b:b-1;let els=[],sl=[];
+  const reset=()=>{els.forEach(e=>e.className='tk');sl.forEach((s,k)=>s.textContent=k?'2ᵉ':'1ᵉʳ')},put=(i,k)=>{sl[k].innerHTML=`<div class="tk2" style="background:${COL[tk[i]]}"></div>`;if(!rem)els[i].classList.add('off')};
+  return{space,desc:o=>`${tk[o[0]]} puis ${tk[o[1]]}`,intro:`Un sac opaque contient <b>${N} jetons</b> de trois couleurs, indiscernables au toucher. On tire <b>deux jetons successivement ${rem?'avec remise (on remet le 1ᵉʳ jeton dans le sac avant le 2ᵉ tirage)':'sans remise (on ne remet pas le 1ᵉʳ jeton)'}</b>. Compte les jetons dans le sac.`,
+   events:[{l:'P(rouge puis rouge)',f:o=>tk[o[0]]==='rouge'&&tk[o[1]]==='rouge',t:`${r}/${N} × ${rr}/${M}`},{l:'P(bleu puis vert)',f:o=>tk[o[0]]==='bleu'&&tk[o[1]]==='vert',t:`${b}/${N} × ${v}/${M}`},{l:'P(deux jetons de la même couleur)',f:o=>tk[o[0]]===tk[o[1]],t:`(${r}×${rr} + ${b}×${bb} + ${v}×${vv}) / (${N}×${M})`},{l:'P(au moins un jeton rouge)',f:o=>tk[o[0]]==='rouge'||tk[o[1]]==='rouge',t:`1 − P(aucun rouge) = 1 − ${N-r}/${N} × ${rem?N-r:N-r-1}/${M}`}],
+   mount(el){const cols=Math.ceil(Math.sqrt(N*1.5)),rows=Math.ceil(N/cols);el.innerHTML=`<div><div class="bag" id="bag"></div><div class="slots"><div class="slot"></div><div class="slot"></div></div></div>`;const bag=el.querySelector('#bag');
+    els=tk.map((c,i)=>{const d=document.createElement('div'),cc=i%cols,rw=Math.floor(i/cols);d.className='tk';d.style.background=COL[c];d.style.left=((cc+.5)*(300/cols)-17+R.ri(-6,6))+'px';d.style.top=(22+(rw+.5)*(176/rows)-17+R.ri(-5,5))+'px';bag.appendChild(d);return d});sl=[...el.querySelectorAll('.slot')];reset()},
+   show(i){reset();const o=space[i];put(o[0],0);put(o[1],1)},
+   async play(i){reset();const o=space[i];await wait(250);els[o[0]].classList.add('hl');await wait(650);put(o[0],0);els[o[0]].classList.remove('hl');await wait(450);els[o[1]].classList.add('hl');await wait(650);put(o[1],1);els[o[1]].classList.remove('hl');await wait(250)}};}},
+/* 6 ---------------------------------------------------------------- BOULES */
+{tab:'Boules numérotées',lvl:3,title:'Boules numérotées et fréquences',rap:RAP0+`<ul>${RAPC}${RAPOU}<li><b>Fréquence</b> = nombre de succès ÷ nombre de tirages. Elle <b>fluctue</b> d'un échantillon à l'autre ; plus l'échantillon est grand, plus elle se rapproche de la probabilité.</li></ul>`,
+ gen(){let N,a,nr,cols,space,A,B,AB;do{N=R.pick([20,24,30]);a=R.pick([3,4,5,6]);nr=R.ri(Math.round(N*.3),Math.round(N*.6));cols=R.sh([...Array(nr).fill('rouge'),...Array(N-nr).fill('bleu')]);space=cols.map((c,i)=>({n:i+1,c}));AB=space.filter(o=>o.n%a===0&&o.c==='rouge').length}while(!AB);
+  const n=R.pick([40,50,80,100]),k=Math.max(0,Math.min(n,Math.round(n*nr/N)+R.ri(-4,4)));let balls=[],big;const hi=(i,on)=>{const g=balls[i];g.c.setAttribute('r',on?22:18);g.c.setAttribute('stroke',on?'#111':'rgba(0,0,0,.25)');g.c.setAttribute('stroke-width',on?4:2)};
+  const out=i=>{big.innerHTML=`<div class="sortie" style="background:${COL[space[i].c]}">${space[i].n}</div>`};
+  return{space,desc:o=>`n°${o.n} ${o.c}`,intro:`Une urne contient <b>${N} boules</b> numérotées de 1 à ${N} ; certaines sont rouges, les autres bleues. On tire une boule au hasard. Soit A : « le numéro est un multiple de ${a} » et B : « la boule est rouge ».`,
+   q:`<p>Calcule la probabilité de chaque événement (fraction ou décimal arrondi au millième). Ensuite, on a effectué <b>${n} tirages avec remise</b> et obtenu <b>${k} boules rouges</b>.</p>`,
+   events:[{l:'P(A)',f:o=>o.n%a===0},{l:'P(B)',f:o=>o.c==='rouge'},{l:'P(A et B)',f:o=>o.n%a===0&&o.c==='rouge'},{l:'P(A ou B)',f:o=>o.n%a===0||o.c==='rouge',t:'P(A) + P(B) − P(A et B)'}],
+   extra:[{l:`Fréquence observée de « rouge » sur ${n} tirages =`,a:k/n,d:3,s:`${k}/${n} = <b>${dec(k/n)}</b>.`},{l:'Pour rapprocher la fréquence de la probabilité, il faut faire…',sel:['plus de tirages','moins de tirages'],a:'plus de tirages',s:'La fréquence se rapproche de la probabilité quand le nombre de tirages augmente : <b>plus de tirages</b>.'}],
+   mount(el){el.innerHTML=`<div><svg class="balls" viewBox="0 0 440 ${Math.ceil(N/10)*44+6}" style="width:100%;max-width:460px"></svg><div id="big" style="display:flex;justify-content:center;margin-top:8px;min-height:74px"></div></div>`;const sv=el.querySelector('svg');big=el.querySelector('#big');
+    sv.innerHTML=space.map((o,i)=>`<g><circle cx="${22+(i%10)*44}" cy="${25+Math.floor(i/10)*44}" r="18" fill="${COL[o.c]}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text x="${22+(i%10)*44}" y="${26+Math.floor(i/10)*44}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="14" font-weight="700">${o.n}</text></g>`).join('');
+    balls=[...sv.querySelectorAll('g')].map(g=>({c:g.querySelector('circle')}))},
+   show(i){balls.forEach((_,k)=>hi(k,k===i));out(i)},
+   async play(i){big.innerHTML='';for(let k=0;k<14;k++){const x=R.ri(0,N-1);balls.forEach((_,j)=>hi(j,j===x));await wait(75)}this.show(i)}};}}
+];
+/* ---------------- état ---------------- */
+const T=TABS.map(()=>({C:null,sim:null,solved:false,ans:[],last:null}));
+let cur=0,busy=false;
+function newEx(i){const C=TABS[i].gen();C.N=C.space.length;C.ev=C.events.map(e=>{const k=C.space.filter(e.f).length;return {...e,k,a:k/C.N}});C.extra=C.extra||[];
+  T[i].C=C;T[i].sim={n:0,cnt:C.ev.map(()=>0),log:[]};T[i].ans=[];T[i].last=null;}
+TABS.forEach((_,i)=>newEx(i));
+const fields=C=>C.ev.map(e=>({l:e.l+' =',a:e.a,d:3,ev:1})).concat(C.extra.map(x=>({...x})));
+
+/* ---------------- affichage ---------------- */
+function score(){const d=T.filter(t=>t.solved).length;$('#score').innerHTML=`Exercices réussis : <b>${d} / ${TABS.length}</b>`+(d===TABS.length?' 🎉 Bravo !':'');$$('#tabs .tab').forEach((b,i)=>b.classList.toggle('done',T[i].solved));}
+function buildTabs(){$('#tabs').innerHTML=TABS.map((e,i)=>`<button class="tab${i===cur?' on':''}" data-i="${i}"><b>${i+1}. ${e.tab}</b><small>${'★'.repeat(e.lvl)}${'☆'.repeat(3-e.lvl)}</small></button>`).join('');
+  $$('#tabs .tab').forEach(b=>b.onclick=()=>{if(busy)return;cur=+b.dataset.i;buildTabs();buildAll();});score();}
+function renderSim(){const t=T[cur],s=t.sim,C=t.C;
+  $('#res').innerHTML=t.last===null?'<span class="note">Aucun tirage pour l\'instant : appuie sur « Tirer ».</span>':`Dernier résultat : <span class="big">${C.desc(C.space[t.last])}</span>`;
+  $('#log').innerHTML=s.log.map(x=>`<span>${x}</span>`).join('');
+  $('#freq').innerHTML=`<table class="ft"><tr><th>Événement</th><th>effectif</th><th>fréquence observée</th></tr>`+C.ev.map((e,k)=>`<tr><td>${e.l}</td><td>${s.cnt[k]}</td><td>${s.n?`<span class="fbar"><i style="width:${100*s.cnt[k]/s.n}%"></i></span>${dec(s.cnt[k]/s.n)}`:'—'}</td></tr>`).join('')+`</table><div class="note" style="margin-top:4px">Nombre de tirages : <b>${s.n}</b></div>`;}
+function buildFields(){const t=T[cur],F=fields(t.C);$('#fields').innerHTML=F.map((f,k)=>`<div class="fld"><label for="f${k}">${f.l}</label>`+(f.sel?`<select id="f${k}"><option value="">— choisir —</option>${f.sel.map(o=>`<option${t.ans[k]===o?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f${k}" type="text" inputmode="decimal" autocomplete="off" value="${t.ans[k]||''}">`)+`<span class="mk"></span><span class="h" hidden></span></div>`).join('');
+  $$('#fields input,#fields select').forEach((el,k)=>{el.oninput=el.onchange=()=>{t.ans[k]=el.value;el.className='';el.parentNode.querySelector('.mk').textContent='';el.parentNode.querySelector('.h').hidden=true;$('#fb').textContent='';};el.onkeydown=e=>{if(e.key==='Enter')verify()}});}
+function buildAll(){const t=T[cur],C=t.C,tab=TABS[cur];$('#intro').innerHTML=`<h2>${cur+1}. ${tab.title} <small style="font-weight:400;color:var(--mu);font-size:14px">· difficulté ${'★'.repeat(tab.lvl)}</small></h2><p>${C.intro}</p>`;
+  $('#rap').innerHTML=tab.rap;$('#stage').innerHTML='';C.mount($('#stage'));if(t.last!==null)C.show(t.last);
+  $('#q').innerHTML=C.q||`<p>Calcule la probabilité de chaque événement. Réponds par une <b>fraction</b> (ex. 3/8) ou un <b>décimal</b> arrondi au millième.</p>`;
+  buildFields();$('#fb').textContent='';$('#corr').hidden=true;renderSim();setBtns();}
+function setBtns(){['b1','b10','b100','b1000','b0'].forEach(id=>$('#'+id).disabled=busy);}
+
+/* ---------------- simulation ---------------- */
+function apply(i,idx){const t=T[i],C=t.C,o=C.space[idx];t.sim.n++;C.ev.forEach((e,k)=>{if(e.f(o))t.sim.cnt[k]++});t.sim.log.push(C.desc(o));if(t.sim.log.length>12)t.sim.log.shift();t.last=idx;}
+async function one(){if(busy)return;busy=true;setBtns();const i=cur,C=T[i].C,idx=R.ri(0,C.N-1);$('#res').innerHTML='<span class="note">Tirage en cours…</span>';await C.play(idx);apply(i,idx);busy=false;if(cur===i){renderSim();setBtns();}}
+function many(n){if(busy)return;const t=T[cur],C=t.C;let idx=0;for(let k=0;k<n;k++){idx=R.ri(0,C.N-1);apply(cur,idx)}C.show(idx);renderSim();}
+$('#b1').onclick=one;$('#b10').onclick=()=>many(10);$('#b100').onclick=()=>many(100);$('#b1000').onclick=()=>many(1000);
+$('#b0').onclick=()=>{if(busy)return;const t=T[cur];t.sim={n:0,cnt:t.C.ev.map(()=>0),log:[]};t.last=null;t.C.mount($('#stage'));renderSim();};
+
+/* ---------------- validation ---------------- */
+function verify(){const t=T[cur],F=fields(t.C);let ok=0,near=0,empty=0;
+  F.forEach((f,k)=>{const el=$('#f'+k),mk=el.parentNode.querySelector('.mk'),h=el.parentNode.querySelector('.h');el.className='';mk.textContent='';h.hidden=true;let msg='';
+    if(f.sel){if(!el.value){empty++;return}if(el.value===f.a){ok++;el.className='ok';mk.textContent='✓'}else{el.className='ko';mk.textContent='✗'}return}
+    const v=num(el.value);if(isNaN(v)){empty++;return}const tol=.0005+1e-9;
+    if(Math.abs(v-f.a)<=tol){ok++;el.className='ok';mk.textContent='✓'}
+    else{if(Math.abs(v-f.a)<=.003){near++;el.className='near';mk.textContent='≈';msg='Proche : vérifie ton arrondi (au millième, ou donne la fraction).'}
+      else{el.className='ko';mk.textContent='✗';
+        if(v>1||v<0)msg='Une probabilité est toujours comprise entre 0 et 1 : divise par le nombre total d\'issues.';
+        else if(f.ev&&Math.abs(v-(1-f.a))<=.003)msg='Tu as calculé la probabilité de l\'événement contraire.';
+        else msg='Compte les cas favorables et les cas possibles, puis divise.';}}
+    h.textContent=msg;h.hidden=!msg;});
+  const fb=$('#fb');
+  if(empty){fb.className='fb o';fb.textContent='Réponds à toutes les questions avant de vérifier.';return}
+  if(ok===F.length){fb.className='fb g';fb.textContent='✔ Bravo, tout est correct !';t.solved=true;score();}
+  else if(near&&ok+near===F.length){fb.className='fb o';fb.textContent='≈ Tu es très proche : vérifie tes arrondis.';}
+  else{fb.className='fb r';fb.textContent=`✘ ${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''} sur ${F.length}. Relis le rappel de cours, observe la simulation puis réessaie.`;}}
+$('#ver').onclick=verify;
+$('#cor').onclick=()=>{const c=$('#corr'),C=T[cur].C;if(!c.hidden){c.hidden=true;return}
+  c.innerHTML=`<p><b>Nombre de cas possibles : ${C.N}</b>.</p>`+C.ev.map(e=>{const fr=fz(e.k,C.N),ap=fr.includes('/')?` ≈ ${dec(e.a)}`:'';let lst='';if(e.k>0&&e.k<=12&&C.space.length<=60&&!e.t)lst=` (${C.space.filter(e.f).map(o=>C.desc(o)).join(' ; ')})`;
+    return `<p>${e.l} : ${e.t?e.t+' ; ':''}${e.k} cas favorable${e.k>1?'s':''} sur ${C.N}${lst} → <b>${fr}${ap}</b>.</p>`}).join('')+C.extra.map(x=>`<p>${x.s}</p>`).join('');c.hidden=false;};
+$('#nw').onclick=()=>{if(busy)return;newEx(cur);buildAll();};
+buildTabs();buildAll();
+</script>
+</body>
+</html>

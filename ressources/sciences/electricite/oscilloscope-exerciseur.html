@@ -1,0 +1,398 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Exerciseur oscilloscope</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f7f0e4; --panel:#fffaf1; --ink:#2a2118; --muted:#6f6253; --line:#e2d4bc;
+  --accent:#c2570c; --accent-ink:#ffffff; --soft:#f1e6d2; --teal:#1a6b8a; --trace:#9b1c1c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16110d; --panel:#1f1914; --ink:#f2e8d8; --muted:#b3a58f; --line:#3a2f25;
+    --accent:#f59e0b; --accent-ink:#1b1206; --soft:#2a2018; --teal:#6cc3e0; --trace:#ff8a7a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16110d; --panel:#1f1914; --ink:#f2e8d8; --muted:#b3a58f; --line:#3a2f25;
+  --accent:#f59e0b; --accent-ink:#1b1206; --soft:#2a2018; --teal:#6cc3e0; --trace:#ff8a7a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.5;
+  padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.kicker{font:500 12px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(26px,4.4vw,40px);line-height:1.1;margin:4px 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:72ch}
+.lead b{color:var(--ink)}
+details.comp{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15px}
+details.comp summary{cursor:pointer;font-weight:600}
+details.comp ul{margin:8px 0 2px;padding-left:20px;color:var(--muted)}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---- banc ---- */
+.bench{display:grid;grid-template-columns:minmax(270px,340px) 64px minmax(0,1fr);align-items:center}
+.cable{height:12px;background:linear-gradient(#3b3631,#15120f);position:relative;border-radius:6px;margin:0 -6px;z-index:1}
+.cable::before,.cable::after{content:"";position:absolute;top:-6px;width:12px;height:24px;background:#9a9186;border-radius:3px}
+.cable::before{left:-4px}.cable::after{right:-4px}
+.dev{background:#2f2c29;color:#eee7dc;border-radius:16px;padding:16px 16px 18px;box-shadow:0 6px 0 #1b1917,0 14px 24px rgba(0,0,0,.18);min-width:0}
+.dev h2{font:600 12px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.16em;margin:0 0 12px;color:#bdb3a3;display:flex;justify-content:space-between;gap:8px}
+.dev h2 span:last-child{color:#7c7366}
+.lcd{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c1810;border:2px solid #000;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.lcd small{display:block;font:500 11px "IBM Plex Sans",sans-serif;color:#5fae78;letter-spacing:.04em}
+.lcd output{font:500 24px "IBM Plex Mono",ui-monospace,monospace;color:#86f0a4;text-shadow:0 0 8px rgba(110,240,150,.55);white-space:nowrap}
+.fld{margin-bottom:14px}
+.fld>label,.fld>.lab{display:block;font-weight:500;font-size:14px;margin-bottom:6px;color:#e5ddd0}
+.row{display:flex;gap:10px;align-items:center}
+.row input[type=range]{flex:1;min-width:0;accent-color:#f59e0b}
+.num{font:500 15px "IBM Plex Mono",ui-monospace,monospace;width:8ch;padding:5px 7px;border-radius:7px;border:1.5px solid #5a544c;background:#1c1a18;color:#f2e8d8}
+.unit{font:500 14px "IBM Plex Mono",monospace;color:#bdb3a3;min-width:2.4ch}
+.wf{display:flex;gap:8px}
+.wf button{flex:1;display:grid;place-items:center;gap:2px;padding:8px 4px 6px;border-radius:10px;border:1.5px solid #5a544c;background:#3b3733;color:#d9d0c2;cursor:pointer;font-size:12px}
+.wf button svg{width:40px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wf button[aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;color:#1b1206;font-weight:600}
+.jack{display:flex;align-items:center;gap:10px;justify-content:flex-end;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#bdb3a3;margin-top:4px}
+.jack i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#15120f 28%,#a59d90 30%,#6f685e 60%,#c9c1b4 64%);border:2px solid #111;display:inline-block}
+.gbf.masked .ctls{opacity:.4;pointer-events:none}
+.scope .screenwrap{background:#111;border-radius:12px;padding:12px;margin-bottom:12px}
+canvas#scr{display:block;width:100%;aspect-ratio:840/680;border-radius:6px;background:#fff}
+.scrlab{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px;font:600 13px "IBM Plex Sans",sans-serif;color:#7fcbe6}
+.hint{min-height:22px;margin:0 0 10px;font-size:14px;color:#ffd58a}
+.knobs{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-around}
+.knob{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.knob svg{width:min(190px,42vw);height:auto;display:block;touch-action:none;cursor:pointer}
+.knob .kt{font:600 13px "IBM Plex Sans",sans-serif;color:#e5ddd0}
+.knob output{font:500 14px "IBM Plex Mono",monospace;color:#86f0a4;background:#0c1810;border-radius:6px;padding:2px 8px}
+.knob:focus-visible{outline-offset:4px;border-radius:12px}
+.knob text{font:500 11px "IBM Plex Sans",sans-serif;fill:#d9d0c2;cursor:pointer}
+.knob text.on{fill:#ffd58a;font-weight:700}
+
+/* ---- outils / mesures ---- */
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
+.meas{background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;font:500 16px "IBM Plex Mono",ui-monospace,monospace}
+.meas small{font:400 13.5px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.meas[hidden]{display:none}
+
+@media (max-width:860px){
+  .bench{grid-template-columns:minmax(0,1fr);justify-items:stretch}
+  .cable{width:12px;height:56px;margin:-4px auto;background:linear-gradient(90deg,#3b3631,#15120f)}
+  .cable::before,.cable::after{left:-6px;width:24px;height:12px}
+  .cable::before{top:-4px}.cable::after{top:auto;bottom:-4px;right:auto}
+}
+
+.gbf .note{font-size:14px;color:#d9d0c2;margin:0 0 12px;line-height:1.45}
+.gbf .fixed{display:flex;align-items:center;gap:10px;background:#3b3733;border:1.5px solid #5a544c;border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:14px}
+.gbf .fixed svg{width:40px;height:24px;stroke:#f59e0b;fill:none;stroke-width:2.2;stroke-linecap:round}
+.exo{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.exo h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0;line-height:1.2}
+.exhead{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:baseline}
+.score{font:500 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.exo p{margin:0;color:var(--muted);font-size:15px;max-width:75ch}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.ans{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ans label{font-weight:600;font-size:15px}
+.ans .inp{display:flex;align-items:center;gap:8px}
+.ans input{font:500 18px "IBM Plex Mono",ui-monospace,monospace;width:100%;min-width:0;padding:7px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.ans .u{font:500 16px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap}
+.ans.ok{border-color:#2f9e5b;background:rgba(47,158,91,.12)}
+.ans.ko{border-color:#d6362a;background:rgba(214,54,42,.10)}
+.ans small{font-size:13.5px;color:var(--muted);min-height:1.2em}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.fb{border-radius:12px;padding:12px 14px;font-size:15.5px;border:1.5px solid var(--line)}
+.fb.ok{border-color:#2f9e5b;background:rgba(47,158,91,.12)}
+.fb.ko{border-color:#d6362a;background:rgba(214,54,42,.10)}
+.fb.hint{border-color:var(--accent);background:var(--soft)}
+.fb ul{margin:6px 0 0;padding-left:20px;font:500 15px "IBM Plex Mono",ui-monospace,monospace}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+</style>
+
+<main class="wrap">
+  <header>
+    <div class="kicker">Seconde Bac Pro · Électricien</div>
+    <h1>Exerciseur : lire une tension à l'oscilloscope</h1>
+    <p class="lead">Le GBF délivre une tension <b>sinusoïdale</b> dont la fréquence et l'amplitude sont <b>inconnues</b>. Réglez l'oscilloscope (<b>base de temps</b> et <b>calibre</b>) pour la lire, puis donnez <b>U<sub>m</sub></b>, <b>T</b>, <b>f</b> et la valeur efficace <b>U</b>.</p>
+  </header>
+
+  <section class="bench" aria-label="Banc de mesure : GBF relié à l'oscilloscope">
+    <div class="dev gbf">
+      <h2><span>GBF</span><span>GÉNÉRATEUR</span></h2>
+      <div class="lcd" aria-label="Valeurs masquées">
+        <div><small>fréquence f</small><output>? ? ? Hz</output></div>
+        <div><small>amplitude U<sub>m</sub></small><output>? ? ? V</output></div>
+      </div>
+      <div class="fixed"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 C7 -2 13 -2 20 12 S33 26 38 12"/></svg><span>signal sinusoïdal</span></div>
+      <p class="note">Les réglages du GBF sont cachés : c'est à l'oscilloscope de les révéler.</p>
+      <div class="jack"><span>SORTIE</span><i aria-hidden="true"></i></div>
+    </div>
+
+    <div class="cable" aria-hidden="true"></div>
+
+    <div class="dev scope">
+      <h2><span>OSCILLOSCOPE</span><span>CH1</span></h2>
+      <div class="screenwrap">
+        <canvas id="scr" role="img" aria-label="Écran de l'oscilloscope : tension en fonction du temps"></canvas>
+        <div class="scrlab"><span>sensibilité verticale : <span id="sv">5 V/DIV</span></span><span>base de temps : <span id="sb">5 ms/DIV</span></span></div>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="knobs">
+        <div class="knob" id="kb" tabindex="0"></div>
+        <div class="knob" id="kv" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="exo" aria-label="Exercice">
+    <div class="exhead"><h2 id="exn">Exercice 1</h2><span class="score" id="sc">Score : 0 / 0</span></div>
+    <p>Réglez l'oscilloscope pour que le signal soit bien lisible, puis lisez-le. Rappel : une grandeur se lit en <b>nombre de divisions × réglage de l'oscilloscope</b>.</p>
+    <label class="chk"><input type="checkbox" id="cm"><span>Afficher les repères de lecture sur l'écran (U<sub>m</sub> et T)</span></label>
+    <div class="answers">
+      <div class="ans" id="r-Um"><label for="a-Um">Amplitude U<sub>m</sub></label><div class="inp"><input id="a-Um" type="text" inputmode="decimal" autocomplete="off"><span class="u">V</span></div><small></small></div>
+      <div class="ans" id="r-T"><label for="a-T">Période T</label><div class="inp"><input id="a-T" type="text" inputmode="decimal" autocomplete="off"><span class="u">ms</span></div><small></small></div>
+      <div class="ans" id="r-f"><label for="a-f">Fréquence f</label><div class="inp"><input id="a-f" type="text" inputmode="decimal" autocomplete="off"><span class="u">Hz</span></div><small></small></div>
+      <div class="ans" id="r-U"><label for="a-U">Valeur efficace U</label><div class="inp"><input id="a-U" type="text" inputmode="decimal" autocomplete="off"><span class="u">V</span></div><small></small></div>
+    </div>
+    <div class="acts"><button class="btn pri" id="ok" type="button">Valider mes réponses</button><button class="btn" id="nx" type="button">Nouvel exercice (autres valeurs)</button></div>
+    <div id="fb" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var TB=[0.1,0.2,0.5,1,2,5,10,20,50];          /* ms/DIV */
+var VC=[0.1,0.2,0.5,1,2,5,10];                 /* V/DIV  */
+var st={kind:'sin',f:50,Um:17,tb:5,vc:5,show:false};
+var $=function(id){return document.getElementById(id);};
+function nf(x,d){var s=(+x.toFixed(d)).toString();return s.replace('.',',');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+/* ---------- boutons rotatifs ---------- */
+function makeKnob(host,o){
+  var n=o.values.length,A0=-125,A1=125,cx=85,cy=85,svgNS='http://www.w3.org/2000/svg';
+  function ang(i){return A0+(A1-A0)*i/(n-1);}
+  function pt(r,a){var t=a*Math.PI/180;return[cx+r*Math.sin(t),cy-r*Math.cos(t)];}
+  var h='<svg viewBox="0 8 170 140" role="presentation">';
+  for(var i=0;i<n;i++){
+    var a=pt(46,ang(i)),b=pt(54,ang(i)),l=pt(68,ang(i));
+    h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#d9d0c2" stroke-width="2"/>';
+    h+='<text data-i="'+i+'" x="'+l[0]+'" y="'+l[1]+'" text-anchor="middle" dominant-baseline="central">'+o.labels[i]+'</text>';
+  }
+  h+='<circle cx="85" cy="85" r="36" fill="#1e1c1a" stroke="#cfc6b8" stroke-width="3"/><circle cx="85" cy="85" r="28" fill="#3a3733"/>';
+  h+='<g id="'+o.id+'p"><line x1="85" y1="85" x2="85" y2="55" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>';
+  h+='<span class="kt">'+o.title+'</span><output></output>';
+  host.innerHTML=h;
+  host.setAttribute('role','slider');host.setAttribute('aria-label',o.title);
+  host.setAttribute('aria-valuemin','0');host.setAttribute('aria-valuemax',String(n-1));
+  var svg=host.querySelector('svg'),ptr=host.querySelector('g'),out=host.querySelector('output'),texts=host.querySelectorAll('text');
+  var idx=o.idx;
+  function show(){
+    ptr.setAttribute('transform','rotate('+ang(idx)+' 85 85)');
+    out.textContent=o.labels[idx]+' '+o.unit;
+    host.setAttribute('aria-valuenow',String(idx));host.setAttribute('aria-valuetext',o.labels[idx]+' '+o.unit);
+    [].forEach.call(texts,function(t,i){t.setAttribute('class',i===idx?'on':'');});
+  }
+  function set(i){i=clamp(i,0,n-1);if(i===idx)return;idx=i;show();o.onChange(o.values[idx]);}
+  function fromEvent(e){
+    var r=svg.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    var a=Math.atan2(dx,-dy)*180/Math.PI;a=clamp(a,A0,A1);
+    set(Math.round((a-A0)/(A1-A0)*(n-1)));
+  }
+  var drag=false;
+  svg.addEventListener('pointerdown',function(e){drag=true;svg.setPointerCapture(e.pointerId);fromEvent(e);e.preventDefault();});
+  svg.addEventListener('pointermove',function(e){if(drag)fromEvent(e);});
+  svg.addEventListener('pointerup',function(){drag=false;});
+  svg.addEventListener('pointercancel',function(){drag=false;});
+  host.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowUp'){set(idx+1);e.preventDefault();}
+    else if(k==='ArrowLeft'||k==='ArrowDown'){set(idx-1);e.preventDefault();}
+    else if(k==='Home'){set(0);e.preventDefault();}
+    else if(k==='End'){set(n-1);e.preventDefault();}
+  });
+  show();
+  return{set:function(v){var i=o.values.indexOf(v);if(i>=0){idx=i;show();}}};
+}
+var lab=function(a){return a.map(function(v){return nf(v,2);});};
+var kb=makeKnob($('kb'),{id:'kb',values:TB,labels:lab(TB),unit:'ms/DIV',idx:TB.indexOf(st.tb),title:'Base de temps',onChange:function(v){st.tb=v;upd();}});
+var kv=makeKnob($('kv'),{id:'kv',values:VC,labels:lab(VC),unit:'V/DIV',idx:VC.indexOf(st.vc),title:'Sensibilité verticale',onChange:function(v){st.vc=v;upd();}});
+
+/* ---------- écran ---------- */
+var cv=$('scr'),c=cv.getContext('2d');
+var D=80,OX=20,OY=20,GW=800,GH=640,CX=OX+GW/2,CY=OY+GH/2;
+cv.width=840*2;cv.height=680*2;
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function wave(k,ph){
+  if(k==='sin')return Math.sin(2*Math.PI*ph);
+  if(k==='sq')return ph<.5?1:-1;
+  if(ph<.25)return 4*ph;if(ph<.75)return 2-4*ph;return 4*ph-4;
+}
+function subTxt(x,y,base,sb,size,align){
+  c.font='600 '+size+'px "IBM Plex Sans",sans-serif';
+  var w1=c.measureText(base).width;c.font='600 '+(size*.7)+'px "IBM Plex Sans",sans-serif';var w2=c.measureText(sb).width;
+  var x0=align==='center'?x-(w1+w2)/2:x;
+  c.font='600 '+size+'px "IBM Plex Sans",sans-serif';c.fillText(base,x0,y);
+  c.font='600 '+(size*.7)+'px "IBM Plex Sans",sans-serif';c.fillText(sb,x0+w1,y+size*.25);
+}
+function arrowHead(x,y,dir,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(x-dir*14,y-6);c.lineTo(x-dir*14,y+6);c.closePath();c.fill();}
+function drawScreen(){
+  var TEAL='#1a6b8a',TR='#9b1c1c';
+  c.setTransform(2,0,0,2,0,0);
+  c.fillStyle='#fff';c.fillRect(0,0,840,680);
+  /* grille pointillée */
+  c.strokeStyle=TEAL;c.lineWidth=1.4;c.setLineDash([5,5]);
+  for(var i=1;i<10;i++){c.beginPath();c.moveTo(OX+i*D,OY);c.lineTo(OX+i*D,OY+GH);c.stroke();}
+  for(var j=1;j<8;j++){c.beginPath();c.moveTo(OX,OY+j*D);c.lineTo(OX+GW,OY+j*D);c.stroke();}
+  c.setLineDash([]);
+  /* axes centraux + graduations */
+  c.lineWidth=2.6;
+  c.beginPath();c.moveTo(CX,OY);c.lineTo(CX,OY+GH);c.moveTo(OX,CY);c.lineTo(OX+GW,CY);c.stroke();
+  c.lineWidth=1.6;
+  for(i=0;i<=50;i++){var x=OX+i*D/5;c.beginPath();c.moveTo(x,CY-(i%5?5:9));c.lineTo(x,CY+(i%5?5:9));c.stroke();}
+  for(j=0;j<=40;j++){var y=OY+j*D/5;c.beginPath();c.moveTo(CX-(j%5?5:9),y);c.lineTo(CX+(j%5?5:9),y);c.stroke();}
+  c.lineWidth=3.4;c.strokeRect(OX,OY,GW,GH);
+  /* signal */
+  var T=1000/st.f,win=10*st.tb,px=GW/win,ypu=D/st.vc;
+  c.save();c.beginPath();c.rect(OX,OY,GW,GH);c.clip();
+  c.strokeStyle=TR;c.lineWidth=4;c.lineJoin='round';
+  var perPx=T*px;
+  if(perPx<3.2){
+    c.fillStyle='rgba(155,28,28,.35)';var hh=st.Um*ypu;
+    c.fillRect(OX,CY-hh,GW,2*hh);c.strokeRect(OX-5,CY-hh,GW+10,2*hh);
+  }else{
+    c.beginPath();
+    if(st.kind==='sq'){
+      var y1=CY-st.Um*ypu,y2=CY+st.Um*ypu,t=0,up=true;
+      c.moveTo(OX,CY);c.lineTo(OX,y1);
+      while(t<win){t+=T/2;var xx=OX+t*px;c.lineTo(xx,up?y1:y2);up=!up;c.lineTo(xx,up?y1:y2);}
+    }else{
+      for(var s=0;s<=GW;s+=(perPx<20?.25:1)){var tt=s/px,ph=(tt/T)%1,yy=CY-st.Um*wave(st.kind,ph)*ypu;
+        if(s===0)c.moveTo(OX,yy);else c.lineTo(OX+s,yy);}
+    }
+    c.stroke();
+  }
+  c.restore();
+  /* repères de mesure */
+  if(st.show&&perPx>=30){
+    c.fillStyle=TR;c.strokeStyle=TR;
+    var ym=CY-st.Um*ypu,xp=OX+(T/4)*px;
+    if(Math.abs(st.Um*ypu)<=GH/2&&xp<OX+GW){
+      c.lineWidth=3;c.setLineDash([2,6]);c.lineCap='round';c.beginPath();c.moveTo(OX,ym);c.lineTo(Math.min(xp+60,OX+GW),ym);c.stroke();c.setLineDash([]);
+      c.lineWidth=2.4;c.beginPath();c.moveTo(xp,CY-4);c.lineTo(xp,ym+8);c.stroke();arrowHead(xp,ym,1,TR);
+      c.save();c.translate(xp,0);c.fillStyle=TR;subTxt(10,(CY+ym)/2+5,'U','m',22,'left');c.restore();
+    }
+    var xT=OX+T*px;
+    if(xT<=OX+GW){
+      c.lineWidth=3;c.beginPath();c.moveTo(OX+2,CY+22);c.lineTo(xT-2,CY+22);c.stroke();
+      arrowHead(OX,CY+22,-1,TR);arrowHead(xT,CY+22,1,TR);
+      c.font='700 22px "IBM Plex Sans",sans-serif';c.fillText('T',OX+(xT-OX)*0.25-6,CY+52);
+    }
+  }
+  /* repère CH1 */
+  c.fillStyle=TEAL;c.font='600 15px "IBM Plex Sans",sans-serif';c.fillText('CH1',OX+10,OY+24);
+}
+
+
+/* ---------- mise à jour ---------- */
+function upd(){
+  $('sv').textContent=nf(st.vc,2)+' V/DIV';$('sb').textContent=nf(st.tb,2)+' ms/DIV';
+  drawScreen();hints();
+}
+function hints(){
+  var T=1000/st.f,nT=T/st.tb,nV=st.Um/st.vc,m='';
+  if(nV>4)m='Le signal sort de l\u2019écran : choisissez un calibre (V/DIV) plus grand.';
+  else if(nV<1)m='Le signal est très petit : choisissez un calibre (V/DIV) plus petit pour mieux lire.';
+  else if(nT>10)m='Moins d\u2019une période est visible : diminuez la base de temps (ms/DIV).';
+  else if(nT<1.2)m='Trop de périodes serrées : augmentez la base de temps (ms/DIV).';
+  else m='\u2713 Réglage lisible : on distingue bien l\u2019amplitude et la période.';
+  $('hint').textContent=m;
+}
+$('cm').addEventListener('change',function(e){st.show=e.target.checked;upd();});
+
+/* ---------- exerciseur ---------- */
+var ex={n:0,score:0,max:0,att:0,done:false};
+var FS=[25,40,50,80,100,125,200,250,400,500,1000,2000],AS=[2,3,4,5,6,8,10,12,15,17,20];
+var KEYS=['Um','T','f','U'];
+function newEx(){
+  var f,A;do{f=pick(FS);A=pick(AS);}while(f===st.f&&A===st.Um);
+  st.f=f;st.Um=A;st.tb=pick(TB);st.vc=pick(VC);
+  kb.set(st.tb);kv.set(st.vc);
+  ex.n++;ex.att=0;ex.done=false;
+  KEYS.forEach(function(k){$('a-'+k).value='';$('a-'+k).disabled=false;$('r-'+k).className='ans';$('r-'+k).querySelector('small').textContent='';});
+  $('fb').innerHTML='';$('ok').disabled=false;
+  $('exn').textContent='Exercice '+ex.n;scoreTxt();upd();
+}
+function scoreTxt(){$('sc').textContent='Score : '+nf(ex.score,1)+' / '+ex.max;}
+function parse(id){var v=parseFloat($(id).value.replace(',','.').replace(/\s/g,''));return isNaN(v)?null:v;}
+function close(v,t,tol){return Math.abs(v-t)<=tol*Math.abs(t);}
+var HINT={
+  Um:'U<sub>m</sub> = nombre de divisions (du zéro au sommet) \u00D7 calibre (V/DIV).',
+  T:'T = nombre de divisions (entre deux sommets successifs) \u00D7 base de temps (ms/DIV).',
+  f:'f = 1 / T, avec T en secondes (T en ms : f = 1000 / T).',
+  U:'U = U<sub>m</sub> / \u221A2.'
+};
+function check(){
+  if(ex.done)return;
+  var v={},miss=false;
+  KEYS.forEach(function(k){v[k]=parse('a-'+k);if(v[k]===null)miss=true;});
+  if(miss){$('fb').innerHTML='<div class="fb hint">Remplissez les quatre cases (la virgule est acceptée).</div>';return;}
+  var T=1000/st.f,U=st.Um/Math.SQRT2,TOL=.06,ok={};
+  ok.Um=close(v.Um,st.Um,TOL);
+  ok.T=close(v.T,T,TOL);
+  ok.f=close(v.f,st.f,TOL)||(v.T>0&&close(v.f,1000/v.T,.04));
+  ok.U=close(v.U,U,TOL)||(v.Um>0&&close(v.U,v.Um/Math.SQRT2,.04));
+  var coh={f:!close(v.f,st.f,TOL)&&ok.f,U:!close(v.U,U,TOL)&&ok.U};
+  ex.att++;
+  var good=0;
+  KEYS.forEach(function(k){
+    var r=$('r-'+k);r.className='ans '+(ok[k]?'ok':'ko');
+    var sm=r.querySelector('small');
+    if(ok[k]){good++;sm.textContent=coh[k]?'\u2713 cohérent avec votre valeur précédente (revoyez-la)':'\u2713 correct';
+      if(ex.att===1)ex.score+=1;else ex.score+=.5;}
+    else sm.innerHTML=ex.att===1?'\u2717 à revoir':'\u2717 incorrect';
+  });
+  if(good===4){finish(true);}
+  else if(ex.att===1){
+    var wrong=KEYS.filter(function(k){return !ok[k];});
+    $('fb').innerHTML='<div class="fb ko"><b>'+good+' réponse'+(good>1?'s':'')+' sur 4 correcte'+(good>1?'s':'')+'.</b> Indices :<ul>'+wrong.map(function(k){return '<li style="font-family:inherit">'+HINT[k]+'</li>';}).join('')+'</ul>Corrigez les cases en rouge et validez à nouveau.</div>';
+    KEYS.forEach(function(k){if(ok[k])$('a-'+k).disabled=true;});
+  }else{
+    /* points déjà ajoutés pour les bonnes réponses du 2e essai */
+    finish(false);
+  }
+}
+function finish(allOk){
+  ex.done=true;ex.max+=4;scoreTxt();$('ok').disabled=true;
+  KEYS.forEach(function(k){$('a-'+k).disabled=true;});
+  var T=1000/st.f,nV=st.Um/st.vc,nT=T/st.tb;
+  var sol='<ul><li>U<sub>m</sub> = '+nf(nV,2)+' div \u00D7 '+nf(st.vc,2)+' V/DIV = '+nf(st.Um,1)+' V</li>'
+    +'<li>T = '+nf(nT,2)+' div \u00D7 '+nf(st.tb,2)+' ms/DIV = '+nf(T,2)+' ms</li>'
+    +'<li>f = 1 / T = 1 / '+nf(T/1000,4)+' s = '+nf(st.f,0)+' Hz</li>'
+    +'<li>U = U<sub>m</sub> / \u221A2 = '+nf(st.Um,1)+' / 1,414 = '+nf(st.Um/Math.SQRT2,1)+' V</li></ul>';
+  var note=(nV>4||nT>10)?'<br><small>(avec les réglages actuels de l\u2019oscilloscope le signal n\u2019est pas entièrement visible ; les valeurs ci-dessus sont celles du GBF)</small>':'';
+  $('fb').innerHTML='<div class="fb '+(allOk?'ok':'ko')+'"><b>'+(allOk?'Bravo, tout est juste !':'Voici la correction :')+'</b>'+sol+note+'</div>';
+  $('nx').focus();
+}
+$('ok').addEventListener('click',check);
+KEYS.forEach(function(k){$('a-'+k).addEventListener('keydown',function(e){if(e.key==='Enter')check();});});
+$('nx').addEventListener('click',newEx);
+newEx();
+})();
+</script>
+
+</body></html>

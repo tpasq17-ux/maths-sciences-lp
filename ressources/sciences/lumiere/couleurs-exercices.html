@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices interactifs – Couleurs et lumière</title>
+<style>
+:root{--ink:#1d2733;--muted:#5d6b7a;--line:#d9e0e7;--bg:#e9edf1;--card:#fff;--accent:#c62f27;--blue:#0b64c0;--green:#14803c;--orange:#e07b00;--head:#243242;--ok:#e4f5e9;--okt:#0f5a28;--ko:#fdeadb;--kot:#8a3d00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+h1,h2,h3{line-height:1.2;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:#e8edf2}.btn.sm{padding:5px 10px;font-size:14px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=range]{accent-color:var(--accent);height:28px}
+input[type=text],select{font:inherit;padding:7px 10px;border:1px solid #b8c3ce;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+input.good{border-color:#2e9b55;background:#eaf8ef}input.bad{border-color:#d9822b;background:#fff3e6}
+.msg{margin-top:10px;padding:9px 12px;border-radius:9px;background:#f2f5f8;font-size:15px}
+.msg.good{background:var(--ok);color:var(--okt)}.msg.bad{background:var(--ko);color:var(--kot)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.i{color:var(--blue);font-weight:700}.r{color:var(--green);font-weight:700}
+svg{max-width:100%}
+.laser-glow{filter:drop-shadow(0 0 4px rgba(255,40,30,.7))}
+/*SPECIFIC_CSS*/
+.sw{display:inline-block;border:2px solid #1d2733;border-radius:5px;vertical-align:middle}
+.chip{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;font-size:12px;font-weight:700;background:#e4e8ec;color:#9aa5b0;margin-right:3px}
+.chip.on{color:#fff}
+.axis{position:relative;height:20px;font-size:12px;color:var(--muted)}
+.axis i{position:absolute;transform:translateX(-50%);font-style:normal}
+canvas.spec{width:100%;height:56px;display:block;border:2px solid var(--head);border-radius:6px}
+.swrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cbtn{width:42px;height:42px;border-radius:9px;border:3px solid #1d2733;cursor:pointer;padding:0}
+.cbtn.on{outline:4px solid #7fb4ff;outline-offset:2px}
+.big{font-size:20px;font-weight:700}
+.colorfig{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ex{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:16px}
+.ex.done{border-color:#2e9b55}
+.ex h3{margin:0 0 4px;font-size:19px}.ex h3 .no{display:inline-block;background:var(--head);color:#fff;border-radius:8px;padding:1px 9px;margin-right:8px;font-size:15px}
+.ex .intro{color:var(--muted);margin:0 0 8px;font-size:14.5px}
+.ex .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.opts2{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sopt{display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:13px;border:2px solid #b8c3ce;background:#f7f9fb;border-radius:10px;padding:8px 10px;cursor:pointer;min-width:76px}
+.sopt:hover:not([disabled]){background:#eaf0f6}
+.sopt.ok{border-color:#2e9b55;background:var(--ok)}.sopt.ko{border-color:#d9822b;background:var(--ko)}
+.topt{font:inherit;border:1px solid #b8c3ce;background:#f7f9fb;border-radius:9px;padding:8px 12px;cursor:pointer;text-align:left}
+.topt:hover:not([disabled]){background:#eaf0f6}.topt.ok{background:var(--ok);border-color:#2e9b55;color:var(--okt);font-weight:600}.topt.ko{background:var(--ko);border-color:#d9822b;color:var(--kot)}
+.col{display:grid;gap:7px}
+.lvl{display:flex;gap:14px;margin:8px 0}.lvl div{text-align:center;font-size:13px}.lvl .b{width:44px;height:80px;border:2px solid #1d2733;border-radius:6px;position:relative;background:#222;overflow:hidden}.lvl .b i{position:absolute;bottom:0;left:0;right:0}
+.score{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.score .bar{width:180px}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.chk label{display:flex;gap:6px;align-items:center;border:1px solid #b8c3ce;border-radius:9px;padding:7px 12px;background:#f7f9fb;cursor:pointer}
+.vf{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin:6px 0}
+.vf button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid #b8c3ce;border-radius:7px;background:#f7f9fb;cursor:pointer}
+.vf.ok{background:var(--ok)}.vf.ko{background:var(--ko)}
+
+.page{max-width:900px;margin:0 auto;padding:16px}
+header.top{background:var(--head);color:#fff;border-radius:14px;padding:16px 22px;margin-bottom:14px}
+header.top h1{font-size:22px}header.top p{margin:4px 0 0;color:#b9c7d6}
+header.top a{color:#fff}
+#exs{display:block}
+.bar{height:8px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:#5fd38b;transition:width .3s}
+table.t{border-collapse:collapse;width:100%;font-size:15px}table.t td,table.t th{border:1px solid var(--line);padding:5px 9px;text-align:left}table.t th{background:#f0f3f6}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top"><h1>Exercices interactifs · Couleurs et lumière</h1><p>Seconde bac pro · Les valeurs changent quand tu cliques sur 🎲. <a href="couleurs-cours.html">← Retour au cours</a></p></header>
+<div class="score"><span id="scTxt">0 / 14 exercices réussis</span><div class="bar"><i id="scBar"></i></div></div>
+<div id="exs"></div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const mk=(name,attrs={},parent)=>{const e=document.createElementNS(NS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const fx=(x,d=0)=>(+x).toFixed(d).replace('.',',');
+const parseNum=s=>{s=String(s).trim().replace(/\s| /g,'').replace(',','.').replace(/[x×*]10\^?\(?(-?\d+)\)?/i,'e$1');const v=Number(s);return s===''||!isFinite(v)?NaN:v;};
+const toSvg=(svg,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function drag(svg,el,onMove,onEnd){let on=false;el.style.cursor='grab';el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId);}catch(_){}el.style.cursor='grabbing';e.preventDefault();onMove(toSvg(svg,e),e);});
+  el.addEventListener('pointermove',e=>{if(on)onMove(toSvg(svg,e),e);});
+  const end=e=>{if(!on)return;on=false;el.style.cursor='grab';onEnd&&onEnd();};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+function arrowAt(parent,x1,y1,x2,y2,t=.55,color='#e0281d',s=9){
+  const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,a=Math.atan2(y2-y1,x2-x1);
+  const p=[[0,0],[-s*1.6,-s*.6],[-s*1.6,s*.6]].map(([u,v])=>`${(x+u*Math.cos(a)-v*Math.sin(a)).toFixed(1)},${(y+u*Math.sin(a)+v*Math.cos(a)).toFixed(1)}`).join(' ');
+  return mk('polygon',{points:p,fill:color},parent);}
+/* Indices optiques du chapitre */
+const AIR={id:'air',name:'Air',n:1.00,col:'#f3f8ff'};
+const MATS=[
+ {id:'glace',name:'Glace',n:1.31,col:'#cfeeff'},{id:'alcool',name:'Alcool pur',n:1.32,col:'#d3efe6'},
+ {id:'eau',name:'Eau',n:1.33,col:'#5eb4f0'},{id:'glycerine',name:'Glycérine',n:1.47,col:'#f0cf75'},
+ {id:'verre',name:'Verre',n:1.50,col:'#8fd3c4'},{id:'plexi',name:'Plexiglas',n:1.51,col:'#c3d8f7'},
+ {id:'crown',name:'Verre crown',n:1.52,col:'#a6dcb8'},{id:'quartz',name:'Quartz',n:1.55,col:'#e1c7f4'},
+ {id:'flint1',name:'Verre flint',n:1.56,col:'#aab6ee'},{id:'cristal',name:'Cristal',n:1.60,col:'#f0b4df'},
+ {id:'flint2',name:'Verre flint',n:1.65,col:'#8f9be0'},{id:'flint3',name:'Verre flint',n:1.89,col:'#6c78d4'},
+ {id:'diamant',name:'Diamant',n:2.42,col:'#7fe3f2'}];
+const MEDIA=[AIR,...MATS];
+const medLabel=m=>`${m.name} (n = ${fx(m.n,2)})`;
+/* Fresnel (non polarisé) pour l'intensité du rayon réfléchi */
+function fresnel(n1,n2,a){const s=n1/n2*Math.sin(rad(a));if(s>=1)return 1;const c1=Math.cos(rad(a)),c2=Math.sqrt(1-s*s);
+  const rs=((n1*c1-n2*c2)/(n1*c1+n2*c2))**2,rp=((n1*c2-n2*c1)/(n1*c2+n2*c1))**2;return(rs+rp)/2;}
+
+/* ===== Modèle de couleurs (partagé cours + exercices) ===== */
+const HEX={noir:'#1b1b1f',rouge:'#e8201c',vert:'#18b04c',bleu:'#2050e6',jaune:'#ffd400',cyan:'#12c4e6',magenta:'#e0289e',blanc:'#ffffff'};
+const BITS={noir:[0,0,0],rouge:[1,0,0],vert:[0,1,0],bleu:[0,0,1],jaune:[1,1,0],cyan:[0,1,1],magenta:[1,0,1],blanc:[1,1,1]};
+const nameOf=b=>Object.keys(BITS).find(k=>BITS[k].every((v,i)=>v===b[i]));
+const addC=(...c)=>nameOf([0,1,2].map(i=>Math.max(...c.map(x=>BITS[x][i]))));
+const subC=(...c)=>nameOf([0,1,2].map(i=>Math.min(...c.map(x=>BITS[x][i]))));
+const COLS=['rouge','vert','bleu','jaune','cyan','magenta','blanc','noir'];
+const sw=(c,s=26)=>`<span class="sw" style="width:${s}px;height:${s}px;background:${HEX[c]}" title="${c}"></span>`;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function wlRGB(w){let r=0,g=0,b=0;
+  if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}else return[0,0,0];
+  let f=1;if(w<420)f=.3+.7*(w-380)/40;else if(w>700)f=.3+.7*(780-w)/80;
+  return[r,g,b].map(c=>Math.round(255*Math.pow(c*f,.8)));}
+const wlCss=w=>{const[r,g,b]=wlRGB(w);return`rgb(${r},${g},${b})`};
+function wlName(w){if(w<400)return'ultraviolet (invisible)';if(w<=450)return'violet';if(w<=495)return'bleu';if(w<=570)return'vert';if(w<=590)return'jaune';if(w<=620)return'orange';if(w<=700)return'rouge';return'infrarouge (invisible)'}
+const ELEMENTS={'Hydrogène':[410,434,486,656],'Lithium':[460,497,610,670],'Sodium':[448,455,569,590],'Mercure':[405,436,546,578]};
+function drawSpectrum(cv,o={}){const W=cv.width,H=cv.height,x0=0,a=o.min||380,b=o.max||780,ctx=cv.getContext('2d');
+  const X=w=>(w-a)/(b-a)*W;ctx.clearRect(0,0,W,H);
+  if(o.mode==='lines'){ctx.fillStyle='#15171c';ctx.fillRect(0,0,W,H);(o.lines||[]).forEach(w=>{ctx.fillStyle=wlCss(w);ctx.fillRect(X(w)-2,0,4,H)})}
+  else{for(let px=0;px<W;px++){const w=a+px/W*(b-a);let[r,g,bl]=wlRGB(w);const lo=o.lo||0,hi=o.hi||9999;
+      if(o.mode==='cont'&&(w<lo||w>hi)){r*=.06;g*=.06;bl*=.06}
+      if(w<400||w>700){r=g=bl=225}
+      ctx.fillStyle=`rgb(${r|0},${g|0},${bl|0})`;ctx.fillRect(px,0,1.2,H)}}
+  if(o.marker){const m=X(o.marker);ctx.fillStyle='#1d2733';ctx.fillRect(m-1.5,0,3,H);ctx.beginPath();ctx.moveTo(m-8,0);ctx.lineTo(m+8,0);ctx.lineTo(m,10);ctx.fill()}}
+function axisHTML(a,b,step){let s='<div class="axis">';for(let w=Math.ceil(a/step)*step;w<=b;w+=step)s+=`<i style="left:${(w-a)/(b-a)*100}%">${w}</i>`;return s+'</div>'}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* chips R V B */
+const bitsChips=c=>BITS[c].map((v,i)=>`<span class="chip ${v?'on':''}" style="${v?`background:${['#e8201c','#18b04c','#2050e6'][i]}`:''}">${'RVB'[i]}</span>`).join('');
+
+(()=>{'use strict';
+const EX=[];let doneSet=new Set();
+const upd=()=>{$('#scTxt').textContent=`${doneSet.size} / ${EX.length} exercices réussis`;$('#scBar').style.width=100*doneSet.size/EX.length+'%'};
+const L=c=>BITS[c].map((v,i)=>v?'RVB'[i]:'').filter(Boolean).join(' + ')||'rien';
+const sci=(x,d=2)=>{const e=Math.floor(Math.log10(Math.abs(x))+1e-12);const m=x/10**e;return `${fx(+m.toFixed(d).replace(/\.?0+$/,''),0).replace('.',',')} × 10<sup>${e}</sup>`};
+const nf=x=>String(+x.toPrecision(6)).replace('.',',');
+/* ----- cadre d'un exercice ----- */
+function card(id,title,intro,gen){const el=document.createElement('section');el.className='ex';el.innerHTML=`<div class="top"><h3><span class="no">${EX.length+1}</span>${title}</h3><button class="btn sm" title="Nouvelles valeurs">🎲 Autre version</button></div><p class="intro">${intro}</p><div class="body"></div>`;
+  $('#exs').appendChild(el);const body=el.querySelector('.body');
+  const api={body,ok(){el.classList.add('done');doneSet.add(id);upd()}};
+  const run=()=>{body.innerHTML='';gen(body,api)};el.querySelector('button').onclick=run;EX.push(id);run();upd()}
+const msgBox=b=>{let m=b.querySelector('.msg');if(!m){m=document.createElement('div');m.className='msg';b.appendChild(m)}m.hidden=false;return m};
+const good=(b,t)=>{const m=msgBox(b);m.className='msg good';m.innerHTML='✅ '+t};
+const bad=(b,t)=>{const m=msgBox(b);m.className='msg bad';m.innerHTML=t};
+/* choix de pastilles de couleur */
+function askSwatch(b,api,q,opts,ans,expl,hint){const p=document.createElement('p');p.innerHTML='<b>'+q+'</b>';b.appendChild(p);const box=document.createElement('div');box.className='opts2';b.appendChild(box);let tries=0;
+  opts.forEach(c=>{const x=document.createElement('button');x.className='sopt';x.innerHTML=sw(c,34)+`<span>${c}</span>`;box.appendChild(x);
+    x.onclick=()=>{tries++;if(c===ans){x.classList.add('ok');$$('.sopt',box).forEach(y=>y.disabled=true);good(b,expl);api.ok()}else{x.classList.add('ko');x.disabled=true;bad(b,'Pas tout à fait. '+(hint||'')+(tries>=3?` <br>La réponse était <b>${ans}</b>. ${expl}`:''))}}})}
+function askText(b,api,q,opts,ans,expl,hint){const p=document.createElement('p');p.innerHTML='<b>'+q+'</b>';b.appendChild(p);const box=document.createElement('div');box.className='col';b.appendChild(box);let tries=0;
+  shuffle(opts.map((_,i)=>i)).forEach(i=>{const x=document.createElement('button');x.className='topt';x.innerHTML=opts[i];box.appendChild(x);
+    x.onclick=()=>{tries++;if(i===ans){x.classList.add('ok');$$('.topt',box).forEach(y=>y.disabled=true);good(b,expl);api.ok()}else{x.classList.add('ko');x.disabled=true;bad(b,'Pas tout à fait. '+(hint||''))}}})}
+function askNum(b,api,q,unit,ans,tolRel,expl,hint){const p=document.createElement('p');p.innerHTML='<b>'+q+'</b>';b.appendChild(p);const r=document.createElement('div');r.className='row';r.innerHTML=`<input type="text" inputmode="decimal" aria-label="réponse"> <span>${unit}</span> <button class="btn primary sm">Vérifier</button>`;b.appendChild(r);let tries=0;
+  const inp=r.querySelector('input');const chk=()=>{const v=parseNum(inp.value);if(isNaN(v)){bad(b,'Écris un nombre (tu peux écrire 6,35x10^-7).');return}tries++;
+    if(Math.abs(v-ans)<=Math.abs(ans)*tolRel+1e-12){inp.className='good';good(b,expl);api.ok()}else{inp.className='bad';bad(b,'Pas tout à fait. '+hint+(tries>=3?`<br>Réponse : <b>${nf(ans)} ${unit}</b>`:''))}};
+  r.querySelector('button').onclick=chk;inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}
+function askMulti(b,api,q,opts,ansSet,expl){const p=document.createElement('p');p.innerHTML='<b>'+q+'</b>';b.appendChild(p);const box=document.createElement('div');box.className='chk';b.appendChild(box);
+  opts.forEach(o=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" value="${o.v}"> ${o.t}`;box.appendChild(l)});
+  const bt=document.createElement('button');bt.className='btn primary sm';bt.textContent='Vérifier';b.appendChild(bt);let tries=0;
+  bt.onclick=()=>{tries++;const sel=new Set($$('input:checked',box).map(x=>x.value));const ok=sel.size===ansSet.size&&[...sel].every(x=>ansSet.has(x));if(ok){good(b,expl);api.ok();bt.disabled=true}else bad(b,'Pas encore : vérifie chaque proposition.'+(tries>=3?'<br>'+expl:''))}}
+const wlChips=w=>sci(w*1e-9);
+/* longueurs d'onde ↔ visible */
+const GOOD=(w)=>![450,495,570,590,620].some(b=>Math.abs(w-b)<7);
+const randVis=()=>{let w;do{w=randInt(40,69)*10+randInt(0,9)}while(!GOOD(w)||w<400||w>700);return w};
+/* ===== 1. conversions ===== */
+card('conv','Changer d’unité','La longueur d’onde s’exprime en nm, mais on la trouve parfois en µm ou en m.',(b,api)=>{
+  const w=pick([405,450,488,520,532,589,635,650,670,780,850,940]),t=randInt(0,2);
+  if(t===0)askNum(b,api,`Un laser émet à λ = ${w} nm. Exprime λ en micromètres (µm).`,'µm',w/1000,.01,`${w} nm = ${nf(w/1000)} µm (on divise par 1000).`,'1 µm = 1000 nm.');
+  else if(t===1)askNum(b,api,`Une diode émet à λ = ${nf(w/1000)} µm. Exprime λ en nanomètres (nm).`,'nm',w,.01,`${nf(w/1000)} µm × 1000 = ${w} nm.`,'1 µm = 1000 nm : on multiplie par 1000.');
+  else askNum(b,api,`Une radiation a pour longueur d’onde λ = ${sci(w*1e-9)} m. Exprime λ en nm.`,'nm',w,.01,`1 nm = 10⁻⁹ m, donc ${sci(w*1e-9)} m = ${w} nm.`,'1 nm = 10⁻⁹ m : multiplie par 10⁹.')});
+/* ===== 2. visible ? ===== */
+card('vis','Visible ou invisible ?','Convertis chaque valeur en nm pour décider. Coche les radiations <b>visibles</b>.',(b,api)=>{
+  const ws=shuffle([randVis(),randVis(),randInt(200,380),randInt(720,1500)]);
+  const fmt=w=>{const k=randInt(0,3);return k===0?`${w} nm`:k===1?`${sci(w*1e-9)} m`:k===2?`${nf(w/1000)} µm`:`${sci(w*1e-6)} mm`};
+  const opts=ws.map((w,i)=>({v:String(i),t:`λ<sub>${i+1}</sub> = ${fmt(w)}`}));
+  const set=new Set(ws.map((w,i)=>w>=400&&w<=700?String(i):null).filter(x=>x!==null));
+  askMulti(b,api,'Quelles radiations appartiennent au domaine du visible (400 nm à 700 nm) ?',opts,set,'En nm : '+ws.map((w,i)=>`λ<sub>${i+1}</sub> = ${w} nm`).join(' ; ')+'. Le visible va de 400 à 700 nm.')});
+/* ===== 3. couleur d'une radiation ===== */
+card('wlc','Quelle est sa couleur ?','Utilise le spectre du cours : violet ≈ 400–450 nm, bleu 450–495, vert 495–570, jaune 570–590, orange 590–620, rouge 620–700.',(b,api)=>{
+  const w=randVis(),nm=wlName(w);
+  askText(b,api,`Une radiation monochromatique a pour longueur d’onde λ = ${w} nm. Quelle couleur a-t-elle ?`,['violet','bleu','vert','jaune','orange','rouge'],['violet','bleu','vert','jaune','orange','rouge'].indexOf(nm),`λ = ${w} nm : la radiation est <b>${nm}</b>.`,'Compare λ aux limites des couleurs.');
+  })
+/* ===== 4. type de spectre ===== */
+card('typ','Quelle source ?','Observe le spectre et indique la nature de la source.',(b,api)=>{
+  const k=pick(['cont','raies','laser']);const cv=document.createElement('canvas');cv.className='spec';cv.width=800;cv.height=56;b.appendChild(cv);const ax=document.createElement('div');ax.innerHTML=axisHTML(400,700,50);b.appendChild(ax);
+  let ans,expl;
+  if(k==='cont'){drawSpectrum(cv,{mode:'cont',lo:randInt(400,520),hi:700,min:400,max:700});ans=0;expl='Toutes les couleurs sont présentes : <b>spectre continu</b>, émis par un solide chauffé (filament de lampe).'}
+  else if(k==='raies'){const e=pick(Object.keys(ELEMENTS));drawSpectrum(cv,{mode:'lines',lines:ELEMENTS[e],min:400,max:700});ans=1;expl='Quelques raies colorées sur fond noir : <b>spectre de raies</b>, émis par un gaz (lampe à vapeur).'}
+  else{drawSpectrum(cv,{mode:'lines',lines:[pick([405,450,532,635,650])],min:400,max:700});ans=2;expl='Une <b>seule raie</b> : lumière monochromatique, typique d’un laser.'}
+  askText(b,api,'Ce spectre est émis par…',['un filament de lampe chauffé (solide)','une lampe à vapeur (gaz)','un laser'],ans,expl,'Continu = tout le spectre ; raies = quelques radiations.')});
+/* ===== 5. élément ===== */
+card('elt','Identifier un élément chimique','Chaque élément possède des raies bien précises (données en nm dans le tableau).',(b,api)=>{
+  const e=pick(Object.keys(ELEMENTS));const t=document.createElement('table');t.className='t';t.style.maxWidth='560px';t.innerHTML='<tr><th>Élément</th><th>Longueurs d’onde des raies (nm)</th></tr>'+Object.keys(ELEMENTS).map(k=>`<tr><td>${k}</td><td>${ELEMENTS[k].join(' ; ')}</td></tr>`).join('');b.appendChild(t);
+  const cv=document.createElement('canvas');cv.className='spec';cv.width=800;cv.height=56;cv.style.marginTop='10px';b.appendChild(cv);drawSpectrum(cv,{mode:'lines',lines:ELEMENTS[e],min:400,max:700});const ax=document.createElement('div');ax.innerHTML=axisHTML(400,700,50);b.appendChild(ax);
+  askText(b,api,'Le spectre observé (feu d’artifice, lampe…) provient de quel élément ?',Object.keys(ELEMENTS),Object.keys(ELEMENTS).indexOf(e),`Les raies à ${ELEMENTS[e].join(', ')} nm sont celles du <b>${e}</b>.`,'Compare les positions des raies au tableau.')});
+/* ===== 6. plus chaud ===== */
+card('hot','Quelle zone est la plus chaude ?','Un corps chauffé émet un spectre continu : plus il est chaud, plus le spectre s’étend vers le violet.',(b,api)=>{
+  const loA=randInt(400,470),loB=randInt(560,640),hotIsA=Math.random()<.5;const sp=[hotIsA?loA:loB,hotIsA?loB:loA];
+  const box=document.createElement('div');b.appendChild(box);
+  sp.forEach((lo,i)=>{const w=document.createElement('div');w.innerHTML=`<b>Spectre ${'AB'[i]}</b>`;const cv=document.createElement('canvas');cv.className='spec';cv.width=800;cv.height=56;w.appendChild(cv);w.insertAdjacentHTML('beforeend',axisHTML(400,700,50));box.appendChild(w);drawSpectrum(cv,{mode:'cont',lo,hi:700,min:400,max:700})});
+  askText(b,api,'Quel spectre correspond à la source la plus chaude ?',['Spectre A','Spectre B'],hotIsA?0:1,`Le spectre ${hotIsA?'A':'B'} s’étend plus loin vers le violet : source plus chaude.`,'Cherche celui qui contient du bleu / violet.')});
+/* ===== 7. additive ===== */
+card('add','Mélanger des lumières','Superposition de projecteurs de lumière sur un écran blanc.',(b,api)=>{
+  let ls;do{ls=['rouge','vert','bleu'].filter(()=>Math.random()<.6)}while(ls.length<2);const ans=addC(...ls);
+  const fig=document.createElement('div');fig.className='swrow';fig.innerHTML=ls.map(c=>sw(c,44)).join('<b style="font-size:22px"> + </b>')+'<b style="font-size:22px"> = ?</b>';b.appendChild(fig);
+  askSwatch(b,api,'Quelle est la couleur obtenue ?',COLS,ans,`${ls.map(cap).join(' + ')} = <b>${ans}</b> (synthèse additive).`,'Rouge + Vert = Jaune ; Rouge + Bleu = Magenta ; Vert + Bleu = Cyan ; les trois = Blanc.')});
+/* ===== 8. additive inverse ===== */
+card('add2','Quelles lumières choisir ?','Fais le chemin inverse.',(b,api)=>{
+  const tgt=pick(['jaune','cyan','magenta','blanc']);const set=new Set(['rouge','vert','bleu'].filter((c,i)=>BITS[tgt][i]));
+  askMulti(b,api,`Quels projecteurs faut-il allumer pour obtenir du <b>${tgt}</b> ?`,[{v:'rouge',t:sw('rouge',20)+' rouge'},{v:'vert',t:sw('vert',20)+' vert'},{v:'bleu',t:sw('bleu',20)+' bleu'}],set,`${tgt} = ${[...set].join(' + ')} (synthèse additive).`)});
+/* ===== 9. filtres ===== */
+card('fil','Des filtres devant un projecteur','Un projecteur de lumière blanche éclaire un écran à travers un ou plusieurs filtres.',(b,api)=>{
+  const n=randInt(2,3);const fl=[];while(fl.length<n)fl.push(pick(['cyan','magenta','jaune','cyan','magenta','jaune','rouge','vert','bleu']));
+  const ans=subC(...fl);
+  const fig=document.createElement('div');fig.innerHTML=`<div class="swrow"><span>Lumière blanche →</span>${fl.map(c=>`${sw(c,38)}<span>→</span>`).join('')}<b style="font-size:22px">?</b></div>`;b.appendChild(fig);
+  askSwatch(b,api,'Quelle est la couleur de la lumière qui arrive sur l’écran ?',COLS,ans,fl.map(c=>`${c} : ${L(c)}`).join(' ; ')+`. Composantes communes : ${L(ans)} → <b>${ans}</b>.`,'Écris les composantes (R, V, B) qui passent chaque filtre ; garde celles qui passent partout.')});
+/* ===== 10. filtres inverse ===== */
+card('fil2','Choisir deux filtres','Avec des filtres cyan, magenta ou jaune.',(b,api)=>{
+  const tgt=pick(['rouge','vert','bleu']);const p=document.createElement('p');p.innerHTML=`<b>Quels deux filtres faut-il superposer pour obtenir du <span style="text-decoration:underline">${tgt}</span> à partir de lumière blanche ?</b>`;b.appendChild(p);
+  const r=document.createElement('div');r.className='row';r.innerHTML=['f1','f2'].map(i=>`<select id="${i}"><option value="">—</option><option>cyan</option><option>magenta</option><option>jaune</option></select>`).join(' + ')+' <button class="btn primary sm">Vérifier</button>';b.appendChild(r);let t=0;
+  r.querySelector('button').onclick=()=>{const a=r.querySelector('#f1').value,c=r.querySelector('#f2').value;if(!a||!c){bad(b,'Choisis deux filtres.');return}t++;if(subC(a,c)===tgt){good(b,`${a} (${L(a)}) + ${c} (${L(c)}) : il reste ${L(tgt)} → <b>${tgt}</b>.`);api.ok()}else bad(b,`Avec ${a} + ${c} on obtient du <b>${subC(a,c)}</b>.`+(t>=3?` Pour ${tgt} (${L(tgt)}), il faut deux filtres qui laissent tous deux passer ${L(tgt)}.`:''))}});
+/* ===== 11. objet éclairé ===== */
+card('obj','Objet éclairé','L’objet est décrit par sa couleur en lumière blanche.',(b,api)=>{
+  const lamp=pick(['rouge','vert','bleu','jaune','cyan','magenta','blanc']),o=pick(['rouge','vert','bleu','jaune','cyan','magenta','blanc','noir']);const ans=subC(lamp,o);
+  b.insertAdjacentHTML('beforeend',`<div class="swrow">Lampe ${sw(lamp,34)} <b>${lamp}</b> · Objet ${sw(o,34)} <b>${o}</b></div>`);
+  askSwatch(b,api,'De quelle couleur paraît l’objet ?',COLS,ans,`Lampe : ${L(lamp)} ; objet : ${L(o)} ; en commun : ${L(ans)} → <b>${ans}</b>. ${bitsChips(ans)}`,'L’œil voit les composantes envoyées par la lampe ET diffusées par l’objet.')});
+/* ===== 12. gobelet ===== */
+card('cup','Gobelets colorés','La lumière traverse le gobelet puis la boisson (cyan, magenta ou jaune).',(b,api)=>{
+  const P=['cyan','magenta','jaune'];const c=pick(P),l=pick(P),r=subC(c,l),t=pick(['A','B','C']);
+  const fig=(cc,ll,rr)=>`<div class="swrow">Lumière blanche → gobelet ${cc==='?'?'<b>?</b>':sw(cc,32)} → boisson ${ll==='?'?'<b>?</b>':sw(ll,32)} → couleur vue ${rr==='?'?'<b>?</b>':sw(rr,32)}</div>`;
+  if(t==='A'){b.insertAdjacentHTML('beforeend',fig(c,l,'?'));askSwatch(b,api,`Gobelet ${c} + boisson ${l} : quelle couleur voit-on ?`,COLS,r,`${c} : ${L(c)} ; ${l} : ${L(l)} ; commun : ${L(r)} → <b>${r}</b>.`,'Garde les composantes qui passent à travers les deux.')}
+  else if(t==='B'){b.insertAdjacentHTML('beforeend',fig(c,'?',r));askSwatch(b,api,`Gobelet ${c}, couleur vue ${r} : quelle est la couleur de la boisson ?`,P,l,`Gobelet ${c} (${L(c)}) et boisson ${l} (${L(l)}) donnent ${L(r)} → ${r}.`,'Quelle boisson laisse passer les composantes manquantes ?')}
+  else{b.insertAdjacentHTML('beforeend',fig('?',l,r));askSwatch(b,api,`Boisson ${l}, couleur vue ${r} : quelle est la couleur du gobelet ?`,P,c,`Gobelet ${c} (${L(c)}) et boisson ${l} (${L(l)}) donnent ${L(r)} → ${r}.`,'Teste chaque gobelet : que reste-t-il avec cette boisson ?')}});
+/* ===== 13. pixel ===== */
+card('pix','Un pixel d’écran','Un pixel contient un sous-pixel rouge, un vert et un bleu, allumés plus ou moins fort.',(b,api)=>{
+  const v=[0,1,2].map(()=>pick([0,100,100]));const ans=nameOf(v.map(x=>x?1:0));
+  b.insertAdjacentHTML('beforeend',`<div class="lvl">${['rouge','vert','bleu'].map((c,i)=>`<div><div class="b"><i style="height:${v[i]}%;background:${HEX[c]}"></i></div>${c}<br><b>${v[i]} %</b></div>`).join('')}</div>`);
+  askSwatch(b,api,'Quelle couleur l’œil perçoit-il ?',COLS,ans,`Allumés : ${L(ans)} → <b>${ans}</b> (synthèse additive).`,'Additionne les lumières des sous-pixels allumés.')});
+/* ===== 14. vrai / faux ===== */
+card('vf','Vrai ou faux ?','Réponds à chaque affirmation.',(b,api)=>{
+  const POOL=[["La lumière blanche est un mélange de radiations colorées.",1,"Le prisme la décompose."],["Un laser émet de la lumière blanche.",0,"Un laser est monochromatique."],["Le violet est plus dévié que le rouge par un prisme.",1,"Dispersion."],["Une radiation de longueur d’onde 800 nm est visible.",0,"Elle est infrarouge."],["1 µm = 1 000 nm.",1,"Oui."],["Un gaz excité émet un spectre continu.",0,"Il émet un spectre de raies."],["Un filament chauffé émet un spectre continu.",1,"Oui."],["Rouge + Vert + Bleu (lumières) = Noir.",0,"On obtient du blanc."],["Cyan + Magenta + Jaune (filtres) = Noir.",1,"Tout est absorbé."],["Un écran de téléphone utilise la synthèse soustractive.",0,"Il émet de la lumière : additive."],["Un objet noir diffuse toutes les radiations.",0,"Il les absorbe toutes."],["Un objet blanc éclairé par une lampe verte paraît vert.",1,"Il diffuse tout ce qu’il reçoit."],["Un filtre cyan laisse passer le rouge.",0,"Il laisse passer vert et bleu."],["La couleur d’une radiation dépend de sa longueur d’onde.",1,"Oui."]];
+  const qs=shuffle(POOL).slice(0,5);let n=0;
+  qs.forEach(([t,v,e])=>{const d=document.createElement('div');d.className='vf';d.innerHTML=`<span>${t}</span><span><button data-v="1">Vrai</button> <button data-v="0">Faux</button></span>`;b.appendChild(d);
+    d.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(d.classList.contains('ok'))return;if(+x.dataset.v===v){d.classList.remove('ko');d.classList.add('ok');d.querySelector('span').insertAdjacentHTML('beforeend',` <i class="muted">— ${e}</i>`);n++;if(n===qs.length){good(b,'Tout est juste !');api.ok()}}else d.classList.add('ko')})})});
+})();
+</script>
+</body>
+</html>

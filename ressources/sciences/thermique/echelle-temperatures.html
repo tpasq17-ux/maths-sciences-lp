@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échelle des températures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Direction : un thermomètre géant. La frise du haut est l'échelle des températures (du bleu profond au blanc violet),
+   chaque station montre ce que la chaleur fait aux particules. Fond nuit, accent qui suit la température. */
+:root {
+  --bg: #090d1a;
+  --panel: #0f1630;
+  --ink: #eaeefb;
+  --muted: #9aa5c6;
+  --line: #243050;
+  --accent: #8fe388;
+  --display: "Syne", "Arial Narrow", sans-serif;
+  --body: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(900px 480px at 88% -8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(700px 420px at -5% 105%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; transition: background .6s;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 26px 16px 40px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 4.6vw, 2.8rem); line-height: 1.02; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 66ch; }
+
+/* Frise = thermomètre */
+.railbox { overflow-x: auto; padding: 4px 0 6px; }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, 1fr); min-width: 900px; position: relative; }
+.rail::before { content: ""; position: absolute; top: 10px; height: 5px; left: calc(100% / 18); right: calc(100% / 18); border-radius: 3px;
+  background: linear-gradient(90deg, #6d8dff, #52d6ff, #5de8c6, #8fe388, #ffd23c, #ff8a3c, #ff5a8a, #d28bff); opacity: .55; }
+.node { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 3px; width: 100%; padding: 0 2px 4px; position: relative; z-index: 1; text-align: center; }
+.node .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--c); transition: transform .25s, box-shadow .25s; }
+.node.on .dot { transform: scale(1.3); box-shadow: 0 0 0 3px #fff, 0 0 18px 4px var(--c); }
+.node .date { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.node .nm { font-weight: 700; font-size: .88rem; }
+.node.on .date, .node.on .nm { color: var(--c); }
+.node:hover .dot { transform: scale(1.18); }
+.node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.viz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; box-shadow: 0 20px 50px -30px #000; }
+canvas { display: block; width: 100%; aspect-ratio: 640 / 400; border-radius: 10px; background: #080e22; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.live { margin: 0; font-family: var(--mono); font-size: .78rem; color: var(--muted); min-height: 1.4em; }
+.hint { margin: 0; font-size: .86rem; color: var(--muted); }
+.vfoot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+button { font: inherit; font-weight: 600; font-size: .9rem; color: var(--ink); background: #18233f; border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.solid { background: var(--accent); border-color: var(--accent); color: #0a0f1e; font-weight: 800; }
+button.small { padding: 4px 10px; font-size: .8rem; white-space: nowrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #18233f; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 7px 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #0a0f1e; font-weight: 800; }
+.field { display: grid; gap: 2px; min-width: 210px; flex: 1 1 210px; }
+.field label { font-size: .82rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+
+.info { display: grid; gap: 14px; }
+.info .tag { font-family: var(--mono); font-size: .8rem; color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
+.info h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.35rem, 2.8vw, 1.8rem); line-height: 1.12; margin: 2px 0 0; text-wrap: balance; }
+.info .who { margin: 0; color: var(--muted); font-size: .9rem; font-family: var(--mono); }
+.info .idea { margin: 0; font-size: 1.02rem; }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.points li { padding-left: 22px; position: relative; font-size: .95rem; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.limit { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: .93rem; }
+.limit b { display: block; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.navrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.navrow button { min-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navrow button.solid { background: var(--nc, var(--accent)); border-color: var(--nc, var(--accent)); }
+.navrow button:not(.solid) { --pc: var(--accent); color: var(--pc); border-color: color-mix(in srgb, var(--pc) 65%, transparent); background: color-mix(in srgb, var(--pc) 12%, #101a33); }
+.navrow button:not(.solid):hover:not(:disabled) { background: color-mix(in srgb, var(--pc) 22%, #101a33); border-color: var(--pc); }
+.swap > * { animation: rise .45s both; }
+.swap > *:nth-child(2) { animation-delay: .04s; } .swap > *:nth-child(3) { animation-delay: .08s; }
+.swap > *:nth-child(4) { animation-delay: .12s; } .swap > *:nth-child(5) { animation-delay: .16s; } .swap > *:nth-child(6) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+footer { color: var(--muted); font-size: .82rem; }
+@media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .swap > * { animation: none; } body { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>La température, du <em>zéro absolu</em> aux extrêmes</h1>
+  </header>
+
+  <div class="railbox"><ol class="rail" id="rail" aria-label="Échelle des températures"></ol></div>
+
+  <div class="navrow">
+    <button id="prev" type="button">← Plus froid</button>
+    <button id="next" class="solid" type="button">Plus chaud →</button>
+  </div>
+
+  <div class="stage">
+    <section class="viz" aria-label="Expérience animée">
+      <canvas id="cv" role="img" aria-label="Animation de la station de température en cours"></canvas>
+      <div class="ctrl" id="ctrl"></div>
+      <p class="live" id="live"></p>
+      <div class="vfoot">
+        <p class="hint" id="hint"></p>
+        <button class="small" id="pause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+
+    <section class="info swap" id="info" aria-live="polite">
+      <div class="tag" id="tag"></div>
+      <div><h2 id="title"></h2><p class="who" id="who"></p></div>
+      <p class="idea" id="idea"></p>
+      <ul class="points" id="points"></ul>
+      <div class="limit"><b>Exemples</b><span id="limit"></span></div>
+    </section>
+  </div>
+  <footer>Animations simplifiées : les tailles, les vitesses et les durées ne sont pas à l'échelle. Flèches ← → du clavier pour changer de station. Conversion : T (K) = θ (°C) + 273,15.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2, W = 640, H = 400;
+  var FONT = 'Manrope, system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+  var INK = "#eaeefb", MUTED = "#9aa5c6";
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var fr = function (v, d) { return v.toFixed(d).replace(".", ",").replace("-", "−"); };
+  var hexA = function (h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; };
+  var rgbS = function (c, a) { return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + (a === undefined ? 1 : a) + ")"; };
+  var mix = function (a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
+  function gauss() { return Math.random() + Math.random() + Math.random() + Math.random() - 2; }
+
+  function supS(n) { return String(n).replace(/[-0-9]/g, function (d) { return d === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(+d); }); }
+  function sci(x) {
+    var e = Math.floor(Math.log(x) / Math.LN10 + 1e-9), m = x / Math.pow(10, e);
+    m = Math.round(m * 10) / 10; if (m >= 10) { m = 1; e++; }
+    return (m === 1 ? "" : fr(m, 1).replace(",0", "") + "×") + "10" + supS(e);
+  }
+  function fmtT(K) {
+    if (K >= 1e5 || K < 0.01) return sci(K);
+    if (K < 10) return fr(K, 2); if (K < 100) return fr(K, 1);
+    return Math.round(K).toLocaleString("fr-FR");
+  }
+
+  var cv = document.getElementById("cv"), g = cv.getContext("2d");
+  var ctrl = document.getElementById("ctrl"), liveEl = document.getElementById("live");
+  var S = 1, ACC = "#8fe388", tNow = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var paused = reduce;
+
+  /* ---------- Outils de dessin ---------- */
+  function T(s, x, y, o) {
+    o = o || {};
+    g.font = (o.w || 500) + " " + Math.max(o.s || 14, 11 / S) + "px " + (o.f || FONT);
+    g.fillStyle = o.c || INK; g.textAlign = o.a || "left"; g.textBaseline = o.b || "alphabetic";
+    g.fillText(s, x, y);
+  }
+  function wrapT(s, x, y, maxW, lh, o) {
+    o = o || {};
+    g.font = (o.w || 500) + " " + Math.max(o.s || 14, 11 / S) + "px " + FONT;
+    var ws = s.split(" "), line = "", yy = y;
+    for (var i = 0; i < ws.length; i++) {
+      var t = line ? line + " " + ws[i] : ws[i];
+      if (g.measureText(t).width > maxW && line) { T(line, x, yy, o); line = ws[i]; yy += lh; } else line = t;
+    }
+    T(line, x, yy, o);
+  }
+  function ball(x, y, r, c1, c2) {
+    var gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r);
+    gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function rr(x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function glow(x, y, r, col, a) {
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, hexA(col, a)); gr.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function glowC(x, y, r, c, a) {
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, rgbS(c, a)); gr.addColorStop(1, rgbS(c, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function badge(K) {
+    T(fmtT(K) + " K", 624, 36, { s: 22, w: 700, a: "right", f: MONO, c: ACC });
+    if (K >= 1 && K < 2e4) { var cc = K - 273.15; T(fr(cc, Math.abs(cc) < 100 ? 1 : 0) + " °C", 624, 56, { s: 13, a: "right", f: MONO, c: MUTED }); }
+  }
+  function speedCol(k) { return mix([110, 150, 255], [255, 150, 80], clamp(k, 0, 1)); }
+
+  /* ---------- Contrôles ---------- */
+  function btn(label, fn, cls) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (cls) b.className = cls; b.addEventListener("click", fn); return b;
+  }
+  function slider(label, min, max, step, val, fmt, cb) {
+    var w = document.createElement("div"); w.className = "field";
+    var id = "s" + Math.random().toString(36).slice(2, 7);
+    w.innerHTML = '<label for="' + id + '">' + label + ' <output></output></label><input id="' + id + '" type="range">';
+    var inp = w.querySelector("input"), out = w.querySelector("output");
+    inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    function upd() { out.textContent = fmt(+inp.value); }
+    inp.addEventListener("input", function () { upd(); cb(+inp.value); });
+    upd();
+    return { el: w, inp: inp, set: function (v) { inp.value = v; upd(); } };
+  }
+  var lastLive = "";
+  function live(s) { if (s !== lastLive) { liveEl.textContent = s; lastLive = s; } }
+
+  /* =====================================================================
+     0. Zéro absolu : l'agitation s'éteint
+     ===================================================================== */
+  function sceneZero(c) {
+    var atoms = [], i, j, ex = 2.47, cooling = false;
+    for (j = 0; j < 5; j++) for (i = 0; i < 10; i++) atoms.push({ x: 83 + i * 50 + (j % 2 ? 25 : 0), y: 98 + j * 44, p: rnd(0, TAU), q: rnd(0, TAU), f: rnd(.8, 1.25) });
+    var sl = slider("Température", -3, 2.5, .01, ex, function (v) { return fmtT(Math.pow(10, v)) + " K"; }, function (v) { ex = v; stop(); });
+    var bc = btn("Refroidir vers 0 K", function () { if (cooling) { stop(); return; } if (ex <= -2.95) ex = 2.47; cooling = true; bc.textContent = "Arrêter"; }, "solid");
+    function stop() { cooling = false; bc.textContent = "Refroidir vers 0 K"; }
+    c.appendChild(bc); c.appendChild(sl.el);
+    var X0 = 60, X1 = 580;
+    return {
+      hint: "Le curseur est en échelle logarithmique : chaque graduation divise la température par 10.",
+      update: function (dt) { if (cooling) { ex = Math.max(-3, ex - dt * .45); sl.set(ex); if (ex <= -3) stop(); } },
+      draw: function () {
+        var Tk = Math.pow(10, ex), amp = Math.max(.5, 9 * Math.sqrt(Tk / 293)), k = clamp((ex + 3) / 5.5, 0, 1), col = mix([111, 140, 255], [255, 170, 90], k);
+        T("Un cristal d'atomes", 24, 34, { s: 16, w: 700 });
+        badge(Tk);
+        atoms.forEach(function (a) {
+          var x = a.x + Math.sin(tNow * 9 * a.f + a.p) * amp, y = a.y + Math.cos(tNow * 8 * a.f + a.q) * amp;
+          ball(x, y, 14, rgbS(mix(col, [255, 255, 255], .55)), rgbS(col));
+        });
+        var msg = Tk < .01 ? "Les atomes sont presque immobiles. Il reste une agitation minimale d'origine quantique."
+          : Tk < 10 ? "Très froid : l'agitation est faible." : "Les atomes vibrent autour de leur place : c'est cela, la température.";
+        wrapT(msg, 24, 312, 590, 18, { s: 14, c: ACC, w: 600 });
+        // échelle logarithmique
+        var xs = function (e) { return X0 + (e + 3) / 5.5 * (X1 - X0); };
+        g.fillStyle = "rgba(160,175,215,.25)"; g.fillRect(X0, 350, X1 - X0, 4);
+        g.fillStyle = ACC; g.fillRect(X0, 350, xs(ex) - X0, 4);
+        [[-3, "0,001 K"], [0, "1 K"], [2, "100 K"]].forEach(function (t) { T(t[1], xs(t[0]), 376, { s: 12, c: MUTED, a: "center" }); g.fillStyle = MUTED; g.fillRect(xs(t[0]) - 1, 346, 2, 12); });
+        [[Math.log(2.7) / Math.LN10, "2,7 K espace"], [Math.log(77) / Math.LN10, "77 K"]].forEach(function (t, n) {
+          g.fillStyle = "#fff"; g.beginPath(); g.arc(xs(t[0]), 352, 3, 0, TAU); g.fill();
+          T(t[1], xs(t[0]), 342 - (n % 2) * 0, { s: 11, c: INK, a: "center" });
+        });
+        g.fillStyle = ACC; g.beginPath(); g.moveTo(xs(ex), 346); g.lineTo(xs(ex) - 6, 336); g.lineTo(xs(ex) + 6, 336); g.closePath(); g.fill();
+        live("Amplitude de vibration relative : " + Math.round(amp / 9 * 100) + " %   ·   0 K = −273,15 °C : jamais atteint");
+      }
+    };
+  }
+
+  /* =====================================================================
+     1. 4,2 K : supraconductivité
+     ===================================================================== */
+  function sceneSC(c) {
+    var TC = 4.2, Tk = 6, ions = [], els = [], i, j, sc = 0, rate = 0;
+    for (j = 0; j < 3; j++) for (i = 0; i < 15; i++) ions.push({ x: 70 + i * 36 + (j % 2 ? 18 : 0), y: 165 + j * 52, p: rnd(0, TAU), h: 0 });
+    for (i = 0; i < 20; i++) els.push({ x: rnd(60, 580), y: rnd(135, 295), vx: rnd(20, 80), vy: rnd(-40, 40) });
+    var lanes = [140, 191, 243, 295];
+    var sl = slider("Température du fil de mercure", 1, 8, .05, Tk, function (v) { return fr(v, 2) + " K"; }, function (v) { Tk = v; });
+    c.appendChild(sl.el);
+    var R = function (t) { return t < TC ? 0 : .35 + .9 * (t - TC); };
+    return {
+      hint: "Passez sous 4,2 K : les électrons ne heurtent plus les atomes.",
+      update: function (dt) {
+        sc += ((Tk < TC ? 1 : 0) - sc) * Math.min(1, dt * 3);
+        var amp = .8 + 2.6 * Math.sqrt(Tk / 8);
+        ions.forEach(function (n) { n.h = Math.max(0, n.h - dt * 2.5); });
+        els.forEach(function (e, idx) {
+          if (sc > .5) {
+            e.vx += (150 - e.vx) * dt * 3; var ln = lanes[idx % 4]; e.vy += (ln - e.y) * dt * 12; e.vy *= (1 - dt * 5);
+          } else {
+            e.vx += 140 * dt; e.vx = Math.min(e.vx, 140);
+            for (var q = 0; q < ions.length; q++) {
+              var n = ions[q], ix = n.x + Math.sin(tNow * 10 + n.p) * amp, iy = n.y + Math.cos(tNow * 9 + n.p) * amp;
+              var dx = e.x - ix, dy = e.y - iy;
+              if (dx * dx + dy * dy < 100) { e.vx = rnd(-20, 50); e.vy = rnd(-70, 70); e.x += dx > 0 ? 4 : -4; n.h = 1; break; }
+            }
+          }
+          e.x += e.vx * dt; e.y += e.vy * dt;
+          if (e.x > 590) e.x = 52; if (e.y < 128) { e.y = 128; e.vy = Math.abs(e.vy); } if (e.y > 302) { e.y = 302; e.vy = -Math.abs(e.vy); }
+        });
+      },
+      draw: function () {
+        T("Fil de mercure parcouru par un courant", 24, 34, { s: 16, w: 700 });
+        badge(Tk);
+        g.fillStyle = "rgba(120,150,255,.07)"; g.strokeStyle = "rgba(180,200,255,.35)"; g.lineWidth = 2; rr(50, 118, 540, 194, 16); g.fill(); g.stroke();
+        var amp = .8 + 2.6 * Math.sqrt(Tk / 8), s = sc > .5;
+        ions.forEach(function (n) {
+          var x = n.x + Math.sin(tNow * 10 + n.p) * amp, y = n.y + Math.cos(tNow * 9 + n.p) * amp;
+          if (n.h > .02) glow(x, y, 22, "#ff8a3c", n.h * .8);
+          ball(x, y, 8, "#d5dcf5", "#6f7ba6");
+        });
+        els.forEach(function (e) {
+          if (s) { g.strokeStyle = "rgba(120,230,255,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(e.x - 18, e.y); g.lineTo(e.x, e.y); g.stroke(); }
+          glow(e.x, e.y, 9, "#7cc8ff", .55); g.fillStyle = "#bfe6ff"; g.beginPath(); g.arc(e.x, e.y, 3.4, 0, TAU); g.fill();
+        });
+        // graphe R(T)
+        var gx0 = 90, gx1 = 530, gy0 = 386, gy1 = 332;
+        var xT = function (t) { return gx0 + (t - 1) / 7 * (gx1 - gx0); }, yR = function (r) { return gy0 - r / 2 * (gy0 - gy1); };
+        g.strokeStyle = "rgba(160,175,215,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx0, gy0); g.lineTo(gx1, gy0); g.moveTo(gx0, gy0); g.lineTo(gx0, gy1 - 4); g.stroke();
+        g.strokeStyle = ACC; g.lineWidth = 2.4; g.beginPath(); g.moveTo(xT(1), yR(0)); g.lineTo(xT(TC), yR(0)); g.lineTo(xT(TC), yR(R(TC + .0001))); g.lineTo(xT(8), yR(R(8))); g.stroke();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(xT(Tk), yR(R(Tk)), 5, 0, TAU); g.fill();
+        T("R", 76, gy1 + 8, { s: 12, c: MUTED, a: "center" }); T("T (K)", gx1 + 4, gy0 + 4, { s: 12, c: MUTED });
+        T("4,2 K", xT(TC), gy0 + 13, { s: 11, c: MUTED, a: "center" });
+        T(s ? "Paires d'électrons : aucun choc, aucune chaleur" : "Les atomes vibrent et freinent les électrons", 24, 106, { s: 13, w: 600, c: s ? "#7cd8ff" : "#ffa066" });
+        live("Résistance R = " + fr(R(Tk), 2) + " Ω (valeurs illustratives)" + (s ? "   ·   état supraconducteur" : ""));
+      }
+    };
+  }
+
+  /* =====================================================================
+     2. 77 K : le ballon dans l'azote liquide
+     ===================================================================== */
+  function sceneBallon(c) {
+    var Tk = 293, target = 293, ps = [], bub = [], i;
+    for (i = 0; i < 26; i++) { var a = rnd(0, TAU), r = Math.sqrt(Math.random()) * 80; ps.push({ x: 320 + Math.cos(r) * r, y: 160 + Math.sin(a) * r, a: rnd(0, TAU) }); }
+    for (i = 0; i < 18; i++) bub.push({ x: rnd(40, 600), y: rnd(330, 396), v: rnd(10, 30), r: rnd(1.5, 4) });
+    var sl = slider("Température du gaz du ballon", 70, 380, 1, Tk, function (v) { return Math.round(v) + " K"; }, function (v) { target = v; });
+    c.appendChild(btn("Plonger dans l'azote liquide", function () { target = 77; sl.set(77); }, "solid"));
+    c.appendChild(btn("Sortir du bain", function () { target = 293; sl.set(293); }));
+    c.appendChild(sl.el);
+    var rad = function (t) { return 118 * Math.sqrt(t / 293); };
+    return {
+      hint: "Le gaz se refroidit : les molécules ralentissent, le ballon se ratatine. À pression constante, V ∝ T.",
+      update: function (dt) {
+        Tk += (target - Tk) * Math.min(1, dt * 1.4);
+        bub.forEach(function (b) { b.y -= b.v * dt; if (b.y < 322) { b.y = rnd(392, 400); b.x = rnd(40, 600); } });
+      },
+      draw: function () {
+        var R = rad(Tk), cy = clamp(160 + (293 - Tk) / 216 * 140, 118, 300), cx = 320, sp = 150 * Math.sqrt(Tk / 293);
+        // particules
+        ps.forEach(function (p) {
+          p.x += Math.cos(p.a) * sp * .016; p.y += Math.sin(p.a) * sp * .016;
+          var dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+          if (d > R - 5) { var nx = dx / d, ny = dy / d, vx = Math.cos(p.a), vy = Math.sin(p.a), dp = vx * nx + vy * ny; vx -= 2 * dp * nx; vy -= 2 * dp * ny; p.a = Math.atan2(vy, vx) + rnd(-.1, .1); p.x = cx + nx * (R - 6); p.y = cy + ny * (R - 6); }
+        });
+        // bain
+        var gr = g.createLinearGradient(0, 316, 0, 400); gr.addColorStop(0, "rgba(120,200,255,.75)"); gr.addColorStop(1, "rgba(30,90,200,.85)");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(0, 322);
+        for (var x = 0; x <= 640; x += 16) g.lineTo(x, 320 + Math.sin(x * .05 + tNow * 2) * 3);
+        g.lineTo(640, 400); g.lineTo(0, 400); g.closePath(); g.fill();
+        g.fillStyle = "rgba(255,255,255,.7)"; bub.forEach(function (b) { g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); });
+        T("Azote liquide : 77 K (−196 °C)", 24, 388, { s: 13, w: 700, c: "#0a1124" });
+        // ballon
+        var col = mix([255, 120, 140], [120, 190, 255], clamp((293 - Tk) / 216, 0, 1));
+        var gb = g.createRadialGradient(cx - R * .3, cy - R * .3, R * .1, cx, cy, R); gb.addColorStop(0, rgbS(mix(col, [255, 255, 255], .5), .55)); gb.addColorStop(1, rgbS(col, .4));
+        g.strokeStyle = rgbS(mix(col, [255, 255, 255], .25)); g.lineWidth = 2.5; g.fillStyle = gb; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
+        g.fillStyle = rgbS(col); g.beginPath(); g.moveTo(cx, cy + R); g.lineTo(cx - 7, cy + R + 11); g.lineTo(cx + 7, cy + R + 11); g.closePath(); g.fill();
+        g.fillStyle = "#e9f1ff"; ps.forEach(function (p) { g.beginPath(); g.arc(p.x, p.y, 3, 0, TAU); g.fill(); });
+        if (Tk < 150) { g.fillStyle = "rgba(220,240,255,.18)"; for (var k = 0; k < 6; k++) { g.beginPath(); g.arc(cx + Math.sin(tNow + k * 2) * 70, 300 - ((tNow * 30 + k * 40) % 90), 12 + k, 0, TAU); g.fill(); } }
+        T("Ballon rempli d'air", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        live("Volume relatif V/V₀ = T/T₀ = " + fr(Tk / 293, 2) + "   ·   vitesse des molécules × " + fr(Math.sqrt(Tk / 293), 2));
+      }
+    };
+  }
+
+  /* =====================================================================
+     3. 273 K : solide, liquide, gaz (dynamique moléculaire simplifiée)
+     ===================================================================== */
+  function sceneEtat(c) {
+    var BW = 31.25, BH = 15.6, SC = 16, OX = 40, OY = 70, N = 64, DT = .012, G0 = .08;
+    var px = new Float64Array(N), py = new Float64Array(N), vx = new Float64Array(N), vy = new Float64Array(N), fx = new Float64Array(N), fy = new Float64Array(N);
+    var i, cols = 26, sp = 1.12;
+    for (i = 0; i < N; i++) { var rw = Math.floor(i / cols), cl = i % cols; px[i] = 2.2 + cl * sp + (rw % 2 ? sp / 2 : 0); py[i] = BH - .7 - rw * sp * .866; }
+    var Tk = 240, target = 240;
+    var tstar = function (t) {
+      var P = [[100, .1], [273, .4], [373, .6], [500, 1.3]];
+      if (t <= P[0][0]) return P[0][1];
+      for (var k = 1; k < P.length; k++) if (t <= P[k][0]) return lerp(P[k - 1][1], P[k][1], (t - P[k - 1][0]) / (P[k][0] - P[k - 1][0]));
+      return P[3][1];
+    };
+    var sl = slider("Température de l'eau", 100, 500, 1, Tk, function (v) { return Math.round(v) + " K (" + Math.round(v - 273.15) + " °C)"; }, function (v) { target = v; });
+    c.appendChild(sl.el);
+    function force() {
+      var a, b, dx, dy, r2, f, i2, i6;
+      for (a = 0; a < N; a++) { fx[a] = 0; fy[a] = 0; }
+      for (a = 0; a < N; a++) for (b = a + 1; b < N; b++) {
+        dx = px[a] - px[b]; dy = py[a] - py[b]; r2 = dx * dx + dy * dy;
+        if (r2 < 6.25) { if (r2 < .55) r2 = .55; i2 = 1 / r2; i6 = i2 * i2 * i2; f = 24 * (2 * i6 * i6 - i6) * i2; if (f > 60) f = 60; fx[a] += f * dx; fy[a] += f * dy; fx[b] -= f * dx; fy[b] -= f * dy; }
+      }
+    }
+    force();
+    return {
+      hint: "Modèle simplifié en 2D : des particules qui s'attirent de près et se repoussent de très près.",
+      update: function (dt) {
+        Tk += (target - Tk) * Math.min(1, dt * 3);
+        var Ts = tstar(Tk), steps = 8, s, a, c1 = Math.exp(-2 * DT), c2 = Math.sqrt(Ts * (1 - c1 * c1));
+        for (s = 0; s < steps; s++) {
+          for (a = 0; a < N; a++) { vx[a] += .5 * DT * fx[a]; vy[a] += .5 * DT * (fy[a] + G0); px[a] += vx[a] * DT; py[a] += vy[a] * DT; }
+          for (a = 0; a < N; a++) {
+            if (px[a] < .5) { px[a] = .5; vx[a] = Math.abs(vx[a]); } if (px[a] > BW - .5) { px[a] = BW - .5; vx[a] = -Math.abs(vx[a]); }
+            if (py[a] < .5) { py[a] = .5; vy[a] = Math.abs(vy[a]); } if (py[a] > BH - .5) { py[a] = BH - .5; vy[a] = -Math.abs(vy[a]); }
+          }
+          force();
+          for (a = 0; a < N; a++) { vx[a] += .5 * DT * fx[a]; vy[a] += .5 * DT * (fy[a] + G0); vx[a] = vx[a] * c1 + c2 * gauss() * 1.732; vy[a] = vy[a] * c1 + c2 * gauss() * 1.732; }
+        }
+      },
+      draw: function () {
+        var Ts = tstar(Tk), a;
+        g.strokeStyle = "rgba(180,200,255,.4)"; g.lineWidth = 2; g.fillStyle = "rgba(120,150,255,.05)"; rr(OX, OY, BW * SC, BH * SC, 8); g.fill(); g.stroke();
+        for (a = 0; a < N; a++) {
+          var sp2 = Math.sqrt(vx[a] * vx[a] + vy[a] * vy[a]), col = speedCol(sp2 / (Math.sqrt(Ts) * 2.2 + .25));
+          ball(OX + px[a] * SC, OY + py[a] * SC, 7.4, rgbS(mix(col, [255, 255, 255], .5)), rgbS(col));
+        }
+        var st = Tk < 273.15 ? "Solide : la glace" : Tk < 373.15 ? "Liquide : l'eau" : "Gaz : la vapeur d'eau";
+        T(st, 24, 34, { s: 16, w: 700 }); badge(Tk);
+        // thermomètre latéral
+        var yT = function (t) { return 330 - (t - 100) / 400 * 250; };
+        g.fillStyle = "rgba(160,175,215,.25)"; g.fillRect(594, 80, 6, 250); g.fillStyle = ACC; g.fillRect(594, yT(Tk), 6, 330 - yT(Tk));
+        [[273.15, "0 °C"], [373.15, "100 °C"]].forEach(function (t) { g.fillStyle = "#fff"; g.fillRect(588, yT(t[0]) - 1, 18, 2); T(t[1], 586, yT(t[0]) + 4, { s: 11, a: "right", c: INK }); });
+        live("Fusion : 273,15 K (0 °C)   ·   Ébullition : 373,15 K (100 °C)   ·   à pression normale");
+      }
+    };
+  }
+
+  /* =====================================================================
+     4. 293 K : gaz dans une boîte
+     ===================================================================== */
+  function sceneGaz(c) {
+    var N = 60, ps = [], Tk = 293, target = 293, hits = 0, hitRate = 0, hitT = 0, i;
+    var BX0 = 30, BX1 = 340, BY0 = 60, BY1 = 336;
+    for (i = 0; i < N; i++) ps.push({ x: rnd(BX0 + 10, BX1 - 10), y: rnd(BY0 + 10, BY1 - 10), vx: gauss() * 90 * 1.2, vy: gauss() * 90 * 1.2 });
+    var sl = slider("Température du gaz", 100, 600, 1, Tk, function (v) { return Math.round(v) + " K (" + Math.round(v - 273.15) + " °C)"; }, function (v) { target = v; });
+    c.appendChild(sl.el);
+    var BINS = 12, BW = 40;
+    return {
+      hint: "Chauffez : les molécules vont plus vite et cognent plus fort sur les parois.",
+      update: function (dt) {
+        var old = Tk; Tk += (target - Tk) * Math.min(1, dt * 3);
+        var k = Math.sqrt(Tk / old);
+        ps.forEach(function (p) {
+          p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < BX0 + 4) { p.x = BX0 + 4; p.vx = Math.abs(p.vx); hits++; } if (p.x > BX1 - 4) { p.x = BX1 - 4; p.vx = -Math.abs(p.vx); hits++; }
+          if (p.y < BY0 + 4) { p.y = BY0 + 4; p.vy = Math.abs(p.vy); hits++; } if (p.y > BY1 - 4) { p.y = BY1 - 4; p.vy = -Math.abs(p.vy); hits++; }
+        });
+        hitT += dt; if (hitT > .5) { hitRate = hitRate * .6 + (hits / hitT) * .4; hits = 0; hitT = 0; }
+      },
+      draw: function () {
+        var sig = 90 * Math.sqrt(Tk / 293), v;
+        g.strokeStyle = "rgba(180,200,255,.4)"; g.lineWidth = 2; g.fillStyle = "rgba(120,150,255,.05)"; rr(BX0, BY0, BX1 - BX0, BY1 - BY0, 8); g.fill(); g.stroke();
+        var counts = []; for (v = 0; v < BINS; v++) counts.push(0);
+        ps.forEach(function (p) {
+          var sp = Math.hypot(p.vx, p.vy), col = speedCol((sp / sig) / 3);
+          ball(p.x, p.y, 5.5, rgbS(mix(col, [255, 255, 255], .5)), rgbS(col));
+          counts[Math.min(BINS - 1, Math.floor(sp / BW))]++;
+        });
+        T("Air dans une boîte", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        // thermomètre
+        var tx = 372, y0 = 336, y1 = 62, yT = function (t) { return y0 - (t - 100) / 500 * (y0 - y1 - 24); };
+        g.fillStyle = "rgba(255,255,255,.12)"; rr(tx - 7, y1, 14, y0 - y1 + 12, 7); g.fill();
+        g.fillStyle = "#ff6a4d"; rr(tx - 4, yT(Tk), 8, y0 + 8 - yT(Tk), 4); g.fill();
+        g.beginPath(); g.arc(tx, y0 + 14, 11, 0, TAU); g.fill();
+        [200, 300, 400, 500].forEach(function (t) { g.fillStyle = "#fff"; g.fillRect(tx + 8, yT(t) - 1, 8, 2); T(t + " K", tx + 20, yT(t) + 4, { s: 11, c: MUTED }); });
+        // histogramme
+        var hx0 = 440, hx1 = 620, hy1 = 300, hy0 = 150;
+        T("Répartition des vitesses", hx0, 134, { s: 13, w: 700 });
+        var bw = (hx1 - hx0) / BINS;
+        for (v = 0; v < BINS; v++) { var h = counts[v] / 24 * (hy1 - hy0); g.fillStyle = rgbS(speedCol(v * BW / (sig * 3))); g.fillRect(hx0 + v * bw + 1, hy1 - h, bw - 2, h); }
+        g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath();
+        for (v = 0; v <= BINS * 4; v++) { var s = v / 4 * BW, f = s / (sig * sig) * Math.exp(-s * s / (2 * sig * sig)) * BW * N; var y = hy1 - f / 24 * (hy1 - hy0); if (v) g.lineTo(hx0 + v / 4 * bw, y); else g.moveTo(hx0, y); }
+        g.stroke();
+        g.fillStyle = "rgba(160,175,215,.5)"; g.fillRect(hx0, hy1, hx1 - hx0, 1.5);
+        T("vitesse →", hx1, hy1 + 16, { s: 12, c: MUTED, a: "right" });
+        var vr = 511 * Math.sqrt(Tk / 293);
+        T("Vitesse moyenne : ≈ " + Math.round(vr / 10) * 10 + " m/s", hx0, 336, { s: 13, w: 700, c: ACC });
+        T("(" + Math.round(vr * 3.6 / 10) * 10 + " km/h pour N₂)", hx0, 354, { s: 12, c: MUTED });
+        live("Chocs sur les parois : " + Math.round(hitRate) + " par seconde (plus de chocs = plus de pression)");
+      }
+    };
+  }
+
+  /* =====================================================================
+     5. Incandescence : la couleur donne la température
+     ===================================================================== */
+  function bbRGB(Tk) {
+    var t = clamp(Tk, 1000, 40000) / 100, r, gg, b;
+    r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -.1332047592);
+    gg = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -.0755148492);
+    b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+    return [clamp(r, 0, 255), clamp(gg, 0, 255), clamp(b, 0, 255)];
+  }
+  function sceneIncand(c) {
+    var Tk = 2800;
+    var sl = slider("Température du métal", 500, 10000, 50, Tk, function (v) { return Math.round(v).toLocaleString("fr-FR") + " K"; }, function (v) { Tk = v; });
+    [["Braise", 900], ["Filament", 2800], ["Soleil", 5800], ["Sirius", 9900]].forEach(function (p) {
+      c.appendChild(btn(p[0] + " " + p[1].toLocaleString("fr-FR") + " K", function () { Tk = p[1]; sl.set(p[1]); }, "small"));
+    });
+    c.appendChild(sl.el);
+    var planck = function (l, t) { return 1 / (Math.pow(l, 5) * (Math.exp(1.4388e7 / (l * t)) - 1)); };
+    var xL = function (l) { return 345 + 275 * Math.log(l / 100) / Math.log(60); };
+    return {
+      hint: "Choisissez une température : la couleur de la barre et la courbe de rayonnement changent.",
+      update: function () {},
+      draw: function () {
+        var b = Math.pow(clamp((Tk - 650) / 1400, 0, 1), .8), hot = bbRGB(Tk), col = mix([62, 66, 86], hot, b);
+        T("Barre de métal chauffée", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        // barre
+        if (b > .02) glowC(205, 190, 70 + 120 * b, hot, .5 * b);
+        g.fillStyle = "#4a5170"; rr(40, 170, 80, 40, 6); g.fill();
+        var gb = g.createLinearGradient(0, 170, 0, 210); gb.addColorStop(0, rgbS(mix(col, [255, 255, 255], .25 * b))); gb.addColorStop(.5, rgbS(col)); gb.addColorStop(1, rgbS(mix(col, [0, 0, 0], .25)));
+        g.fillStyle = gb; rr(112, 170, 190, 40, 8); g.fill();
+        T("pince", 80, 232, { s: 12, c: MUTED, a: "center" });
+        if (Tk < 800) { g.strokeStyle = "rgba(255,120,110,.55)"; g.lineWidth = 2; g.setLineDash([5, 5]); for (var k = 0; k < 3; k++) { g.beginPath(); for (var s = 0; s <= 70; s += 4) { var yy = 150 - k * 14 - s * .3, xx = 150 + k * 50 + Math.sin(s * .3 - tNow * 6) * 5; if (s) g.lineTo(xx, yy); else g.moveTo(xx, yy); } g.stroke(); } g.setLineDash([]); T("infrarouge (invisible)", 205, 98, { s: 12, c: "#ff8a80", a: "center" }); }
+        T(b < .05 ? "Trop froid pour briller : on ne voit rien" : "Rayonne de la lumière visible", 24, 270, { s: 14, w: 600, c: ACC });
+        // spectre
+        T("Lumière émise selon la longueur d'onde", 340, 74, { s: 13, w: 700 });
+        var gy0 = 300, gy1 = 100, lamMax = 2.898e6 / Tk, pk = planck(lamMax, Tk), x;
+        var gv = g.createLinearGradient(xL(380), 0, xL(750), 0);
+        for (var q = 0; q <= 8; q++) gv.addColorStop(q / 8, rgbS(bbRGB(5000 + 0), 0)); // placeholder, remplacé ci-dessous
+        var vis = g.createLinearGradient(xL(380), 0, xL(750), 0);
+        [[0, "#8b5cff"], [.2, "#3b6bff"], [.4, "#3ddc84"], [.6, "#f2e84a"], [.8, "#ff9a3c"], [1, "#ff3b3b"]].forEach(function (s) { vis.addColorStop(s[0], s[1]); });
+        g.globalAlpha = .35; g.fillStyle = vis; g.fillRect(xL(380), gy1 - 10, xL(750) - xL(380), gy0 - gy1 + 10); g.globalAlpha = 1;
+        T("visible", (xL(380) + xL(750)) / 2, gy1 + 6, { s: 11, c: INK, a: "center" });
+        g.fillStyle = hexA(ACC, .25); g.strokeStyle = ACC; g.lineWidth = 2.4; g.beginPath(); g.moveTo(xL(100), gy0);
+        for (x = xL(100); x <= xL(6000); x += 3) { var l = 100 * Math.exp((x - 345) / 275 * Math.log(60)); g.lineTo(x, gy0 - 190 * planck(l, Tk) / pk); }
+        g.stroke(); g.lineTo(xL(6000), gy0); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(160,175,215,.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(345, gy0); g.lineTo(620, gy0); g.stroke();
+        [[200, "200 nm"], [500, "500 nm"], [1000, "1 µm"], [2000, "2 µm"], [5000, "5 µm"]].forEach(function (t) { g.fillStyle = MUTED; g.fillRect(xL(t[0]) - .5, gy0, 1, 5); T(t[1], xL(t[0]), gy0 + 18, { s: 11, c: MUTED, a: "center" }); });
+        T("UV", xL(150), gy0 - 8, { s: 11, c: MUTED, a: "center" }); T("infrarouge", xL(3000), gy0 - 8, { s: 11, c: MUTED, a: "center" });
+        var xp = xL(clamp(lamMax, 100, 6000)); g.setLineDash([4, 4]); g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(xp, gy0); g.lineTo(xp, gy0 - 190); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(xp, gy0 - 190, 4, 0, TAU); g.fill();
+        T("pic : " + Math.round(lamMax).toLocaleString("fr-FR") + " nm", xp > 500 ? xp - 8 : xp + 8, gy0 - 196, { s: 12, w: 700, a: xp > 500 ? "right" : "left" });
+        T("Loi de Wien : λmax = 2,9×10⁶ nm·K / T", 340, 352, { s: 12, c: MUTED });
+        live("Plus T augmente, plus le pic se déplace vers le bleu et l'ultraviolet");
+      }
+    };
+  }
+
+  /* =====================================================================
+     6. Plasma : les atomes s'ionisent
+     ===================================================================== */
+  function scenePlasma(c) {
+    var N = 48, at = [], fl = [], ex = Math.log(3e4) / Math.LN10, i;
+    var BX0 = 40, BX1 = 600, BY0 = 74, BY1 = 330;
+    for (i = 0; i < N; i++) at.push({ x: rnd(BX0 + 20, BX1 - 20), y: rnd(BY0 + 20, BY1 - 20), a: rnd(0, TAU), vx: 0, vy: 0, u: Math.random(), ion: false, ex: 0, ey: 0, evx: 0, evy: 0, ea: rnd(0, TAU) });
+    at.forEach(function (p) { var a = rnd(0, TAU); p.vx = Math.cos(a); p.vy = Math.sin(a); });
+    var sl = slider("Température du gaz", 3.3, 5, .01, ex, function (v) { return fmtT(Math.pow(10, v)) + " K"; }, function (v) { ex = v; });
+    c.appendChild(sl.el);
+    var frac = function (e) { return 1 / (1 + Math.exp(-(e - 4.2) * 5)); };
+    return {
+      hint: "Montez la température : les chocs arrachent les électrons, le gaz devient un plasma.",
+      update: function (dt) {
+        var Tk = Math.pow(10, ex), x = frac(ex), v = 40 + 90 * Math.sqrt(Tk / 1e4);
+        at.forEach(function (p) {
+          p.x += p.vx * v * dt; p.y += p.vy * v * dt; p.ea += dt * 8;
+          if (p.x < BX0 + 8) { p.x = BX0 + 8; p.vx = Math.abs(p.vx); } if (p.x > BX1 - 8) { p.x = BX1 - 8; p.vx = -Math.abs(p.vx); }
+          if (p.y < BY0 + 8) { p.y = BY0 + 8; p.vy = Math.abs(p.vy); } if (p.y > BY1 - 8) { p.y = BY1 - 8; p.vy = -Math.abs(p.vy); }
+          var ion = x > p.u;
+          if (ion && !p.ion) { p.ion = true; p.ex = p.x + Math.cos(p.ea) * 10; p.ey = p.y + Math.sin(p.ea) * 10; var a = rnd(0, TAU); p.evx = Math.cos(a); p.evy = Math.sin(a); fl.push({ x: p.x, y: p.y, t: 0, k: 0 }); }
+          else if (!ion && p.ion) { p.ion = false; fl.push({ x: p.x, y: p.y, t: 0, k: 1 }); }
+          if (p.ion) {
+            p.ex += p.evx * v * 2.4 * dt; p.ey += p.evy * v * 2.4 * dt;
+            if (p.ex < BX0 + 4) { p.ex = BX0 + 4; p.evx = Math.abs(p.evx); } if (p.ex > BX1 - 4) { p.ex = BX1 - 4; p.evx = -Math.abs(p.evx); }
+            if (p.ey < BY0 + 4) { p.ey = BY0 + 4; p.evy = Math.abs(p.evy); } if (p.ey > BY1 - 4) { p.ey = BY1 - 4; p.evy = -Math.abs(p.evy); }
+          }
+        });
+        fl.forEach(function (f) { f.t += dt * 2.2; }); fl = fl.filter(function (f) { return f.t < 1; });
+      },
+      draw: function () {
+        var Tk = Math.pow(10, ex), x = frac(ex);
+        g.strokeStyle = "rgba(180,200,255,.4)"; g.lineWidth = 2; g.fillStyle = "rgba(120,150,255,.05)"; rr(BX0, BY0, BX1 - BX0, BY1 - BY0, 8); g.fill(); g.stroke();
+        if (x > .05) { g.fillStyle = hexA(ACC, x * .2); rr(BX0, BY0, BX1 - BX0, BY1 - BY0, 8); g.fill(); }
+        at.forEach(function (p) {
+          if (p.ion) {
+            glow(p.x, p.y, 20, "#ff6b8a", .5); ball(p.x, p.y, 7, "#ffc2cf", "#e0385a"); T("+", p.x, p.y + 4, { s: 12, w: 800, a: "center", c: "#fff" });
+            glow(p.ex, p.ey, 10, "#7cc8ff", .6); g.fillStyle = "#cfe9ff"; g.beginPath(); g.arc(p.ex, p.ey, 3.2, 0, TAU); g.fill();
+          } else {
+            g.strokeStyle = "rgba(190,200,235,.35)"; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, 11, 0, TAU); g.stroke();
+            ball(p.x, p.y, 6.5, "#f2f5ff", "#8a96c0");
+            g.fillStyle = "#7cc8ff"; g.beginPath(); g.arc(p.x + Math.cos(p.ea) * 11, p.y + Math.sin(p.ea) * 11, 2.6, 0, TAU); g.fill();
+          }
+        });
+        fl.forEach(function (f) {
+          if (f.k === 0) { g.strokeStyle = "rgba(255,255,255," + (1 - f.t) + ")"; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 8 + f.t * 26, 0, TAU); g.stroke(); }
+          else { glow(f.x, f.y, 28 * (1 - f.t) + 6, "#ffffff", .8 * (1 - f.t)); }
+        });
+        T(x < .1 ? "Gaz d'atomes neutres" : x < .9 ? "Gaz partiellement ionisé" : "Plasma : ions + et électrons libres −", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        T("Atomes ionisés : " + Math.round(x * 100) + " %", 40, 354, { s: 15, w: 700, c: ACC });
+        g.fillStyle = "rgba(160,175,215,.25)"; g.fillRect(250, 343, 300, 8); g.fillStyle = ACC; g.fillRect(250, 343, 300 * x, 8);
+        T("conduit l'électricité et émet de la lumière", 40, 376, { s: 13, c: MUTED });
+        live("Un éclair chauffe l'air à ≈ 30 000 K : il devient un plasma lumineux");
+      }
+    };
+  }
+
+  /* =====================================================================
+     7. Cœur du Soleil : la fusion
+     ===================================================================== */
+  function sceneFusion(c) {
+    var BX0 = 40, BX1 = 600, BY0 = 64, BY1 = 336, N = 14, KC = 54000, ps = [], fxs = [], cnt = 0, stamps = [], ex = Math.log(1.5e7) / Math.LN10, i;
+    function place(p) { p.x = rnd(BX0 + 20, BX1 - 20); p.y = rnd(BY0 + 20, BY1 - 20); var a = rnd(0, TAU); p.vx = Math.cos(a) * 100; p.vy = Math.sin(a) * 100; }
+    for (i = 0; i < N; i++) { var p = { x: 0, y: 0, vx: 0, vy: 0 }; place(p); ps.push(p); }
+    var sl = slider("Température du plasma", 6, 7.7, .01, ex, function (v) { return fmtT(Math.pow(10, v)) + " K"; }, function (v) { ex = v; });
+    c.appendChild(btn("Cœur du Soleil (1,5×10⁷ K)", function () { ex = Math.log(1.5e7) / Math.LN10; sl.set(ex); }, "small"));
+    c.appendChild(sl.el);
+    return {
+      hint: "Les protons se repoussent. À très haute température, certains vont assez vite pour se toucher et fusionner.",
+      update: function (dt) {
+        var Tk = Math.pow(10, ex), v0 = 110 * Math.sqrt(Tk / 1.5e7), sub = 4, h = dt / sub, s, a, b, fused = [];
+        for (s = 0; s < sub; s++) {
+          var ax = [], ay = []; for (a = 0; a < N; a++) { ax.push(0); ay.push(0); }
+          for (a = 0; a < N; a++) for (b = a + 1; b < N; b++) {
+            var dx = ps[a].x - ps[b].x, dy = ps[a].y - ps[b].y, r2 = dx * dx + dy * dy;
+            if (r2 < 20000) {
+              var r = Math.max(Math.sqrt(r2), 3);
+              if (r < 9 && fused.indexOf(a) < 0 && fused.indexOf(b) < 0) { fused.push(a, b); fxs.push({ x: (ps[a].x + ps[b].x) / 2, y: (ps[a].y + ps[b].y) / 2, t: 0 }); cnt++; stamps.push(tNow); continue; }
+              var f = KC / (r * r); ax[a] += f * dx / r; ay[a] += f * dy / r; ax[b] -= f * dx / r; ay[b] -= f * dy / r;
+            }
+          }
+          for (a = 0; a < N; a++) {
+            var p = ps[a]; p.vx += ax[a] * h; p.vy += ay[a] * h; p.x += p.vx * h; p.y += p.vy * h;
+            if (p.x < BX0 + 7) { p.x = BX0 + 7; p.vx = Math.abs(p.vx); } if (p.x > BX1 - 7) { p.x = BX1 - 7; p.vx = -Math.abs(p.vx); }
+            if (p.y < BY0 + 7) { p.y = BY0 + 7; p.vy = Math.abs(p.vy); } if (p.y > BY1 - 7) { p.y = BY1 - 7; p.vy = -Math.abs(p.vy); }
+          }
+          fused.forEach(function (idx) { place(ps[idx]); }); fused = [];
+        }
+        var m = 0; ps.forEach(function (p) { m += p.vx * p.vx + p.vy * p.vy; }); var rms = Math.sqrt(m / N), k = 1 + .1 * (v0 / Math.max(rms, 1) - 1);
+        ps.forEach(function (p) { p.vx *= k; p.vy *= k; });
+        fxs.forEach(function (f) { f.t += dt / 1.3; }); fxs = fxs.filter(function (f) { return f.t < 1; });
+        stamps = stamps.filter(function (t) { return tNow - t < 5; });
+      },
+      draw: function () {
+        var Tk = Math.pow(10, ex);
+        g.strokeStyle = "rgba(255,200,100,.4)"; g.lineWidth = 2; g.fillStyle = "rgba(255,170,60,.05)"; rr(BX0, BY0, BX1 - BX0, BY1 - BY0, 8); g.fill(); g.stroke();
+        ps.forEach(function (p) { ball(p.x, p.y, 7, "#ffc4b4", "#d3394d"); T("+", p.x, p.y + 4, { s: 11, w: 800, a: "center", c: "#fff" }); });
+        fxs.forEach(function (f) {
+          var a = 1 - f.t; glow(f.x, f.y, 40 + 40 * f.t, "#ffd23c", .9 * a);
+          g.strokeStyle = "rgba(255,240,170," + a + ")"; g.lineWidth = 2;
+          for (var k = 0; k < 8; k++) { var an = k * TAU / 8 + f.t, r0 = 14 + f.t * 30; g.beginPath(); g.moveTo(f.x + Math.cos(an) * r0, f.y + Math.sin(an) * r0); g.lineTo(f.x + Math.cos(an) * (r0 + 16), f.y + Math.sin(an) * (r0 + 16)); g.stroke(); }
+          ball(f.x, f.y, 11, "#fff6c9", "#e0a62c"); T("He", f.x, f.y + 4, { s: 11, w: 800, a: "center", c: "#4a2d00" });
+        });
+        T("Noyaux d'hydrogène (protons)", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        T("Fusions depuis le début : " + cnt, 40, 358, { s: 15, w: 700, c: ACC });
+        T("Dernières 5 s : " + stamps.length, 40, 378, { s: 13, c: MUTED });
+        live(Tk < 8e6 ? "Trop froid : les protons se repoussent sans jamais se toucher" : "Des protons assez rapides surmontent la répulsion électrique : fusion et libération d'énergie");
+      }
+    };
+  }
+
+  /* =====================================================================
+     8. Plasma quarks-gluons
+     ===================================================================== */
+  function sceneQGP(c) {
+    var BX0 = 40, BX1 = 600, BY0 = 64, BY1 = 336, nuc = [], qs = [], ex = Math.log(5e12) / Math.LN10, i, j, k;
+    for (j = 0; j < 3; j++) for (i = 0; i < 4; i++) nuc.push({ x: 120 + i * 133, y: 125 + j * 80, p: rnd(0, TAU) });
+    var QC = [[255, 107, 107], [107, 255, 158], [107, 163, 255]];
+    nuc.forEach(function (n, idx) { for (k = 0; k < 3; k++) { var a0 = rnd(0, TAU), sp0 = rnd(90, 220); qs.push({ n: idx, k: k, fx: n.x + rnd(-15, 15), fy: n.y + rnd(-15, 15), vx: Math.cos(a0) * sp0, vy: Math.sin(a0) * sp0 }); } });
+    var sl = slider("Température", 11, 13, .01, ex, function (v) { return fmtT(Math.pow(10, v)) + " K"; }, function (v) { ex = v; });
+    c.appendChild(btn("Collision au LHC (5×10¹² K)", function () { ex = Math.log(5e12) / Math.LN10; sl.set(ex); }, "small"));
+    c.appendChild(sl.el);
+    var mOf = function (e) { return 1 / (1 + Math.exp(-(e - Math.log(2e12) / Math.LN10) * 9)); };
+    function bound(q) { var n = nuc[q.n], a = tNow * 1.8 + n.p + q.k * TAU / 3; return [n.x + Math.cos(a) * 15, n.y + Math.sin(a) * 15]; }
+    return {
+      hint: "Au-dessus d'environ 2×10¹² K, les protons et neutrons se dissolvent : les quarks se libèrent.",
+      update: function (dt) {
+        var m = mOf(ex);
+        qs.forEach(function (q) {
+          if (m < .03) { var b = bound(q); q.fx = b[0]; q.fy = b[1]; var a = rnd(0, TAU), sp = rnd(90, 220); q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; }
+          else {
+            q.fx += q.vx * dt; q.fy += q.vy * dt;
+            if (q.fx < BX0 + 6) { q.fx = BX0 + 6; q.vx = Math.abs(q.vx); } if (q.fx > BX1 - 6) { q.fx = BX1 - 6; q.vx = -Math.abs(q.vx); }
+            if (q.fy < BY0 + 6) { q.fy = BY0 + 6; q.vy = Math.abs(q.vy); } if (q.fy > BY1 - 6) { q.fy = BY1 - 6; q.vy = -Math.abs(q.vy); }
+          }
+        });
+      },
+      draw: function () {
+        var Tk = Math.pow(10, ex), m = mOf(ex), e = ease(m), pos = [];
+        g.strokeStyle = "rgba(255,150,200,.4)"; g.lineWidth = 2; g.fillStyle = "rgba(255,90,140," + (.04 + .08 * m) + ")"; rr(BX0, BY0, BX1 - BX0, BY1 - BY0, 8); g.fill(); g.stroke();
+        nuc.forEach(function (n) {
+          if (m < .97) { g.globalAlpha = 1 - m; glow(n.x, n.y, 44, "#ff7a7a", .16); g.strokeStyle = "rgba(255,160,160,.7)"; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.arc(n.x, n.y, 36, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+        });
+        qs.forEach(function (q) { var b = bound(q); pos.push([lerp(b[0], q.fx, e), lerp(b[1], q.fy, e)]); });
+        // gluons
+        g.strokeStyle = "rgba(255,225,120,.85)"; g.lineWidth = 2;
+        if (m < .97) {
+          g.globalAlpha = 1 - m;
+          for (i = 0; i < nuc.length; i++) for (k = 0; k < 3; k++) {
+            var A = pos[i * 3 + k], B = pos[i * 3 + (k + 1) % 3], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+            g.beginPath(); for (var s = 0; s <= 1.001; s += .06) { var w = Math.sin(s * 14 + tNow * 12) * 3; g.lineTo(A[0] + dx * s - dy / L * w, A[1] + dy * s + dx / L * w); } g.stroke();
+          }
+          g.globalAlpha = 1;
+        }
+        if (m > .3) {
+          g.globalAlpha = m * .5;
+          for (i = 0; i < pos.length; i += 2) { var j2 = (i * 7 + Math.floor(tNow * 3)) % pos.length, A2 = pos[i], B2 = pos[j2]; if (Math.hypot(A2[0] - B2[0], A2[1] - B2[1]) < 110) { g.beginPath(); g.moveTo(A2[0], A2[1]); g.lineTo(B2[0], B2[1]); g.stroke(); } }
+          g.globalAlpha = 1;
+        }
+        qs.forEach(function (q, idx) { var cc = QC[q.k]; glowC(pos[idx][0], pos[idx][1], 12, cc, .6); ball(pos[idx][0], pos[idx][1], 5.5, rgbS(mix(cc, [255, 255, 255], .6)), rgbS(cc)); });
+        T(m < .1 ? "Protons et neutrons : quarks confinés" : m < .9 ? "Les nucléons se dissolvent…" : "Plasma quarks-gluons : quarks libres", 24, 34, { s: 16, w: 700 }); badge(Tk);
+        T("Transition vers 2×10¹² K", 40, 358, { s: 14, w: 700, c: ACC });
+        T("Existait quelques microsecondes après le Big Bang", 40, 378, { s: 12, c: MUTED });
+        live("Les trois couleurs (rouge, vert, bleu) désignent une propriété des quarks, pas de vraies couleurs");
+      }
+    };
+  }
+
+  /* ---------- Stations ---------- */
+  var ST = [
+    { id: "zero-absolu", rail: "0 K", name: "Zéro absolu", col: "#7b97ff", make: sceneZero,
+      tag: "0 K = −273,15 °C", who: "La limite basse de l'échelle",
+      title: "Au zéro absolu, l'agitation cesse (presque)",
+      idea: "La température mesure l'agitation des particules. En refroidissant, elles bougent de moins en moins. Le zéro absolu, 0 K, est la limite basse : −273,15 °C. On peut s'en approcher à moins d'un millionième de kelvin, mais pas l'atteindre.",
+      points: ["On ne peut pas descendre plus bas : 0 K est le point de départ de l'échelle kelvin.", "Conversion : T (K) = θ (°C) + 273,15.", "Même à 0 K, il reste une agitation minimale d'origine quantique."],
+      ex: "Le rayonnement de fond de l'Univers est à 2,7 K. Les atomes refroidis par laser en laboratoire descendent sous le millionième de kelvin." },
+    { id: "helium", rail: "4,2 K", name: "Hélium liquide", col: "#52c8ff", make: sceneSC,
+      tag: "4,2 K = −269 °C", who: "Ébullition de l'hélium",
+      title: "Très froid : l'électricité circule sans résistance",
+      idea: "L'hélium devient liquide à 4,2 K. Dans certains métaux refroidis à cette température, la résistance électrique tombe brutalement à zéro : c'est la supraconductivité. Les électrons circulent sans heurter les atomes.",
+      points: ["Au-dessus de la température critique, les atomes vibrent et gênent les électrons : il y a une résistance et de la chaleur.", "En dessous (4,2 K pour le mercure), le courant passe sans aucune perte.", "Les aimants des IRM et des accélérateurs de particules sont refroidis à l'hélium liquide."],
+      ex: "L'hélium est le gaz qui se liquéfie à la température la plus basse (4,2 K), à pression normale." },
+    { id: "azote", rail: "77 K", name: "Azote liquide", col: "#4fe0c4", make: sceneBallon,
+      tag: "77 K = −196 °C", who: "Ébullition de l'azote",
+      title: "Le froid fait rétrécir les gaz",
+      idea: "À pression constante, le volume d'un gaz est proportionnel à sa température absolue. Un ballon plongé dans l'azote liquide voit ses molécules ralentir : il se ratatine.",
+      points: ["V / T = constante : la température doit être en kelvins.", "De 293 K à 77 K, le volume est divisé par environ 3,8.", "L'air lui-même se liquéfie vers 80 K : la loi ne tient plus tout près de cette limite."],
+      ex: "Conservation de cellules et d'échantillons biologiques, cuisine moléculaire, refroidissement de supraconducteurs « à haute température » (≈ 90 K)." },
+    { id: "glace", rail: "273 K", name: "Glace", col: "#a9e8ff", make: sceneEtat,
+      tag: "273,15 K = 0 °C", who: "Fusion de la glace",
+      title: "Solide, liquide, gaz : tout dépend de l'agitation",
+      idea: "Quand on chauffe, l'agitation augmente. À 0 °C, les molécules d'eau, jusque-là bloquées à leur place dans la glace, se mettent à glisser les unes sur les autres. À 100 °C, elles s'échappent : c'est la vapeur.",
+      points: ["Solide : les particules vibrent autour d'une position fixe.", "Liquide : elles restent proches mais se déplacent.", "Gaz : elles sont éloignées et se déplacent librement. Changer d'état demande de l'énergie."],
+      ex: "Pour l'eau, à pression normale : fusion à 0 °C (273,15 K), ébullition à 100 °C (373,15 K)." },
+    { id: "ambiante", rail: "293 K", name: "Ambiante", col: "#8fe388", make: sceneGaz,
+      tag: "293 K = 20 °C", who: "La température d'une pièce",
+      title: "La température, c'est l'agitation moyenne des molécules",
+      idea: "Dans l'air d'une pièce, les molécules vont dans tous les sens à environ 500 m/s et se heurtent sans cesse. La température mesure leur énergie cinétique moyenne : plus elle est élevée, plus elles vont vite.",
+      points: ["La vitesse varie comme la racine de T : passer de 293 K à 1 172 K double la vitesse.", "Les chocs sur les parois créent la pression : plus chaud, plus de chocs et plus violents.", "Toutes les molécules n'ont pas la même vitesse : on parle de vitesse moyenne."],
+      ex: "Corps humain : 37 °C = 310 K. Four de cuisine : 200 °C = 473 K." },
+    { id: "incandescence", rail: "2 800 K", name: "Incandescence", col: "#ffb03c", make: sceneIncand,
+      tag: "2 800 K ≈ 2 500 °C", who: "Filament d'une ampoule à incandescence",
+      title: "Chaud : la matière brille, et sa couleur indique sa température",
+      idea: "Tout corps chaud émet de la lumière. Une braise rougeoie vers 900 K ; le filament d'une ampoule est blanc chaud vers 2 800 K ; la surface du Soleil est à 5 800 K. Plus la température monte, plus la couleur tire vers le bleu.",
+      points: ["Loi de Wien : la longueur d'onde du maximum est λmax = 2,9×10⁶ nm·K / T.", "Sous 700 K environ, le rayonnement est surtout infrarouge : on sent la chaleur sans rien voir.", "C'est ainsi qu'on estime la température des étoiles : une étoile bleue est plus chaude qu'une étoile rouge."],
+      ex: "Braise : 900 K. Filament d'ampoule : 2 800 K. Surface du Soleil : 5 800 K. Sirius : 9 900 K." },
+    { id: "plasma", rail: "3×10⁴ K", name: "Plasma", col: "#d28bff", make: scenePlasma,
+      tag: "30 000 K ≈ 30 000 °C", who: "Canal d'un éclair",
+      title: "Très chaud : les atomes perdent leurs électrons",
+      idea: "Quand l'agitation devient trop forte, les chocs arrachent les électrons des atomes : le gaz devient un plasma, mélange d'ions positifs et d'électrons libres. Il conduit l'électricité et émet de la lumière.",
+      points: ["C'est le quatrième état de la matière, le plus répandu dans la matière visible de l'Univers.", "À partir de quelques milliers de kelvins, la proportion d'atomes ionisés augmente très vite.", "Un plasma est guidé par les champs magnétiques (aurores polaires, réacteurs de fusion)."],
+      ex: "Éclair : environ 30 000 K. Aussi : tubes néon, torches de découpe, aurores polaires." },
+    { id: "fusion", rail: "1,5×10⁷ K", name: "Cœur du Soleil", col: "#ffd23c", make: sceneFusion,
+      tag: "15 millions de K", who: "Centre du Soleil",
+      title: "Ultra chaud : les noyaux fusionnent",
+      idea: "Au centre du Soleil, à environ 15 millions de kelvins, les noyaux d'hydrogène (protons) vont assez vite pour vaincre leur répulsion électrique et se rapprocher. Ils fusionnent en hélium et libèrent une énorme énergie.",
+      points: ["Chaque seconde, le Soleil transforme environ 600 millions de tonnes d'hydrogène en hélium.", "Sans cette température, les noyaux se repoussent trop pour fusionner.", "Sur Terre, on cherche à reproduire la fusion (projet ITER) avec des plasmas à plus de 100 millions de kelvins."],
+      ex: "Cœur du Soleil : 1,5×10⁷ K. Réacteurs de fusion expérimentaux : plus de 10⁸ K." },
+    { id: "quarks", rail: "5×10¹² K", name: "Quarks", col: "#ff6b9a", make: sceneQGP,
+      tag: "5×10¹² K : cinq mille milliards", who: "Collisions de noyaux de plomb au LHC",
+      title: "Température extrême : les protons fondent",
+      idea: "Au-delà d'environ 2×10¹² K, protons et neutrons ne tiennent plus : les quarks et les gluons qui les composent se libèrent et forment un plasma quarks-gluons. Cet état existait dans l'Univers quelques microsecondes après le Big Bang.",
+      points: ["D'habitude les quarks sont confinés : on ne les observe jamais isolés.", "Cet état est recréé en laboratoire en faisant se heurter des noyaux de plomb au LHC (CERN).", "C'est l'une des températures les plus élevées jamais atteintes."],
+      ex: "Collisions de plomb au LHC : environ 5×10¹² K, soit environ 300 000 fois le cœur du Soleil, sur un volume minuscule et un temps très bref." }
+  ];
+
+  /* ---------- Interface ---------- */
+  var railEl = document.getElementById("rail"), info = document.getElementById("info");
+  var el = {
+    tag: document.getElementById("tag"), title: document.getElementById("title"), who: document.getElementById("who"),
+    idea: document.getElementById("idea"), points: document.getElementById("points"), limit: document.getElementById("limit"),
+    prev: document.getElementById("prev"), next: document.getElementById("next"), hint: document.getElementById("hint"), pause: document.getElementById("pause")
+  };
+  var cur = -1, scene = null, nodes = [];
+  ST.forEach(function (e, i) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.className = "node"; b.type = "button"; b.style.setProperty("--c", e.col);
+    b.innerHTML = '<span class="dot"></span><span class="date"></span><span class="nm"></span>';
+    b.querySelector(".date").textContent = e.rail; b.querySelector(".nm").textContent = e.name;
+    b.addEventListener("click", function () { go(i); });
+    li.appendChild(b); railEl.appendChild(li); nodes.push(b);
+  });
+
+  function go(i) {
+    if (i < 0 || i >= ST.length) return;
+    cur = i; var E = ST[i];
+    ACC = E.col; document.documentElement.style.setProperty("--accent", ACC);
+    ctrl.textContent = ""; lastLive = "x"; live(""); tNow = 0;
+    scene = E.make(ctrl);
+    el.hint.textContent = scene.hint || "";
+    el.tag.textContent = "Station " + (i + 1) + " sur " + ST.length + " · " + E.tag;
+    el.title.textContent = E.title; el.who.textContent = E.who; el.idea.textContent = E.idea;
+    el.points.textContent = "";
+    E.points.forEach(function (p) { var li = document.createElement("li"); li.textContent = p; el.points.appendChild(li); });
+    el.limit.textContent = E.ex;
+    if (i > 0) el.prev.style.setProperty("--pc", ST[i - 1].col); else el.prev.style.removeProperty("--pc");
+    if (i < ST.length - 1) el.next.style.setProperty("--nc", ST[i + 1].col); else el.next.style.removeProperty("--nc");
+    el.prev.disabled = i === 0; el.prev.style.opacity = i === 0 ? .4 : 1;
+    el.next.disabled = i === ST.length - 1; el.next.style.opacity = i === ST.length - 1 ? .4 : 1;
+    el.prev.textContent = i === 0 ? "← Plus froid" : "← Plus froid : " + ST[i - 1].name;
+    el.next.textContent = i === ST.length - 1 ? "Plus chaud →" : "Plus chaud : " + ST[i + 1].name + " →";
+    nodes.forEach(function (n, k) { n.classList.toggle("on", k === i); if (k === i) n.setAttribute("aria-current", "step"); else n.removeAttribute("aria-current"); });
+    info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
+    var box = railEl.parentNode, on = nodes[i];
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
+    try { if (location.hash.slice(1) !== E.id) history.replaceState(null, "", "#" + E.id); } catch (err) {}
+  }
+  el.prev.addEventListener("click", function () { go(cur - 1); });
+  el.next.addEventListener("click", function () { go(cur + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT" && e.target.type === "range") return;
+    if (e.key === "ArrowRight") go(Math.min(cur + 1, ST.length - 1)); else if (e.key === "ArrowLeft") go(Math.max(cur - 1, 0));
+  });
+  window.addEventListener("hashchange", function () {
+    var i = ST.findIndex(function (e) { return e.id === location.hash.slice(1); });
+    if (i >= 0 && i !== cur) go(i);
+  });
+  el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused));
+  el.pause.addEventListener("click", function () { paused = !paused; el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused)); });
+  ctrl.addEventListener("pointerdown", function () { if (paused) { paused = false; el.pause.textContent = "Pause"; el.pause.setAttribute("aria-pressed", "false"); } });
+
+  function resize() {
+    var w = cv.clientWidth || 640, d = window.devicePixelRatio || 1;
+    var pw = Math.round(w * d), ph = Math.round(w * H / W * d);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    S = w / W; g.setTransform(d * S, 0, 0, d * S, 0, 0);
+  }
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05); last = now;
+    resize();
+    if (!paused) tNow += dt;
+    g.clearRect(0, 0, W, H);
+    if (scene) { if (!paused) scene.update(dt); scene.draw(); }
+    requestAnimationFrame(frame);
+  }
+  var start = ST.findIndex(function (e) { return e.id === location.hash.slice(1); });
+  go(start >= 0 ? start : 4);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

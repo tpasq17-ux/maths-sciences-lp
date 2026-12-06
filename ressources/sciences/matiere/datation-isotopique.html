@@ -1,0 +1,416 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>La datation isotopique</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : lecture en colonne ; trois temps (1 horloge atomique animée, 2 calculatrice d'âge,
+   3 frise logarithmique des datations célèbres). Atomes pères en ambre, atomes fils en turquoise. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#14213D; --muted:#566178; --line:#D3DAE6;
+  --accent:#1F4E9C; --accent-soft:#E6EEFA; --accent-ink:#FFFFFF;
+  --parent:#D9822B; --parent-soft:#FBEBD6; --daughter:#0B7A6E; --daughter-soft:#DDF1EE;
+  --stage:#101A30; --stage-line:#27385C; --stage-ink:#DCE5F6;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1322; --surface:#151F34; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0C1322;
+  --parent:#F0A04F; --parent-soft:#3A2A14; --daughter:#4FD1BF; --daughter-soft:#12332F;
+  --stage:#0A1120; --stage-line:#22314F; --stage-ink:#DCE5F6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1322; --surface:#151F34; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47; --accent-ink:#0C1322;
+  --parent:#F0A04F; --parent-soft:#3A2A14; --daughter:#4FD1BF; --daughter-soft:#12332F;
+  --stage:#0A1120; --stage-line:#22314F; --stage-ink:#DCE5F6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;margin:0;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:940px;margin:0 auto}
+header{padding:42px 0 8px}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font:700 clamp(32px,6vw,52px)/1.08 var(--serif);margin:0 0 14px;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0;font-size:19px}
+section{padding-top:50px}
+h2{font:600 clamp(23px,3.6vw,30px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px;max-width:64ch}
+h3{font:600 17px/1.3 var(--sans);margin:0 0 6px}
+p{margin:0 0 12px}
+sup,sub{line-height:0}
+.m{font-family:var(--serif)}
+button{font:600 15px var(--sans);cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+select{font:500 15px var(--sans);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+
+/* scène animée */
+.stagebox{background:var(--stage);border-radius:14px;padding:14px;color:var(--stage-ink);border:1px solid var(--stage-line)}
+.stagegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.stagegrid{grid-template-columns:1fr}}
+.cv{display:block;width:100%;height:auto;border-radius:8px;background:rgba(255,255,255,.03)}
+.panel-t{font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#9FB0D4;margin:0 0 8px}
+.clock{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-bottom:12px}
+.clock b{font:600 clamp(22px,4vw,30px) var(--serif);color:#fff}
+.clock span{color:#B7C4E0;font-size:15px}
+.counts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font:500 14px var(--mono)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.dot.p{background:var(--parent)} .dot.d{background:transparent;border:2px solid var(--daughter)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}
+.controls label{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.controls input[type=range]{accent-color:var(--accent);width:140px}
+.stagebox .controls label{color:#C9D5EE}
+.controls label:has(select){flex:1 1 260px;min-width:0}
+.controls select{min-width:0;flex:1 1 auto;width:100%}
+.stagebox .tgl{color:#C9D5EE;font-size:14px;display:inline-flex;gap:8px;align-items:center;margin-top:8px}
+.msg{margin:16px 0 0;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.msg b{font-family:var(--serif)}
+
+/* calculatrice */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.steps .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--mono);background:var(--accent-soft);color:var(--accent)}
+.steps b{display:block}
+.slider{width:100%;accent-color:var(--accent);margin:8px 0 4px}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0 6px}
+.bar .bp{background:var(--parent);transition:width .15s linear}
+.bar .bd{background:var(--daughter-soft);flex:1;border-left:2px solid var(--daughter)}
+.legend{display:flex;justify-content:space-between;font:500 13px var(--mono);color:var(--muted);gap:10px;flex-wrap:wrap}
+.result{margin-top:14px;padding:14px 16px;background:var(--accent-soft);border-radius:10px}
+.result .age{font:700 clamp(24px,4.6vw,34px)/1.15 var(--serif)}
+.formula{font:500 17px var(--serif);margin:10px 0 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+.hint{color:var(--muted);font-size:15px;margin:8px 0 0}
+.warn{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--parent-soft);font-size:15px;display:none}
+.warn.on{display:block}
+
+/* frise */
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+svg{display:block}
+.finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px}
+.find{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.find.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.find .tag{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.find h3{font:600 19px/1.25 var(--serif);margin:0}
+.find .age{font:600 17px var(--sans);color:var(--accent)}
+.find p{font-size:15px;margin:0;color:var(--ink)}
+.find .meta{font:500 13px var(--mono);color:var(--muted)}
+.find button{align-self:flex-start;margin-top:auto;font-size:14px;padding:7px 12px}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+footer{margin-top:50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Physique-chimie · mathématiques</p>
+  <h1>La datation isotopique</h1>
+  <p class="lead">Un atome radioactif est une horloge. On ne peut pas prévoir quand un atome précis se transformera, mais on sait très précisément combien en restera au bout d’un temps donné.</p>
+</header>
+
+<section id="horloge">
+  <h2>1. Une horloge faite d’atomes</h2>
+  <p class="sub">Chaque atome « père » (ambre) peut se transformer à tout instant en atome « fils » (turquoise). Lance la simulation : au bout d’une <b>demi-vie</b>, la moitié des pères a disparu, au bout de deux demi-vies il en reste un quart, et ainsi de suite.</p>
+  <div class="stagebox">
+    <div class="stagegrid">
+      <div>
+        <p class="panel-t">400 atomes</p>
+        <canvas id="atoms" class="cv" width="440" height="440" role="img" aria-label="Grille de 400 atomes qui se désintègrent au cours du temps"></canvas>
+      </div>
+      <div>
+        <div class="clock">
+          <div><b id="tHalf">0</b> <span>demi-vie écoulée</span></div>
+          <div><b id="tReal">0 an</b> <span id="tIso"></span></div>
+        </div>
+        <p class="panel-t">Fraction de pères restants</p>
+        <canvas id="curve" class="cv" width="440" height="300" role="img" aria-label="Courbe de décroissance radioactive"></canvas>
+        <label class="tgl"><input type="checkbox" id="logY"> axe vertical logarithmique : la courbe devient une droite</label>
+        <div class="counts"><span><i class="dot p"></i><span id="nP">400</span> pères</span><span><i class="dot d"></i><span id="nD">0</span> fils</span><span id="pct">100 %</span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="play" class="primary">Lecture</button>
+      <button id="again">Recommencer</button>
+      <label>Isotope
+        <select id="iso">
+          <option value="c14">Carbone 14 (T = 5 730 ans)</option>
+          <option value="k40">Potassium 40 (T = 1,25 milliard d’années)</option>
+          <option value="u238">Uranium 238 (T = 4,47 milliards d’années)</option>
+        </select></label>
+      <label>Vitesse <input type="range" id="speed" min="1" max="10" value="4" aria-label="Vitesse de la simulation"></label>
+    </div>
+  </div>
+  <div class="msg"><b>L’essentiel.</b> Un atome seul se désintègre au hasard. Un grand nombre d’atomes suit une loi régulière : <span class="m">N(t) = N<sub>0</sub> × (½)<sup>t ÷ T</sup></span>, où T est la demi-vie. Relance la simulation plusieurs fois : la courbe mesurée bouge un peu, mais suit toujours la courbe théorique.</div>
+</section>
+
+<section id="calcul">
+  <h2>2. Lire l’horloge : calculer un âge</h2>
+  <p class="sub">Pour dater un objet, on mesure combien d’atomes pères il reste, puis on remonte le temps avec un logarithme.</p>
+  <div class="calc">
+    <div class="card">
+      <h3>Le principe, en quatre temps (exemple du carbone 14)</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Pendant la vie</b>Le carbone 14, formé dans la haute atmosphère par les rayons cosmiques, est absorbé par les plantes puis par les animaux. Le rapport carbone 14 ÷ carbone 12 d’un être vivant reste donc le même que dans l’air.</div></li>
+        <li><span class="n">2</span><div><b>À la mort</b>Plus aucun apport : le carbone 14 se désintègre sans être renouvelé. L’horloge démarre.</div></li>
+        <li><span class="n">3</span><div><b>Au laboratoire</b>On mesure la proportion de carbone 14 restante dans l’échantillon (os, bois, charbon, tissu).</div></li>
+        <li><span class="n">4</span><div><b>Calcul</b>Comme N = N<sub>0</sub> × (½)<sup>t ÷ T</sup>, on obtient t = T × ln(N<sub>0</sub> ÷ N) ÷ ln(2).</div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Calculatrice d’âge</h3>
+      <label for="iso2" class="hint" style="margin:0">Isotope utilisé</label><br>
+      <select id="iso2"><option value="c14">Carbone 14</option><option value="k40">Potassium 40 → argon 40</option><option value="u238">Uranium 238 → plomb 206</option></select>
+      <p class="hint" style="margin-top:12px">Fraction de pères restant dans l’échantillon (échelle logarithmique) :</p>
+      <input type="range" class="slider" id="frac" min="0" max="1000" value="333" aria-label="Fraction d’atomes pères restants">
+      <div class="bar" aria-hidden="true"><div class="bp" id="barP"></div><div class="bd"></div></div>
+      <div class="legend"><span><i class="dot p"></i>père : <b id="fP">50 %</b></span><span><i class="dot d"></i>fils : <b id="fD">50 %</b></span></div>
+      <div class="result">
+        <div class="age" id="age">5 730 ans</div>
+        <div class="formula">t = T × <span class="frac"><span>ln(N<sub>0</sub> ÷ N)</span><span>ln 2</span></span></div>
+        <div class="formula" id="calcLine"></div>
+      </div>
+      <div class="warn" id="warn"></div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:14px">Astuce : en déplaçant le curseur, tu retrouves qu’à 50 % l’âge vaut une demi-vie, à 25 % deux demi-vies, à 12,5 % trois demi-vies. Les boutons « Charger » de la partie suivante règlent cette calculatrice sur une vraie datation.</p>
+</section>
+
+<section id="histoire">
+  <h2>3. Quelques datations célèbres</h2>
+  <p class="sub">Les âges couvrent plus de six ordres de grandeur, de quelques siècles à 4,5 milliards d’années : l’axe est donc logarithmique, chaque graduation multiplie l’âge par 10. Le carbone 14 convient aux âges récents ; le potassium-argon et l’uranium-plomb prennent le relais pour les roches et les temps géologiques.</p>
+  <div class="scroll"><svg id="timeline" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="Frise logarithmique des âges de quelques datations célèbres"></svg></div>
+  <div class="finds" id="finds"></div>
+</section>
+
+<section id="limites">
+  <h2>Les précautions du métier</h2>
+  <p class="sub">Une datation isotopique est une mesure, avec une incertitude et des hypothèses à vérifier.</p>
+  <div class="limits">
+    <div class="card"><h3>Choisir le bon isotope</h3><p>Il faut que l’âge soit comparable à la demi-vie : après 8 à 10 demi-vies, il ne reste presque plus de père (moins de 0,4 %). Le carbone 14 ne dépasse pas environ 50 000 ans.</p></div>
+    <div class="card"><h3>Un système « fermé »</h3><p>On suppose que rien n’est entré ni sorti de l’échantillon depuis le départ de l’horloge. Une contamination (colle, champignons, carbone récent) rajeunit la datation.</p></div>
+    <div class="card"><h3>Étalonner</h3><p>La quantité de carbone 14 dans l’air a varié au cours du temps. On étalonne les résultats avec les cernes des arbres, les coraux ou les sédiments : c’est la calibration.</p></div>
+    <div class="card"><h3>Donner une fourchette</h3><p>Un résultat s’écrit « âge ± incertitude » ou sous forme d’intervalle, par exemple 1260–1390 après J.-C. pour le suaire de Turin (probabilité de 95 %).</p></div>
+  </div>
+</section>
+
+<footer>Les âges indiqués sont des valeurs arrondies issues de la littérature scientifique, à titre d’illustration. Les demi-vies : carbone 14 ≈ 5 730 ans ; potassium 40 ≈ 1,25 milliard d’années ; uranium 238 ≈ 4,47 milliards d’années.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var ISO={
+  c14:{T:5730,name:'carbone 14',p:'<sup>14</sup>C',d:'<sup>14</sup>N'},
+  k40:{T:1.248e9,name:'potassium 40',p:'<sup>40</sup>K',d:'<sup>40</sup>Ar'},
+  u238:{T:4.468e9,name:'uranium 238',p:'<sup>238</sup>U',d:'<sup>206</sup>Pb'}
+};
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function nf(x,d){return x.toLocaleString('fr-FR',{maximumFractionDigits:d===undefined?0:d}).replace(/[ ]/g,' ')}
+function fmtYears(y){
+  if(y<1)return '0 an';
+  if(y<1000)return nf(Math.round(y/10)*10||Math.round(y))+' ans';
+  if(y<1e6)return nf(Math.round(y/10)*10)+' ans';
+  if(y<1e9)return nf(y/1e6,y<1e7?2:1)+' millions d’années';
+  return nf(y/1e9,2)+' milliards d’années';
+}
+
+/* ---------- 1. simulation ---------- */
+var N=400,COLS=20,cvA=$('atoms'),ctxA=cvA.getContext('2d'),cvC=$('curve'),ctxC=cvC.getContext('2d');
+var atoms,tau,samples,playing=false,last=0,isoKey='c14',MAXTAU=6,flashes;
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function hidpi(cv,ctx,w,h){var r=window.devicePixelRatio||1;cv.width=w*r;cv.height=h*r;ctx.setTransform(r,0,0,r,0,0)}
+hidpi(cvA,ctxA,440,440);hidpi(cvC,ctxC,440,300);
+function reset(){
+  atoms=new Array(N).fill(0);flashes=new Array(N).fill(0);tau=0;samples=[[0,1]];
+  draw();updateReadouts();
+}
+function stepSim(dtau){
+  var p=1-Math.pow(2,-dtau),dec=0;
+  for(var i=0;i<N;i++){if(!atoms[i]&&Math.random()<p){atoms[i]=1;flashes[i]=1;dec++}}
+  tau+=dtau;
+  var rem=atoms.reduce(function(a,b){return a+(b?0:1)},0)/N;
+  var ls=samples[samples.length-1];
+  if(tau-ls[0]>=0.04||tau>=MAXTAU)samples.push([Math.min(tau,MAXTAU),rem]);
+}
+function remaining(){var c=0;for(var i=0;i<N;i++)if(!atoms[i])c++;return c}
+function drawAtoms(){
+  var W=440,cell=W/COLS,R=cell*0.34;
+  ctxA.clearRect(0,0,W,W);
+  var cp=css('--parent'),cd=css('--daughter');
+  for(var i=0;i<N;i++){
+    var x=(i%COLS+.5)*cell,y=(Math.floor(i/COLS)+.5)*cell;
+    if(!atoms[i]){
+      ctxA.beginPath();ctxA.arc(x,y,R,0,6.2832);ctxA.fillStyle=cp;ctxA.fill();
+    }else{
+      ctxA.beginPath();ctxA.arc(x,y,R*0.8,0,6.2832);ctxA.strokeStyle=cd;ctxA.lineWidth=2;ctxA.stroke();
+      if(flashes[i]>0){ctxA.beginPath();ctxA.arc(x,y,R*(1+(1-flashes[i])*1.6),0,6.2832);ctxA.strokeStyle='rgba(255,255,255,'+(flashes[i]*.8).toFixed(2)+')';ctxA.lineWidth=2;ctxA.stroke()}
+    }
+  }
+}
+function drawCurve(){
+  var W=440,H=300,L=44,R=12,T=14,B=34,pw=W-L-R,ph=H-T-B,logY=$('logY').checked,YMIN=logY?1/64:0;
+  var sx=function(t){return L+t/MAXTAU*pw};
+  var sy=function(f){if(logY){f=Math.max(f,YMIN);return T+(1-(Math.log(f)-Math.log(YMIN))/(0-Math.log(YMIN)))*ph}return T+(1-f)*ph};
+  ctxC.clearRect(0,0,W,H);
+  ctxC.font='12px '+css('--sans');ctxC.textAlign='right';
+  var grid='rgba(160,180,220,.22)',txt='#B7C4E0';
+  var ys=logY?[1,.5,.25,.125,1/16,1/32,1/64]:[0,.25,.5,.75,1];
+  ys.forEach(function(f){ctxC.strokeStyle=grid;ctxC.lineWidth=1;ctxC.beginPath();ctxC.moveTo(L,sy(f));ctxC.lineTo(W-R,sy(f));ctxC.stroke();
+    ctxC.fillStyle=txt;var lab=logY?(f===1?'100':nf(f*100,f<.02?2:(f<.1?1:1))):nf(f*100);ctxC.fillText(lab+' %',L-6,sy(f)+4)});
+  ctxC.textAlign='center';
+  for(var t=0;t<=MAXTAU;t++){ctxC.strokeStyle=grid;ctxC.beginPath();ctxC.moveTo(sx(t),T);ctxC.lineTo(sx(t),T+ph);ctxC.stroke();ctxC.fillStyle=txt;ctxC.fillText(t,sx(t),H-16)}
+  ctxC.fillText('temps en demi-vies',L+pw/2,H-2);
+  // courbe théorique
+  ctxC.beginPath();for(var i=0;i<=120;i++){var tt=MAXTAU*i/120,f=Math.pow(2,-tt);(i?ctxC.lineTo:ctxC.moveTo).call(ctxC,sx(tt),sy(f))}
+  ctxC.strokeStyle='rgba(255,255,255,.55)';ctxC.setLineDash([5,5]);ctxC.lineWidth=1.6;ctxC.stroke();ctxC.setLineDash([]);
+  // points de demi-vie
+  for(var k=1;k<=4;k++){if(tau>=k){var fx=Math.pow(2,-k);ctxC.beginPath();ctxC.arc(sx(k),sy(fx),4.5,0,6.2832);ctxC.fillStyle='#fff';ctxC.fill();
+    ctxC.fillStyle='#fff';ctxC.textAlign='left';ctxC.fillText(k===1?'1/2':'1/'+Math.pow(2,k),sx(k)+8,sy(fx)-7)}}
+  // mesure
+  ctxC.beginPath();samples.forEach(function(s,i){(i?ctxC.lineTo:ctxC.moveTo).call(ctxC,sx(s[0]),sy(s[1]))});
+  ctxC.strokeStyle=css('--parent');ctxC.lineWidth=2.6;ctxC.lineJoin='round';ctxC.stroke();
+  var ls=samples[samples.length-1];ctxC.beginPath();ctxC.arc(sx(ls[0]),sy(ls[1]),4.5,0,6.2832);ctxC.fillStyle=css('--parent');ctxC.fill();
+  ctxC.textAlign='left';ctxC.fillStyle='#fff';ctxC.fillText('- - théorie',W-R-80,T+14);ctxC.fillStyle=css('--parent');ctxC.fillText('— mesure',W-R-80,T+30);
+}
+function updateReadouts(){
+  var rem=remaining(),T=ISO[isoKey].T;
+  $('nP').textContent=rem;$('nD').textContent=N-rem;$('pct').textContent=nf(rem/N*100,1)+' % de pères';
+  $('tHalf').textContent=nf(tau,2);
+  $('tReal').textContent=fmtYears(tau*T);
+  $('tIso').innerHTML='pour le '+ISO[isoKey].name+' ('+ISO[isoKey].p+' → '+ISO[isoKey].d+')';
+}
+function draw(){drawAtoms();drawCurve()}
+function loop(ts){
+  if(!playing)return;
+  var dt=Math.min((ts-last)/1000,0.1);last=ts;
+  var sp=parseInt($('speed').value,10)*0.07;
+  if(tau<MAXTAU){stepSim(Math.min(sp*dt,MAXTAU-tau))}
+  for(var i=0;i<N;i++)if(flashes[i]>0)flashes[i]=Math.max(0,flashes[i]-dt*2.4);
+  draw();updateReadouts();
+  if(tau>=MAXTAU){setPlaying(false);return}
+  requestAnimationFrame(loop);
+}
+function setPlaying(v){
+  playing=v;$('play').textContent=v?'Pause':(tau>=MAXTAU?'Terminé':'Lecture');
+  if(v){if(tau>=MAXTAU)reset();last=performance.now();requestAnimationFrame(loop)}
+}
+$('play').addEventListener('click',function(){if(tau>=MAXTAU&&!playing){reset();setPlaying(true)}else setPlaying(!playing)});
+$('again').addEventListener('click',function(){reset();setPlaying(true)});
+$('iso').addEventListener('change',function(e){isoKey=e.target.value;updateReadouts()});
+$('logY').addEventListener('change',draw);
+reset();
+// lecture automatique quand la zone est visible (sauf mouvement réduit)
+if('IntersectionObserver' in window&&!reduce){
+  var seen=false,io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!seen){seen=true;setTimeout(function(){if(!playing&&tau===0)setPlaying(true)},500)}})},{threshold:.45});
+  io.observe($('atoms'));
+}
+
+/* ---------- 2. calculatrice ---------- */
+var calcIso='c14';
+function fracFromSlider(){var s=parseInt($('frac').value,10)/1000;return 100*Math.pow(10,-3*s)}   // 100 % -> 0,1 %
+function sliderFromFrac(f){var s=-Math.log10(Math.max(0.1,Math.min(100,f))/100)/3;return Math.round(s*1000)}
+function updCalc(){
+  var f=fracFromSlider(),T=ISO[calcIso].T,age=T*Math.log(100/f)/Math.LN2;
+  $('barP').style.width=f+'%';
+  $('fP').textContent=nf(f,f<1?2:(f<10?1:0))+' %';$('fD').textContent=nf(100-f,f>99?2:(f>90?1:0))+' %';
+  $('age').textContent=age<1?'0 an':fmtYears(age);
+  $('calcLine').innerHTML='= '+(T<1e4?nf(T)+' ans':nf(T/1e9,2)+' milliards d’années')+' × <span class="frac"><span>ln('+nf(100/f,2)+')</span><span>ln 2</span></span> = '+(T<1e4?nf(T)+' ans':nf(T/1e9,2)+' Ga')+' × '+nf(Math.log(100/f)/Math.LN2,2);
+  var w=$('warn'),msg='';
+  if(calcIso==='c14'&&f<0.4)msg='Au-delà d’environ 50 000 ans (moins de 0,3 % de carbone 14 restant), la mesure est trop incertaine : on utilise un autre isotope.';
+  else if(calcIso!=='c14'&&age<1e5)msg='Pour cet isotope, un âge si faible correspond à une quantité de fils trop petite à mesurer : la méthode convient aux roches de plusieurs centaines de milliers à plusieurs milliards d’années.';
+  else if(calcIso==='c14'&&f>99)msg='Un échantillon très récent contient presque tout son carbone 14 : la différence est trop faible pour être mesurée de façon fiable.';
+  w.textContent=msg;w.className='warn'+(msg?' on':'');
+}
+$('frac').addEventListener('input',updCalc);
+$('iso2').addEventListener('change',function(e){calcIso=e.target.value;updCalc()});
+
+/* ---------- 3. frise et datations ---------- */
+var FINDS=[
+  {id:'suaire',nom:'Suaire de Turin',date:'1988',iso:'c14',age:700,txt:'ans',lib:'≈ 700 ans',interv:'1260–1390 après J.-C. (95 %)',
+   lieu:'Trois laboratoires (Oxford, Zurich, Tucson) datent un fragment de lin par spectrométrie de masse. L’authenticité du linge reste débattue, mais la mesure est un cas d’école de datation en aveugle.'},
+  {id:'mer',nom:'Manuscrits de la mer Morte',date:'années 1990',iso:'c14',age:2100,lib:'≈ 2 100 ans',interv:'IIIe s. av. J.-C. – Ier s. ap. J.-C.',
+   lieu:'Des fragments de parchemin et de papyrus retrouvés à Qumrân. Les datations au carbone 14 sont en accord avec l’écriture (paléographie).'},
+  {id:'otzi',nom:'Ötzi, l’homme des glaces',date:'1991',iso:'c14',age:5300,lib:'≈ 5 300 ans',interv:'3350–3100 av. J.-C.',
+   lieu:'Momie naturelle découverte dans les Alpes (Ötztal) : os, tissus et outils datent du Néolithique final (âge du cuivre).'},
+  {id:'lascaux',nom:'Grotte de Lascaux',date:'années 1950 à 2000',iso:'c14',age:17000,lib:'≈ 17 000 ans',interv:'Paléolithique supérieur (Magdalénien)',
+   lieu:'Des charbons et des fragments organiques retrouvés dans la grotte, datés au carbone 14, situent les peintures vers 17 000 ans.'},
+  {id:'chauvet',nom:'Grotte Chauvet',date:'années 1990',iso:'c14',age:36000,lib:'≈ 36 000 ans',interv:'Aurignacien (âge calibré)',
+   lieu:'Charbons de dessin et torches datés par spectrométrie de masse : parmi les plus anciennes peintures connues, bien avant Lascaux.'},
+  {id:'kpg',nom:'Fin des dinosaures non aviens',date:'années 1990',iso:'k40',age:66e6,lib:'≈ 66 millions d’années',interv:'limite Crétacé–Paléogène',
+   lieu:'Datation argon-argon (variante du potassium-argon) de verres d’impact et de cendres volcaniques de part et d’autre de la couche d’iridium de la limite K–Pg.'},
+  {id:'lucy',nom:'Lucy (Australopithecus afarensis)',date:'années 1970',iso:'k40',age:3.2e6,lib:'≈ 3,2 millions d’années',interv:'couches volcaniques de Hadar, Éthiopie',
+   lieu:'Le squelette est pris entre des couches de cendres volcaniques que l’on date par potassium-argon : l’âge de Lucy est encadré par celui des cendres.'},
+  {id:'zircon',nom:'Zircons de Jack Hills',date:'2001',iso:'u238',age:4.4e9,lib:'≈ 4,4 milliards d’années',interv:'plus anciens minéraux terrestres connus',
+   lieu:'Cristaux de zircon d’Australie-Occidentale, datés par uranium-plomb : la croûte terrestre existait déjà peu après la formation de la Terre.'},
+  {id:'terre',nom:'Âge de la Terre',date:'1956',iso:'u238',age:4.54e9,lib:'≈ 4,54 milliards d’années',interv:'météorite Canyon Diablo',
+   lieu:'Clair Patterson date des météorites, restes de la formation du Système solaire, par uranium-plomb : 4,55 milliards d’années, valeur toujours en vigueur à peu de chose près.'}
+];
+var MET=[{k:'c14',nom:'Carbone 14',lo:300,hi:5e4,y:70},{k:'k40',nom:'Potassium-argon',lo:1e5,hi:4.6e9,y:140},{k:'u238',nom:'Uranium-plomb',lo:1e6,hi:4.6e9,y:210}];
+function frac(f){return Math.pow(0.5,f.age/ISO[f.iso].T)}
+function fracTxt(f){var p=frac(f)*100;return nf(p,p<1?2:(p<10?1:(p>99?2:1)))+' % du père restant'}
+function buildTimeline(){
+  var svg=$('timeline'),L=70,R=56,W=900,LMIN=2,LMAX=10,sx=function(y){return L+(Math.log10(y)-LMIN)/(LMAX-LMIN)*(W-L-R)};
+  var NS='http://www.w3.org/2000/svg',h='';
+  var ink=css('--ink'),mut=css('--muted'),line=css('--line');
+  var labs=[[1e2,'100 ans'],[1e3,'1 000 ans'],[1e4,'10 000 ans'],[1e5,'100 000 ans'],[1e6,'1 million'],[1e7,'10 millions'],[1e8,'100 millions'],[1e9,'1 milliard'],[1e10,'10 milliards']];
+  labs.forEach(function(a){h+='<line x1="'+sx(a[0])+'" x2="'+sx(a[0])+'" y1="24" y2="270" stroke="'+line+'"/><text x="'+sx(a[0])+'" y="292" font-size="12" text-anchor="middle" fill="'+mut+'">'+a[1]+'</text>'});
+  // graduations 2..9
+  for(var e=2;e<10;e++){for(var m=2;m<=9;m++){var v=m*Math.pow(10,e);if(v>1e10)continue;h+='<line x1="'+sx(v)+'" x2="'+sx(v)+'" y1="270" y2="275" stroke="'+mut+'" opacity=".5"/>'}}
+  h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="270" y2="270" stroke="'+ink+'" stroke-width="1.3"/>';
+  var colors={c14:'var(--parent)',k40:'var(--accent)',u238:'var(--daughter)'};
+  MET.forEach(function(m){
+    h+='<text x="6" y="'+(m.y+4)+'" font-size="13" font-weight="600" fill="'+ink+'">'+m.nom+'</text>';
+    h+='<rect x="'+sx(m.lo)+'" y="'+(m.y-9)+'" width="'+(sx(m.hi)-sx(m.lo))+'" height="18" rx="9" fill="'+colors[m.k]+'" opacity=".22"/>';
+  });
+  // légendes de plage
+  h+='<text x="'+sx(1e3)+'" y="'+(70-17)+'" font-size="11" fill="'+mut+'" text-anchor="middle">jusqu’à ≈ 50 000 ans</text>';
+  h+='<text x="'+sx(1e7)+'" y="'+(140-17)+'" font-size="11" fill="'+mut+'" text-anchor="middle">de ≈ 100 000 ans à 4,5 milliards d’années</text>';
+  h+='<text x="'+sx(1e8)+'" y="'+(210-17)+'" font-size="11" fill="'+mut+'" text-anchor="middle">de ≈ 1 million d’années à 4,5 milliards d’années</text>';
+  var dy={zircon:-13,terre:13};
+  FINDS.forEach(function(f,i){
+    var m=MET.filter(function(x){return x.k===f.iso})[0],x=sx(f.age),y=m.y+(dy[f.id]||0);
+    f._x=x;f._y=y;
+    h+='<g class="mk" data-id="'+f.id+'" tabindex="0" role="button" aria-label="'+(i+1)+'. '+f.nom+' : '+f.lib+'" style="cursor:pointer"><title>'+f.nom+' : '+f.lib+'</title><circle cx="'+x+'" cy="'+y+'" r="11" fill="'+colors[f.iso]+'" stroke="'+css('--surface')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+4)+'" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">'+(i+1)+'</text></g>';
+  });
+  svg.innerHTML=h;
+  Array.prototype.forEach.call(svg.querySelectorAll('.mk'),function(g){
+    var go=function(){select(g.getAttribute('data-id'),true)};
+    g.addEventListener('click',go);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+}
+function buildCards(){
+  var box=$('finds');
+  box.innerHTML=FINDS.map(function(f){
+    var m=ISO[f.iso];
+    return '<article class="find" id="f-'+f.id+'"><span class="tag">'+(FINDS.indexOf(f)+1)+' · '+f.date+' · '+m.name+'</span><h3>'+f.nom+'</h3><div class="age">'+f.lib+'</div><div class="meta">'+f.interv+'</div><p>'+f.lieu+'</p><div class="meta">'+fracTxt(f)+' (T = '+fmtYears(m.T)+')</div><button data-id="'+f.id+'">Charger dans la calculatrice</button></article>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){b.addEventListener('click',function(){select(b.getAttribute('data-id'),false);loadCalc(b.getAttribute('data-id'))})});
+}
+function select(id,scroll){
+  Array.prototype.forEach.call(document.querySelectorAll('.find'),function(c){c.classList.toggle('sel',c.id==='f-'+id)});
+  if(scroll){var el=$('f-'+id);if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+}
+function loadCalc(id){
+  var f=FINDS.filter(function(x){return x.id===id})[0];
+  calcIso=f.iso;$('iso2').value=f.iso;
+  $('frac').value=sliderFromFrac(frac(f)*100);updCalc();
+  $('calcul').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+buildTimeline();buildCards();updCalc();
+// redessin si le thème change
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme:dark)').addEventListener&&window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){buildTimeline();draw()});
+})();
+</script>
+
+</body></html>

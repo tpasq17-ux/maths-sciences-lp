@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercices de trigonométrie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : neuf séries d'exercices, valeurs tirées au hasard à chaque « Nouvelle série ». Bleu = sinus, rouge = cosinus, ambre = angle. */
+:root{--bg:#F3F6F7;--surface:#FFFFFF;--ink:#14262B;--muted:#56686D;--line:#D2DCDF;--accent:#0F6E7C;--sin:#1F5FBF;--cos:#C8412B;--warm:#C98300;--soft:#E4F0F2;--warnbg:#FDEDEA;--tipbg:#FFF5DD;--qa:rgba(31,95,191,.10);--qb:rgba(200,65,43,.10);--qc:rgba(60,140,80,.10);--qd:rgba(201,131,0,.12);--font:'Source Sans 3',system-ui,sans-serif;--disp:'Source Serif 4',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font)}
+h1,h2{font-family:var(--disp);text-wrap:balance;line-height:1.2;margin:0}
+main{max-width:1020px;margin:0 auto;padding:0 16px 80px}
+p{margin:0}
+</style>
+<style>
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1020px;margin:0 auto;padding:28px 16px 20px;display:grid;gap:10px}
+.kick{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.hwrap h1{font-size:clamp(30px,5vw,44px)}.hwrap p{color:var(--muted);max-width:64ch}
+nav.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.barin{max-width:1020px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barin ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;flex:1;min-width:260px}
+.barin a{display:flex;gap:6px;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px;white-space:nowrap}
+.barin a.done{background:var(--soft);border-color:var(--accent)}
+.barin a:focus-visible{outline:2px solid var(--accent)}
+.score{display:flex;gap:10px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.meter{width:130px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.ex{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.ex h2{font-size:clamp(21px,3vw,27px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ex h2 .n{font:700 15px var(--font);color:var(--accent);border:1.5px solid var(--accent);border-radius:8px;padding:1px 9px}
+.ex h2 .badge{font:600 14px var(--font);margin-left:auto;color:var(--muted)}
+.intro{color:var(--muted);max-width:75ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:16px;padding:6px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.msg{font-weight:600;min-height:1.4em}.msg.good{color:var(--accent)}.msg.bad{color:var(--cos)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.card .q{font-size:17px}
+.row{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+svg text{font-family:var(--font);fill:var(--ink)}
+.gridM{stroke:var(--line);stroke-width:1.2}.gridm{stroke:var(--line);stroke-width:.5;opacity:.75}
+.axis{stroke:var(--ink);stroke-width:1.3}.circ{fill:none;stroke:var(--ink);stroke-width:2}
+.lbl{font-size:14px}.sm{font-size:12px;fill:var(--muted)}
+.sinl{stroke:var(--sin);fill:none}.cosl{stroke:var(--cos);fill:none}
+.in{width:104px;font:inherit;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:center}
+.in.ok{border-color:var(--accent);background:var(--soft)}.in.ko{border-color:var(--cos);background:var(--warnbg)}
+.sol{color:var(--accent);font-weight:700;font-size:16px}
+.m{font-family:var(--disp);font-style:italic;white-space:nowrap}
+.opt{display:flex;gap:6px;align-items:center;padding:3px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer}
+.opt.ok{border-color:var(--accent);background:var(--soft)}.opt.ko{border-color:var(--cos);background:var(--warnbg)}
+.opt input{accent-color:var(--accent)}
+.clickable{cursor:crosshair}
+table.tb{border-collapse:collapse;background:var(--surface)}table.tb th,table.tb td{border:1px solid var(--line);padding:6px 10px;text-align:center}table.tb th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hint{font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="hwrap"><div class="kick">Baccalauréat professionnel · Mathématiques</div><h1>Exercices de trigonométrie</h1>
+<p>Neuf séries à valeurs tirées au hasard. Répondez, cliquez sur le cercle ou sur les courbes, puis vérifiez. Le bouton « Nouvelle série » change toutes les valeurs. Calculatrice en mode radian.</p></div></header>
+<nav class="bar" aria-label="Exercices"><div class="barin"><ul id="nav"></ul><div class="score" aria-live="polite"><span id="sc">0 / 0</span><div class="meter"><i id="mt"></i></div></div></div></nav>
+<main id="main"></main>
+
+<script>
+const PI=Math.PI,TAU=2*Math.PI;
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(txt,attrs,parent){const e=S('text',attrs,parent);e.textContent=txt;return e}
+function f2(x,n){n=n===undefined?2:n;if(Math.abs(x)<5*Math.pow(10,-n-1))x=0;return x.toFixed(n).replace('.',',').replace('-','−')}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t}return a}
+function normPi(x){x=((x+PI)%TAU+TAU)%TAU-PI;if(x<=-PI+1e-9)x=PI;return x}  // ]-pi;pi]
+function angleLabel(deg){var n=Math.round(deg);if(n===0)return '0';var g=gcd(n,180),p=n/g,q=180/g,s=p<0?'−':'';p=Math.abs(p);return s+(p===1?'':p)+'π'+(q===1?'':'/'+q)}
+function isExact(deg){var n=Math.round(deg);return Math.abs(deg-n)<1e-6&&(n%30===0||n%45===0)}
+var BASE={0:['1','0'],30:['√3/2','1/2'],45:['√2/2','√2/2'],60:['1/2','√3/2'],90:['0','1']};
+function trigExact(deg){var d=((Math.round(deg)%360)+360)%360,ref,sc,ss;
+ if(d<=90){ref=d;sc=1;ss=1}else if(d<=180){ref=180-d;sc=-1;ss=1}else if(d<=270){ref=d-180;sc=-1;ss=-1}else{ref=360-d;sc=1;ss=-1}
+ var b=BASE[ref];if(!b)return null;
+ return [b[0]==='0'?'0':(sc<0?'−':'')+b[0],b[1]==='0'?'0':(ss<0?'−':'')+b[1]]}
+function arcPath(cx,cy,r,a0,a1){var x0=cx+r*Math.cos(a0),y0=cy-r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy-r*Math.sin(a1);
+ var large=Math.abs(a1-a0)>PI?1:0,sweep=a1>a0?0:1;return 'M'+x0+' '+y0+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+x1+' '+y1}
+function defsArrow(svg,id){var d=S('defs',{},svg);var m=S('marker',{id:id,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},d);S('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--ink)'},m)}
+// cercle de base : renvoie {cx,cy,R,X(a),Y(a)}
+function baseCircle(svg,o){o=o||{};var cx=o.cx,cy=o.cy,R=o.R,g=S('g',{},svg);
+ var C={cx:cx,cy:cy,R:R,X:function(a,r){return cx+(r||R)*Math.cos(a)},Y:function(a,r){return cy-(r||R)*Math.sin(a)},g:g};
+ if(o.grid){for(var i=-10;i<=10;i++){var v=i/10,mj=(i%5===0);S('line',{x1:cx+v*R,y1:cy-R*1.08,x2:cx+v*R,y2:cy+R*1.08,class:mj?'gridM':'gridm'},g);S('line',{x1:cx-R*1.08,y1:cy+v*R,x2:cx+R*1.08,y2:cy+v*R,class:mj?'gridM':'gridm'},g)}}
+ C.quads=[];if(o.quads){var cls=['q1','q2','q3','q4'];for(var q=0;q<4;q++){var a0=q*PI/2,a1=a0+PI/2;C.quads.push(S('path',{d:'M'+cx+' '+cy+' L'+C.X(a0)+' '+C.Y(a0)+' A'+R+' '+R+' 0 0 0 '+C.X(a1)+' '+C.Y(a1)+' Z',class:'quad '+cls[q]},g))}}
+ S('circle',{cx:cx,cy:cy,r:R,class:'circ'},g);
+ var L=R*1.28;S('line',{x1:cx-L,y1:cy,x2:cx+L,y2:cy,class:'axis','marker-end':'url(#'+(o.arrow||'arr')+')'},g);S('line',{x1:cx,y1:cy+L,x2:cx,y2:cy-L,class:'axis','marker-end':'url(#'+(o.arrow||'arr')+')'},g);
+ if(o.labels!==false){T('I',{x:cx+R+6,y:cy+16,class:'lbl'},g);T('J',{x:cx+8,y:cy-R-6,class:'lbl'},g);T("I'",{x:cx-R-18,y:cy+16,class:'lbl'},g);T("J'",{x:cx+8,y:cy+R+16,class:'lbl'},g);T('O',{x:cx-14,y:cy+15,class:'lbl'},g)}
+ return C}
+function tick(svg,x1,y1,x2,y2,cls){return S('line',{x1:x1,y1:y1,x2:x2,y2:y2,class:cls||'axis'},svg)}
+// RNG graine
+function rng(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function shuffle(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+// lecture d'un nombre saisi : 5π/6, 2pi/3, √3/2, 0,5 ...
+function parseNum(s){if(s==null)return NaN;s=String(s).toLowerCase().replace(/\s+/g,'').replace(/−|–/g,'-').replace(/,/g,'.');if(!s)return NaN;
+ s=s.replace(/sqrt|rac/g,'√').replace(/π|pi/g,'P').replace(/√/g,'R');
+ if(!/^[0-9.+\-*\/()PR]+$/.test(s))return NaN;
+ s=s.replace(/R(\d+(\.\d+)?|\([^)]*\))/g,'Math.sqrt($1)').replace(/P/g,'Math.PI');
+ s=s.replace(/(\d|\))(Math)/g,'$1*$2').replace(/(Math\.PI)(\d|\()/g,'$1*$2').replace(/(\))(\d|\()/g,'$1*$2');
+ try{var v=Function('"use strict";return ('+s+')')();return typeof v==='number'&&isFinite(v)?v:NaN}catch(e){return NaN}}
+
+(function(){
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+function lab(x){var d=x*180/PI;return isExact(d)?angleLabel(d):f2(x)}
+function svgPt(svg,e){var r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;return {x:(e.clientX-r.left)*vb.width/r.width,y:(e.clientY-r.top)*vb.height/r.height}}
+function inp(ph,w){var i=el('input','in');i.type='text';i.setAttribute('inputmode','text');i.placeholder=ph||'';i.autocomplete='off';i.setAttribute('aria-label',ph||'réponse');if(w)i.style.width=w+'px';return i}
+function mark(node,ok){node.classList.remove('ok','ko');node.classList.add(ok?'ok':'ko')}
+function solSpan(txt){var s=el('span','sol');s.textContent=txt;return s}
+function mini(deg,o){o=o||{};var svg=S('svg',{viewBox:'0 0 130 130',role:'img','aria-label':'Cercle trigonométrique'});svg.style.maxWidth='130px';
+ var cx=65,cy=65,R=46;S('circle',{cx:cx,cy:cy,r:R,class:'circ','stroke-width':1.6},svg);
+ S('line',{x1:cx-R-10,y1:cy,x2:cx+R+10,y2:cy,class:'axis'},svg);S('line',{x1:cx,y1:cy+R+10,x2:cx,y2:cy-R-10,class:'axis'},svg);
+ var a=deg*PI/180,x=cx+R*Math.cos(a),y=cy-R*Math.sin(a);
+ if(o.proj){S('line',{x1:x,y1:y,x2:x,y2:cy,class:'cosl','stroke-dasharray':'3 3','stroke-width':1.3},svg);S('line',{x1:x,y1:y,x2:cx,y2:y,class:'sinl','stroke-dasharray':'3 3','stroke-width':1.3},svg)}
+ S('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'var(--accent)','stroke-width':2},svg);
+ var sgn=deg>=0?1:-1,end=a;S('path',{d:arcPath(cx,cy,16,0,end),fill:'none',stroke:'var(--warm)','stroke-width':2},svg);
+ S('circle',{cx:x,cy:y,r:5,fill:'var(--accent)'},svg);if(o.label)T(o.label,{x:x+(Math.cos(a)>=0?8:-8),y:y+(Math.sin(a)>=0?-6:14),'text-anchor':Math.cos(a)>=0?'start':'end','font-size':13,style:'font-weight:700;fill:var(--accent)'},svg);
+ T('I',{x:cx+R+8,y:cy+14,'font-size':11},svg);T('J',{x:cx+5,y:cy-R-6,'font-size':11},svg);return svg}
+function gridSvg(size,R){var svg=S('svg',{viewBox:'0 0 '+size+' '+size,role:'img'});var C=baseCircle(svg,{cx:size/2,cy:size/2,R:R,grid:true});C.svg=svg;return C}
+function axesGraph(svg,o){var gx=function(x){return o.px0+(x-o.x0)/(o.x1-o.x0)*(o.px1-o.px0)},gy=function(v){return o.yc-v*o.ys},ym=o.ymax||1.25;
+ (o.hlines||[-1,0,1]).forEach(function(v){S('line',{x1:o.px0,x2:o.px1,y1:gy(v),y2:gy(v),class:v===0?'axis':'gridM'},svg);if(o.hl)T(o.hl(v),{x:o.px0-6,y:gy(v)+4,'text-anchor':'end',class:'sm'},svg)});
+ o.ticks.forEach(function(t){S('line',{x1:gx(t.x),x2:gx(t.x),y1:gy(ym),y2:gy(-ym),class:t.x===0?'axis':'gridM'},svg);T(t.l,{x:gx(t.x),y:o.yc+o.ys*ym+16,'text-anchor':'middle',class:'sm'},svg)});return {gx:gx,gy:gy}}
+function curvePath(f,x0,x1,gx,gy,n){var d='';for(var i=0;i<=n;i++){var x=x0+(x1-x0)*i/n;d+=(i?'L':'M')+gx(x).toFixed(1)+' '+gy(f(x)).toFixed(1)}return d}
+function nearestAng(a,list){var b=-1,bd=9;list.forEach(function(s,i){var d=Math.abs(normPi(a-s));if(d<bd){bd=d;b=i}});return {i:b,d:bd}}
+var res={},order=[],main=document.getElementById('main'),nav=document.getElementById('nav');
+function updScore(){var ok=0,n=0;order.forEach(function(id){var r=res[id]||[0,0];ok+=r[0];n+=r[1];var a=document.querySelector('#nav a[href="#'+id+'"]');if(a)a.classList.toggle('done',r[1]>0&&r[0]===r[1])});document.getElementById('sc').textContent=ok+' / '+n;document.getElementById('mt').style.width=(n?100*ok/n:0)+'%'}
+function make(id,num,title,intro,builder){
+ order.push(id);var sec=el('section','ex');sec.id=id;var h=el('h2','','<span class="n">'+num+'</span>'+title+'<span class="badge" id="bd'+id+'"></span>');sec.appendChild(h);sec.appendChild(el('p','intro',intro));
+ var body=el('div');sec.appendChild(body);var bt=el('div','btns');var bC=el('button','pri','Vérifier'),bS=el('button','','Voir la correction'),bN=el('button','','Nouvelle série');bt.appendChild(bC);bt.appendChild(bS);bt.appendChild(bN);var msg=el('div','msg');msg.setAttribute('aria-live','polite');sec.appendChild(bt);sec.appendChild(msg);main.appendChild(sec);
+ var a=el('a','',num+' '+['','Conversions','Lire le cercle','Placer','Valeurs exactes','Courbes','Systèmes','Calculatrice','sin(ωt+φ)','Sinusoïde'][num]);a.href='#'+id;var li=el('li');li.appendChild(a);nav.appendChild(li);
+ var inst,seed;
+ function build(){seed=Math.floor(Math.random()*4e9)+1;body.innerHTML='';msg.textContent='';msg.className='msg';inst=builder(body,rng(seed));res[id]=[0,inst.n];document.getElementById('bd'+id).textContent='0 / '+inst.n;updScore()}
+ bC.addEventListener('click',function(){var r=inst.check();res[id]=r;document.getElementById('bd'+id).textContent=r[0]+' / '+r[1];msg.textContent=r[0]===r[1]?'Tout est juste.':(r[0]+' réponse'+(r[0]>1?'s justes':' juste')+' sur '+r[1]+'. Corrigez les champs en rouge ou regardez la correction.');msg.className='msg '+(r[0]===r[1]?'good':'bad');updScore()});
+ bS.addEventListener('click',function(){inst.reveal();msg.textContent='Correction affichée en vert.';msg.className='msg'});
+ bN.addEventListener('click',build);build()}
+
+var REMA=[{l:'1/2',v:.5},{l:'√2/2',v:Math.SQRT1_2},{l:'√3/2',v:Math.sqrt(3)/2},{l:'−1/2',v:-.5},{l:'−√2/2',v:-Math.SQRT1_2},{l:'−√3/2',v:-Math.sqrt(3)/2}];
+function tenth(r){var m=1+Math.floor(r()*9);return (r()<.5?-1:1)*m/10}
+
+/* 1 Radians / degrés */
+make('e1',1,'Radians et degrés','Convertissez chaque angle. Écrivez les radians sous forme de fraction de π (par exemple 5π/6 ou 5pi/6) ; un décimal est accepté.',function(body,r){
+ var degs=shuffle(r,[15,30,36,45,60,72,75,90,120,135,150,210,225,240,300,315,330]).slice(0,6),g=el('div','grid3'),items=[];
+ degs.forEach(function(d,i){var c=el('div','card'),toRad=i<3;c.appendChild(mini(d));var q=el('div','q',toRad?'<b>'+d+'°</b> = ? rad':'<b>'+angleLabel(d)+' rad</b> = ? °');c.appendChild(q);var row=el('div','row'),ip=inp(toRad?'ex. 5π/6':'degrés');row.appendChild(ip);c.appendChild(row);g.appendChild(c);items.push({d:d,toRad:toRad,ip:ip,row:row,c:c})});
+ body.appendChild(g);
+ return {n:6,check:function(){var ok=0;items.forEach(function(it){var v=parseNum(it.ip.value),good=it.toRad?Math.abs(v-it.d*PI/180)<2e-3:Math.abs(v-it.d)<.6;if(good)ok++;mark(it.ip,good)});return [ok,6]},
+ reveal:function(){items.forEach(function(it){if(!it.row.querySelector('.sol'))it.row.appendChild(solSpan(it.toRad?angleLabel(it.d)+' ≈ '+f2(it.d*PI/180):it.d+'°'));it.ip.value=it.toRad?angleLabel(it.d):String(it.d);it.ip.classList.add('ok')})}}});
+
+/* 2 Lire le cercle */
+make('e2',2,'Lire le cercle','Lisez graphiquement le cosinus et le sinus de chaque point (quadrillage de 0,1 en 0,1, tolérance 0,06). Écrivez les décimaux avec une virgule.',function(body,r){
+ var qs=shuffle(r,[0,1,2,3]).slice(0,3),pts=qs.map(function(q){var d;do{d=q*90+5*Math.floor(r()*18)}while(d%90<12||d%90>78);return d});
+ var wrap=el('div','two'),C=gridSvg(360,150);wrap.appendChild(C.svg);var right=el('div'),tb=el('table','tb'),items=[];
+ tb.innerHTML='<tr><th>Point</th><th>cos</th><th>sin</th></tr>';
+ pts.forEach(function(d,i){var a=d*PI/180,col=['var(--accent)','var(--warm)','var(--cos)'][i],nm='ABC'[i];S('line',{x1:C.cx,y1:C.cy,x2:C.X(a),y2:C.Y(a),stroke:col,'stroke-width':1.6},C.svg);S('circle',{cx:C.X(a),cy:C.Y(a),r:6,fill:col},C.svg);T(nm,{x:C.X(a,C.R+18),y:C.Y(a,C.R+18)+5,'text-anchor':'middle',style:'font-weight:700;font-size:16px;fill:'+col},C.svg);
+  var tr=el('tr'),th=el('th','',nm),t1=el('td'),t2=el('td'),i1=inp('cos',84),i2=inp('sin',84);t1.appendChild(i1);t2.appendChild(i2);tr.appendChild(th);tr.appendChild(t1);tr.appendChild(t2);tb.appendChild(tr);items.push({a:a,i1:i1,i2:i2,t1:t1,t2:t2})});
+ right.appendChild(tb);right.appendChild(el('p','hint','Astuce : cos² + sin² = 1. Vérifiez vos deux lectures avec cette relation.'));wrap.appendChild(right);body.appendChild(wrap);
+ return {n:6,check:function(){var ok=0;items.forEach(function(it){var g1=Math.abs(parseNum(it.i1.value)-Math.cos(it.a))<=.06,g2=Math.abs(parseNum(it.i2.value)-Math.sin(it.a))<=.06;ok+=g1+g2;mark(it.i1,g1);mark(it.i2,g2)});return [ok,6]},
+ reveal:function(){items.forEach(function(it){[[it.t1,it.i1,Math.cos(it.a)],[it.t2,it.i2,Math.sin(it.a)]].forEach(function(p){if(!p[0].querySelector('.sol')){var s=solSpan(f2(p[2]));s.style.display='block';p[0].appendChild(s)}p[1].value=f2(p[2]);p[1].value=f2(p[2]);p[1].classList.add('ok')})})}}});
+
+/* 3 Placer des points */
+make('e3',3,'Placer des points','Dans chaque cercle, cliquez pour placer les <b>deux</b> points qui répondent à la condition (un troisième clic recommence). Aidez-vous du quadrillage.',function(body,r){
+ var wrap=el('div','two'),tasks=[];
+ [['sin',tenth(r)],['cos',tenth(r)]].forEach(function(t,k){var kind=t[0],a=t[1],box=el('div','card'),C=gridSvg(340,138);C.svg.classList.add('clickable');
+  var sols=kind==='sin'?[Math.asin(a),PI-Math.asin(a)]:[Math.acos(a),-Math.acos(a)];sols=sols.map(normPi);
+  box.appendChild(el('div','q','Placer deux points tels que <b class="'+(kind==='sin'?'m sinl':'m cosl')+'" style="color:var(--'+(kind==='sin'?'sin':'cos')+')">'+kind+' x = '+f2(a,1)+'</b>'));box.appendChild(C.svg);
+  var dyn=S('g',{},C.svg),placed=[],T0={kind:kind,a:a,sols:sols,placed:placed,dyn:dyn,C:C,done:false};tasks.push(T0);
+  function draw(){dyn.innerHTML='';placed.forEach(function(p,i){var col=p.ok===undefined?'var(--accent)':(p.ok?'var(--accent)':'var(--cos)');S('line',{x1:C.cx,y1:C.cy,x2:C.X(p.a),y2:C.Y(p.a),stroke:col,'stroke-width':1.6},dyn);S('circle',{cx:C.X(p.a),cy:C.Y(p.a),r:7,fill:col},dyn);T(i?'P′':'P',{x:C.X(p.a,C.R+16),y:C.Y(p.a,C.R+16)+5,'text-anchor':'middle',style:'font-weight:700;fill:'+col},dyn)});
+   if(T0.done){if(kind==='sin')S('line',{x1:C.cx-C.R*1.15,x2:C.cx+C.R*1.15,y1:C.cy-a*C.R,y2:C.cy-a*C.R,class:'sinl','stroke-width':2},dyn);else S('line',{x1:C.cx+a*C.R,x2:C.cx+a*C.R,y1:C.cy-C.R*1.15,y2:C.cy+C.R*1.15,class:'cosl','stroke-width':2},dyn);
+    sols.forEach(function(s){S('circle',{cx:C.X(s),cy:C.Y(s),r:11,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-dasharray':'4 3'},dyn)})}}
+  T0.draw=draw;
+  C.svg.addEventListener('pointerdown',function(e){var p=svgPt(C.svg,e),a2=Math.atan2(C.cy-p.y,p.x-C.cx);if(placed.length>=2||T0.done){placed.length=0;T0.done=false}placed.push({a:a2});draw()});
+  wrap.appendChild(box)});
+ body.appendChild(wrap);
+ function match(t){var used={},ok=0;t.placed.forEach(function(p){var nr=nearestAng(p.a,t.sols);p.ok=nr.d<.12&&!used[nr.i];if(p.ok){used[nr.i]=1;ok++}});return ok}
+ return {n:4,check:function(){var ok=0;tasks.forEach(function(t){ok+=match(t);t.done=true;t.draw()});return [ok,4]},reveal:function(){tasks.forEach(function(t){t.done=true;t.placed.length=0;t.sols.forEach(function(s,i){t.placed.push({a:s,ok:true})});t.draw()})}}});
+
+/* 4 Valeurs exactes */
+make('e4',4,'Valeurs exactes','Donnez la valeur exacte, par exemple √3/2, −1/2 ou √2/2 (vous pouvez écrire sqrt(3)/2), ou un décimal à 0,01 près.',function(body,r){
+ var degs=shuffle(r,[30,45,60,120,135,150,-30,-45,-60,-120,-135,-150,90,180,-90,0]).slice(0,4),g=el('div','grid3'),items=[];
+ degs.forEach(function(d){var kind=r()<.5?'cos':'sin',c=el('div','card');c.appendChild(mini(d,{proj:true,label:'M'}));c.appendChild(el('div','q','M est le point d’angle <b>x = '+angleLabel(d)+'</b>. <br><b style="color:var(--'+(kind==='cos'?'cos':'sin')+')">'+kind+' x</b> = ?'));var row=el('div','row'),ip=inp('valeur',112);row.appendChild(ip);c.appendChild(row);g.appendChild(c);
+  var ex=trigExact(d);items.push({d:d,kind:kind,ip:ip,row:row,ex:kind==='cos'?ex[0]:ex[1],val:kind==='cos'?Math.cos(d*PI/180):Math.sin(d*PI/180)})});
+ body.appendChild(g);body.appendChild(el('p','hint','Rappel : copiez ce symbole pour la racine : √'));
+ return {n:4,check:function(){var ok=0;items.forEach(function(it){var g=Math.abs(parseNum(it.ip.value)-it.val)<.0065;ok+=g;mark(it.ip,g)});return [ok,4]},reveal:function(){items.forEach(function(it){if(!it.row.querySelector('.sol'))it.row.appendChild(solSpan(it.ex));it.ip.value=it.ex;it.ip.classList.add('ok')})}}});
+
+/* 5 Équations sur la courbe */
+make('e5',5,'Équations sur la courbe','Cliquez sur la courbe aux points d’intersection avec la droite horizontale y = a (un troisième clic recommence). Les solutions cherchées sont dans ]−π ; π].',function(body,r){
+ var wrap=el('div','two'),tasks=[];
+ [['sin',tenth(r)],['cos',tenth(r)]].forEach(function(t){var kind=t[0],a=t[1],box=el('div','card'),svg=S('svg',{viewBox:'0 0 560 300',role:'img'});svg.classList.add('clickable');
+  var G=axesGraph(svg,{x0:-PI,x1:PI,px0:40,px1:530,yc:150,ys:110,ticks:[-2,-1,0,1,2].map(function(k){return {x:k*PI/2,l:k===0?'0':angleLabel(k*90)}}),hl:function(v){return v===0?'0':f2(v,0)}});
+  for(var v=-9;v<=9;v++){if(v%10!==0&&Math.abs(v)<10)S('line',{x1:40,x2:530,y1:G.gy(v/10),y2:G.gy(v/10),class:'gridm'},svg)}
+  S('path',{d:curvePath(kind==='sin'?Math.sin:Math.cos,-PI,PI,G.gx,G.gy,300),class:kind+'l','stroke-width':3},svg);
+  var sols=(kind==='sin'?[Math.asin(a),PI-Math.asin(a)]:[Math.acos(a),-Math.acos(a)]).map(normPi),dyn=S('g',{},svg),placed=[],T0={a:a,kind:kind,sols:sols,placed:placed,done:false};tasks.push(T0);
+  box.appendChild(el('div','q','Équation <b style="color:var(--'+(kind==='sin'?'sin':'cos')+')">'+kind+' x = '+f2(a,1)+'</b>'));box.appendChild(svg);
+  function draw(){dyn.innerHTML='';S('line',{x1:40,x2:530,y1:G.gy(a),y2:G.gy(a),stroke:'var(--warm)','stroke-width':2.2},dyn);T('y = '+f2(a,1),{x:526,y:G.gy(a)-6,'text-anchor':'end',style:'fill:var(--warm);font-weight:700;font-size:13px'},dyn);
+   placed.forEach(function(p,i){var col=p.ok===undefined?'var(--accent)':(p.ok?'var(--accent)':'var(--cos)');S('line',{x1:G.gx(p.x),x2:G.gx(p.x),y1:G.gy(0),y2:G.gy(a),stroke:col,'stroke-dasharray':'4 4','stroke-width':1.4},dyn);S('circle',{cx:G.gx(p.x),cy:G.gy(a),r:7,fill:col},dyn)});
+   if(T0.done)sols.forEach(function(s){S('circle',{cx:G.gx(s),cy:G.gy(a),r:12,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-dasharray':'4 3'},dyn);T('x ≈ '+f2(s),{x:G.gx(s),y:G.gy(a)+(a>.55?26:-16),'text-anchor':'middle',style:'font-weight:700;font-size:13px;fill:var(--accent)'},dyn)})}
+  T0.draw=draw;svg.addEventListener('pointerdown',function(e){var p=svgPt(svg,e),x=(p.x-40)/490*TAU-PI;x=Math.max(-PI,Math.min(PI,x));if(placed.length>=2||T0.done){placed.length=0;T0.done=false}placed.push({x:x});draw()});draw();wrap.appendChild(box)});
+ body.appendChild(wrap);
+ function match(t){var used={},ok=0;t.placed.forEach(function(p){var nr=nearestAng(p.x,t.sols);p.ok=nr.d<.2&&!used[nr.i];if(p.ok){used[nr.i]=1;ok++}});return ok}
+ return {n:4,check:function(){var ok=0;tasks.forEach(function(t){ok+=match(t);t.done=true;t.draw()});return [ok,4]},reveal:function(){tasks.forEach(function(t){t.done=true;t.placed.length=0;t.sols.forEach(function(s){t.placed.push({x:s,ok:true})});t.draw()})}}});
+
+/* 6 Systèmes */
+make('e6',6,'Systèmes','Chaque système associe une équation et une condition de signe (zone ambre sur le cercle). Choisissez l’unique solution dans ]−π ; π].',function(body,r){
+ var g=el('div','grid3'),items=[];
+ for(var k=0;k<3;k++){var kind=r()<.5?'sin':'cos',a=pick(r,[{l:'1/2',v:.5},{l:'√2/2',v:Math.SQRT1_2},{l:'√3/2',v:Math.sqrt(3)/2}]),neg=r()<.5,A=neg?{l:'−'+a.l,v:-a.v}:a,
+  other=kind==='sin'?'cos':'sin',pos=r()<.5,x1=kind==='sin'?Math.asin(A.v):Math.acos(A.v),x2=kind==='sin'?PI-x1:-x1,sols=[normPi(x1),normPi(x2)],good=sols.filter(function(s){var o=other==='cos'?Math.cos(s):Math.sin(s);return pos?o>0:o<0})[0];
+  var rf=Math.round(Math.abs(x1)*180/PI),cand=[rf,-rf,180-rf,rf-180].map(function(d){return normPi(d*PI/180)});var seen=[];cand=cand.filter(function(c){var dup=seen.some(function(s){return Math.abs(s-c)<1e-6});seen.push(c);return !dup});
+  var c=el('div','card'),svg=S('svg',{viewBox:'0 0 260 260',role:'img','aria-label':'Cercle avec la droite et la zone de condition'}),Cc=baseCircle(svg,{cx:130,cy:130,R:92}),cx=130,cy=130,R=92;
+  var half={'cos>':'M'+cx+' '+(cy+R)+' A'+R+' '+R+' 0 0 0 '+cx+' '+(cy-R)+' Z','cos<':'M'+cx+' '+(cy-R)+' A'+R+' '+R+' 0 0 0 '+cx+' '+(cy+R)+' Z','sin>':'M'+(cx+R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx-R)+' '+cy+' Z','sin<':'M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+(cx+R)+' '+cy+' Z'};
+  S('path',{d:half[other+(pos?'>':'<')],fill:'var(--warm)',opacity:.2},svg);
+  if(kind==='sin')S('line',{x1:cx-R*1.2,x2:cx+R*1.2,y1:cy-A.v*R,y2:cy-A.v*R,class:'sinl','stroke-width':2.4},svg);else S('line',{x1:cx+A.v*R,x2:cx+A.v*R,y1:cy-R*1.2,y2:cy+R*1.2,class:'cosl','stroke-width':2.4},svg);
+  var dyn=S('g',{},svg);c.appendChild(svg);
+  c.appendChild(el('div','q','<span style="font-weight:600;color:var(--'+kind+')">'+kind+' x = '+A.l+'</span> &nbsp;et&nbsp; <b>'+other+' x '+(pos?'> 0':'< 0')+'</b>'));
+  var opts=el('div','row'),name='e6_'+k;var radios=[];shuffle(r,cand).forEach(function(cv){var lb=el('label','opt'),rd=document.createElement('input');rd.type='radio';rd.name=name;lb.appendChild(rd);lb.appendChild(document.createTextNode(lab(cv)));opts.appendChild(lb);radios.push({rd:rd,lb:lb,v:cv})});
+  c.appendChild(opts);g.appendChild(c);items.push({radios:radios,good:good,dyn:dyn,Cc:Cc,sols:sols,svgc:Cc})}
+ body.appendChild(g);
+ function showPt(it,ok){it.dyn.innerHTML='';it.sols.forEach(function(s){var isg=Math.abs(normPi(s-it.good))<1e-6;S('circle',{cx:it.Cc.X(s),cy:it.Cc.Y(s),r:7,fill:isg?'var(--accent)':'var(--muted)',opacity:isg?1:.5},it.dyn);S('line',{x1:it.Cc.cx,y1:it.Cc.cy,x2:it.Cc.X(s),y2:it.Cc.Y(s),stroke:isg?'var(--accent)':'var(--muted)','stroke-width':1.5,opacity:isg?1:.5},it.dyn)})}
+ return {n:3,check:function(){var ok=0;items.forEach(function(it){var sel=it.radios.filter(function(x){return x.rd.checked})[0];it.radios.forEach(function(x){x.lb.classList.remove('ok','ko')});if(!sel)return;var g=Math.abs(sel.v-it.good)<1e-6;if(g)ok++;sel.lb.classList.add(g?'ok':'ko');if(g)showPt(it)});return [ok,3]},
+ reveal:function(){items.forEach(function(it){it.radios.forEach(function(x){x.lb.classList.remove('ok','ko');if(Math.abs(x.v-it.good)<1e-6){x.lb.classList.add('ok');x.rd.checked=true}});showPt(it)})}}});
+
+/* 7 Calculatrice */
+make('e7',7,'À la calculatrice','Résolvez dans ]−π ; π] avec la calculatrice en mode radian. Donnez les deux solutions, arrondies au centième (ordre libre).',function(body,r){
+ var g=el('div','grid3'),items=[];
+ for(var k=0;k<3;k++){var kind=k===1?'sin':(r()<.5?'sin':'cos'),a=Math.round((.1+r()*.8)*(r()<.5?-1:1)*100)/100,x1=kind==='sin'?Math.asin(a):Math.acos(a),x2=kind==='sin'?PI-x1:-x1,sols=[normPi(x1),normPi(x2)];
+  var c=el('div','card'),svg=S('svg',{viewBox:'0 0 220 220',role:'img'}),Cc=baseCircle(svg,{cx:110,cy:110,R:78}),cx=110,cy=110,R=78;
+  if(kind==='sin')S('line',{x1:cx-R*1.2,x2:cx+R*1.2,y1:cy-a*R,y2:cy-a*R,class:'sinl','stroke-width':2.2},svg);else S('line',{x1:cx+a*R,x2:cx+a*R,y1:cy-R*1.2,y2:cy+R*1.2,class:'cosl','stroke-width':2.2},svg);
+  var dyn=S('g',{},svg);svg.style.maxWidth='220px';c.appendChild(svg);c.appendChild(el('div','q','<b style="color:var(--'+kind+')">'+kind+' x = '+f2(a)+'</b>'));
+  var row=el('div','row'),i1=inp('x₁',84),i2=inp('x₂',84);row.appendChild(i1);row.appendChild(i2);c.appendChild(row);var sr=el('div','row');c.appendChild(sr);g.appendChild(c);items.push({sols:sols,i1:i1,i2:i2,sr:sr,dyn:dyn,Cc:Cc})}
+ body.appendChild(g);
+ function draw(it){it.dyn.innerHTML='';it.sols.forEach(function(s,i){S('line',{x1:it.Cc.cx,y1:it.Cc.cy,x2:it.Cc.X(s),y2:it.Cc.Y(s),stroke:'var(--accent)','stroke-width':1.6},it.dyn);S('circle',{cx:it.Cc.X(s),cy:it.Cc.Y(s),r:6.5,fill:'var(--accent)'},it.dyn)})}
+ function m(it,v){for(var i=0;i<2;i++)if(Math.abs(v-it.sols[i])<=.016)return i;return -1}
+ return {n:6,check:function(){var ok=0;items.forEach(function(it){var m1=m(it,parseNum(it.i1.value)),m2=m(it,parseNum(it.i2.value)),o1=m1>=0,o2=m2>=0&&m2!==m1;ok+=o1+o2;mark(it.i1,o1);mark(it.i2,o2);if(o1&&o2)draw(it)});return [ok,6]},
+ reveal:function(){items.forEach(function(it){if(!it.sr.querySelector('.sol')){it.sr.appendChild(solSpan('x₁ ≈ '+f2(it.sols[0])+'   x₂ ≈ '+f2(it.sols[1])))}it.i1.value=f2(it.sols[0]);it.i2.value=f2(it.sols[1]);mark(it.i1,true);mark(it.i2,true);draw(it)})}}});
+
+/* 8 sin(wt+phi)=a : resolution graphique */
+make('e8',8,'Résolution graphique de sin(\u03c9t + \u03c6) = a','La courbe de t \u21a6 sin(\u03c9t + \u03c6) est tracée sur deux périodes. Cliquez sur les deux points d\u2019intersection avec la droite y = a <b>dans la première période [0 ; T[</b> (un troisième clic recommence). La correction donne ensuite les solutions sous la forme t = t\u2081 + k \u00d7 T, k \u2208 \u2124.',function(body,r){
+ var g=el('div','two'),tasks=[];
+ for(var q=0;q<2;q++){var w=pick(r,[2,3,4,5]),pd=pick(r,[-90,-75,-60,-45,-30,-15,15,30,45,60,75,90]),A=pick(r,REMA),p=pd*PI/180,Tp=TAU/w,x1=Math.asin(A.v),ts=[x1,PI-x1].map(function(x){var t=(x-p)/w;t=((t%Tp)+Tp)%Tp;return t>Tp-1e-9?0:t}).sort(function(u,v){return u-v});
+  var c=el('div','card'),svg=S('svg',{viewBox:'0 0 560 240',role:'img'});svg.classList.add('clickable');
+  var G=axesGraph(svg,{x0:0,x1:2*Tp,px0:30,px1:540,yc:110,ys:80,ticks:[0,1,2,3,4,5,6,7,8].map(function(m){return {x:Tp*m/4,l:f2(Tp*m/4)}}),hl:function(v){return v===0?'0':f2(v,0)}});
+  S('rect',{x:G.gx(Tp),y:G.gy(1.25),width:G.gx(2*Tp)-G.gx(Tp),height:G.gy(-1.25)-G.gy(1.25),fill:'var(--accent)',opacity:.05},svg);
+  S('path',{d:curvePath(function(t){return Math.sin(w*t+p)},0,2*Tp,G.gx,G.gy,500),class:'sinl','stroke-width':3},svg);
+  S('line',{x1:30,x2:540,y1:G.gy(A.v),y2:G.gy(A.v),stroke:'var(--warm)','stroke-width':2},svg);T('y = '+A.l,{x:36,y:G.gy(A.v)-6,style:'fill:var(--warm);font-weight:700;font-size:13px'},svg);
+  var dyn=S('g',{},svg),placed=[],T0={ts:ts,placed:placed,done:false,Tp:Tp,A:A,G:G,dyn:dyn};tasks.push(T0);
+  c.appendChild(el('div','q','Résoudre <b class="m">sin('+w+'t '+(pd<0?'\u2212':'+')+' '+angleLabel(Math.abs(pd))+') = '+A.l+'</b> &nbsp;(T = 2\u03c0/'+w+' \u2248 '+f2(Tp)+')'));c.appendChild(svg);
+  var sr=el('div','hint');c.appendChild(sr);T0.sr=sr;
+  function draw(T0){var d=T0.dyn,G=T0.G;d.innerHTML='';T0.placed.forEach(function(pl){var col=pl.ok===undefined?'var(--accent)':(pl.ok?'var(--accent)':'var(--cos)');S('line',{x1:G.gx(pl.x),x2:G.gx(pl.x),y1:G.gy(0),y2:G.gy(T0.A.v),stroke:col,'stroke-dasharray':'4 4','stroke-width':1.4},d);S('circle',{cx:G.gx(pl.x),cy:G.gy(T0.A.v),r:7,fill:col},d)});
+   if(T0.done){T0.ts.forEach(function(t,m){[0,1].forEach(function(kk){var tk=t+kk*T0.Tp;S('circle',{cx:G.gx(tk),cy:G.gy(T0.A.v),r:11,fill:'none',stroke:'var(--accent)','stroke-width':2.2,'stroke-dasharray':kk?'2 3':'4 3'},d)});});
+    T0.sr.innerHTML='Solutions : '+T0.ts.map(function(t){return '<b>t = '+f2(t)+' + k \u00d7 '+f2(T0.Tp)+'</b>'}).join(' ou ')+', k \u2208 \u2124.'}else T0.sr.textContent=''}
+  T0.draw=function(){draw(this)};
+  (function(T0,svg,G,Tp){svg.addEventListener('pointerdown',function(e){var pt=svgPt(svg,e),x=(pt.x-30)/510*2*Tp;x=Math.max(0,Math.min(Tp,x));if(T0.placed.length>=2||T0.done){T0.placed.length=0;T0.done=false}T0.placed.push({x:x});draw(T0)})})(T0,svg,G,Tp);
+  g.appendChild(c)}
+ body.appendChild(g);
+ function match(t){var used={},ok=0;t.placed.forEach(function(pl){var b=-1,bd=9;t.ts.forEach(function(s,i){var d=Math.min(Math.abs(pl.x-s),Math.abs(pl.x-s-t.Tp),Math.abs(pl.x-s+t.Tp));if(d<bd){bd=d;b=i}});pl.ok=bd<.07*t.Tp&&!used[b];if(pl.ok){used[b]=1;ok++}});return ok}
+ return {n:4,check:function(){var ok=0;tasks.forEach(function(t){ok+=match(t);t.done=true;t.draw()});return [ok,4]},reveal:function(){tasks.forEach(function(t){t.done=true;t.placed.length=0;t.ts.forEach(function(s){t.placed.push({x:s,ok:true})});t.draw()})}}});
+
+/* 9 Lire une sinusoïde */
+make('e9',9,'Lire une sinusoïde','La tension u (en volts) est de la forme u(t) = a sin(ωt + φ), t en millisecondes. Lisez a, T et l’instant t₀ où la courbe coupe l’axe en montant (juste avant t = 0), puis choisissez φ.',function(body,r){
+ var fam=pick(r,[{T:12,ph:[30,60,-30,-60]},{T:8,ph:[45,90,-45,-90]}]),T0=fam.T,pd=pick(r,fam.ph),a=pick(r,[2,3,4,5]),p=pd*PI/180,w=TAU/T0,t0=-p/w;
+ var wrap=el('div','two'),left=el('div'),svg=S('svg',{viewBox:'0 0 600 300',role:'img'}),x0=-2,x1=T0*1.9,ym=a+1,
+  Gr=axesGraph(svg,{x0:x0,x1:x1,px0:40,px1:590,yc:150,ys:130/ym,ymax:ym,hlines:[],ticks:[]});
+ for(var v=-ym+1;v<=ym-1+1e-9;v++){S('line',{x1:40,x2:590,y1:Gr.gy(v),y2:Gr.gy(v),class:v===0?'axis':'gridM'},svg);T(String(v).replace('-','−'),{x:34,y:Gr.gy(v)+4,'text-anchor':'end',class:'sm'},svg)}
+ for(var t=Math.ceil(x0);t<=x1;t++){S('line',{x1:Gr.gx(t),x2:Gr.gx(t),y1:Gr.gy(ym-.4),y2:Gr.gy(-ym+.4),class:t===0?'axis':'gridM'},svg);if(t%2===0)T(String(t).replace('-','−'),{x:Gr.gx(t),y:Gr.gy(-ym+.4)+14,'text-anchor':'middle',class:'sm'},svg)}
+ T('t (ms)',{x:590,y:Gr.gy(0)-6,'text-anchor':'end',class:'sm'},svg);T('u (V)',{x:46,y:Gr.gy(ym-.4)-4,class:'sm',style:'fill:var(--sin);font-weight:700'},svg);
+ S('path',{d:curvePath(function(t){return a*Math.sin(w*t+p)},x0,x1,Gr.gx,Gr.gy,500),class:'sinl','stroke-width':3},svg);var dyn=S('g',{},svg);
+ left.appendChild(svg);wrap.appendChild(left);
+ var right=el('div','card'),tb=el('table','tb'),ia=inp('a',88),iT=inp('T',88),it0=inp('t₀',88),iF=inp('f',88);
+ tb.innerHTML='<tr><th>Grandeur</th><th>Réponse</th></tr>';[['Amplitude a (V)',ia],['Période T (ms)',iT],['Instant t₀ (ms)',it0],['Fréquence f (Hz)',iF]].forEach(function(p){var tr=el('tr'),th=el('td','',p[0]),td=el('td');td.appendChild(p[1]);tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr)});right.appendChild(tb);
+ right.appendChild(el('div','q','Phase φ :'));var cand=[pd,-pd,pd>0?180-pd:-180-pd,pd+(pd>0?-90:90)*0+ (Math.abs(pd)===90?30:90)*(pd>0?-1:1)];
+ var cs=[];cand.forEach(function(c){c=Math.round(normPi(c*PI/180)*180/PI);if(cs.indexOf(c)<0)cs.push(c)});[45,-45,60,-60,30,-30].forEach(function(c){if(cs.length<4&&cs.indexOf(c)<0)cs.push(c)});cs=shuffle(r,cs.slice(0,4));if(cs.indexOf(pd)<0){cs[0]=pd}
+ var opts=el('div','row'),radios=[];cs.forEach(function(c){var lb=el('label','opt'),rd=document.createElement('input');rd.type='radio';rd.name='e9p';lb.appendChild(rd);lb.appendChild(document.createTextNode(angleLabel(c)));opts.appendChild(lb);radios.push({rd:rd,lb:lb,v:c})});right.appendChild(opts);
+ var sr=el('div','hint');right.appendChild(sr);wrap.appendChild(right);body.appendChild(wrap);
+ function show(){dyn.innerHTML='';S('circle',{cx:Gr.gx(t0),cy:Gr.gy(0),r:7,fill:'var(--warm)'},dyn);T('t₀ = '+t0,{x:Gr.gx(t0),y:Gr.gy(0)+22,'text-anchor':'middle',style:'font-weight:700;font-size:13px;fill:var(--warm)'},dyn);var ex=Gr.gx(t0+T0);S('line',{x1:Gr.gx(t0),x2:ex,y1:Gr.gy(a+.7),y2:Gr.gy(a+.7),stroke:'var(--warm)','stroke-width':2},dyn);T('T = '+T0,{x:(Gr.gx(t0)+ex)/2,y:Gr.gy(a+.7)-5,'text-anchor':'middle',style:'font-weight:700;font-size:13px;fill:var(--warm)'},dyn)}
+ return {n:5,check:function(){var ok=0,g;g=Math.abs(parseNum(ia.value)-a)<.01;ok+=g;mark(ia,g);g=Math.abs(parseNum(iT.value)-T0)<.01;ok+=g;mark(iT,g);g=Math.abs(parseNum(it0.value)-t0)<.06;ok+=g;mark(it0,g);g=Math.abs(parseNum(iF.value)-1000/T0)<.6;ok+=g;mark(iF,g);
+  var sel=radios.filter(function(x){return x.rd.checked})[0];radios.forEach(function(x){x.lb.classList.remove('ok','ko')});if(sel){g=sel.v===pd;ok+=g;sel.lb.classList.add(g?'ok':'ko')}if(ok>=4)show();return [ok,5]},
+ reveal:function(){ia.value=String(a);iT.value=String(T0);it0.value=String(t0).replace('-','−');iF.value=f2(1000/T0,1);[ia,iT,it0,iF].forEach(function(i){mark(i,true)});radios.forEach(function(x){x.lb.classList.remove('ok','ko');if(x.v===pd){x.lb.classList.add('ok');x.rd.checked=true}});show();sr.textContent='ω = 2π/T ; φ = −ω×t₀ = '+angleLabel(pd)+' ; f = 1/T = '+f2(1000/T0,1)+' Hz.'}}});
+})();
+
+</script>
+</body>
+</html>

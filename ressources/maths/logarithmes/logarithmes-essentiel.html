@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Logarithmes et exponentielles, l’essentiel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une colonne de lecture centrée, une carte « idée clé » en tête,
+   des tableaux de référence, un explorateur de courbes interactif au milieu. */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --ink:#14213D; --muted:#566178; --line:#D3DAE6;
+  --accent:#1F4E9C; --accent-soft:#E6EEFA;
+  --c-exp:#B8420E; --c-ln:#1F4E9C; --c-log:#0B7A6E;
+  --warn:#9A3412; --warn-soft:#FDEEE4; --ok:#166534;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1523; --surface:#161F32; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47;
+  --c-exp:#F59E6B; --c-ln:#8FB4F2; --c-log:#4FD1BF;
+  --warn:#F7B38A; --warn-soft:#3A2418; --ok:#7BD99A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1523; --surface:#161F32; --ink:#E7ECF6; --muted:#9AA6BF; --line:#2B3853;
+  --accent:#8FB4F2; --accent-soft:#1B2A47;
+  --c-exp:#F59E6B; --c-ln:#8FB4F2; --c-log:#4FD1BF;
+  --warn:#F7B38A; --warn-soft:#3A2418; --ok:#7BD99A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;margin:0;
+  padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:880px;margin:0 auto}
+header{padding:40px 0 20px}
+.kicker{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font:700 clamp(30px,5.5vw,46px)/1.1 var(--serif);margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--muted);max-width:60ch;margin:0}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  margin:18px 0 0;padding:10px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;font:500 14px/1 var(--sans);color:var(--ink);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+section{padding-top:44px}
+h2{font:600 clamp(23px,3.4vw,28px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;max-width:62ch}
+h3{font:600 18px/1.3 var(--sans);margin:22px 0 8px}
+p{margin:0 0 12px}
+sup,sub{line-height:0}
+.m{font-family:var(--serif);font-size:1.06em;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-family:var(--serif)}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+
+.idea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.idea{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0}
+.card h3{margin-top:0}
+.eq{font:600 clamp(20px,3.6vw,26px)/1.3 var(--serif);margin:6px 0 8px}
+.eq small{font:400 14px var(--sans);color:var(--muted)}
+.big{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:14px}
+.big strong{font:600 clamp(19px,3vw,23px)/1.3 var(--serif)}
+.tag{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:16px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--accent-soft);font-weight:600;font-size:15px}
+tbody th{font-weight:600;color:var(--muted);white-space:nowrap;font-size:15px}
+.c-exp{color:var(--c-exp)} .c-ln{color:var(--c-ln)} .c-log{color:var(--c-log)}
+th.c-exp,th.c-ln,th.c-log{border-top:3px solid currentColor}
+
+.explorer{display:grid;gap:12px}
+.plot{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+svg{display:block;width:100%;height:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ctrl label{display:inline-flex;align-items:center;gap:7px;font-size:15px;cursor:pointer}
+.ctrl input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block}
+.slider{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.slider input[type=range]{flex:1 1 220px;accent-color:var(--accent);min-width:0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.read div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:500 15px var(--mono)}
+.read span{display:block;font:500 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.note{color:var(--muted);font-size:15px;margin:2px 0 0}
+
+.rules td:nth-child(2),.rules td:nth-child(3){font-family:var(--serif);font-size:1.05em;white-space:nowrap}
+.warn{background:var(--warn-soft);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:14px}
+.warn b{color:var(--warn)}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.warn li{margin:4px 0}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-top:14px}
+.tool .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.tool input[type=number]{font:500 17px var(--mono);width:6.5em;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.tool input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tool output{font:600 19px var(--serif)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Mathématiques · logarithmes et exponentielles</p>
+  <h1>L’essentiel du cours sur une page</h1>
+  <p class="lead">Un logarithme est un exposant. Tout le reste en découle : les définitions, les règles de calcul, les équations, les courbes et les applications.</p>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <a href="#idee">L’idée</a><a href="#fonctions">Trois fonctions</a><a href="#courbes">Courbes</a><a href="#regles">Règles</a>
+  <a href="#equations">Équations</a><a href="#valeurs">Valeurs</a><a href="#applications">Applications</a><a href="#reperes">Repères log</a>
+</nav>
+
+<section id="idee">
+  <h2>Un logarithme est un exposant</h2>
+  <p class="sub">« À quelle puissance faut-il élever la base pour obtenir x ? » La réponse s’appelle le logarithme de x.</p>
+  <div class="idea">
+    <div class="card">
+      <span class="tag c-log">Base 10 · logarithme décimal</span>
+      <div class="eq">log(x) = a ⇔ x = 10<sup>a</sup></div>
+      <p>Exemple : 10<sup>?</sup> = 40, donc ? = log(40) ≈ 1,602.</p>
+      <p class="note">log(1) = 0, log(10) = 1, log(10<sup>n</sup>) = n.</p>
+    </div>
+    <div class="card">
+      <span class="tag c-ln">Base e ≈ 2,718 · logarithme népérien</span>
+      <div class="eq">ln(x) = b ⇔ x = e<sup>b</sup></div>
+      <p>Exemple : e<sup>?</sup> = 40, donc ? = ln(40) ≈ 3,689.</p>
+      <p class="note">ln(1) = 0, ln(e) = 1, ln(e<sup>n</sup>) = n.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">Pour une base b quelconque (b &gt; 0 et b ≠ 1) : log<sub>b</sub>(x) est l’exposant à donner à b pour obtenir x. La calculatrice ne propose que log et ln, d’où la formule de changement de base plus bas. Les deux logarithmes ne sont définis que pour x &gt; 0, car une puissance de 10 ou de e est toujours strictement positive.</p>
+</section>
+
+<section id="fonctions">
+  <h2>Trois fonctions, réciproques deux à deux</h2>
+  <p class="sub">L’exponentielle « défait » ce que fait le logarithme, et inversement : e<sup>ln x</sup> = x et ln(e<sup>x</sup>) = x ; 10<sup>log x</sup> = x et log(10<sup>x</sup>) = x.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th class="c-exp">Exponentielle x ↦ e<sup>x</sup></th><th class="c-ln">Logarithme népérien x ↦ ln(x)</th><th class="c-log">Logarithme décimal x ↦ log(x)</th></tr></thead>
+    <tbody>
+      <tr><th>Ensemble de définition</th><td>ℝ</td><td>]0 ; +∞[</td><td>]0 ; +∞[</td></tr>
+      <tr><th>Valeurs prises</th><td>]0 ; +∞[</td><td>ℝ</td><td>ℝ</td></tr>
+      <tr><th>Variations</th><td>strictement croissante</td><td>strictement croissante</td><td>strictement croissante</td></tr>
+      <tr><th>Signe</th><td>e<sup>x</sup> &gt; 0 pour tout x</td><td>négatif sur ]0 ; 1[, positif sur ]1 ; +∞[</td><td>négatif sur ]0 ; 1[, positif sur ]1 ; +∞[</td></tr>
+      <tr><th>Valeurs clés</th><td>e<sup>0</sup> = 1 ; e<sup>1</sup> ≈ 2,718</td><td>ln(1) = 0 ; ln(e) = 1</td><td>log(1) = 0 ; log(10) = 1</td></tr>
+      <tr><th>Dérivée</th><td>(e<sup>x</sup>)′ = e<sup>x</sup></td><td>(ln x)′ = <span class="frac"><span>1</span><span>x</span></span> pour x &gt; 0</td><td>(log x)′ = <span class="frac"><span>1</span><span>x × ln(10)</span></span> pour x &gt; 0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:10px">Lien entre les deux logarithmes : log(x) = <span class="frac"><span>ln(x)</span><span>ln(10)</span></span>.</p>
+</section>
+
+<section id="courbes">
+  <h2>Courbes représentatives</h2>
+  <p class="sub">Les courbes de l’exponentielle et de ln sont symétriques par rapport à la droite d’équation y = x. Déplace le curseur pour lire les trois valeurs en un même x.</p>
+  <div class="explorer">
+    <div class="plot"><svg id="graph" viewBox="0 0 760 500" role="img" aria-label="Courbes de l’exponentielle, de ln et de log pour x entre −3 et 12"></svg></div>
+    <div class="ctrl" role="group" aria-label="Courbes affichées">
+      <label><input type="checkbox" id="s-exp" checked><span class="sw" style="background:var(--c-exp)"></span>e<sup>x</sup></label>
+      <label><input type="checkbox" id="s-ln" checked><span class="sw" style="background:var(--c-ln)"></span>ln(x)</label>
+      <label><input type="checkbox" id="s-log" checked><span class="sw" style="background:var(--c-log)"></span>log(x)</label>
+      <label><input type="checkbox" id="s-id"><span class="sw" style="background:var(--muted)"></span>y = x</label>
+    </div>
+    <div class="slider"><label for="xr"><b>x =</b> <span id="xv" class="m">1</span></label><input id="xr" type="range" min="-3" max="12" step="0.1" value="1"></div>
+    <div class="read" aria-live="polite">
+      <div><span class="c-exp">e<sup>x</sup></span><b id="r-exp"></b></div>
+      <div><span class="c-ln">ln(x)</span><b id="r-ln"></b></div>
+      <div><span class="c-log">log(x)</span><b id="r-log"></b></div>
+    </div>
+    <p class="note">À retenir sur le graphique : les trois courbes passent par (0 ; 1) pour e<sup>x</sup>, et par (1 ; 0) pour ln et log. La courbe de ln passe par (e ; 1), celle de log par (10 ; 1) : log monte plus lentement que ln.</p>
+  </div>
+</section>
+
+<section id="regles">
+  <h2>Règles de calcul</h2>
+  <p class="sub">Valables pour x &gt; 0 et y &gt; 0, avec ln comme avec log. Elles viennent des règles sur les puissances.</p>
+  <div class="scroll"><table class="rules">
+    <thead><tr><th>Règle</th><th>Avec ln</th><th>Avec log</th></tr></thead>
+    <tbody>
+      <tr><th>Produit</th><td>ln(x × y) = ln(x) + ln(y)</td><td>log(x × y) = log(x) + log(y)</td></tr>
+      <tr><th>Quotient</th><td>ln(x ÷ y) = ln(x) − ln(y)</td><td>log(x ÷ y) = log(x) − log(y)</td></tr>
+      <tr><th>Puissance</th><td>ln(x<sup>n</sup>) = n × ln(x)</td><td>log(x<sup>n</sup>) = n × log(x)</td></tr>
+      <tr><th>Inverse</th><td>ln(1 ÷ x) = −ln(x)</td><td>log(1 ÷ x) = −log(x)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:10px">Pourquoi : 10<sup>a</sup> × 10<sup>b</sup> = 10<sup>a+b</sup>, 10<sup>a</sup> ÷ 10<sup>b</sup> = 10<sup>a−b</sup> et (10<sup>a</sup>)<sup>n</sup> = 10<sup>an</sup>. Exemple : ln(72) = ln(2<sup>3</sup> × 3<sup>2</sup>) = 3 ln(2) + 2 ln(3).</p>
+  <div class="warn"><b>Erreurs fréquentes</b>
+    <ul>
+      <li>ln(x + y) n’est pas égal à ln(x) + ln(y).</li>
+      <li>ln(x × y) n’est pas égal à ln(x) × ln(y).</li>
+      <li>ln(x<sup>2</sup>) = 2 ln(x), alors que (ln x)<sup>2</sup> est un autre nombre.</li>
+      <li>ln(−3), ln(0) ou log(−5) n’existent pas.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="equations">
+  <h2>Résoudre une équation</h2>
+  <p class="sub">On applique la fonction réciproque des deux côtés. Les conditions (nombre positif) sont à vérifier.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Équation</th><th>Solution</th><th>Exemple</th></tr></thead>
+    <tbody>
+      <tr><td>ln(x) = k</td><td>x = e<sup>k</sup></td><td>ln(x) = 2 ⇔ x = e<sup>2</sup> ≈ 7,39</td></tr>
+      <tr><td>log(x) = k</td><td>x = 10<sup>k</sup></td><td>log(x) = −2 ⇔ x = 0,01</td></tr>
+      <tr><td>e<sup>x</sup> = b (b &gt; 0)</td><td>x = ln(b)</td><td>e<sup>x</sup> = 5 ⇔ x = ln(5) ≈ 1,609</td></tr>
+      <tr><td>10<sup>x</sup> = b (b &gt; 0)</td><td>x = log(b)</td><td>10<sup>x</sup> = 40 ⇔ x = log(40) ≈ 1,602</td></tr>
+      <tr><td>a<sup>x</sup> = b (a &gt; 0, a ≠ 1, b &gt; 0)</td><td>x = <span class="frac"><span>ln(b)</span><span>ln(a)</span></span> = <span class="frac"><span>log(b)</span><span>log(a)</span></span></td><td>4<sup>x</sup> = 100 ⇔ x = <span class="frac"><span>ln(100)</span><span>ln(4)</span></span> ≈ 3,32</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tool">
+    <b>Essayer : a<sup>x</sup> = b</b>
+    <div class="row" style="margin-top:8px">
+      <label>a = <input type="number" id="ca" value="4" min="0.01" step="any"></label>
+      <label>b = <input type="number" id="cb" value="100" min="0.01" step="any"></label>
+      <output id="cout" aria-live="polite"></output>
+    </div>
+  </div>
+  <h3>Changement de base</h3>
+  <p class="m" style="white-space:normal">log<sub>b</sub>(x) = <span class="frac"><span>ln(x)</span><span>ln(b)</span></span> : c’est ainsi qu’on obtient un logarithme en base 2 ou 5 à la calculatrice. Exemple : log<sub>2</sub>(40) = ln(40) ÷ ln(2) ≈ 5,322.</p>
+</section>
+
+<section id="valeurs">
+  <h2>Valeurs particulières</h2>
+  <p class="sub">Les valeurs exactes à connaître, puis quelques valeurs approchées utiles pour écrire un nombre en fonction de ln(2), ln(3) ou ln(5).</p>
+  <div class="two">
+    <div class="scroll"><table style="min-width:0">
+      <thead><tr><th colspan="2">Valeurs exactes</th></tr></thead>
+      <tbody>
+        <tr><td>ln(1) = 0</td><td>log(1) = 0</td></tr>
+        <tr><td>ln(e) = 1</td><td>log(10) = 1</td></tr>
+        <tr><td>ln(e<sup>n</sup>) = n</td><td>log(10<sup>n</sup>) = n</td></tr>
+        <tr><td>e<sup>0</sup> = 1</td><td>10<sup>0</sup> = 1</td></tr>
+        <tr><td>e<sup>ln x</sup> = x</td><td>10<sup>log x</sup> = x</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table style="min-width:0">
+      <thead><tr><th colspan="2">Valeurs approchées</th></tr></thead>
+      <tbody>
+        <tr><td>e ≈ 2,71828</td><td>ln(10) ≈ 2,3026</td></tr>
+        <tr><td>ln(2) ≈ 0,6931</td><td>log(2) ≈ 0,3010</td></tr>
+        <tr><td>ln(3) ≈ 1,0986</td><td>log(3) ≈ 0,4771</td></tr>
+        <tr><td>ln(5) ≈ 1,6094</td><td>log(5) ≈ 0,6990</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="applications">
+  <h2>Dans la vie courante</h2>
+  <p class="sub">Les échelles logarithmiques décrivent des grandeurs qui varient sur de très grands écarts.</p>
+  <div class="two">
+    <div class="card"><h3>pH</h3><div class="eq">pH = −log([H<sub>3</sub>O<sup>+</sup>])</div><p>Un pH plus petit d’une unité : concentration en ions H<sub>3</sub>O<sup>+</sup> multipliée par 10.</p></div>
+    <div class="card"><h3>Niveau sonore</h3><div class="eq">L = 10 × log(<span class="frac"><span>I</span><span>I<sub>0</sub></span></span>)</div><p>L en dB, I<sub>0</sub> = 10<sup>−12</sup> W/m². Ajouter 10 dB : intensité multipliée par 10.</p></div>
+    <div class="card"><h3>Magnitude</h3><div class="eq">M = log(<span class="frac"><span>A</span><span>A<sub>0</sub></span></span>)</div><p>Un degré de plus : amplitude des ondes multipliée par 10.</p></div>
+    <div class="card"><h3>Évolution exponentielle</h3><div class="eq">C = C<sub>0</sub> × (1 ± t)<sup>n</sup></div><p>Taux t par période, n périodes. Pour trouver n : n = <span class="frac"><span>ln(C ÷ C<sub>0</sub>)</span><span>ln(1 ± t)</span></span>.</p></div>
+  </div>
+</section>
+
+<section id="reperes">
+  <h2>Repères logarithmiques</h2>
+  <p class="sub">Un axe logarithmique « écrase » les grands nombres : on y lit des ordres de grandeur.</p>
+  <div class="two">
+    <div class="card"><h3>Axe logarithmique</h3>
+      <p>La distance de 1 à 10 est la même que de 10 à 100, ou de 100 à 1 000 : une décade. Sur un axe où une décade mesure L cm, un nombre x situé après un repère x<sub>0</sub> est à la distance :</p>
+      <div class="eq" style="font-size:20px">d = L × log(<span class="frac"><span>x</span><span>x<sub>0</sub></span></span>)</div>
+      <p class="note">Le milieu de deux graduations correspond à la moyenne géométrique √(x<sub>1</sub> × x<sub>2</sub>), pas à la moyenne ordinaire.</p></div>
+    <div class="card"><h3>Papier semi-logarithmique</h3>
+      <p>Abscisse graduée normalement, ordonnée logarithmique. Une grandeur y = a × b<sup>x</sup> s’y représente par une droite, car log(y) = log(a) + x × log(b).</p>
+      <p class="note">Si la courbe est une droite : modèle exponentiel. Le coefficient b se lit avec deux points : b = (y<sub>2</sub> ÷ y<sub>1</sub>)<sup>1/(x<sub>2</sub> − x<sub>1</sub>)</sup>.</p></div>
+  </div>
+</section>
+
+<footer>Cours « Logarithmes et exponentielles : découverte du logarithme décimal », résumé. Les exercices interactifs sont sur la page « Exercices d’application ».</footer>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var W=760,H=500,L=44,R=16,T=14,B=30,X0=-3,X1=12,Y0=-3,Y1=5;
+  var sx=function(x){return L+(x-X0)/(X1-X0)*(W-L-R)};
+  var sy=function(y){return T+(Y1-y)/(Y1-Y0)*(H-T-B)};
+  var svg=document.getElementById('graph');
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  el('defs',{});
+  var cp=el('clipPath',{id:'clip'},svg.firstChild);
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},cp);
+  var g=el('g',{});
+  for(var x=X0;x<=X1;x++){el('line',{x1:sx(x),x2:sx(x),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':x===0?0:.7},g);
+    el('text',{x:sx(x),y:H-B+17,'text-anchor':'middle','font-size':12,fill:'var(--muted)'},g).textContent=x}
+  for(var y=Y0;y<=Y1;y++){el('line',{x1:L,x2:W-R,y1:sy(y),y2:sy(y),stroke:'var(--line)','stroke-width':y===0?0:.7},g);
+    el('text',{x:L-8,y:sy(y)+4,'text-anchor':'end','font-size':12,fill:'var(--muted)'},g).textContent=y}
+  el('line',{x1:sx(0),x2:sx(0),y1:T,y2:H-B,stroke:'var(--ink)','stroke-width':1.3},g);
+  el('line',{x1:L,x2:W-R,y1:sy(0),y2:sy(0),stroke:'var(--ink)','stroke-width':1.3},g);
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'none',stroke:'var(--line)'},g);
+  var cg=el('g',{'clip-path':'url(#clip)'});
+  function path(f,a,b,n,col,w,dash){var d='';for(var i=0;i<=n;i++){var x=a+(b-a)*i/n,y=f(x);d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)}
+    return el('path',{d:d,fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round','stroke-dasharray':dash||'none'},cg)}
+  var P={};
+  P.exp=path(Math.exp,X0,X1,600,'var(--c-exp)',2.6);
+  // échantillonnage dense près de 0 pour ln et log
+  function logpath(f,col){var d='';var xs=[];for(var i=0;i<=60;i++)xs.push(0.0005*Math.pow(1/0.0005*0.2,i/60)*1); // de 0,0005 à 0,2
+    for(i=1;i<=400;i++)xs.push(0.2+(X1-0.2)*i/400);
+    xs.forEach(function(x,i){d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(f(x)).toFixed(1)});
+    return el('path',{d:d,fill:'none',stroke:col,'stroke-width':2.6,'stroke-linejoin':'round'},cg)}
+  P.ln=logpath(Math.log,'var(--c-ln)');
+  P.log=logpath(Math.log10,'var(--c-log)');
+  P.id=path(function(x){return x},X0,X1,2,'var(--muted)',1.4,'6 5');
+  // points clés
+  var pts=[[0,1,'(0 ; 1)','var(--c-exp)',8,-8,'start'],[1,Math.E,'(1 ; e)','var(--c-exp)',8,-6,'start'],[1,0,'(1 ; 0)','var(--c-ln)',6,16,'start'],[Math.E,1,'(e ; 1)','var(--c-ln)',-4,-10,'end'],[10,1,'(10 ; 1)','var(--c-log)',0,-12,'middle']];
+  pts.forEach(function(p){el('circle',{cx:sx(p[0]),cy:sy(p[1]),r:4.2,fill:p[3],stroke:'var(--surface)','stroke-width':1.5});
+    el('text',{x:sx(p[0])+p[4],y:sy(p[1])+p[5],'font-size':13,'font-weight':600,fill:p[3],'text-anchor':p[6]}).textContent=p[2]});
+  // marqueur du curseur
+  var mk=el('g',{});
+  var vl=el('line',{y1:T,y2:H-B,stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3',opacity:.55},mk);
+  var m={exp:el('circle',{r:5.5,fill:'var(--c-exp)',stroke:'var(--surface)','stroke-width':2},mk),ln:el('circle',{r:5.5,fill:'var(--c-ln)',stroke:'var(--surface)','stroke-width':2},mk),log:el('circle',{r:5.5,fill:'var(--c-log)',stroke:'var(--surface)','stroke-width':2},mk)};
+  function fmt(v){if(!isFinite(v))return '—';var a=Math.abs(v);var s=a>=1e5?v.toExponential(2):v.toFixed(a<1?4:3);return s.replace('.',',').replace('-','−')}
+  function upd(){
+    var x=parseFloat(document.getElementById('xr').value);
+    document.getElementById('xv').textContent=String(x).replace('.',',').replace('-','−');
+    vl.setAttribute('x1',sx(x));vl.setAttribute('x2',sx(x));
+    var vals={exp:Math.exp(x),ln:x>0?Math.log(x):NaN,log:x>0?Math.log10(x):NaN};
+    ['exp','ln','log'].forEach(function(k){
+      var v=vals[k];document.getElementById('r-'+k).textContent=isFinite(v)?fmt(v):'non défini';
+      var vis=document.getElementById('s-'+k).checked&&isFinite(v)&&v>=Y0&&v<=Y1;
+      m[k].style.display=vis?'':'none';if(vis){m[k].setAttribute('cx',sx(x));m[k].setAttribute('cy',sy(v))}
+    });
+  }
+  ['exp','ln','log'].forEach(function(k){document.getElementById('s-'+k).addEventListener('change',function(e){P[k].style.display=e.target.checked?'':'none';upd()})});
+  document.getElementById('s-id').addEventListener('change',function(e){P.id.style.display=e.target.checked?'':'none'});
+  P.id.style.display='none';
+  document.getElementById('xr').addEventListener('input',upd);upd();
+
+  // calculateur a^x = b
+  function calc(){
+    var a=parseFloat(document.getElementById('ca').value),b=parseFloat(document.getElementById('cb').value),o=document.getElementById('cout');
+    if(!(a>0)||a===1||!(b>0)){o.textContent=a===1?'a doit être différent de 1.':'a et b doivent être strictement positifs.';return}
+    var x=Math.log(b)/Math.log(a);o.textContent='x = ln(b) ÷ ln(a) ≈ '+x.toFixed(4).replace('.',',').replace('-','−');
+  }
+  document.getElementById('ca').addEventListener('input',calc);document.getElementById('cb').addEventListener('input',calc);calc();
+})();
+</script>
+
+</body></html>

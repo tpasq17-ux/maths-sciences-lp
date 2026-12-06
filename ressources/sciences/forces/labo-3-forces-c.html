@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratoire : équilibre d'un anneau sous l'action de 3 forces</title>
+<style>
+:root{--t:#1b8a9b;--td:#0f6471;--tl:#e6f4f6;--A:#d32f2f;--B:#2e7d32;--C:#1565c0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:#eef2f4;color:#222}
+header{background:var(--t);color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:1.1rem}
+header span{font-size:.85rem;opacity:.9}
+#wrap{display:flex;height:calc(100% - 46px)}
+#bench{flex:1;min-width:0;display:flex;flex-direction:column;padding:8px}
+#boardBox{flex:1;min-height:0;position:relative;background:#cfd8dc;border:3px solid #6d7b83;border-radius:8px;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#status{position:absolute;left:10px;top:8px;background:rgba(255,255,255,.9);border:1px solid #999;border-radius:6px;padding:3px 10px;font-size:.85rem}
+#status.ok{border-color:#2e7d32;color:#1b5e20;font-weight:bold}
+#tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 2px 2px;font-size:.85rem}
+#tools label{display:flex;align-items:center;gap:6px}
+#tools input[type=range]{width:140px}
+button{background:var(--t);color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;font-size:.85rem}
+button.g{background:#fff;color:var(--td);border:1.5px solid var(--t)}
+button:hover{opacity:.9}
+#side{width:370px;background:#fff;border-left:3px solid var(--t);overflow:auto;padding:10px 12px}
+#side h2{margin:0 0 4px;color:var(--t);font-size:1rem;border-bottom:2px solid var(--t);padding-bottom:3px}
+#side p{margin:5px 0;font-size:.83rem;line-height:1.4}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.85rem}
+th,td{border:1px solid #888;padding:3px 5px;text-align:center}
+th{background:var(--tl)}
+td.l{font-weight:bold}
+input.n{width:70px;padding:4px;font-size:.9rem;text-align:right;border:1.5px solid #999;border-radius:4px}
+#dyn{width:100%;background:#fff;border:1px solid #bbb;border-radius:6px}
+#concl{font-size:.85rem;margin:6px 0;padding:6px 8px;border-radius:6px;background:var(--tl);border:1px solid var(--t);min-height:36px}
+.sel{font-size:.85rem;margin:4px 0}
+.rdTable td{font-family:"Courier New",monospace}
+@media(max-width:900px){#wrap{flex-direction:column;height:auto}#boardBox{height:60vh;flex:none}#side{width:100%;border-left:0;border-top:3px solid var(--t)}}
+</style>
+</head>
+<body>
+<header><h1>🔬 Équilibre d'un anneau soumis à 3 forces – table à dynamomètres</h1><span>Seules les indications des dynamomètres et du rapporteur sont disponibles</span></header>
+<div id="wrap">
+ <div id="bench">
+  <div id="boardBox"><canvas id="cv"></canvas><div id="status"></div></div>
+  <div id="tools">
+   <label>Rapporteur : <input type="checkbox" id="showP" checked></label>
+   <label>Rotation <input type="range" id="rot" min="0" max="359" value="0"><b id="rotV">0°</b></label>
+   <button class="g" id="zeroA">0° sur le fil A</button>
+   <label>Lecture numérique <input type="checkbox" id="num" checked></label>
+   <button class="g" id="trace">✎ Tracer les 3 directions</button>
+   <button class="g" id="clear">Effacer les traces</button>
+   <button class="g" id="reset">↺ Réinitialiser</button>
+  </div>
+ </div>
+ <div id="side">
+  <h2>Mode d'emploi</h2>
+  <p>• <b>Glisse les chevilles</b> (ronds gris) pour tirer sur l'anneau avec les 3 dynamomètres A, B, C.<br>
+     • Amène l'anneau sur le <b>repère +</b> : le rapporteur est centré dessus.<br>
+     • Lis la valeur de chaque force sur son dynamomètre (en N) et l'angle de chaque fil sur le rapporteur.<br>
+     • La molette fait un zoom ; tourne le rapporteur en glissant sa bague graduée.</p>
+
+  <h2>Mes relevés</h2>
+  <table id="mes">
+   <tr><th>Fil</th><th>Force F (N)</th><th>Angle θ (°)</th></tr>
+   <tr><td class="l" style="color:var(--A)">A</td><td><input class="n" id="fA" inputmode="decimal"></td><td><input class="n" id="tA" inputmode="decimal"></td></tr>
+   <tr><td class="l" style="color:var(--B)">B</td><td><input class="n" id="fB" inputmode="decimal"></td><td><input class="n" id="tB" inputmode="decimal"></td></tr>
+   <tr><td class="l" style="color:var(--C)">C</td><td><input class="n" id="fC" inputmode="decimal"></td><td><input class="n" id="tC" inputmode="decimal"></td></tr>
+  </table>
+  <button class="g" id="copy">Recopier les lectures des dynamomètres</button>
+  <p style="margin-top:4px;font-size:.78rem;color:#555">Les angles sont ceux que tu lis sur le rapporteur (même origine pour les 3 fils).</p>
+
+  <h2>Dynamique des forces</h2>
+  <div class="sel">Échelle :
+   <select id="scl"><option value="1">1 cm pour 1 N</option><option value="2" selected>1 cm pour 2 N</option><option value="0.5">1 cm pour 0,5 N</option></select>
+   <button id="build" style="margin-left:6px">Construire</button></div>
+  <canvas id="dyn" width="340" height="300"></canvas>
+  <div id="concl">Complète le tableau puis clique sur « Construire » : les forces sont tracées bout à bout à partir de tes mesures.</div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fr=(x,d=1)=>Number(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const COL={A:'#d32f2f',B:'#2e7d32',C:'#1565c0'};
+const KEY=['A','B','C'];
+/* ---- paramètres physiques (px monde ; 38 px = 1 cm) ---- */
+const K=0.075;      // N par px d'allongement
+const D0=95;       // longueur à vide (px) entre cheville et anneau
+const BODY=82;     // longueur du dynamomètre dessiné
+const FMAX=10;     // graduation max (N)
+const PXCM=38;
+const LIM={x:340,y:270};
+
+let ring={x:0,y:0};
+let anch=[];
+let T=[0,0,0];
+let rotP=0;           // rotation du rapporteur (rad)
+let zoom=1;
+let traces=[];
+function resetAll(){
+  const ang=[90,210,330];
+  anch=ang.map(a=>({x:175*Math.cos(a*Math.PI/180),y:-175*Math.sin(a*Math.PI/180)}));
+  ring={x:0,y:0};traces=[];rotP=0;$('rot').value=0;$('rotV').textContent='0°';
+}
+resetAll();
+
+/* ---- canvas ---- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,S=1,dpr=1;
+function resize(){
+  const r=$('boardBox').getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);W=r.width;H=r.height;
+  S=Math.min(W/700,H/560)*zoom;
+}
+addEventListener('resize',resize);
+const toW=(cx,cy)=>({x:(cx-W/2)/S,y:(cy-H/2)/S});
+
+/* ---- physique ---- */
+function step(){
+  for(let it=0;it<3;it++){
+    let fx=0,fy=0;
+    for(let i=0;i<3;i++){
+      const dx=anch[i].x-ring.x,dy=anch[i].y-ring.y,D=Math.hypot(dx,dy)||1e-6;
+      T[i]=Math.max(0,K*(D-D0));
+      fx+=T[i]*dx/D;fy+=T[i]*dy/D;
+    }
+    ring.x+=1.3*fx;ring.y+=1.3*fy;
+    ring.x=Math.max(-LIM.x,Math.min(LIM.x,ring.x));ring.y=Math.max(-LIM.y,Math.min(LIM.y,ring.y));
+  }
+  for(let i=0;i<3;i++){const dx=anch[i].x-ring.x,dy=anch[i].y-ring.y;T[i]=Math.max(0,K*(Math.hypot(dx,dy)-D0));}
+}
+const angOf=(dx,dy)=>Math.atan2(-dy,dx); // CCW
+
+/* ---- dessin ---- */
+const PR=100,PW=26;
+function drawBoard(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(S,S);
+  // feuille quadrillée
+  ctx.fillStyle='#fdfdf8';ctx.fillRect(-LIM.x,-LIM.y,2*LIM.x,2*LIM.y);
+  ctx.lineWidth=1/S;
+  for(let x=-LIM.x;x<=LIM.x+.1;x+=PXCM){ctx.strokeStyle=(Math.round(x/PXCM)%5===0)?'#a9c4cc':'#d6e4e8';ctx.beginPath();ctx.moveTo(x,-LIM.y);ctx.lineTo(x,LIM.y);ctx.stroke();}
+  for(let y=-LIM.y;y<=LIM.y+.1;y+=PXCM){ctx.strokeStyle=(Math.round(y/PXCM)%5===0)?'#a9c4cc':'#d6e4e8';ctx.beginPath();ctx.moveTo(-LIM.x,y);ctx.lineTo(LIM.x,y);ctx.stroke();}
+  ctx.strokeStyle='#555';ctx.lineWidth=2/S;ctx.strokeRect(-LIM.x,-LIM.y,2*LIM.x,2*LIM.y);
+  // repère central
+  ctx.strokeStyle='#000';ctx.lineWidth=1.3/S;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.moveTo(0,-14);ctx.lineTo(0,14);ctx.stroke();
+  // traces
+  traces.forEach(tr=>{tr.forEach((l,i)=>{ctx.strokeStyle=COL[KEY[i]];ctx.globalAlpha=.8;ctx.setLineDash([6,4]);ctx.lineWidth=1.4/S;
+    ctx.beginPath();ctx.moveTo(l.x0,l.y0);ctx.lineTo(l.x1,l.y1);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.fillStyle=COL[KEY[i]];ctx.font='bold 12px Arial';ctx.fillText(KEY[i],l.x1+4,l.y1-4);});});
+  // fils
+  const ends=[];
+  for(let i=0;i<3;i++){
+    const dx=ring.x-anch[i].x,dy=ring.y-anch[i].y,D=Math.hypot(dx,dy)||1,ux=dx/D,uy=dy/D;
+    const ex=anch[i].x+ux*BODY,ey=anch[i].y+uy*BODY;ends.push([ex,ey,ux,uy]);
+    ctx.strokeStyle='#222';ctx.lineWidth=1.8/S;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ring.x,ring.y);ctx.stroke();
+  }
+  // rapporteur
+  if($('showP').checked){
+    ctx.save();ctx.translate(0,0);
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.strokeStyle='#333';ctx.lineWidth=1.2/S;
+    ctx.beginPath();ctx.arc(0,0,PR,0,6.2832);ctx.arc(0,0,PR-PW,0,6.2832,true);ctx.fill();
+    ctx.beginPath();ctx.arc(0,0,PR,0,6.2832);ctx.stroke();ctx.beginPath();ctx.arc(0,0,PR-PW,0,6.2832);ctx.stroke();
+    for(let a=0;a<360;a++){
+      const th=-(a*Math.PI/180+rotP);const len=a%10===0?11:a%5===0?8:5;
+      ctx.strokeStyle='#222';ctx.lineWidth=(a%10===0?1.2:.7)/S;
+      ctx.beginPath();ctx.moveTo(PR*Math.cos(th),PR*Math.sin(th));ctx.lineTo((PR-len)*Math.cos(th),(PR-len)*Math.sin(th));ctx.stroke();
+      if(a%10===0){ctx.fillStyle='#111';ctx.font='9px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a,(PR-18)*Math.cos(th),(PR-18)*Math.sin(th));}
+    }
+    ctx.textAlign='start';ctx.textBaseline='alphabetic';
+    // marque du zéro (poignée)
+    const z=-rotP;ctx.save();ctx.rotate(z);ctx.fillStyle='#c00';ctx.beginPath();ctx.moveTo(PR+4,0);ctx.lineTo(PR+16,-7);ctx.lineTo(PR+16,7);ctx.closePath();ctx.fill();ctx.restore();
+    // trait zéro fin
+    ctx.strokeStyle='rgba(200,0,0,.55)';ctx.lineWidth=1/S;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(PR*Math.cos(z),PR*Math.sin(z));ctx.stroke();
+    ctx.restore();
+  }
+  // dynamomètres
+  for(let i=0;i<3;i++){
+    const [ex,ey,ux,uy]=ends[i],ang=Math.atan2(uy,ux);
+    ctx.save();ctx.translate(anch[i].x,anch[i].y);ctx.rotate(ang);
+    // tube
+    ctx.fillStyle='#e9eef0';ctx.strokeStyle='#333';ctx.lineWidth=1.4/S;
+    ctx.beginPath();ctx.roundRect(0,-11,BODY,22,4);ctx.fill();ctx.stroke();
+    // échelle
+    const x0=9,pp=(BODY-14)/FMAX; // 8 px/N environ
+    ctx.strokeStyle='#111';
+    for(let v=0;v<=FMAX+.001;v+=.5){const x=x0+v*pp,major=Math.abs(v-Math.round(v))<1e-6;
+      ctx.lineWidth=(major?1:.6)/S;ctx.beginPath();ctx.moveTo(x,-11);ctx.lineTo(x,major?-4:-7.5);ctx.stroke();
+      if(major&&Math.round(v)%2===0){ctx.save();ctx.translate(x,-1.5);ctx.rotate(-ang);ctx.fillStyle='#111';ctx.font='7.5px Arial';ctx.textAlign='center';ctx.fillText(Math.round(v),0,2.5);ctx.restore();}}
+    // index mobile (tige + repère)
+    const tv=Math.min(T[i],FMAX*1.02);const xp=x0+tv*pp;
+    ctx.fillStyle=T[i]>FMAX?'#ff0':'#d00';ctx.strokeStyle='#600';ctx.lineWidth=.8/S;
+    ctx.beginPath();ctx.moveTo(xp,11);ctx.lineTo(xp-4,3);ctx.lineTo(xp+4,3);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#d00';ctx.lineWidth=1.3/S;ctx.beginPath();ctx.moveTo(xp,3);ctx.lineTo(xp,-11);ctx.stroke();
+    // crochet côté anneau
+    ctx.strokeStyle='#333';ctx.lineWidth=2/S;ctx.beginPath();ctx.moveTo(BODY,0);ctx.lineTo(BODY+4,0);ctx.stroke();
+    ctx.restore();
+    // cheville
+    ctx.fillStyle='#8a949a';ctx.strokeStyle='#333';ctx.lineWidth=1.5/S;ctx.beginPath();ctx.arc(anch[i].x,anch[i].y,9,0,6.2832);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(anch[i].x,anch[i].y,3,0,6.2832);ctx.fill();
+    // étiquette
+    const px=-uy,py=ux,lx=anch[i].x+ux*BODY*.5+px*26,ly=anch[i].y+uy*BODY*.5+py*26;
+    ctx.fillStyle=COL[KEY[i]];ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(KEY[i],lx,ly);
+    if($('num').checked){
+      const val=T[i]>FMAX?'> 10 N':fr(Math.round(T[i]*10)/10,1)+' N';
+      ctx.font='bold 11px "Courier New"';const w=ctx.measureText(val).width+8;
+      const bx=lx+px*20,by=ly+py*20;ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle=COL[KEY[i]];ctx.lineWidth=1.2/S;
+      ctx.fillRect(bx-w/2,by-8,w,16);ctx.strokeRect(bx-w/2,by-8,w,16);ctx.fillStyle='#111';ctx.fillText(val,bx,by+.5);
+    }
+    ctx.textAlign='start';ctx.textBaseline='alphabetic';
+  }
+  // anneau
+  ctx.strokeStyle='#444';ctx.lineWidth=4.5/S;ctx.beginPath();ctx.arc(ring.x,ring.y,9,0,6.2832);ctx.stroke();
+  ctx.strokeStyle='#bfc5c9';ctx.lineWidth=2.2/S;ctx.beginPath();ctx.arc(ring.x,ring.y,9,0,6.2832);ctx.stroke();
+  ctx.restore();
+}
+
+/* ---- interaction ---- */
+let drag=null;
+function hit(wx,wy){
+  for(let i=0;i<3;i++)if(Math.hypot(wx-anch[i].x,wy-anch[i].y)<16)return{k:'a',i};
+  if($('showP').checked){const r=Math.hypot(wx,wy);if(r>PR-PW&&r<PR+18)return{k:'p'};}
+  return null;
+}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const w=toW(e.clientX-r.left,e.clientY-r.top);const h=hit(w.x,w.y);
+  if(h){drag=h;if(h.k==='p')drag.a0=Math.atan2(w.y,w.x);cv.setPointerCapture(e.pointerId);}});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();const w=toW(e.clientX-r.left,e.clientY-r.top);
+  if(drag){
+    if(drag.k==='a'){anch[drag.i].x=Math.max(-LIM.x+10,Math.min(LIM.x-10,w.x));anch[drag.i].y=Math.max(-LIM.y+10,Math.min(LIM.y-10,w.y));}
+    else{const a=Math.atan2(w.y,w.x);rotP-= (a-drag.a0);drag.a0=a;rotP=((rotP%6.2832)+6.2832)%6.2832;$('rot').value=Math.round(rotP*180/Math.PI)%360;$('rotV').textContent=$('rot').value+'°';}
+  }else{const h=hit(w.x,w.y);cv.style.cursor=h?(h.k==='a'?'grab':'alias'):'default';}
+});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.8,Math.min(3,zoom*(e.deltaY>0?.92:1.09)));resize();},{passive:false});
+$('rot').oninput=()=>{rotP=$('rot').value*Math.PI/180;$('rotV').textContent=$('rot').value+'°';};
+$('zeroA').onclick=()=>{
+  const a=angOf(anch[0].x-ring.x,anch[0].y-ring.y); // direction du fil A vue depuis l'anneau
+  rotP=((a%6.2832)+6.2832)%6.2832;
+  $('rot').value=Math.round(rotP*180/Math.PI)%360;$('rotV').textContent=$('rot').value+'°';
+};
+$('trace').onclick=()=>{
+  traces.push(anch.map(a=>{const dx=a.x-ring.x,dy=a.y-ring.y,D=Math.hypot(dx,dy)||1;return{x0:ring.x,y0:ring.y,x1:ring.x+dx/D*185,y1:ring.y+dy/D*185};}));
+};
+$('clear').onclick=()=>{traces=[]};
+$('reset').onclick=()=>{resetAll()};
+$('showP').onchange=$('num').onchange=()=>{};
+$('copy').onclick=()=>{['A','B','C'].forEach((k,i)=>{$('f'+k).value=fr(Math.round(T[i]*10)/10,1)});};
+
+/* ---- dynamique construit à partir des relevés de l'élève ---- */
+const num=s=>parseFloat(String(s).replace(',','.'));
+function build(){
+  const dc=$('dyn'),c=dc.getContext('2d'),Wd=dc.width,Hd=dc.height;
+  c.clearRect(0,0,Wd,Hd);
+  const F=KEY.map(k=>num($('f'+k).value)),A=KEY.map(k=>num($('t'+k).value));
+  if(F.some(isNaN)||A.some(isNaN)){$('concl').textContent='Complète les 3 forces et les 3 angles (nombres) avant de construire le dynamique.';return;}
+  const sc=+$('scl').value;
+  const v=F.map((f,i)=>{const L=f/sc*PXCM,a=A[i]*Math.PI/180;return[L*Math.cos(a),-L*Math.sin(a)];});
+  const pts=[[0,0]];v.forEach(q=>{const p=pts[pts.length-1];pts.push([p[0]+q[0],p[1]+q[1]])});
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
+  const fit=Math.min(1,(Wd-70)/Math.max(bw,1),(Hd-70)/Math.max(bh,1));
+  const ox=Wd/2-((Math.max(...xs)+Math.min(...xs))/2)*fit,oy=Hd/2-((Math.max(...ys)+Math.min(...ys))/2)*fit;
+  const P=pts.map(p=>[ox+p[0]*fit,oy+p[1]*fit]);
+  // grille 1 cm
+  c.strokeStyle='#e3ecef';c.lineWidth=1;const g=PXCM*fit;
+  for(let x=0;x<Wd;x+=g){c.beginPath();c.moveTo(x,0);c.lineTo(x,Hd);c.stroke();}
+  for(let y=0;y<Hd;y+=g){c.beginPath();c.moveTo(0,y);c.lineTo(Wd,y);c.stroke();}
+  const arrow=(p,q,col,lab)=>{
+    c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.4;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();
+    const a=Math.atan2(q[1]-p[1],q[0]-p[0]);c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0]-10*Math.cos(a-.4),q[1]-10*Math.sin(a-.4));c.lineTo(q[0]-10*Math.cos(a+.4),q[1]-10*Math.sin(a+.4));c.closePath();c.fill();
+    c.font='bold 13px Arial';c.fillText(lab,(p[0]+q[0])/2+6,(p[1]+q[1])/2-6);};
+  KEY.forEach((k,i)=>arrow(P[i],P[i+1],COL[k],'F'+k+' = '+fr(F[i],1)+' N'));
+  const gapPx=Math.hypot(pts[3][0],pts[3][1]),gapCm=gapPx/PXCM;
+  c.fillStyle='#000';c.beginPath();c.arc(P[0][0],P[0][1],3.5,0,6.2832);c.fill();
+  if(gapCm>0.05){c.setLineDash([5,4]);c.strokeStyle='#000';c.lineWidth=1.6;c.beginPath();c.moveTo(P[3][0],P[3][1]);c.lineTo(P[0][0],P[0][1]);c.stroke();c.setLineDash([]);}
+  c.fillStyle='#555';c.font='11px Arial';c.fillText('1 cm ↔ '+fr(sc,1)+' N'+(fit<1?'  (tracé réduit pour tenir)':''),8,Hd-8);
+  let msg=`Écart entre le point d'arrivée et le point de départ : <b>${fr(gapCm,2)} cm</b> `;
+  msg+=gapCm<=0.3?'→ le dynamique est <b>fermé</b> (aux erreurs de mesure près) : <b>les 3 forces s\'équilibrent</b> ✔':'→ le dynamique n\'est <b>pas fermé</b> : vérifie tes lectures de forces et d\'angles.';
+  $('concl').innerHTML=msg;
+}
+$('build').onclick=build;$('scl').onchange=build;
+
+/* ---- boucle ---- */
+function loop(){
+  step();drawBoard();
+  const d=Math.hypot(ring.x,ring.y);const ok=d<4;
+  $('status').textContent=ok?'Anneau centré sur le repère ✔':'Anneau à '+fr(d/PXCM*10,0)+' mm du repère';
+  $('status').className=ok?'ok':'';
+  requestAnimationFrame(loop);
+}
+resize();loop();
+window.__lab={get ring(){return ring},anch,get T(){return T}};
+</script>
+</body>
+</html>

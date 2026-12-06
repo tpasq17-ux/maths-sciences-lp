@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours interactif – Réflexion et réfraction de la lumière</title>
+<style>
+:root{--ink:#1d2733;--muted:#5d6b7a;--line:#d9e0e7;--bg:#e9edf1;--card:#fff;--accent:#c62f27;--blue:#0b64c0;--green:#14803c;--orange:#e07b00;--head:#243242;--ok:#e4f5e9;--okt:#0f5a28;--ko:#fdeadb;--kot:#8a3d00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+h1,h2,h3{line-height:1.2;margin:0}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:#e8edf2}.btn.sm{padding:5px 10px;font-size:14px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=range]{accent-color:var(--accent);height:28px}
+input[type=text],select{font:inherit;padding:7px 10px;border:1px solid #b8c3ce;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+input.good{border-color:#2e9b55;background:#eaf8ef}input.bad{border-color:#d9822b;background:#fff3e6}
+.msg{margin-top:10px;padding:9px 12px;border-radius:9px;background:#f2f5f8;font-size:15px}
+.msg.good{background:var(--ok);color:var(--okt)}.msg.bad{background:var(--ko);color:var(--kot)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.i{color:var(--blue);font-weight:700}.r{color:var(--green);font-weight:700}
+svg{max-width:100%}
+.laser-glow{filter:drop-shadow(0 0 4px rgba(255,40,30,.7))}
+/*SPECIFIC_CSS*/
+
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;max-width:1180px;margin:0 auto;padding:16px;align-items:start}
+nav.side{position:sticky;top:16px;background:var(--head);color:#fff;border-radius:14px;padding:16px 14px}
+nav.side h1{font-size:17px;margin-bottom:2px}
+nav.side p{margin:0 0 12px;color:#b9c7d6;font-size:13px}
+nav.side a{display:flex;gap:8px;align-items:center;color:#dbe5ef;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14.5px}
+nav.side a:hover{background:rgba(255,255,255,.1)}
+nav.side a.on{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+nav.side a .dot{width:18px;height:18px;border-radius:50%;border:2px solid #8fa3b8;flex:none;display:grid;place-items:center;font-size:11px}
+nav.side a.done .dot{background:#2e9b55;border-color:#2e9b55;color:#fff}
+.prog{margin:14px 0 4px;font-size:13px;color:#b9c7d6}
+.bar{height:8px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;width:0;background:#5fd38b;transition:width .3s}
+.tolink{display:block;margin-top:14px;text-align:center;background:#fff;color:var(--head)!important;font-weight:700;border-radius:9px;padding:9px}
+main section.chap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+main h2{font-size:24px;margin-bottom:4px}
+main h2 small{display:block;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+main h3{font-size:18px;margin:22px 0 6px}
+main p{margin:8px 0}
+.callout{border-left:5px solid var(--blue);background:#eef5ff;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout.warn{border-color:var(--orange);background:#fff5e8}
+.callout.key{border-color:var(--green);background:#eaf8ef}
+.callout b.t{display:block;font-size:13px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.formula{text-align:center;font-size:26px;font-weight:700;background:#f4f6f8;border:2px solid var(--head);border-radius:12px;padding:12px;margin:14px 0}
+.formula small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:4px}
+.widget{border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:14px;margin:14px 0}
+.widget>h4{margin:0 0 8px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.goals li{margin:3px 0}
+/* QCM / num */
+.qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:#fff}
+.qa .q{font-weight:600;margin-bottom:8px}
+.qa .q::before{content:"À toi de jouer · ";color:var(--orange);font-weight:700}
+.qa .opts{display:grid;gap:7px}
+.qa .opt{text-align:left;font:inherit;border:1px solid #b8c3ce;background:#f7f9fb;border-radius:9px;padding:8px 12px;cursor:pointer}
+.qa .opt:hover:not([disabled]){background:#eaf0f6}
+.qa .opt.ok{background:var(--ok);border-color:#2e9b55;color:var(--okt);font-weight:600}
+.qa .opt.ko{background:var(--ko);border-color:#d9822b;color:var(--kot)}
+.qa.done{border-color:#2e9b55}
+/* sims */
+.isim .isvg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;touch-action:none}
+.isctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.isctl label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.isctl input[type=range]{flex:1;min-width:160px}
+.isread{margin-top:10px;font-size:16px;font-variant-numeric:tabular-nums}
+.isread .eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:#f1f4f7;border-radius:8px;padding:7px 10px;margin:5px 0}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px}
+.badge.a{background:#dff1ff;color:#0b4f8f}.badge.b{background:#ffe9cc;color:#8a4a00}
+table.idx{border-collapse:collapse;width:100%;font-size:15px}
+table.idx td,table.idx th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+table.idx th{background:#f0f3f6}
+table.idx tr.pick{cursor:pointer}table.idx tr.pick:hover td{background:#eef5ff}
+.terms{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.terms button{font:inherit;font-size:14px;border:1px solid #b8c3ce;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.terms button.on{background:var(--head);color:#fff;border-color:var(--head)}
+.scorebox{font-size:20px;font-weight:700;text-align:center;padding:14px;border-radius:12px;background:#eef5ff;margin-top:12px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav.side{position:static}main section.chap{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" aria-label="Plan du cours">
+  <h1>Réflexion et réfraction</h1>
+  <p>Cours interactif · Seconde bac pro</p>
+  <a href="#s0"><span class="dot"></span>Objectifs</a>
+  <a href="#s1"><span class="dot"></span>1. Propagation de la lumière</a>
+  <a href="#s2"><span class="dot"></span>2. La réflexion</a>
+  <a href="#s3"><span class="dot"></span>3. La réfraction</a>
+  <a href="#s4"><span class="dot"></span>4. Réflexion totale</a>
+  <a href="#s5"><span class="dot"></span>5. Bilan et quiz</a>
+  <div class="prog"><span id="progTxt">0 / 0 activités réussies</span><div class="bar"><i id="progBar"></i></div></div>
+  <a class="tolink" href="reflexion-refraction-exercices.html">Passer aux exercices →</a>
+</nav>
+
+<main>
+<section class="chap" id="s0">
+  <h2><small>Chapitre</small>Lois de la réflexion et de la réfraction de la lumière</h2>
+  <p>Ce cours est interactif : <b>manipule</b> les schémas, <b>réponds</b> aux questions « À toi de jouer » et regarde ce qui se passe. Tout est expliqué étape par étape.</p>
+  <div class="callout key"><b class="t">À la fin du chapitre, je sais…</b>
+    <ul class="goals" style="margin:4px 0 0 18px;padding:0">
+      <li>dire comment la lumière se propage et donner sa vitesse dans le vide ;</li>
+      <li>tracer un rayon réfléchi et utiliser la loi <b>i = i'</b> ;</li>
+      <li>calculer un angle de réfraction avec la loi de <b>Snell-Descartes</b> ;</li>
+      <li>calculer un angle limite et reconnaître une <b>réflexion totale</b>.</li>
+    </ul></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="chap" id="s1">
+  <h2><small>Partie 1</small>La propagation de la lumière</h2>
+  <p>La lumière se propage <b>en ligne droite</b> dans les matériaux transparents et homogènes (air, eau, verre…). On la représente par un <b>rayon lumineux</b> : une droite fléchée dans le sens de propagation.</p>
+
+  <div class="widget"><h4>Expérience · Pourquoi une ombre ?</h4>
+    <p style="margin-top:0">Déplace la source lumineuse. Les rayons vont tout droit : ceux qui touchent l'obstacle sont arrêtés, ce qui crée l'<b>ombre</b> sur l'écran.</p>
+    <svg id="shadowSvg" viewBox="0 0 560 270" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none"></svg>
+    <div class="row" style="margin-top:8px"><label><input type="checkbox" id="shRays" checked> Afficher les rayons</label><span class="muted" id="shInfo"></span></div>
+  </div>
+  <div class="qa" data-qcm="q_prop"></div>
+
+  <h3>Une vitesse très grande, mais pas infinie</h3>
+  <p>Dans le vide, la lumière va à la vitesse (ou <b>célérité</b>) :</p>
+  <div class="formula">c = 300 000 km/s = 3 × 10⁸ m/s<small>La lumière met un peu de temps pour parcourir une distance : t = d ÷ c</small></div>
+  <div class="widget"><h4>Calculateur · Combien de temps met la lumière ?</h4>
+    <div class="row"><label>Trajet :
+      <select id="dSel">
+        <option value="775">Paris → Marseille (775 km)</option>
+        <option value="40075">Faire le tour de la Terre (40 075 km)</option>
+        <option value="384400">Terre → Lune (384 400 km)</option>
+        <option value="149600000" selected>Terre → Soleil (149,6 millions de km)</option>
+        <option value="custom">Autre distance…</option>
+      </select></label>
+      <span id="dCustom" hidden><input type="text" id="dVal" value="1000" inputmode="decimal" aria-label="Distance en km"> km</span></div>
+    <div class="isread"><div class="eq" id="dEq"></div><div id="dRes"></div></div>
+  </div>
+  <div class="qa" data-qcm="q_c"></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chap" id="s2">
+  <h2><small>Partie 2</small>La réflexion de la lumière</h2>
+  <p>Un rayon lumineux qui arrive sur une surface réfléchissante (un miroir ou une surface lisse) est <b>réfléchi</b> : il repart dans une autre direction.</p>
+  <h3>Le vocabulaire</h3>
+  <p class="muted" style="margin-top:0">Clique sur un mot pour le retrouver sur le schéma.</p>
+  <div class="widget">
+    <svg id="vocSvg" viewBox="0 0 560 290" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px"></svg>
+    <div class="terms" id="vocTerms"></div>
+    <div class="callout" id="vocDef" style="min-height:48px">Choisis un mot ci-dessus.</div>
+  </div>
+
+  <h3>La loi de la réflexion</h3>
+  <div class="callout key"><b class="t">À retenir</b>
+    <ul style="margin:2px 0 0 18px;padding:0">
+      <li>Le rayon incident, la normale et le rayon réfléchi sont <b>dans un même plan</b>.</li>
+      <li>L'angle d'incidence <b>i</b> et l'angle de réflexion <b>i'</b> sont <b>égaux</b>.</li></ul>
+    <div class="formula" style="margin:10px 0 0">i = i'</div></div>
+  <div class="callout warn"><b class="t">Attention</b>Les angles se mesurent <b>par rapport à la normale</b>, jamais par rapport à la surface du miroir.</div>
+
+  <div class="widget"><h4>Simulation · Fais varier l'angle d'incidence</h4>
+    <div class="isim" data-sim="reflexion"></div></div>
+  <div class="qa" data-num="n_refl"></div>
+  <div class="qa" data-qcm="q_refl2"></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chap" id="s3">
+  <h2><small>Partie 3</small>La réfraction de la lumière</h2>
+  <p>Quand la lumière passe d'un milieu transparent <b>1</b> à un milieu transparent <b>2</b> (par exemple de l'air à l'eau), le rayon est <b>dévié</b> : c'est la <b>réfraction</b>.</p>
+  <h3>L'indice optique n</h3>
+  <p>Chaque milieu transparent est caractérisé par son <b>indice optique n</b>. Plus n est grand, plus la lumière est <b>ralentie</b> : dans un milieu d'indice n, sa vitesse est <b>v = c ÷ n</b>. Dans l'air, n ≈ 1.</p>
+  <div class="widget"><h4>Quelques indices · clique sur une ligne pour l'essayer dans la simulation ci-dessous</h4>
+    <table class="idx" id="idxTab"></table></div>
+
+  <h3>La loi de Snell-Descartes</h3>
+  <div class="callout key"><b class="t">À retenir</b>
+    Le rayon incident, la normale et le rayon réfracté sont dans un même plan, et :
+    <div class="formula" style="margin:10px 0 0">n₁ × sin i₁ = n₂ × sin i₂<small>i₁ : angle d'incidence · i₂ : angle de réfraction · toujours mesurés par rapport à la normale</small></div></div>
+
+  <div class="qa" data-qcm="q_refr1"></div>
+  <div class="widget"><h4>Simulation · Choisis les deux milieux</h4>
+    <div class="isim" data-sim="refraction" data-m1="air" data-m2="eau"></div></div>
+  <div class="callout key"><b class="t">Ce que tu viens de voir</b>
+    • Si <b>n₂ &gt; n₁</b> (on va vers un milieu plus réfringent), le rayon <b>se rapproche de la normale</b>.<br>
+    • Si <b>n₂ &lt; n₁</b>, le rayon <b>s'écarte de la normale</b>.<br>
+    • Si i₁ = 0° (le rayon arrive le long de la normale), il <b>n'est pas dévié</b>.</div>
+
+  <h3>Méthode de calcul</h3>
+  <div class="callout"><b class="t">Exemple · air → eau, i₁ = 60°</b>
+    <div class="isread"><div class="eq">1,00 × sin 60° = 1,33 × sin i₂<br>sin i₂ = 1,00 × sin 60° ÷ 1,33 = 0,651<br>i₂ = sin⁻¹(0,651) = 40,6°</div></div>
+    <b>Astuce calculatrice :</b> vérifie qu'elle est en mode <b>degrés</b> (DEG). Pour retrouver l'angle, utilise la touche <b>sin⁻¹</b> (souvent « 2nde » puis « sin »).</div>
+  <div class="qa" data-num="n_refr"></div>
+  <div class="qa" data-qcm="q_refr3"></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chap" id="s4">
+  <h2><small>Partie 4</small>Angle limite et réflexion totale</h2>
+  <p>Quand la lumière va d'un milieu <b>plus réfringent vers un milieu moins réfringent</b> (n₁ &gt; n₂), le rayon s'écarte de la normale… jusqu'à ne plus pouvoir sortir !</p>
+  <div class="callout key"><b class="t">À retenir</b>
+    Si n₁ &gt; n₂, il existe un <b>angle limite λ</b> tel que&nbsp;:
+    <div class="formula" style="margin:10px 0 6px">sin λ = n₂ ÷ n₁</div>
+    • si i₁ &lt; λ : le rayon est réfracté (et un peu réfléchi) ;<br>
+    • si i₁ &gt; λ : il n'y a <b>plus de rayon réfracté</b>, toute la lumière est réfléchie : c'est la <b>réflexion totale</b>.</div>
+  <div class="widget"><h4>Simulation · Trouve l'angle limite</h4>
+    <p style="margin-top:0">Choisis le matériau (la lumière va de ce matériau vers l'air) puis augmente l'angle d'incidence jusqu'à ce que le rayon réfracté disparaisse.</p>
+    <div class="isim" data-sim="totale" data-m1="eau"></div></div>
+  <div class="qa" data-qcm="q_tot1"></div>
+  <div class="qa" data-num="n_tot"></div>
+  <div class="callout"><b class="t">Dans la vie courante</b>
+    <b>Fibre optique</b> : la lumière reste prisonnière du cœur de la fibre grâce à la réflexion totale (internet, santé…). <b>Jumelles, périscopes</b> : des prismes renvoient la lumière sans perte. <b>Diamant</b> : son indice très élevé (2,42) donne un angle limite très petit (24,4°) : la lumière est « piégée » et ressort par le dessus, d'où son éclat.</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chap" id="s5">
+  <h2><small>Partie 5</small>Bilan et quiz final</h2>
+  <div class="callout key"><b class="t">Je retiens</b>
+    <ul style="margin:2px 0 0 18px;padding:0">
+      <li>La lumière se propage en ligne droite ; dans le vide c = 3 × 10⁸ m/s ; t = d ÷ c.</li>
+      <li><b>Réflexion</b> : i = i' (angles mesurés par rapport à la normale).</li>
+      <li><b>Réfraction</b> : n₁ sin i₁ = n₂ sin i₂ ; v = c ÷ n.</li>
+      <li>n₂ &gt; n₁ : le rayon se rapproche de la normale ; n₂ &lt; n₁ : il s'en écarte.</li>
+      <li><b>Réflexion totale</b> si n₁ &gt; n₂ et i₁ &gt; λ avec sin λ = n₂ ÷ n₁.</li></ul></div>
+  <h3>Quiz final (8 questions)</h3>
+  <div id="finalQuiz"></div>
+  <div class="scorebox" id="score" hidden></div>
+  <p style="text-align:center;margin-top:16px"><a class="btn primary" style="text-decoration:none;display:inline-block" href="reflexion-refraction-exercices.html">Passer aux exercices →</a></p>
+</section>
+</main>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const mk=(name,attrs={},parent)=>{const e=document.createElementNS(NS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const fx=(x,d=0)=>(+x).toFixed(d).replace('.',',');
+const parseNum=s=>{s=String(s).trim().replace(/\s| /g,'').replace(',','.').replace(/[x×*]10\^?\(?(-?\d+)\)?/i,'e$1');const v=Number(s);return s===''||!isFinite(v)?NaN:v;};
+const toSvg=(svg,e)=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function drag(svg,el,onMove,onEnd){let on=false;el.style.cursor='grab';el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{on=true;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';e.preventDefault();onMove(toSvg(svg,e),e);});
+  el.addEventListener('pointermove',e=>{if(on)onMove(toSvg(svg,e),e);});
+  const end=e=>{if(!on)return;on=false;el.style.cursor='grab';onEnd&&onEnd();};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+function arrowAt(parent,x1,y1,x2,y2,t=.55,color='#e0281d',s=9){
+  const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,a=Math.atan2(y2-y1,x2-x1);
+  const p=[[0,0],[-s*1.6,-s*.6],[-s*1.6,s*.6]].map(([u,v])=>`${(x+u*Math.cos(a)-v*Math.sin(a)).toFixed(1)},${(y+u*Math.sin(a)+v*Math.cos(a)).toFixed(1)}`).join(' ');
+  return mk('polygon',{points:p,fill:color},parent);}
+/* Indices optiques du chapitre */
+const AIR={id:'air',name:'Air',n:1.00,col:'#f3f8ff'};
+const MATS=[
+ {id:'glace',name:'Glace',n:1.31,col:'#cfeeff'},{id:'alcool',name:'Alcool pur',n:1.32,col:'#d3efe6'},
+ {id:'eau',name:'Eau',n:1.33,col:'#5eb4f0'},{id:'glycerine',name:'Glycérine',n:1.47,col:'#f0cf75'},
+ {id:'verre',name:'Verre',n:1.50,col:'#8fd3c4'},{id:'plexi',name:'Plexiglas',n:1.51,col:'#c3d8f7'},
+ {id:'crown',name:'Verre crown',n:1.52,col:'#a6dcb8'},{id:'quartz',name:'Quartz',n:1.55,col:'#e1c7f4'},
+ {id:'flint1',name:'Verre flint',n:1.56,col:'#aab6ee'},{id:'cristal',name:'Cristal',n:1.60,col:'#f0b4df'},
+ {id:'flint2',name:'Verre flint',n:1.65,col:'#8f9be0'},{id:'flint3',name:'Verre flint',n:1.89,col:'#6c78d4'},
+ {id:'diamant',name:'Diamant',n:2.42,col:'#7fe3f2'}];
+const MEDIA=[AIR,...MATS];
+const medLabel=m=>`${m.name} (n = ${fx(m.n,2)})`;
+/* Fresnel (non polarisé) pour l'intensité du rayon réfléchi */
+function fresnel(n1,n2,a){const s=n1/n2*Math.sin(rad(a));if(s>=1)return 1;const c1=Math.cos(rad(a)),c2=Math.sqrt(1-s*s);
+  const rs=((n1*c1-n2*c2)/(n1*c1+n2*c2))**2,rp=((n1*c2-n2*c1)/(n1*c2+n2*c1))**2;return(rs+rp)/2;}
+
+(() => {
+'use strict';
+/* ================= Progression ================= */
+const done = new Set();
+let total = 0;
+const sections = ['s0','s1','s2','s3','s4','s5'];
+function updateProgress() {
+  $('#progTxt').textContent = `${done.size} / ${total} activités réussies`;
+  $('#progBar').style.width = (total ? 100 * done.size / total : 0) + '%';
+  $$('nav.side a[href^="#s"]').forEach(a => {
+    const id = a.getAttribute('href').slice(1);
+    const items = $$('.qa, .widget[data-act]', $('#' + id));
+    const all = items.length && items.every(x => x.classList.contains('done'));
+    a.classList.toggle('done', !!all);
+    a.querySelector('.dot').textContent = all ? '✓' : '';
+  });
+}
+const mark = (el, id) => { el.classList.add('done'); done.add(id); updateProgress(); };
+
+/* ================= QCM et questions numériques ================= */
+const QCMS = {
+  q_prop: { q: "Dans l'air, la lumière se propage…", o: ['en ligne droite', 'en zigzag', 'en courbe'], a: 0, e: "Dans un milieu transparent et homogène, la lumière va en ligne droite. C'est pour cela qu'on la représente par un rayon (une droite)." },
+  q_c: { q: 'Quelle est la valeur de la célérité de la lumière dans le vide ?', o: ['300 000 km/s', '300 000 m/s', '30 000 km/s', '3 000 km/h'], a: 0, e: 'c = 300 000 km/s = 3 × 10⁸ m/s. Attention aux unités : 300 000 m/s serait 1000 fois trop petit !' },
+  q_refl2: { q: "Un rayon arrive sur un miroir en faisant un angle de 20° avec la surface du miroir. Quel est l'angle d'incidence i ?", o: ['20°', '70°', '110°', '40°'], a: 1, e: "L'angle d'incidence se mesure avec la normale, qui est à 90° de la surface : i = 90° − 20° = 70°." },
+  q_refr1: { q: "L'eau est plus réfringente que l'air (1,33 contre 1,00). Quand la lumière passe de l'air à l'eau, le rayon réfracté…", o: ["s'écarte de la normale", 'se rapproche de la normale', "n'est pas dévié"], a: 1, e: "Quand n₂ > n₁, on a sin i₂ < sin i₁ donc i₂ < i₁ : le rayon se rapproche de la normale. Vérifie-le dans la simulation juste en dessous !" },
+  q_refr3: { q: "Un rayon passe de l'eau (n = 1,33) vers l'air (n = 1,00) avec i₁ = 20°. Le rayon réfracté…", o: ["s'écarte de la normale (i₂ > 20°)", 'se rapproche de la normale (i₂ < 20°)', "n'est pas dévié"], a: 0, e: 'Ici n₂ < n₁ : sin i₂ = 1,33 × sin 20° ÷ 1,00 = 0,455 donc i₂ = 27,1° : le rayon s\'écarte de la normale.' },
+  q_tot1: { q: 'Une réflexion totale peut se produire quand la lumière passe…', o: ["d'un milieu moins réfringent vers un milieu plus réfringent (n₁ < n₂)", "d'un milieu plus réfringent vers un milieu moins réfringent (n₁ > n₂)", 'dans tous les cas', 'jamais'], a: 1, e: "Il faut n₁ > n₂ : sinon sin i₂ = (n₁/n₂) × sin i₁ reste toujours inférieur à 1 et un rayon réfracté existe toujours." }
+};
+const NUMS = {
+  n_refl: { q: "Un rayon arrive sur un miroir avec un angle d'incidence i = 35°. Quel est l'angle de réflexion i' (en °) ?", a: 35, tol: .5, unit: '°', h: "Loi de la réflexion : i' = i.", e: "i' = i = 35°." },
+  n_refr: { q: 'Un rayon passe de l\'air (n₁ = 1) au verre (n₂ = 1,50) avec i₁ = 45°. Calcule i₂ (en °, arrondi au dixième).', a: 28.1, tol: .6, unit: '°', h: 'sin i₂ = n₁ × sin i₁ ÷ n₂ = 1 × sin 45° ÷ 1,50 = 0,471. Puis utilise sin⁻¹.', e: 'sin i₂ = 0,7071 ÷ 1,50 = 0,4714 donc i₂ = sin⁻¹(0,4714) = 28,1°.' },
+  n_tot: { q: "Calcule l'angle limite λ pour la lumière qui passe de l'eau (n₁ = 1,33) vers l'air (n₂ = 1) (en °, arrondi au dixième).", a: 48.8, tol: .6, unit: '°', h: 'sin λ = n₂ ÷ n₁ = 1 ÷ 1,33.', e: 'sin λ = 1 ÷ 1,33 = 0,752 donc λ = sin⁻¹(0,752) = 48,8°. Vérifie avec la simulation.' }
+};
+const FINAL = [
+  { q: 'Quelle est la vitesse de la lumière dans le vide ?', o: ['3 × 10⁸ m/s', '3 × 10⁶ m/s', '3 × 10⁸ km/s', '340 m/s'], a: 0, e: 'c = 3 × 10⁸ m/s = 300 000 km/s.' },
+  { q: 'Le rayon incident, la normale et le rayon réfléchi sont…', o: ['dans un même plan', 'dans trois plans différents', 'toujours perpendiculaires'], a: 0, e: 'C\'est la première partie de la loi de la réflexion.' },
+  { q: "Un verre a un indice n = 1,5. Cela signifie que la lumière y va…", o: ['1,5 fois moins vite que dans le vide', '1,5 fois plus vite que dans le vide', 'à la même vitesse que dans le vide'], a: 0, e: 'v = c ÷ n = 3 × 10⁸ ÷ 1,5 = 2 × 10⁸ m/s.' },
+  { q: 'Quelle est la bonne relation de Snell-Descartes ?', o: ['n₁ × sin i₁ = n₂ × sin i₂', 'n₁ × sin i₂ = n₂ × sin i₁', 'n₁ × i₁ = n₂ × i₂', 'sin i₁ ÷ sin i₂ = n₁ × n₂'], a: 0, e: "Chaque indice est associé à l'angle de son propre milieu." },
+  { q: "Un rayon arrive sur une vitre en verre avec i₁ = 0° (le long de la normale). Que vaut i₂ ?", o: ['0° : le rayon n\'est pas dévié', '90°', '41,8°'], a: 0, e: 'sin 0° = 0 donc sin i₂ = 0 : i₂ = 0°.' },
+  { q: "L'angle limite du diamant (n = 2,42) vers l'air est… celui du verre (n = 1,5).", o: ['plus petit que', 'plus grand que', 'égal à'], a: 0, e: 'Diamant : λ = 24,4°. Verre : λ = 41,8°. Plus n est grand, plus λ est petit.' },
+  { q: 'Une fibre optique guide la lumière grâce…', o: ['à la réflexion totale', 'à la réfraction totale', "à l'absorption"], a: 0, e: "La lumière frappe la paroi avec un angle supérieur à l'angle limite : elle est entièrement réfléchie." },
+  { q: 'Un rayon dans du verre (n = 1,5) arrive sur la surface vers l\'air avec i₁ = 50°. Que se passe-t-il ?', o: ['Réflexion totale (λ = 41,8°)', 'Il sort en s\'écartant de la normale', 'Il sort sans être dévié'], a: 0, e: 'λ = sin⁻¹(1 ÷ 1,5) = 41,8° et 50° > 41,8° : il n\'y a pas de rayon réfracté.' }
+];
+
+function buildQCM(el, d, id, onFirst) {
+  el.innerHTML = `<div class="q"></div><div class="opts"></div><div class="msg" hidden></div>`;
+  if (!el.dataset.final) el.querySelector('.q').textContent = d.q; else { el.querySelector('.q').textContent = d.q; el.querySelector('.q').style.setProperty('--x', 1); el.classList.add('plainq'); }
+  const box = el.querySelector('.opts'), msg = el.querySelector('.msg');
+  let tries = 0;
+  const order = d.o.map((_, k) => k).sort(() => Math.random() - .5);
+  order.forEach(k => { const t = d.o[k];
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = t; box.appendChild(b);
+    b.onclick = () => {
+      if (el.classList.contains('done')) return;
+      tries++;
+      if (k === d.a) {
+        b.classList.add('ok'); $$('.opt', box).forEach(x => x.disabled = true);
+        msg.hidden = false; msg.className = 'msg good'; msg.innerHTML = '✅ Exact. ' + d.e;
+        mark(el, id); onFirst && onFirst(tries === 1);
+      } else { b.classList.add('ko'); b.disabled = true; msg.hidden = false; msg.className = 'msg bad'; msg.textContent = 'Pas tout à fait, essaie encore.'; }
+    };
+  });
+}
+function buildNum(el, d, id) {
+  el.innerHTML = `<div class="q"></div><div class="row"><input type="text" inputmode="decimal" aria-label="Ta réponse"> <span>${d.unit}</span> <button class="btn primary sm">Vérifier</button></div><div class="msg" hidden></div>`;
+  el.querySelector('.q').textContent = d.q;
+  const inp = el.querySelector('input'), msg = el.querySelector('.msg'); let tries = 0;
+  const check = () => {
+    if (el.classList.contains('done')) return;
+    const v = parseNum(inp.value);
+    if (isNaN(v)) { msg.hidden = false; msg.className = 'msg bad'; msg.textContent = 'Écris un nombre.'; return; }
+    tries++;
+    if (Math.abs(v - d.a) <= d.tol) { inp.className = 'good'; msg.hidden = false; msg.className = 'msg good'; msg.innerHTML = '✅ Bravo ! ' + d.e; mark(el, id); }
+    else { inp.className = 'bad'; msg.hidden = false; msg.className = 'msg bad'; msg.innerHTML = 'Pas tout à fait. ' + (tries >= 1 ? 'Indice : ' + d.h : '') + (tries >= 3 ? `<br>Réponse : ${d.e}` : ''); }
+  };
+  el.querySelector('button').onclick = check;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+}
+$$('[data-qcm]').forEach(el => buildQCM(el, QCMS[el.dataset.qcm], el.dataset.qcm));
+$$('[data-num]').forEach(el => buildNum(el, NUMS[el.dataset.num], el.dataset.num));
+
+/* Quiz final */
+(function () {
+  const box = $('#finalQuiz'); let first = 0, answered = 0;
+  FINAL.forEach((d, k) => {
+    const el = document.createElement('div'); el.className = 'qa'; el.dataset.final = 1; box.appendChild(el);
+    buildQCM(el, { ...d, q: `${k + 1}. ${d.q}` }, 'f' + k, ok => {
+      answered++; if (ok) first++;
+      if (answered === FINAL.length) {
+        const s = $('#score'); s.hidden = false;
+        s.innerHTML = `Score : ${first} / ${FINAL.length} du premier coup ` + (first === 8 ? '🏆 Parfait !' : first >= 6 ? '👏 Très bien !' : first >= 4 ? '👍 Bien, relis le bilan.' : '💪 Reprends le cours et refais le quiz.');
+      }
+    });
+  });
+  $$('.qa.plainq .q').forEach(q => q.classList.add('nolabel'));
+})();
+const st = document.createElement('style'); st.textContent = '.qa .q.nolabel::before{content:""}'; document.head.appendChild(st);
+
+/* ================= Ombre ================= */
+(function () {
+  const svg = $('#shadowSvg');
+  const xo = 280, oy1 = 108, oy2 = 162, xs = 500;
+  let sx = 80, sy = 135;
+  mk('rect', { x: 0, y: 0, width: 560, height: 270, fill: '#f7f4ec' }, svg);
+  const shadowZone = mk('polygon', { fill: 'rgba(20,30,50,.18)' }, svg);
+  const rays = mk('g', {}, svg);
+  mk('rect', { x: xo - 7, y: oy1, width: 14, height: oy2 - oy1, rx: 3, fill: '#3b4753', stroke: '#14191f' }, svg);
+  mk('text', { x: xo, y: oy2 + 20, 'text-anchor': 'middle', 'font-size': 13, fill: '#5d6b7a' }, svg).textContent = 'Obstacle';
+  mk('rect', { x: xs, y: 10, width: 10, height: 250, fill: '#e9ecef', stroke: '#9aa5b0' }, svg);
+  mk('text', { x: xs + 5, y: 266, 'text-anchor': 'middle', 'font-size': 13, fill: '#5d6b7a' }, svg).textContent = 'Écran';
+  const sh = mk('rect', { x: xs, width: 10, fill: '#2b3440' }, svg);
+  const src = mk('g', {}, svg);
+  mk('circle', { r: 26, fill: 'rgba(255,214,60,.35)' }, src);
+  mk('circle', { r: 13, fill: '#ffd23c', stroke: '#b78900', 'stroke-width': 2 }, src);
+  mk('text', { y: 38, 'text-anchor': 'middle', 'font-size': 13, fill: '#5d6b7a' }, src).textContent = 'Source';
+  const hit = mk('circle', { r: 30, fill: 'transparent' }, src);
+  function proj(y) { return sy + (y - sy) * (xs - sx) / (xo - sx); }
+  function render() {
+    src.setAttribute('transform', `translate(${sx},${sy})`);
+    const a = proj(oy1), b = proj(oy2), lo = Math.max(10, Math.min(a, b)), hi = Math.min(260, Math.max(a, b));
+    shadowZone.setAttribute('points', `${xo},${oy1} ${xs},${a} ${xs},${b} ${xo},${oy2}`);
+    sh.setAttribute('y', lo); sh.setAttribute('height', Math.max(0, hi - lo));
+    rays.innerHTML = '';
+    if ($('#shRays').checked) {
+      for (let k = -3; k <= 3; k++) {
+        const ty = sy + k * 24;
+        const yAt = sy + (ty - sy) * 1; // angle direction
+        const dir = ((ty - sy) / 120);
+        const blocked = (() => { const y = sy + dir * (xo - sx); return y >= oy1 && y <= oy2; })();
+        const xe = blocked ? xo - 7 : xs;
+        const ye = sy + dir * (xe - sx);
+        if (k === 0 && !blocked) { }
+        mk('line', { x1: sx, y1: sy, x2: xe, y2: ye, stroke: '#e8a900', 'stroke-width': 2, opacity: .9 }, rays);
+      }
+      [[oy1], [oy2]].forEach(([y]) => { const d = (y - sy) / (xo - sx); mk('line', { x1: sx, y1: sy, x2: xs, y2: sy + d * (xs - sx), stroke: '#e8a900', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, rays); });
+    }
+    const h = Math.abs(b - a);
+    $('#shInfo').textContent = `Taille de l'ombre : ${Math.round(h)} (obstacle : ${oy2 - oy1})`;
+  }
+  drag(svg, src, p => { sx = Math.max(40, Math.min(230, p.x)); sy = Math.max(30, Math.min(240, p.y)); render(); });
+  $('#shRays').onchange = render; render();
+})();
+
+/* ================= Temps de trajet ================= */
+(function () {
+  const sel = $('#dSel'), val = $('#dVal');
+  function fmt(t) {
+    if (t < 1e-3) return fx(t * 1e6, 1) + ' µs';
+    if (t < 1) return fx(t * 1e3, 1) + ' ms';
+    if (t < 60) return fx(t, 2) + ' s';
+    const m = Math.floor(t / 60), s = Math.round(t - 60 * m); return `${m} min ${s} s (${fx(t, 0)} s)`;
+  }
+  function render() {
+    $('#dCustom').hidden = sel.value !== 'custom';
+    const d = sel.value === 'custom' ? parseNum(val.value) : +sel.value;
+    if (isNaN(d) || d < 0) { $('#dEq').textContent = 'Entre une distance en km.'; $('#dRes').textContent = ''; return; }
+    const t = d / 300000;
+    $('#dEq').innerHTML = `t = d ÷ c = ${fx(d, d < 100 ? 1 : 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} km ÷ 300 000 km/s`;
+    $('#dRes').innerHTML = `La lumière met <b>${fmt(t)}</b>.`;
+  }
+  sel.onchange = render; val.oninput = render; render();
+})();
+
+/* ================= Vocabulaire de la réflexion ================= */
+(function () {
+  const svg = $('#vocSvg'), I = [280, 215];
+  const g = {};
+  mk('rect', { width: 560, height: 290, fill: '#fff' }, svg);
+  const mirror = mk('g', {}, svg); g.surf = mirror;
+  mk('rect', { x: 60, y: 215, width: 440, height: 5, fill: '#cfd9e1', stroke: '#6c7a88' }, mirror);
+  mk('rect', { x: 60, y: 220, width: 440, height: 22, fill: 'url(#vh)' }, mirror);
+  const defs = mk('defs', {}, svg); const pat = mk('pattern', { id: 'vh', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs); mk('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#8795a3', 'stroke-width': 1.5 }, pat);
+  mk('text', { x: 66, y: 262, 'font-size': 14, fill: '#5d6b7a' }, svg).textContent = 'Miroir';
+  g.norm = mk('g', {}, svg); mk('line', { x1: 280, y1: 20, x2: 280, y2: 215, stroke: '#222', 'stroke-width': 2, 'stroke-dasharray': '8 6' }, g.norm);
+  g.inc = mk('g', {}, svg); mk('line', { x1: 110, y1: 50, x2: I[0], y2: I[1], stroke: '#e0281d', 'stroke-width': 3.5 }, g.inc); arrowAt(g.inc, 110, 50, I[0], I[1], .5);
+  g.ref = mk('g', {}, svg); mk('line', { x1: I[0], y1: I[1], x2: 450, y2: 50, stroke: '#e0281d', 'stroke-width': 3.5 }, g.ref); arrowAt(g.ref, I[0], I[1], 450, 50, .6);
+  const ang = Math.atan2(165, 170); const r = 62;
+  g.ai = mk('g', {}, svg); mk('path', { d: `M280,${215 - r} A${r},${r} 0 0 0 ${280 - r * Math.sin(ang)},${215 - r * Math.cos(ang)}`, fill: 'none', stroke: '#0b64c0', 'stroke-width': 4 }, g.ai);
+  mk('text', { x: 232, y: 134, 'font-size': 22, 'font-weight': 700, fill: '#0b64c0', 'text-anchor': 'middle' }, g.ai).textContent = 'i';
+  g.ar = mk('g', {}, svg); mk('path', { d: `M280,${215 - r} A${r},${r} 0 0 1 ${280 + r * Math.sin(ang)},${215 - r * Math.cos(ang)}`, fill: 'none', stroke: '#14803c', 'stroke-width': 4 }, g.ar);
+  mk('text', { x: 330, y: 134, 'font-size': 22, 'font-weight': 700, fill: '#14803c', 'text-anchor': 'middle' }, g.ar).textContent = "i'";
+  g.pt = mk('g', {}, svg); mk('circle', { cx: I[0], cy: I[1], r: 6, fill: '#222' }, g.pt);
+  mk('text', { x: 292, y: 238, 'font-size': 17, 'font-weight': 700, fill: '#222' }, g.pt).textContent = 'I';
+  const T = [
+    ['surf', 'Surface réfléchissante', 'La surface du miroir (ou d\'une surface lisse) qui renvoie la lumière.'],
+    ['pt', "Point d'incidence I", 'Le point où le rayon incident touche la surface.'],
+    ['norm', 'Normale', 'Droite perpendiculaire (à 90°) à la surface, au point d\'incidence. On la dessine en pointillés.'],
+    ['inc', 'Rayon incident', 'Le rayon qui arrive sur la surface.'],
+    ['ref', 'Rayon réfléchi', 'Le rayon qui repart après avoir touché la surface.'],
+    ['ai', "Angle d'incidence i", 'L\'angle entre le rayon incident et la normale.'],
+    ['ar', "Angle de réflexion i'", 'L\'angle entre le rayon réfléchi et la normale.']
+  ];
+  const box = $('#vocTerms');
+  T.forEach(([k, name, def]) => {
+    const b = document.createElement('button'); b.textContent = name; box.appendChild(b);
+    b.onclick = () => {
+      $$('button', box).forEach(x => x.classList.remove('on')); b.classList.add('on');
+      Object.values(g).forEach(e => { e.style.opacity = .25; e.style.filter = ''; });
+      g[k].style.opacity = 1; g[k].style.filter = 'drop-shadow(0 0 5px #ffb000)';
+      $('#vocDef').innerHTML = `<b>${name}</b> : ${def}`;
+    };
+  });
+})();
+
+/* ================= Mini-simulations ================= */
+function InterfaceSim(root, cfg) {
+  const W = 560, H = 380, CX = 280, CY = 190, RAY = 135, RL = 140;
+  const mode = cfg.mode;
+  const st = { a: cfg.a ?? 40, m1: cfg.m1 || 'air', m2: cfg.m2 || 'verre' };
+  const byId = id => MEDIA.find(m => m.id === id);
+  root.innerHTML = '<svg class="isvg" viewBox="0 0 560 380"></svg><div class="muted" style="font-size:13px;margin-top:6px">Tu peux faire glisser le laser avec la souris ou le doigt.</div><div class="isctl"></div><div class="isread"></div>';
+  const svg = $('svg', root), ctl = $('.isctl', root), read = $('.isread', root);
+  const pt = (phi, r) => [CX + r * Math.sin(rad(phi)), CY - r * Math.cos(rad(phi))];
+  const arc = (p0, p1, r) => { const [x0, y0] = pt(p0, r), [x1, y1] = pt(p1, r); return `M${x0},${y0} A${r},${r} 0 0 ${p1 > p0 ? 1 : 0} ${x1},${y1}`; };
+  const defs = mk('defs', {}, svg);
+  const pat = mk('pattern', { id: 'h' + Math.random().toString(36).slice(2, 6), width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  mk('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#8795a3', 'stroke-width': 1.5 }, pat);
+  const gl = mk('filter', { id: 'g' + pat.id, x: '-30%', y: '-30%', width: '160%', height: '160%' }, defs); mk('feGaussianBlur', { stdDeviation: 3 }, gl);
+  const bgT = mk('rect', { x: 0, y: 0, width: W, height: CY }, svg), bgB = mk('rect', { x: 0, y: CY, width: W, height: H - CY }, svg);
+  if (mode === 'reflexion') {
+    bgT.setAttribute('fill', '#f3f8ff'); bgB.setAttribute('fill', '#e3e7eb');
+    mk('rect', { x: 20, y: CY, width: W - 40, height: 20, fill: `url(#${pat.id})` }, svg);
+    mk('rect', { x: 20, y: CY - 3, width: W - 40, height: 5, fill: '#cfd9e1', stroke: '#6c7a88', 'stroke-width': 1 }, svg);
+    mk('text', { x: 28, y: CY + 42, 'font-size': 14, fill: '#4b5865', 'font-weight': 600 }, svg).textContent = 'Miroir plan';
+  } else { mk('line', { x1: 0, y1: CY, x2: W, y2: CY, stroke: '#334', 'stroke-width': 2 }, svg); }
+  mk('line', { x1: CX, y1: 12, x2: CX, y2: H - 12, stroke: '#222', 'stroke-width': 1.6, 'stroke-dasharray': '8 6' }, svg);
+  mk('text', { x: CX + 6, y: H - 14, 'font-size': 13, fill: '#222', 'font-weight': 600 }, svg).textContent = 'normale';
+  const lab1 = mk('text', { x: 14, y: 26, 'font-size': 14, 'font-weight': 700, fill: '#334' }, svg);
+  const lab2 = mk('text', { x: 14, y: H - 14, 'font-size': 14, 'font-weight': 700, fill: '#334' }, svg);
+  const mkRay = () => { const g = mk('g', { 'stroke-linecap': 'round' }, svg); const a = mk('line', { stroke: '#ff2a1d', 'stroke-opacity': .35, 'stroke-width': 9, filter: `url(#g${pat.id})` }, g); const b = mk('line', { stroke: '#e0281d', 'stroke-width': 3.2 }, g); const ar = mk('g', {}, g); return { g, a, b, ar }; };
+  const rInc = mkRay(), rRef = mkRay(), rTra = mkRay();
+  const setRay = (r, x1, y1, x2, y2, on, op = 1) => {
+    r.g.style.display = on ? '' : 'none'; r.g.style.opacity = op;
+    [r.a, r.b].forEach(l => { l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); });
+    r.ar.innerHTML = ''; arrowAt(r.ar, x1, y1, x2, y2, .6);
+  };
+  const arcI = mk('path', { fill: 'none', stroke: '#0b64c0', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+  const arcT = mk('path', { fill: 'none', stroke: '#14803c', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+  const labStyle = { 'font-size': 17, 'font-weight': 700, 'dominant-baseline': 'central', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' };
+  const tI = mk('text', { ...labStyle, fill: '#0b64c0' }, svg), tT = mk('text', { ...labStyle, fill: '#14803c' }, svg);
+  const lim = mk('line', { stroke: '#1a9a46', 'stroke-width': 2, 'stroke-dasharray': '4 5' }, svg);
+  const limT = mk('text', { ...labStyle, fill: '#0f7a35', 'font-size': 14 }, svg);
+  mk('circle', { cx: CX, cy: CY, r: 3, fill: '#222' }, svg);
+  // laser (poignée)
+  const las = mk('g', { class: 'laser-glow' }, svg);
+  mk('rect', { x: -12, y: -RL - 44, width: 24, height: 44, rx: 4, fill: '#9aa7b3', stroke: '#2a3138', 'stroke-width': 1.5 }, las);
+  mk('rect', { x: -12, y: -RL - 22, width: 24, height: 8, fill: '#c62f27' }, las);
+  mk('rect', { x: -8, y: -RL - 6, width: 16, height: 6, fill: '#1f2831' }, las);
+  mk('rect', { x: -28, y: -RL - 56, width: 56, height: 70, fill: 'transparent' }, las);
+
+  // contrôles
+  const slider = document.createElement('input'); slider.type = 'range'; slider.min = 0; slider.max = 80; slider.value = st.a;
+  let selects = '';
+  const opt = (list, cur) => list.map(m => `<option value="${m.id}"${m.id === cur ? ' selected' : ''}>${medLabel(m)}</option>`).join('');
+  if (mode === 'refraction') {
+    ctl.innerHTML = `<label>Milieu 1 <select class="s1">${opt(MEDIA, st.m1)}</select></label><label>Milieu 2 <select class="s2">${opt(MEDIA, st.m2)}</select></label><button class="btn sm sw" title="Échanger les deux milieux">⇄ Échanger</button>`;
+  } else if (mode === 'totale') {
+    ctl.innerHTML = `<label>Matériau <select class="s1">${opt(MATS, st.m1)}</select></label><span class="muted">→ air</span>`;
+  }
+  const lb = document.createElement('label'); lb.style.flex = '1 1 260px'; lb.innerHTML = `Angle d'incidence <b class="av" style="color:var(--blue);min-width:42px">${st.a}°</b>`; lb.appendChild(slider); ctl.appendChild(lb);
+  const s1 = $('.s1', ctl), s2 = $('.s2', ctl);
+  if (mode === 'totale') st.m2 = 'air';
+  if (s1) s1.onchange = () => { st.m1 = s1.value; render(); };
+  if (s2) s2.onchange = () => { st.m2 = s2.value; render(); };
+  const sw = $('.sw', ctl); if (sw) sw.onclick = () => { [st.m1, st.m2] = [st.m2, st.m1]; s1.value = st.m1; s2.value = st.m2; render(); };
+  slider.oninput = () => { st.a = +slider.value; render(); };
+  drag(svg, las, p => { const phi = deg(Math.atan2(p.x - CX, -(p.y - CY))); st.a = Math.max(0, Math.min(80, Math.round(-phi))); slider.value = st.a; render(); });
+  root.setPick = (id, which = 2) => { if (which === 2) { st.m2 = id; if (s2) s2.value = id; } else { st.m1 = id; if (s1) s1.value = id; } render(); };
+
+  function render() {
+    const a = st.a, m1 = byId(st.m1), m2 = byId(st.m2);
+    $('.av', ctl).textContent = a + '°';
+    las.setAttribute('transform', `translate(${CX},${CY}) rotate(${-a})`);
+    const [lx, ly] = pt(-a, RAY);
+    setRay(rInc, lx, ly, CX, CY, true);
+    const rtext = (v, d = 0) => fx(v, d) + '°';
+    if (mode === 'reflexion') {
+      bgT.setAttribute('fill', '#f3f8ff');
+      lab1.textContent = '';
+      const [rx, ry] = pt(a, RAY); setRay(rRef, CX, CY, rx, ry, true); rTra.g.style.display = 'none';
+      arcI.setAttribute('d', a >= 1 ? arc(0, -a, 48) : ''); arcT.setAttribute('d', a >= 1 ? arc(0, a, 48) : '');
+      const p1 = pt(-a / 2, 30), p2 = pt(a / 2, 30);
+      tI.setAttribute('x', p1[0]); tI.setAttribute('y', p1[1]); tI.setAttribute('text-anchor', 'middle'); tI.textContent = a >= 14 ? 'i' : '';
+      tT.setAttribute('x', p2[0]); tT.setAttribute('y', p2[1]); tT.setAttribute('text-anchor', 'middle'); tT.textContent = a >= 14 ? "i'" : '';
+      lim.style.display = 'none'; limT.textContent = '';
+      read.innerHTML = `<div><span class="i">i = ${a}°</span> &nbsp; <span class="r">i' = ${a}°</span> &nbsp; ➜ <b>i' = i</b>${a === 0 ? ' (le rayon revient sur lui-même)' : ''}</div>`;
+      return;
+    }
+    const n1 = m1.n, n2 = m2.n;
+    bgT.setAttribute('fill', m1.col); bgT.setAttribute('fill-opacity', m1.id === 'air' ? 1 : .6);
+    bgB.setAttribute('fill', m2.col); bgB.setAttribute('fill-opacity', m2.id === 'air' ? 1 : .6);
+    lab1.textContent = `Milieu 1 : ${m1.name} (n₁ = ${fx(n1, 2)})`; lab2.textContent = `Milieu 2 : ${m2.name} (n₂ = ${fx(n2, 2)})`;
+    const s = n1 / n2 * Math.sin(rad(a)), tir = s > 1 + 1e-9, i2 = tir ? null : deg(Math.asin(Math.min(1, s)));
+    const Rf = tir ? 1 : fresnel(n1, n2, a);
+    const [rx, ry] = pt(a, RAY);
+    setRay(rRef, CX, CY, rx, ry, true, tir ? 1 : Math.min(1, .3 + .7 * Math.sqrt(Rf)));
+    if (!tir) { const [tx, ty] = pt(180 - i2, RAY + 10); setRay(rTra, CX, CY, tx, ty, true); } else rTra.g.style.display = 'none';
+    arcI.setAttribute('d', a >= 1 ? arc(0, -a, 48) : '');
+    arcT.setAttribute('d', !tir && i2 >= 1 ? arc(180, 180 - i2, 48) : '');
+    const p1 = pt(-a / 2, 30); tI.setAttribute('x', p1[0]); tI.setAttribute('y', p1[1]); tI.setAttribute('text-anchor', 'middle'); tI.textContent = a >= 14 ? 'i₁' : '';
+    if (!tir && i2 >= 14) { const p2 = pt(180 - i2 / 2, 30); tT.setAttribute('x', p2[0]); tT.setAttribute('y', p2[1]); tT.setAttribute('text-anchor', 'middle'); tT.textContent = 'i₂'; } else tT.textContent = '';
+    const limA = n1 > n2 ? deg(Math.asin(n2 / n1)) : null;
+    if (limA !== null && mode === 'totale') { const [x, y] = pt(-limA, 150); const [lx2, ly2] = pt(-limA, 100); lim.setAttribute('x1', CX); lim.setAttribute('y1', CY); lim.setAttribute('x2', x); lim.setAttribute('y2', y); lim.style.display = ''; limT.setAttribute('x', lx2 - 8); limT.setAttribute('y', ly2 + 12); limT.setAttribute('text-anchor', 'end'); limT.textContent = `λ = ${fx(limA, 1)}°`; }
+    else { lim.style.display = 'none'; limT.textContent = ''; }
+    let h = '';
+    if (mode === 'refraction') {
+      const dir = n2 > n1 ? 'se rapproche de la normale' : n2 < n1 ? "s'écarte de la normale" : 'n\'est pas dévié (mêmes indices)';
+      h += `<div class="eq">n₁ × sin i₁ = ${fx(n1, 2)} × sin ${a}° = ${fx(n1 * Math.sin(rad(a)), 3)}</div>`;
+      if (!tir) h += `<div class="eq">n₂ × sin i₂ = ${fx(n2, 2)} × sin ${fx(i2, 1)}° = ${fx(n2 * Math.sin(rad(i2)), 3)}</div><div>Rayon réfracté : <b>i₂ = ${fx(i2, 1)}°</b> · il <b>${a === 0 ? "n'est pas dévié" : dir}</b>.</div>`;
+      else h += `<div class="eq">sin i₂ = ${fx(s, 3)} &gt; 1 : impossible !</div><div><span class="badge b">Réflexion totale</span> Il n'y a plus de rayon réfracté (λ = ${fx(limA, 1)}°).</div>`;
+    } else {
+      h += `<div>Angle limite : <b>λ = sin⁻¹(1 ÷ ${fx(n1, 2)}) = ${fx(limA, 1)}°</b></div>`;
+      h += tir ? `<div style="margin-top:6px"><span class="badge b">Réflexion totale</span> i₁ = ${a}° &gt; λ : plus de rayon réfracté, toute la lumière est réfléchie.</div>`
+        : `<div style="margin-top:6px"><span class="badge a">Réfraction</span> i₁ = ${a}° &lt; λ : le rayon sort dans l'air avec i₂ = ${fx(i2, 1)}° (et une petite partie est réfléchie).</div>`;
+    }
+    read.innerHTML = h;
+  }
+  render();
+  return root;
+}
+const sims = [];
+$$('[data-sim]').forEach(el => sims.push(InterfaceSim(el, { mode: el.dataset.sim, m1: el.dataset.m1, m2: el.dataset.m2 })));
+
+/* Tableau des indices cliquable */
+(function () {
+  const tab = $('#idxTab'); const sim = sims.find(s => s.dataset.sim === 'refraction');
+  tab.innerHTML = '<tr><th>Milieu</th><th>Indice n</th><th>Vitesse v = c ÷ n</th></tr>' + MEDIA.map(m => `<tr class="pick" data-id="${m.id}" tabindex="0"><td>${m.name}</td><td>${fx(m.n, 2)}</td><td>${fx(3 / m.n, 2)} × 10⁸ m/s</td></tr>`).join('');
+  $$('tr.pick', tab).forEach(tr => { const go = () => { sim.setPick('air', 1); sim.setPick(tr.dataset.id, 2); sim.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+})();
+
+/* Navigation : section active */
+(function () {
+  const links = $$('nav.side a[href^="#s"]');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); } }), { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(id => io.observe($('#' + id)));
+})();
+total = $$('.qa').length; updateProgress();
+})();
+</script>
+</body>
+</html>

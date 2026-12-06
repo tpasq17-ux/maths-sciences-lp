@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histoire de l'atome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Direction : planche de laboratoire nocturne. Un fond bleu nuit, une couleur d'accent par époque,
+   une frise cliquable en haut, la scène animée à gauche, le texte court à droite. */
+:root {
+  --bg: #0a0f1e;
+  --panel: #101830;
+  --ink: #e9edf9;
+  --muted: #9aa6c4;
+  --line: #243050;
+  --accent: #e9b44c;
+  --display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(900px 480px at 88% -8%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%),
+    radial-gradient(700px 420px at -5% 105%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  transition: background .6s;
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 26px 16px 40px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 4.8vw, 2.9rem); line-height: 1; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 64ch; }
+
+/* Frise */
+.railbox { overflow-x: auto; padding-bottom: 6px; }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(9, 1fr); min-width: 900px; position: relative; --p: 0; }
+.rail::before, .rail::after { content: ""; position: absolute; top: 9px; height: 3px; left: calc(100% / 18); border-radius: 2px; }
+.rail::before { right: calc(100% / 18); background: var(--line); }
+.rail::after { width: calc((100% - 100% / 9) * var(--p)); background: var(--accent); transition: width .5s, background .5s; }
+.node { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 3px; width: 100%; padding: 0 2px 4px; position: relative; z-index: 1; text-align: center; }
+.node .dot { width: 21px; height: 21px; border-radius: 50%; background: var(--bg); border: 3px solid var(--line); transition: all .3s; }
+.node.past .dot { border-color: var(--accent); }
+.node.on .dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent); }
+.node .date { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.node .nm { font-weight: 600; font-size: .92rem; }
+.node.on .nm, .node.on .date { color: var(--accent); }
+.node:hover .dot { border-color: var(--accent); }
+.node:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+/* Scène + texte */
+.stage { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.viz { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; box-shadow: 0 20px 50px -30px #000; }
+canvas { display: block; width: 100%; aspect-ratio: 640 / 400; border-radius: 10px; background: #0a1124; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.live { margin: 0; font-family: var(--mono); font-size: .78rem; color: var(--muted); min-height: 1.4em; }
+.hint { margin: 0; font-size: .86rem; color: var(--muted); }
+.vfoot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+button { font: inherit; font-weight: 500; font-size: .92rem; color: var(--ink); background: #18233f; border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.solid { background: var(--accent); border-color: var(--accent); color: #0a0f1e; font-weight: 700; }
+button.small { padding: 4px 10px; font-size: .8rem; white-space: nowrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #18233f; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 7px 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #0a0f1e; font-weight: 700; }
+.field { display: grid; gap: 2px; min-width: 190px; flex: 1 1 190px; }
+.field label { font-size: .82rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+
+.info { display: grid; gap: 14px; }
+.info .tag { font-family: var(--mono); font-size: .8rem; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
+.info h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.1; margin: 2px 0 0; text-wrap: balance; }
+.info .who { margin: 0; color: var(--muted); font-size: .92rem; }
+.info .idea { margin: 0; font-size: 1.04rem; }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.points li { padding-left: 22px; position: relative; font-size: .96rem; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.limit { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: .94rem; }
+.limit b { display: block; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.navrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.navrow button { min-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navrow button.solid { background: var(--nc, var(--accent)); border-color: var(--nc, var(--accent)); }
+.navrow button:not(.solid) { --pc: var(--accent); color: var(--pc); border-color: color-mix(in srgb, var(--pc) 65%, transparent); background: color-mix(in srgb, var(--pc) 12%, #101a33); }
+.navrow button:not(.solid):hover:not(:disabled) { background: color-mix(in srgb, var(--pc) 22%, #101a33); border-color: var(--pc); }
+.swap > * { animation: rise .45s both; }
+.swap > *:nth-child(2) { animation-delay: .04s; } .swap > *:nth-child(3) { animation-delay: .08s; }
+.swap > *:nth-child(4) { animation-delay: .12s; } .swap > *:nth-child(5) { animation-delay: .16s; } .swap > *:nth-child(6) { animation-delay: .2s; }
+@keyframes rise { from { opacity: .0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+footer { color: var(--muted); font-size: .82rem; }
+@media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .swap > * { animation: none; } body { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>L'atome, de <em>Démocrite</em> à aujourd'hui</h1>
+  </header>
+
+  <div class="railbox"><ol class="rail" id="rail" aria-label="Frise chronologique"></ol></div>
+
+  <div class="navrow">
+    <button id="prev" type="button">← Précédent</button>
+    <button id="next" class="solid" type="button">Suivant →</button>
+  </div>
+
+  <div class="stage">
+    <section class="viz" aria-label="Expérience animée">
+      <canvas id="cv" role="img" aria-label="Animation de l'expérience de l'étape en cours"></canvas>
+      <div class="ctrl" id="ctrl"></div>
+      <p class="live" id="live"></p>
+      <div class="vfoot">
+        <p class="hint" id="hint"></p>
+        <button class="small" id="pause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+
+    <section class="info swap" id="info" aria-live="polite">
+      <div class="tag" id="tag"></div>
+      <div><h2 id="title"></h2><p class="who" id="who"></p></div>
+      <p class="idea" id="idea"></p>
+      <ul class="points" id="points"></ul>
+      <div class="limit"><b>Mais…</b><span id="limit"></span></div>
+    </section>
+  </div>
+  <footer>Animations simplifiées : les échelles ne sont pas respectées. Flèches ← → du clavier pour changer d'étape.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2, W = 640, H = 400;
+  var FONT = 'Figtree, system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+  var INK = "#e9edf9", MUTED = "#9aa6c4";
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var ease = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var fr = function (v, d) { return v.toFixed(d).replace(".", ","); };
+  var hexA = function (h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; };
+
+  var cv = document.getElementById("cv"), g = cv.getContext("2d");
+  var ctrl = document.getElementById("ctrl"), liveEl = document.getElementById("live");
+  var S = 1, ACC = "#e9b44c", tNow = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var paused = reduce;
+
+  /* ---------- Outils de dessin ---------- */
+  function T(s, x, y, o) {
+    o = o || {};
+    g.font = (o.w || 500) + " " + Math.max(o.s || 14, 11 / S) + "px " + (o.f || FONT);
+    g.fillStyle = o.c || INK; g.textAlign = o.a || "left"; g.textBaseline = o.b || "alphabetic";
+    g.fillText(s, x, y);
+  }
+  function wrapT(s, x, y, maxW, lh, o) {
+    o = o || {};
+    g.font = (o.w || 500) + " " + Math.max(o.s || 14, 11 / S) + "px " + FONT;
+    var ws = s.split(" "), line = "", yy = y;
+    for (var i = 0; i < ws.length; i++) {
+      var t = line ? line + " " + ws[i] : ws[i];
+      if (g.measureText(t).width > maxW && line) { T(line, x, yy, o); line = ws[i]; yy += lh; } else line = t;
+    }
+    T(line, x, yy, o);
+  }
+  function ball(x, y, r, c1, c2) {
+    var gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r);
+    gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  function rr(x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function poly(x, y, r, n, rot) {
+    g.beginPath();
+    for (var i = 0; i < n; i++) { var a = rot + i * TAU / n; if (i) g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    g.closePath();
+  }
+  function glow(x, y, r, col, a) {
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, hexA(col, a)); gr.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+
+  /* ---------- Contrôles ---------- */
+  function btn(label, fn, cls) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    if (cls) b.className = cls; b.addEventListener("click", fn); return b;
+  }
+  function segment(items, cur, cb) {
+    var el = document.createElement("div"); el.className = "seg"; var bs = [];
+    items.forEach(function (it) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = it[1];
+      b.addEventListener("click", function () { set(it[0]); cb(it[0]); });
+      el.appendChild(b); bs.push([it[0], b]);
+    });
+    function set(v) { bs.forEach(function (p) { p[1].setAttribute("aria-pressed", String(p[0] === v)); }); }
+    set(cur); return { el: el, set: set };
+  }
+  function slider(label, min, max, step, val, fmt, cb) {
+    var w = document.createElement("div"); w.className = "field";
+    var id = "s" + Math.random().toString(36).slice(2, 7);
+    w.innerHTML = '<label for="' + id + '">' + label + ' <output></output></label><input id="' + id + '" type="range">';
+    var inp = w.querySelector("input"), out = w.querySelector("output");
+    inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    function upd() { out.textContent = fmt(+inp.value); }
+    inp.addEventListener("input", function () { upd(); cb(+inp.value); });
+    upd();
+    return { el: w, inp: inp, set: function (v) { inp.value = v; upd(); } };
+  }
+  var lastLive = "";
+  function live(s) { if (s !== lastLive) { liveEl.textContent = s; lastLive = s; } }
+
+  /* =====================================================================
+     1. Les Grecs : couper la matière en deux
+     ===================================================================== */
+  function sceneGrecs(c) {
+    var shapes = [], i;
+    for (i = 0; i < 28; i++) shapes.push({ x: rnd(20, 620), y: rnd(40, 370), vx: rnd(-34, 34), vy: rnd(-34, 34), k: i % 4, r: rnd(0, TAU), vr: rnd(-.8, .8), s: rnd(7, 11) });
+    var mode = "democrite", n = 0, anim = null, pop = 0, fog = 0, shake = 0, note = "";
+    var ATOM_N = 8;
+    var sup = function (s) { return String(s).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(+d); }); };
+    function reset() { n = 0; anim = null; pop = 0; shake = 0; note = ""; }
+    var seg = segment([["democrite", "Démocrite"], ["aristote", "Aristote"]], "democrite", function (v) { mode = v; reset(); });
+    c.appendChild(btn("Couper en deux", function () {
+      if (anim) return;
+      anim = { u: 0, blocked: mode === "democrite" && n >= ATOM_N, hit: false };
+    }, "solid"));
+    c.appendChild(seg.el);
+    c.appendChild(btn("Recommencer", reset));
+
+    function ingot(cx, cy, w, h, a) {
+      if (a <= 0.01) return;
+      g.save(); g.globalAlpha = a;
+      var gr = g.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+      gr.addColorStop(0, "#f8de96"); gr.addColorStop(1, "#c28a28");
+      g.fillStyle = gr; rr(cx - w / 2, cy - h / 2, w, h, 10); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1.5; g.stroke();
+      g.strokeStyle = "rgba(120,70,0,.18)"; g.lineWidth = 1;
+      for (var k = 1; k < 4; k++) { g.beginPath(); g.moveTo(cx - w / 2 + 8, cy - h / 2 + k * h / 4); g.lineTo(cx + w / 2 - 8, cy - h / 2 + k * h / 4); g.stroke(); }
+      g.restore();
+    }
+    function knife(x, ky) {
+      g.fillStyle = "#7a5230"; rr(x - 9, ky - 100, 18, 38, 5); g.fill();
+      g.fillStyle = "#dfe7ff"; g.beginPath(); g.moveTo(x - 6, ky - 62); g.lineTo(x + 6, ky - 62); g.lineTo(x + 6, ky); g.lineTo(x, ky + 12); g.lineTo(x - 6, ky); g.closePath(); g.fill();
+    }
+    function atomBall(x, y, r) {
+      glow(x, y, r * 2.6, ACC, .35);
+      ball(x, y, r, "#fff4cf", "#c98a1c");
+    }
+    return {
+      hint: "Coupez plusieurs fois, puis comparez les deux points de vue.",
+      update: function (dt) {
+        shapes.forEach(function (s) {
+          s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vr * dt;
+          if (s.x < 10 || s.x > 630) s.vx = -s.vx; if (s.y < 10 || s.y > 390) s.vy = -s.vy;
+        });
+        fog += ((mode === "aristote" ? 1 : 0) - fog) * Math.min(1, dt * 3);
+        pop = Math.max(0, pop - dt * 1.6); shake = Math.max(0, shake - dt * 3);
+        if (anim) {
+          anim.u += dt / 1.25;
+          if (anim.blocked && anim.u > .28 && !anim.hit) { anim.hit = true; shake = 1; note = "Clang ! Impossible de couper : c'est un atome."; }
+          if (anim.u >= 1) {
+            if (!anim.blocked) {
+              n++;
+              if (mode === "democrite" && n === ATOM_N) { pop = 1; note = "Un grain insécable : ἄτομος (atomos), « qu'on ne peut pas couper »."; }
+              else if (mode === "aristote") note = "Toujours un morceau de matière : pour Aristote, jamais de grain.";
+              else note = "";
+            }
+            anim = null;
+          }
+        }
+      },
+      draw: function () {
+        var cx = 320, cy = 212, k, s;
+        // atomes de formes variées dans le vide (Démocrite)
+        g.save(); g.globalAlpha = .24 * (1 - fog); g.fillStyle = ACC;
+        shapes.forEach(function (s) {
+          if (s.k === 0) { g.beginPath(); g.arc(s.x, s.y, s.s * .85, 0, TAU); } else poly(s.x, s.y, s.s, [0, 3, 4, 6][s.k], s.r);
+          g.fill();
+        });
+        g.restore();
+        if (fog > .01) glow(cx, cy, 260, "#c9d6ff", .1 * fog);
+
+        T(mode === "democrite" ? "Démocrite : des grains insécables dans le vide" : "Aristote : une matière continue, divisible sans fin", 24, 34, { s: 16, w: 700 });
+
+        var atomShown = mode === "democrite" && n >= ATOM_N && !(anim && !anim.blocked);
+        var ox = shake * Math.sin(tNow * 60) * 5;
+        if (atomShown) {
+          var r = 34 * (1 + pop * .35);
+          atomBall(cx + ox, cy, r);
+          T("ἄτομος", cx, cy + 76, { s: 22, w: 700, a: "center", c: ACC });
+        } else if (!anim) {
+          ingot(cx, cy, 200, 110, 1);
+        }
+        if (anim) {
+          var u = anim.u;
+          if (anim.blocked) {
+            var ky = u < .28 ? lerp(40, cy - 36, ease(u / .28)) : lerp(cy - 36, 40 - 20, ease((u - .28) / .4));
+            knife(cx, ky);
+          } else if (u < .3) {
+            ingot(cx, cy, 200, 110, 1); knife(cx, lerp(40, cy + 62, ease(u / .3)));
+          } else {
+            var sep = ease((u - .3) / .3) * 16, dis = ease((u - .4) / .4), mv = ease((u - .65) / .35);
+            ingot(270 - sep - dis * 90, cy, 100, 110, 1 - dis);
+            ingot(lerp(370 + sep, 320, mv), cy, lerp(100, 200, mv), 110, 1);
+            knife(cx, lerp(cy + 62, 40, ease((u - .3) / .3)));
+          }
+        }
+        // compteur
+        var lbl = n === 0 ? "Morceau de départ" : "Après " + n + " coupe" + (n > 1 ? "s" : "") + " : taille ½" + sup(n) + (n <= 20 ? "  (÷ " + Math.pow(2, n).toLocaleString("fr-FR") + ")" : "");
+        T(lbl, cx, 318, { s: 15, w: 600, a: "center", f: MONO, c: n === 0 ? MUTED : INK });
+        if (note) wrapT(note, cx - 270, 350, 540, 19, { s: 15, w: 500, c: ACC, a: "left" });
+      }
+    };
+  }
+
+  /* =====================================================================
+     2. Dalton : les atomes se réarrangent
+     ===================================================================== */
+  function sceneDalton(c) {
+    var R = [[90, 92], [90, 132], [90, 268], [90, 308], [90, 186], [90, 226]];
+    var P = [[471, 137], [529, 137], [471, 312], [529, 312], [500, 115], [500, 290]];
+    var Cm = [[-34, -30], [-8, -44], [18, 28], [40, 38], [-26, 6], [24, -10]].map(function (o) { return [300 + o[0], 205 + o[1]]; });
+    var EL = ["H", "H", "H", "H", "O", "O"];
+    var bondsR = [[0, 1], [2, 3], [4, 5]], bondsP = [[4, 0], [4, 1], [5, 2], [5, 3]];
+    var t = 0, playing = true, DUR = 10, RUN = 8;
+    var sl = slider("Avancement de la réaction", 0, 100, 1, 0, function (v) { return v + " %"; }, function (v) {
+      playing = false; pb.textContent = "Lecture"; t = v / 100 * RUN;
+    });
+    var pb = btn("Pause", function () { playing = !playing; pb.textContent = playing ? "Pause" : "Lecture"; }, "solid");
+    c.appendChild(pb); c.appendChild(sl.el);
+
+    function pos(i, e) {
+      var a = R[i], b = P[i], m = Cm[i], x, y, k;
+      if (e < .5) { k = ease(e * 2); x = lerp(a[0], m[0], k); y = lerp(a[1], m[1], k); }
+      else { k = ease(e * 2 - 1); x = lerp(m[0], b[0], k); y = lerp(m[1], b[1], k); }
+      var sh = Math.max(0, 1 - Math.abs(e - .5) * 6) * 3;
+      return [x + Math.sin(tNow * 40 + i * 2) * sh, y + Math.cos(tNow * 37 + i * 3) * sh];
+    }
+    return {
+      hint: "Faites glisser le curseur : les atomes sont les mêmes avant et après.",
+      update: function (dt) {
+        if (playing) { t += dt; if (t > DUR) t = 0; sl.set(Math.round(Math.min(1, t / RUN) * 100)); }
+      },
+      draw: function () {
+        var p = Math.min(1, t / RUN), e = clamp((p - .1) / .8, 0, 1), i, pts = [];
+        for (i = 0; i < 6; i++) pts.push(pos(i, e));
+        var la = lerp(1, .3, ease(e * 1.5)), ra = lerp(.3, 1, ease((e - .35) * 1.7));
+        g.save(); g.globalAlpha = la; T("2 H₂ + O₂", 150, 38, { s: 21, w: 700, a: "center" }); g.restore();
+        T("→", 320, 38, { s: 22, w: 700, a: "center", c: ACC });
+        g.save(); g.globalAlpha = ra; T("2 H₂O", 490, 38, { s: 21, w: 700, a: "center" }); g.restore();
+        // liaisons
+        g.lineCap = "round"; g.strokeStyle = "#dbe4ff"; g.lineWidth = 6;
+        var aR = 1 - clamp((e - .3) / .2, 0, 1), aP = clamp((e - .7) / .2, 0, 1);
+        function bonds(list, a) {
+          if (a <= .01) return; g.globalAlpha = a;
+          list.forEach(function (b) { g.beginPath(); g.moveTo(pts[b[0]][0], pts[b[0]][1]); g.lineTo(pts[b[1]][0], pts[b[1]][1]); g.stroke(); });
+          g.globalAlpha = 1;
+        }
+        bonds(bondsR, aR); bonds(bondsP, aP);
+        for (i = 0; i < 6; i++) {
+          var h = EL[i] === "H";
+          ball(pts[i][0], pts[i][1], h ? 12 : 19, h ? "#ffffff" : "#ffb0a2", h ? "#8fa8e0" : "#d3394d");
+          T(EL[i], pts[i][0], pts[i][1] + 5, { s: h ? 12 : 16, w: 700, a: "center", c: "#0a1124" });
+        }
+        // bilan de masse
+        g.save(); g.globalAlpha = lerp(.5, 1, 1 - e);
+        T("Avant : 4 H + 2 O", 20, 366, { s: 14, w: 700 });
+        T("4×1 + 2×16 = 36 u", 20, 386, { s: 14, f: MONO, c: MUTED });
+        g.restore();
+        g.save(); g.globalAlpha = lerp(.5, 1, e);
+        T("Après : 2 H₂O", 620, 366, { s: 14, w: 700, a: "right" });
+        T("2×(2×1 + 16) = 36 u", 620, 386, { s: 14, f: MONO, c: MUTED, a: "right" });
+        g.restore();
+        g.save(); g.globalAlpha = clamp((p - .8) * 6, 0, 1);
+        T("=", 320, 386, { s: 26, w: 700, a: "center", c: ACC });
+        T("Mêmes atomes, même masse", 320, 352, { s: 14, w: 600, a: "center", c: ACC });
+        g.restore();
+      }
+    };
+  }
+
+  /* =====================================================================
+     3. Thomson : le tube cathodique
+     ===================================================================== */
+  function sceneThomson(c) {
+    var V = 80, parts = [], acc = 0, metal = 0;
+    var METALS = [["aluminium", "#cfd6ea"], ["fer", "#8a92aa"], ["platine", "#eef0f7"]];
+    var VX = 420, K = 2.07, X0 = 76, XP0 = 200, XP1 = 330, XS = 560, YP = [140, 260];
+    var sl = slider("Tension entre les plaques", -200, 200, 1, V, function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " V"; }, function (v) { V = v; });
+    c.appendChild(sl.el);
+    var mb = btn("Cathode : aluminium", function () {
+      metal = (metal + 1) % 3; mb.textContent = "Cathode : " + METALS[metal][0];
+    });
+    c.appendChild(mb);
+    function arrow(x, y1, y2) {
+      var d = Math.sign(y2 - y1);
+      g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke();
+      g.beginPath(); g.moveTo(x, y2); g.lineTo(x - 4, y2 - d * 7); g.lineTo(x + 4, y2 - d * 7); g.closePath(); g.fill();
+    }
+    return {
+      hint: "Changez la tension, puis le métal de la cathode : la déviation ne change pas.",
+      update: function (dt) {
+        acc += dt * 90;
+        while (acc >= 1) { acc -= 1; parts.push({ x: X0, y: 200 + rnd(-3, 3), vy: 0 }); }
+        var ay = -K * V;
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.x += VX * dt;
+          if (p.x > XP0 && p.x < XP1) p.vy += ay * dt;
+          p.y += p.vy * dt;
+          if (p.x > XS || p.y < 60 || p.y > 340 || (p.x > XP0 && p.x < XP1 && (p.y < YP[0] + 4 || p.y > YP[1] - 4))) parts.splice(i, 1);
+        }
+      },
+      draw: function () {
+        T("Tube cathodique : un faisceau dans le vide", 24, 34, { s: 16, w: 700 });
+        // verre
+        g.strokeStyle = "rgba(180,200,255,.35)"; g.lineWidth = 2; g.fillStyle = "rgba(120,150,255,.05)";
+        rr(40, 82, 540, 236, 40); g.fill(); g.stroke();
+        // écran fluorescent
+        g.fillStyle = "rgba(120,255,190,.22)"; g.fillRect(556, 100, 10, 200);
+        var yS = 200 - K * V * .2174 * 1;
+        yS = 200 + (-K * V) * .2174;
+        yS = clamp(yS, 104, 296);
+        glow(561, yS, 34, "#7dffc0", .85); glow(561, yS, 12, "#ffffff", .9);
+        // cathode + anode
+        g.fillStyle = METALS[metal][1]; rr(66, 172, 14, 56, 3); g.fill();
+        g.fillStyle = "#6a7599"; g.fillRect(126, 150, 8, 42); g.fillRect(126, 208, 8, 42);
+        T("cathode", 73, 262, { s: 12, c: MUTED, a: "center" }); T("anode", 130, 262, { s: 12, c: MUTED, a: "center" });
+        // plaques
+        var top = V > 0 ? "+" : V < 0 ? "−" : "", bot = V > 0 ? "−" : V < 0 ? "+" : "";
+        var ct = V > 0 ? "#ff7a7a" : V < 0 ? "#6cc4ff" : "#7a86a8", cb = V > 0 ? "#6cc4ff" : V < 0 ? "#ff7a7a" : "#7a86a8";
+        g.fillStyle = ct; g.fillRect(XP0, YP[0] - 6, XP1 - XP0, 6);
+        g.fillStyle = cb; g.fillRect(XP0, YP[1], XP1 - XP0, 6);
+        if (V !== 0) {
+          T(top, XP0 - 12, YP[0] + 1, { s: 18, w: 800, c: ct, a: "center" });
+          T(bot, XP0 - 12, YP[1] + 8, { s: 18, w: 800, c: cb, a: "center" });
+          g.strokeStyle = "rgba(255,255,255,.2)"; g.fillStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1.4;
+          for (var k = 0; k < 4; k++) { var x = XP0 + 25 + k * 27; if (V > 0) arrow(x, YP[0] + 8, YP[1] - 8); else arrow(x, YP[1] - 8, YP[0] + 8); }
+        }
+        T("plaques de déviation", 265, 292, { s: 12, c: MUTED, a: "center" });
+        // électrons
+        g.fillStyle = "#cfe8ff";
+        parts.forEach(function (p) { g.beginPath(); g.arc(p.x, p.y, 2.1, 0, TAU); g.fill(); });
+        // message
+        var msg = V === 0 ? "Sans tension, le faisceau va tout droit."
+          : "La plaque du " + (V > 0 ? "haut" : "bas") + " est positive : le faisceau est attiré vers elle. Les particules sont chargées négativement.";
+        wrapT(msg, 24, 346, 300, 18, { s: 14, c: INK });
+        // plum-pudding
+        var px = 556, py = 358;
+        ball(px, py, 32, "rgba(255,150,150,.55)", "rgba(255,90,90,.25)");
+        g.strokeStyle = "rgba(255,150,150,.6)"; g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, 32, 0, TAU); g.stroke();
+        [[-14, -10], [10, -16], [16, 8], [-6, 14], [-20, 10], [2, -2]].forEach(function (o, i) {
+          g.fillStyle = "#7cc8ff"; g.beginPath(); g.arc(px + o[0] + Math.sin(tNow * 2 + i) * 2, py + o[1] + Math.cos(tNow * 2.3 + i) * 2, 3.4, 0, TAU); g.fill();
+        });
+        T("Modèle « plum-pudding »", 516, 354, { s: 13, w: 600, a: "right" });
+        T("électrons dans une masse +", 516, 371, { s: 12, c: MUTED, a: "right" });
+      }
+    };
+  }
+
+  /* =====================================================================
+     4. Rutherford : la feuille d'or
+     ===================================================================== */
+  function sceneRutherford(c) {
+    var V0 = 260, CC = V0 * V0 * .12 / 2;
+    var nuc = [], k, j, y;
+    for (k = 0; k < 3; k++) for (j = 0; ; j++) { y = 18 + 72 * j + 24 * k; if (y > 392) break; nuc.push({ x: 316 + 14 * k, y: y }); }
+    var mode = "rutherford", parts = [], acc = 0, cnt = { a: 0, b: 0, c: 0 };
+    var seg = segment([["thomson", "Prédiction de Thomson"], ["rutherford", "Observation"]], "rutherford", function (v) {
+      mode = v; parts = []; cnt = { a: 0, b: 0, c: 0 };
+    });
+    c.appendChild(seg.el);
+    c.appendChild(btn("Remettre les compteurs à zéro", function () { cnt = { a: 0, b: 0, c: 0 }; }, "small"));
+    return {
+      hint: "Presque toutes les particules passent tout droit. Ici environ 1 sur 500 rebondit, pour qu'on la voie ; dans l'expérience réelle, c'est de l'ordre de 1 sur 10 000.",
+      update: function (dt) {
+        acc += dt * 24;
+        while (acc >= 1) { acc -= 1; parts.push({ x: 30, y: rnd(14, 386), vx: V0, vy: 0, tr: [], tt: 0, done: [false, false, false] }); }
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          var rem = dt, guard = 0;
+          while (rem > 1e-9 && guard++ < 4000) {
+            var h = Math.min(rem, .0015), ax = 0, ay = 0;
+            if (mode === "rutherford") {
+              if (p.x > 250 && p.x < 410) {
+                var rmin = 1e9;
+                for (var q = 0; q < nuc.length; q++) {
+                  var dx = p.x - nuc[q].x, dy = p.y - nuc[q].y, r2 = dx * dx + dy * dy;
+                  if (r2 < 14400) { var rr_ = Math.max(Math.sqrt(r2), .1), f = CC / (rr_ * rr_); ax += f * dx / rr_; ay += f * dy / rr_; if (rr_ < rmin) rmin = rr_; }
+                }
+                if (rmin < 1e8) h = Math.min(h, clamp(.04 * rmin / V0, .00002, .0015));
+              }
+              p.vx += ax * h; p.vy += ay * h;
+            } else {
+              for (var l = 0; l < 3; l++) if (!p.done[l] && p.x >= 316 + 14 * l) {
+                p.done[l] = true;
+                var da = (Math.random() + Math.random() + Math.random() - 1.5) * .03, cs = Math.cos(da), sn = Math.sin(da);
+                var nx = p.vx * cs - p.vy * sn; p.vy = p.vx * sn + p.vy * cs; p.vx = nx;
+              }
+            }
+            p.x += p.vx * h; p.y += p.vy * h; rem -= h;
+          }
+          p.tt += dt; if (p.tt > .02) { p.tt = 0; p.tr.push([p.x, p.y]); if (p.tr.length > 16) p.tr.shift(); }
+          if (p.x > 650 || p.x < -10 || p.y < -10 || p.y > 410) {
+            var ang = Math.abs(Math.atan2(p.vy, p.vx)) * 180 / Math.PI;
+            if (ang < 10) cnt.a++; else if (ang < 90) cnt.b++; else cnt.c++;
+            parts.splice(i, 1);
+          }
+        }
+      },
+      draw: function () {
+        // feuille
+        var gr = g.createLinearGradient(300, 0, 360, 0);
+        gr.addColorStop(0, "rgba(233,180,76,0)"); gr.addColorStop(.5, "rgba(233,180,76,.14)"); gr.addColorStop(1, "rgba(233,180,76,0)");
+        g.fillStyle = gr; g.fillRect(300, 0, 60, 400);
+        nuc.forEach(function (n) {
+          if (mode === "rutherford") {
+            glow(n.x, n.y, 30, "#e9b44c", .13);
+            g.fillStyle = "#ffd873"; g.beginPath(); g.arc(n.x, n.y, 3.6, 0, TAU); g.fill();
+          } else {
+            glow(n.x, n.y, 32, "#ff7b7b", .22);
+            g.fillStyle = "#7cc8ff"; g.beginPath(); g.arc(n.x - 10, n.y - 8, 1.8, 0, TAU); g.arc(n.x + 9, n.y + 6, 1.8, 0, TAU); g.arc(n.x + 4, n.y - 14, 1.8, 0, TAU); g.fill();
+          }
+        });
+        // source
+        g.fillStyle = "#2a3558"; g.fillRect(0, 0, 18, 400);
+        T("source α", 24, 16, { s: 13, c: MUTED });
+        T("feuille d'or", 330, 396, { s: 13, c: MUTED, a: "center" });
+        // particules
+        g.lineCap = "round";
+        parts.forEach(function (p) {
+          var dev = Math.abs(Math.atan2(p.vy, p.vx)), col = dev > .45 ? "#ff6b6b" : "#ffd166";
+          if (p.tr.length > 1) {
+            g.strokeStyle = col; g.lineWidth = 2;
+            for (var i = 1; i < p.tr.length; i++) { g.globalAlpha = i / p.tr.length * .55; g.beginPath(); g.moveTo(p.tr[i - 1][0], p.tr[i - 1][1]); g.lineTo(p.tr[i][0], p.tr[i][1]); g.stroke(); }
+            g.globalAlpha = 1;
+          }
+          g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, TAU); g.fill();
+        });
+        T(mode === "rutherford" ? "Observation : l'atome est presque vide" : "Ce que prévoit Thomson : tout passe, à peine dévié", 640 - 14, 396, { s: 13, w: 700, c: ACC, a: "right" });
+        live("Presque droit (< 10°) : " + cnt.a + "   Déviées (10°–90°) : " + cnt.b + "   Rebroussent chemin (> 90°) : " + cnt.c);
+      }
+    };
+  }
+
+  /* =====================================================================
+     5. Bohr : niveaux d'énergie et raies spectrales
+     ===================================================================== */
+  function wl2col(l) {
+    if (l < 380) return "#a58bff"; if (l > 750) return "#ff5c5c";
+    var r = 0, gg = 0, b = 0, f = 1;
+    if (l < 440) { r = -(l - 440) / 60; b = 1; } else if (l < 490) { gg = (l - 440) / 50; b = 1; }
+    else if (l < 510) { gg = 1; b = -(l - 510) / 20; } else if (l < 580) { r = (l - 510) / 70; gg = 1; }
+    else if (l < 645) { r = 1; gg = -(l - 645) / 65; } else { r = 1; }
+    if (l < 420) f = .35 + .65 * (l - 380) / 40; else if (l > 700) f = .35 + .65 * (750 - l) / 50;
+    var m = function (v) { return Math.round(255 * Math.pow(Math.max(v * f, 0), .8)); };
+    return "rgb(" + m(r) + "," + m(gg) + "," + m(b) + ")";
+  }
+  function wlName(l) {
+    if (l < 380) return "ultraviolet, invisible"; if (l > 750) return "infrarouge, invisible";
+    if (l < 450) return "violet"; if (l < 495) return "bleu"; if (l < 570) return "vert";
+    if (l < 590) return "jaune"; if (l < 620) return "orange"; return "rouge";
+  }
+  function sceneBohr(c) {
+    var CX = 190, CY = 160, RAD = [0, 16, 38, 60, 82, 104, 126], NMAX = 6;
+    var E = function (n) { return -13.6 / (n * n); };
+    var yE = function (e) { return 40 + Math.sqrt(-e / 13.6) * 240; };
+    var xL = function (l) { return 40 + (l - 380) / 370 * 560; };
+    var n = 3, ang = 0, timer = 1.4, auto = true, lock = false, flash = [], photons = [], msg = "", msgT = 0, last = null;
+    var lines = [3, 4, 5, 6].map(function (ni) {
+      var lam = 1239.84 / (13.6 * (.25 - 1 / (ni * ni)));
+      return { ni: ni, lam: lam, col: wl2col(lam), i: 0 };
+    });
+    function lineOf(m) { for (var k = 0; k < lines.length; k++) if (lines[k].ni === m) return lines[k]; return null; }
+    function oc(m) { var L = lineOf(m); return L ? L.col : "rgb(190,200,235)"; }
+    function emit(a, b) {
+      var dE = E(a) - E(b), lam = 1239.84 / dE, col = wl2col(lam);
+      var ex = CX + Math.cos(ang) * RAD[a], ey = CY + Math.sin(ang) * RAD[a];
+      n = b; flash.push({ x: ex, y: ey, t: 0 });
+      var dir = ang + rnd(-.5, .5);
+      photons.push({ k: "out", x: ex, y: ey, vx: Math.cos(dir) * 150, vy: Math.sin(dir) * 150, col: col, dash: lam < 380 || lam > 750, life: 0 });
+      if (b === 2 && a >= 3) lineOf(a).i = 1;
+      msg = a + " → " + b + " : ΔE = " + fr(dE, 2) + " eV, λ = " + Math.round(lam) + " nm (" + wlName(lam) + ")"; msgT = 7;
+      last = { a: a, b: b, col: col }; timer = 1.6;
+    }
+    function jump(m) {
+      if (lock || m === n || m < 1 || m > NMAX) return;
+      if (m > n) {
+        lock = true;
+        var dE = E(m) - E(n), lam = 1239.84 / dE, col = wl2col(lam);
+        photons.push({ k: "in", x: -12, y: CY, tx: CX - RAD[n], m: m, col: col, dash: lam < 380 || lam > 750, life: 0 });
+        msg = n + " → " + m + " : absorption d'un photon de " + fr(dE, 2) + " eV (λ = " + Math.round(lam) + " nm)"; msgT = 7;
+        last = { a: n, b: m, col: col };
+      } else emit(n, m);
+    }
+    var lv = document.createElement("div"); lv.className = "seg";
+    for (var m0 = 1; m0 <= NMAX; m0++) (function (m) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = "n = " + m;
+      b.addEventListener("click", function () { jump(m); }); lv.appendChild(b);
+    })(m0);
+    c.appendChild(lv);
+    var cl = document.createElement("label"); cl.className = "hint"; cl.style.cssText = "display:flex;gap:8px;align-items:center";
+    cl.innerHTML = '<input type="checkbox" checked> Retombée automatique'; c.appendChild(cl);
+    cl.querySelector("input").addEventListener("change", function (e) { auto = e.target.checked; });
+    function wave(p, len) {
+      var dx = p.vx || 1, dy = p.vy || 0, mm = Math.hypot(dx, dy); dx /= mm; dy /= mm;
+      g.beginPath();
+      for (var s = 0; s <= len; s += 3) {
+        var w = Math.sin(s * .55 - tNow * 18) * 5, x = p.x - dx * s - dy * w, y = p.y - dy * s + dx * w;
+        if (s) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+    return {
+      hint: "Chaque orbite prend la couleur de la raie émise quand l'électron retombe en n = 2. Choisissez un niveau ou cliquez sur une orbite.",
+      onClick: function (x, y) {
+        var d = Math.hypot(x - CX, y - CY), best = 0, bd = 10;
+        for (var m = 1; m <= NMAX; m++) if (Math.abs(d - RAD[m]) < bd) { bd = Math.abs(d - RAD[m]); best = m; }
+        if (best) jump(best);
+      },
+      update: function (dt) {
+        ang += dt * 2.4 / Math.pow(n, 1.5);
+        msgT = Math.max(0, msgT - dt);
+        lines.forEach(function (L) { L.i = Math.max(0, L.i - dt * .12); });
+        flash.forEach(function (f) { f.t += dt * 2.2; }); flash = flash.filter(function (f) { return f.t < 1; });
+        for (var i = photons.length - 1; i >= 0; i--) {
+          var p = photons[i];
+          p.life += dt;
+          if (p.k === "in") {
+            p.x += 250 * dt; p.vx = 250; p.vy = 0;
+            if (p.x >= p.tx) { n = p.m; flash.push({ x: CX + Math.cos(ang) * RAD[n], y: CY + Math.sin(ang) * RAD[n], t: 0 }); lock = false; timer = 1.6; photons.splice(i, 1); }
+          } else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.life > 1.4) photons.splice(i, 1); }
+        }
+        if (auto && n > 1 && !lock) {
+          timer -= dt;
+          if (timer <= 0) emit(n, (n >= 3 && Math.random() < .55) ? 2 : 1 + Math.floor(Math.random() * (n - 1)));
+        }
+      },
+      draw: function () {
+        var m, i;
+        for (m = 1; m <= NMAX; m++) {
+          g.beginPath(); g.arc(CX, CY, RAD[m], 0, TAU);
+          g.strokeStyle = oc(m);
+          if (m === n) { g.globalAlpha = 1; g.lineWidth = 2.6; g.setLineDash([]); } else { g.globalAlpha = .4; g.lineWidth = 1.2; g.setLineDash([4, 5]); }
+          g.stroke(); g.globalAlpha = 1;
+        }
+        g.setLineDash([]);
+        glow(CX, CY, 20, "#ff6b6b", .5); ball(CX, CY, 7, "#ffb3b3", "#e0384a");
+        T("+", CX, CY + 4, { s: 11, w: 800, a: "center", c: "#0a1124" });
+        var ex = CX + Math.cos(ang) * RAD[n], ey = CY + Math.sin(ang) * RAD[n];
+        glow(ex, ey, 16, "#7cc8ff", .6); ball(ex, ey, 5.5, "#ffffff", "#4aa8ff");
+        flash.forEach(function (f) { g.strokeStyle = "rgba(255,255,255," + (1 - f.t) + ")"; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 6 + f.t * 24, 0, TAU); g.stroke(); });
+        g.lineWidth = 3; g.lineCap = "round";
+        photons.forEach(function (p) {
+          g.strokeStyle = p.col; g.globalAlpha = p.k === "out" ? clamp(1.6 - p.life, 0, 1) : 1;
+          g.setLineDash(p.dash ? [5, 4] : []); wave(p, 54); g.setLineDash([]); g.globalAlpha = 1;
+        });
+        // diagramme d'énergie
+        T("Niveaux d'énergie", 410, 16, { s: 13, w: 700 });
+        g.strokeStyle = "rgba(160,175,215,.5)"; g.lineWidth = 1.5;
+        g.setLineDash([3, 4]); g.beginPath(); g.moveTo(512, yE(0)); g.lineTo(620, yE(0)); g.stroke(); g.setLineDash([]);
+        T("0 eV : atome ionisé", 410, yE(0) - 6, { s: 11, c: MUTED });
+        for (m = 1; m <= NMAX; m++) {
+          g.strokeStyle = oc(m); g.globalAlpha = m === n ? 1 : .6; g.lineWidth = m === n ? 3.4 : 1.8;
+          g.beginPath(); g.moveTo(512, yE(E(m))); g.lineTo(620, yE(E(m))); g.stroke(); g.globalAlpha = 1;
+        }
+        T("n = 1   −13,6 eV", 410, yE(E(1)) + 4, { s: 12, f: MONO, c: n === 1 ? ACC : MUTED });
+        T("n = 2   −3,4 eV", 410, yE(E(2)) + 4, { s: 12, f: MONO, c: n === 2 ? ACC : MUTED });
+        T("n = 3   −1,5 eV", 410, yE(E(3)) + 4, { s: 12, f: MONO, c: n === 3 ? ACC : MUTED });
+        T("n = 4 à 6", 410, yE(E(4)) + 4, { s: 12, f: MONO, c: n >= 4 ? ACC : MUTED });
+        if (msgT > 5 && last) {
+          var xa = 560; g.strokeStyle = last.col; g.fillStyle = last.col; g.lineWidth = 3; g.globalAlpha = clamp(msgT - 5, 0, 1);
+          var y1 = yE(E(last.a)), y2 = yE(E(last.b)), d = Math.sign(y2 - y1);
+          g.beginPath(); g.moveTo(xa, y1); g.lineTo(xa, y2 - d * 6); g.stroke();
+          g.beginPath(); g.moveTo(xa, y2); g.lineTo(xa - 5, y2 - d * 10); g.lineTo(xa + 5, y2 - d * 10); g.closePath(); g.fill();
+          g.globalAlpha = 1;
+        }
+        g.fillStyle = "#7cc8ff"; g.beginPath(); g.arc(598, yE(E(n)), 5, 0, TAU); g.fill();
+        if (msg) { g.globalAlpha = clamp(msgT * 2, .45, 1); T(msg, 14, 302, { s: 13, w: 600, c: last ? last.col : INK }); g.globalAlpha = 1; }
+        // spectre
+        T("Spectre d'émission de l'hydrogène (partie visible)", 40, 322, { s: 13, w: 700 });
+        for (var x = 0; x < 560; x += 4) { g.fillStyle = wl2col(380 + x / 560 * 370); g.globalAlpha = .2; g.fillRect(40 + x, 338, 4, 36); }
+        g.globalAlpha = 1;
+        lines.forEach(function (L) {
+          var xx = xL(L.lam), ready = L.ni === n && !lock;
+          g.fillStyle = L.col; g.globalAlpha = .35 + .65 * L.i; g.fillRect(xx - 2, 338, 4, 36);
+          if (L.i > .03) {
+            g.globalAlpha = Math.min(1, L.i * 1.2); glow(xx, 356, 44, L.col, .9);
+            g.globalAlpha = 1;
+            g.globalAlpha = Math.min(1, L.i * 2); T(Math.round(L.lam) + " nm", xx + 7, 361, { s: 12, w: 700, c: "#ffffff" });
+          }
+          g.globalAlpha = 1;
+          if (ready) {
+            g.strokeStyle = "#ffffff"; g.lineWidth = 1.8; g.globalAlpha = .5 + .5 * Math.sin(tNow * 6);
+            g.strokeRect(xx - 6, 335, 12, 42); g.globalAlpha = 1;
+          }
+          T(L.ni + "→2", xx, 333, { s: 10, f: MONO, c: ready ? "#ffffff" : MUTED, a: "center" });
+        });
+        [400, 500, 600, 700].forEach(function (l) { T(l + " nm", xL(l), 391, { s: 11, c: MUTED, a: "center" }); });
+      }
+    };
+  }
+
+  /* =====================================================================
+     6. Modèle quantique : nuages de probabilité
+     ===================================================================== */
+  function sceneQuantique(c) {
+    var ORB = {
+      "1s": { R: function (r) { return 2 * Math.exp(-r); }, Y: function () { return 1; }, rmax: 10, scale: 38, nom: "sphère" },
+      "2p": { R: function (r) { return r * Math.exp(-r / 2); }, Y: function (u) { return u; }, rmax: 26, scale: 14, nom: "deux lobes" },
+      "3d": { R: function (r) { return r * r * Math.exp(-r / 3); }, Y: function (u) { return 3 * u * u - 1; }, rmax: 42, scale: 7.4, nom: "deux lobes + anneau" }
+    };
+    function f(o, r, u) { var R = o.R(r), Y = o.Y(u); return r * r * R * R * Y * Y; }
+    Object.keys(ORB).forEach(function (k) {
+      var o = ORB[k], m = 0;
+      for (var r = 0; r <= o.rmax; r += o.rmax / 400) for (var u = -1; u <= 1.0001; u += .05) m = Math.max(m, f(o, r, u));
+      o.fmax = m * 1.08;
+    });
+    var CAP = 7000, xs = new Float32Array(CAP), ys = new Float32Array(CAP), count = 0, head = 0, key = "1s", auto = true, accum = 0, lx = 320, ly = 200;
+    function push() {
+      var o = ORB[key];
+      for (var t = 0; t < 6000; t++) {
+        var r = Math.random() * o.rmax, u = Math.random() * 2 - 1;
+        if (Math.random() * o.fmax < f(o, r, u)) {
+          var ph = Math.random() * TAU, s = Math.sqrt(1 - u * u);
+          lx = 320 + r * s * Math.cos(ph) * o.scale; ly = 200 - r * u * o.scale;
+          xs[head] = lx; ys[head] = ly; head = (head + 1) % CAP; count++; return;
+        }
+      }
+    }
+    function clear() { count = 0; head = 0; accum = 0; }
+    var seg = segment([["1s", "1s"], ["2p", "2p"], ["3d", "3d"]], "1s", function (v) { key = v; clear(); });
+    c.appendChild(seg.el);
+    c.appendChild(btn("Une mesure", function () { push(); }, "solid"));
+    var pb = btn("Pause", function () { auto = !auto; pb.textContent = auto ? "Pause" : "Mesures auto"; });
+    c.appendChild(pb);
+    c.appendChild(btn("Effacer", clear));
+    return {
+      hint: "Chaque point est une mesure de la position de l'électron. Peu de points : impossible de prévoir. Beaucoup : une forme apparaît.",
+      update: function (dt) {
+        if (!auto) return;
+        accum += dt * Math.min(900, 5 + count * .7);
+        while (accum >= 1) { accum -= 1; push(); }
+      },
+      draw: function () {
+        var o = ORB[key], n = Math.min(count, CAP), i;
+        g.strokeStyle = "rgba(160,175,215,.14)"; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(320, 30); g.lineTo(320, 390); g.moveTo(80, 200); g.lineTo(560, 200); g.stroke();
+        if (key === "1s") {
+          g.setLineDash([4, 5]); g.strokeStyle = "rgba(233,255,250,.4)"; g.beginPath(); g.arc(320, 200, o.scale, 0, TAU); g.stroke(); g.setLineDash([]);
+          T("a₀ = 0,053 nm", 320 + o.scale * .72 + 6, 200 - o.scale * .72 - 6, { s: 12, c: MUTED });
+        }
+        g.globalCompositeOperation = "lighter"; g.fillStyle = hexA(ACC, .42);
+        for (i = 0; i < n; i++) g.fillRect(xs[i] - 1.1, ys[i] - 1.1, 2.3, 2.3);
+        g.globalCompositeOperation = "source-over";
+        if (count > 0) { glow(lx, ly, 14, "#ffffff", .9); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(lx, ly, 3, 0, TAU); g.fill(); }
+        glow(320, 200, 10, "#ff6b6b", .55); g.fillStyle = "#ff8a8a"; g.beginPath(); g.arc(320, 200, 2.6, 0, TAU); g.fill();
+        T("Orbitale " + key + " : " + o.nom, 24, 34, { s: 16, w: 700 });
+        T("Mesures : " + count, 24, 384, { s: 14, f: MONO, c: MUTED });
+        T("Pas de trajectoire, seulement des probabilités", 616, 384, { s: 13, c: ACC, a: "right", w: 600 });
+      }
+    };
+  }
+
+  /* =====================================================================
+     7. Aujourd'hui : plongée jusqu'aux quarks
+     ===================================================================== */
+  function sceneToday(c) {
+    var z = 0, auto = true, i, j;
+    var STAGES = [
+      ["Un cristal vu au microscope à effet tunnel", "10⁻⁹ m"],
+      ["Un atome : nuage d'électrons et noyau", "10⁻¹⁰ m"],
+      ["Le noyau : protons et neutrons", "10⁻¹⁴ m"],
+      ["Un proton : trois quarks", "10⁻¹⁵ m"],
+      ["Les particules élémentaires de la matière ordinaire", "< 10⁻¹⁸ m"]
+    ];
+    var cloud = [];
+    for (i = 0; i < 240; i++) { var rr0 = -(Math.log(Math.random()) + Math.log(Math.random()) + Math.log(Math.random())) * .5; cloud.push({ r: rr0 * 46, a: rnd(0, TAU), w: rnd(-.5, .5), p: rnd(0, TAU) }); }
+    var nucl = [];
+    for (i = 0; i < 400 && nucl.length < 12; i++) {
+      var x = rnd(-60, 60), y = rnd(-60, 60), ok = Math.hypot(x, y) < 62;
+      for (j = 0; j < nucl.length; j++) if (Math.hypot(x - nucl[j].x, y - nucl[j].y) < 38) ok = false;
+      if (ok) nucl.push({ x: x, y: y, p: nucl.length % 2 === 0, ph: rnd(0, TAU) });
+    }
+    var sl = slider("Zoom", 0, 4, .01, 0, function (v) { return "×10" + ["⁰", "¹", "²", "³", "⁴"][Math.min(4, Math.round(v))] + " environ"; }, function (v) { z = v; auto = false; pb.textContent = "Plonger"; });
+    var pb = btn("Pause", function () {
+      if (z >= 3.99) { z = 0; auto = true; pb.textContent = "Pause"; return; }
+      auto = !auto; pb.textContent = auto ? "Pause" : "Plonger";
+    }, "solid");
+    c.appendChild(pb); c.appendChild(sl.el);
+
+    var stage = [
+      function () { // cristal
+        for (var j = -4; j <= 4; j++) for (var i = -6; i <= 6; i++) {
+          var x = i * 46 + (j & 1 ? 23 : 0), y = j * 40;
+          if (Math.abs(x) > 330 || Math.abs(y) > 230) continue;
+          var dx = Math.sin(tNow * 3 + i * 1.7 + j) * 1.6, dy = Math.cos(tNow * 2.6 + j * 1.3 + i) * 1.6;
+          ball(x + dx, y + dy, 16, "#ffe9ad", "#c98a1c");
+        }
+        g.strokeStyle = hexA(ACC, .8); g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 24 + Math.sin(tNow * 3) * 2, 0, TAU); g.stroke();
+      },
+      function () { // atome
+        glow(0, 0, 190, "#7cc8ff", .22);
+        cloud.forEach(function (p) {
+          var a = p.a + tNow * p.w, rj = p.r * (1 + .08 * Math.sin(tNow * 2 + p.p));
+          g.fillStyle = "rgba(160,220,255,.55)"; g.fillRect(Math.cos(a) * rj - 1.2, Math.sin(a) * rj - 1.2, 2.4, 2.4);
+        });
+        glow(0, 0, 10, "#ff6b6b", .8); g.fillStyle = "#ff8a8a"; g.beginPath(); g.arc(0, 0, 2.4, 0, TAU); g.fill();
+        T("noyau", 12, -9, { s: 12, c: MUTED });
+      },
+      function () { // noyau
+        nucl.forEach(function (n) {
+          var x = n.x + Math.sin(tNow * 3 + n.ph) * 3, y = n.y + Math.cos(tNow * 2.7 + n.ph) * 3;
+          if (n.p) { ball(x, y, 22, "#ffb0a2", "#d3394d"); T("p⁺", x, y + 5, { s: 14, w: 700, a: "center", c: "#fff" }); }
+          else { ball(x, y, 22, "#d6ddf2", "#7b88ad"); T("n", x, y + 5, { s: 14, w: 700, a: "center", c: "#0a1124" }); }
+        });
+      },
+      function () { // proton
+        var gr = g.createRadialGradient(0, 0, 10, 0, 0, 120); gr.addColorStop(0, "rgba(255,120,120,.3)"); gr.addColorStop(1, "rgba(255,120,120,.04)");
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 118, 0, TAU); g.fill(); g.strokeStyle = "rgba(255,140,140,.5)"; g.lineWidth = 2; g.stroke();
+        var q = [], k;
+        for (k = 0; k < 3; k++) { var a = tNow * .9 + k * TAU / 3, r = 54 + Math.sin(tNow * 2.2 + k * 2) * 10; q.push([Math.cos(a) * r, Math.sin(a) * r]); }
+        g.strokeStyle = "rgba(255,225,120,.75)"; g.lineWidth = 2.2;
+        for (k = 0; k < 3; k++) {
+          var A = q[k], B = q[(k + 1) % 3], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy);
+          g.beginPath();
+          for (var s = 0; s <= 1.001; s += .04) { var w = Math.sin(s * 22 + tNow * 10) * 5; g.lineTo(A[0] + dx * s - dy / L * w, A[1] + dy * s + dx / L * w); }
+          g.stroke();
+        }
+        var names = ["u", "u", "d"], cols = [["#ffc0a0", "#e8663a"], ["#ffc0a0", "#e8663a"], ["#b8dcff", "#3b86e0"]];
+        for (k = 0; k < 3; k++) { ball(q[k][0], q[k][1], 24, cols[k][0], cols[k][1]); T(names[k], q[k][0], q[k][1] + 6, { s: 17, w: 800, a: "center", c: "#0a1124" }); }
+      },
+      function () { // élémentaires
+        var items = [["u", "quark up", ["#ffc0a0", "#e8663a"]], ["d", "quark down", ["#b8dcff", "#3b86e0"]], ["e⁻", "électron", ["#d9ffd9", "#35b36a"]], ["νₑ", "neutrino", ["#efe0ff", "#9a6be0"]]];
+        items.forEach(function (it, k) {
+          var x = -180 + k * 120, y = Math.sin(tNow * 1.6 + k) * 4 - 10;
+          glow(x, y, 56, it[2][1], .25); ball(x, y, 36, it[2][0], it[2][1]);
+          T(it[0], x, y + 8, { s: 22, w: 800, a: "center", c: "#0a1124" });
+          T(it[1], x, y + 62, { s: 13, a: "center", c: MUTED });
+        });
+        T("Matière ordinaire = u + d + e⁻", 0, -92, { s: 19, w: 700, a: "center", c: ACC });
+        T("(le neutrino est produit par certaines radioactivités)", 0, 112, { s: 12, a: "center", c: MUTED });
+      }
+    ];
+    return {
+      hint: "Faites glisser le zoom : chaque étape est environ 10 000 fois plus petite que la précédente à partir de l'atome.",
+      update: function (dt) {
+        if (auto) { z += dt * .2; if (z >= 4) { z = 4; auto = false; pb.textContent = "Recommencer"; } sl.set(z); }
+      },
+      draw: function () {
+        for (var i = 0; i < 5; i++) {
+          var a = clamp(1 - Math.abs(z - i) * 1.1, 0, 1);
+          if (a <= .01) continue;
+          g.save(); g.globalAlpha = a; g.translate(320, 200); var s = Math.pow(3, z - i); g.scale(s, s); stage[i](); g.restore();
+        }
+        var cur = Math.round(z);
+        T(STAGES[cur][0], 320, 372, { s: 15, w: 600, a: "center" });
+        T("Échelle : " + STAGES[cur][1], 320, 392, { s: 14, a: "center", f: MONO, c: ACC });
+        // règle des échelles
+        for (var k = 0; k < 5; k++) {
+          var y = 70 + k * 56, on = k === cur;
+          g.fillStyle = on ? ACC : "rgba(160,175,215,.4)"; g.beginPath(); g.arc(22, y, on ? 6 : 4, 0, TAU); g.fill();
+          if (k < 4) { g.fillStyle = "rgba(160,175,215,.25)"; g.fillRect(21, y + 8, 2, 40); }
+        }
+        T("zoom", 22, 46, { s: 11, c: MUTED, a: "center" });
+      }
+    };
+  }
+
+  /* =====================================================================
+     8. Bilan : l'atome simplifié
+     ===================================================================== */
+  function sceneBilan(c) {
+    var EL = [["H", "Hydrogène", 1, 0], ["He", "Hélium", 2, 2], ["Li", "Lithium", 3, 4], ["Be", "Béryllium", 4, 5], ["B", "Bore", 5, 6],
+      ["C", "Carbone", 6, 6], ["N", "Azote", 7, 7], ["O", "Oxygène", 8, 8], ["F", "Fluor", 9, 10], ["Ne", "Néon", 10, 10]];
+    var z = 6, CX = 320, CY = 205, i;
+    var sl = slider("Numéro atomique Z", 1, 10, 1, z, function (v) { return v + " · " + EL[v - 1][1] + " (" + EL[v - 1][0] + ")"; }, function (v) { z = v; });
+    c.appendChild(sl.el);
+    return {
+      hint: "Le noyau est dessiné beaucoup trop gros : en réalité il est 100 000 fois plus petit que l'atome. Faites varier Z.",
+      update: function () {},
+      draw: function () {
+        var el = EL[z - 1], Z = el[2], N = el[3], A = Z + N;
+        var n1 = Math.min(2, Z), n2 = Math.max(0, Z - 2), R1 = 72, R2 = 128, outer = n2 ? R2 : R1, k, a, p;
+        T(el[1] + " (" + el[0] + ") : Z = " + Z + ", A = " + A, 24, 34, { s: 16, w: 700 });
+        // nuage
+        glow(CX, CY, outer + 38, "#7cc8ff", .2);
+        function shell(R) {
+          var gr = g.createRadialGradient(CX, CY, Math.max(0, R - 52), CX, CY, R + 52);
+          gr.addColorStop(0, "rgba(124,200,255,0)"); gr.addColorStop(.5, "rgba(124,200,255,.3)"); gr.addColorStop(1, "rgba(124,200,255,0)");
+          g.fillStyle = gr; g.beginPath(); g.arc(CX, CY, R + 52, 0, TAU); g.fill();
+        }
+        if (n1) shell(R1);
+        if (n2) shell(R2);
+        // électrons
+        var e0 = null;
+        function electron(x, y) {
+          glow(x, y, 14, "#7cc8ff", .55); ball(x, y, 7, "#ffffff", "#3f9bff");
+          T("−", x, y + 4, { s: 12, w: 800, a: "center", c: "#0a1124" });
+        }
+        for (k = 0; k < n1; k++) { a = tNow * 1.7 + k * TAU / n1; var x1 = CX + Math.cos(a) * R1, y1 = CY + Math.sin(a) * R1; if (k === 0) e0 = [x1, y1]; electron(x1, y1); }
+        for (k = 0; k < n2; k++) { a = -tNow * .95 + k * TAU / n2; electron(CX + Math.cos(a) * R2, CY + Math.sin(a) * R2); }
+        // noyau
+        var nr = 9.5 * Math.sqrt(A) + 9;
+        for (k = A - 1; k >= 0; k--) {
+          var rad = 9.5 * Math.sqrt(k + .5), an = k * 2.399963;
+          var x = CX + Math.cos(an) * rad + Math.sin(tNow * 3 + k) * 1.4, y = CY + Math.sin(an) * rad + Math.cos(tNow * 2.7 + k) * 1.4;
+          var prot = Math.floor((k + 1) * Z / A) > Math.floor(k * Z / A);
+          if (prot) { ball(x, y, 8.5, "#ffb0a2", "#d3394d"); T("+", x, y + 4, { s: 12, w: 800, a: "center", c: "#fff" }); }
+          else ball(x, y, 8.5, "#e2e8fa", "#7b88ad");
+        }
+        // légendes
+        g.strokeStyle = "rgba(200,210,240,.55)"; g.lineWidth = 1.2; g.fillStyle = "rgba(200,210,240,.8)";
+        function lead(x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.arc(x2, y2, 2.6, 0, TAU); g.fill(); }
+        T("Noyau", 24, 70, { s: 14, w: 700 }); T("protons + neutrons", 24, 87, { s: 12, c: MUTED });
+        lead(110, 74, CX - nr * .7, CY - nr * .7);
+        T("Nuage électronique", 616, 70, { s: 14, w: 700, a: "right" }); T("zone où l'on trouve les électrons", 616, 87, { s: 12, c: MUTED, a: "right" });
+        lead(520, 78, CX + Math.cos(-.75) * outer, CY + Math.sin(-.75) * outer);
+        T("Électron", 24, 366, { s: 14, w: 700 });
+        if (e0) lead(86, 361, e0[0], e0[1]);
+        // légende des particules
+        var lg = [["proton, charge +", "#d3394d"], ["neutron, sans charge", "#9aa6c8"], ["électron, charge −", "#3f9bff"]];
+        lg.forEach(function (it, j) { g.fillStyle = it[1]; g.beginPath(); g.arc(470, 338 + j * 20, 6, 0, TAU); g.fill(); T(it[0], 484, 342 + j * 20, { s: 13 }); });
+        live("Protons : " + Z + " (+" + Z + ")   Électrons : " + Z + " (−" + Z + ")   Neutrons : " + N + "   Charge totale : 0 (atome neutre)");
+      }
+    };
+  }
+
+  /* =====================================================================
+     CERN : le LHC et ses collisions
+     ===================================================================== */
+  function sceneCern(c) {
+    var mode = "ring", E = 6.8, tracks = [], age = 99, a0 = 0;
+    var CX = 320, CY = 205, RX = 250, RY = 138, NB = 24;
+    var seg = segment([["ring", "L'anneau"], ["det", "Une collision"]], "ring", function (v) { mode = v; if (v === "det") burst(); });
+    var sl = slider("Énergie de chaque faisceau", .45, 6.8, .05, E, function (v) { return fr(v, 2) + " TeV"; }, function (v) { E = v; });
+    c.appendChild(seg.el);
+    c.appendChild(btn("Collision !", function () { mode = "det"; seg.set("det"); burst(); }, "solid"));
+    c.appendChild(sl.el);
+    function burst() {
+      tracks = []; age = 0;
+      var n = Math.round(16 + 24 * (E / 6.8)), i;
+      for (i = 0; i < n; i++) {
+        var r = Math.random(), type = r < .42 ? 0 : r < .62 ? 1 : r < .78 ? 2 : 3, th = rnd(0, TAU), q = Math.random() < .5 ? -1 : 1;
+        var stop = [104, 76, 160, 76][type], R = type === 2 ? rnd(160, 420) : rnd(40, 200) * (.6 + .4 * E / 6.8);
+        var k = type === 3 ? 0 : q / R, x = CX, y = 200, s = 0, pts = [[x, y]];
+        while (Math.hypot(x - CX, y - 200) < stop && s < 500) { th += k * 3; x += Math.cos(th) * 3; y += Math.sin(th) * 3; s += 3; pts.push([x, y]); }
+        tracks.push({ type: type, pts: pts });
+      }
+    }
+    function onEll(a, rx, ry) { return [CX + rx * Math.cos(a), CY + ry * Math.sin(a)]; }
+    function drawRing() {
+      var gamma = E * 1000 / .938272, beta = 100 * (1 - 1 / (2 * gamma * gamma)), k, p, a;
+      T("Le LHC vu du dessus (schéma)", 24, 30, { s: 15, w: 700 });
+      g.strokeStyle = "#1f2c58"; g.lineWidth = 18; g.beginPath(); g.ellipse(CX, CY, RX, RY, 0, 0, TAU); g.stroke();
+      for (k = 0; k < 72; k++) {
+        a = k * TAU / 72; p = onEll(a, RX, RY);
+        g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(RY * Math.cos(a), -RX * Math.sin(a))); g.fillStyle = "rgba(90,140,255,.85)"; g.fillRect(-6, -6, 12, 12); g.restore();
+      }
+      g.lineWidth = 1.6; g.strokeStyle = hexA(ACC, .4); g.beginPath(); g.ellipse(CX, CY, RX - 5, RY - 5, 0, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(110,220,255,.4)"; g.beginPath(); g.ellipse(CX, CY, RX + 5, RY + 5, 0, 0, TAU); g.stroke();
+      var sz = 2.4 + 3 * (E / 6.8);
+      for (k = 0; k < NB; k++) {
+        p = onEll(a0 + k * TAU / NB, RX - 5, RY - 5); glow(p[0], p[1], sz * 4, ACC, .5); g.fillStyle = "#ffe0b8"; g.beginPath(); g.arc(p[0], p[1], sz, 0, TAU); g.fill();
+        p = onEll(-a0 + k * TAU / NB, RX + 5, RY + 5); glow(p[0], p[1], sz * 4, "#6edcff", .5); g.fillStyle = "#d8f6ff"; g.beginPath(); g.arc(p[0], p[1], sz, 0, TAU); g.fill();
+      }
+      // détecteurs
+      var pl = Math.pow(Math.max(0, Math.cos(a0 * NB)), 10);
+      [[-Math.PI / 2, "ATLAS", 0, -16, "center"], [Math.PI / 2, "CMS", 0, 26, "center"], [Math.PI, "ALICE", -16, 4, "right"], [0, "LHCb", 16, 4, "left"]].forEach(function (d) {
+        var q = onEll(d[0], RX, RY);
+        if (pl > .05) glow(q[0], q[1], 34, "#ffffff", pl * .9);
+        g.fillStyle = "#f2f5ff"; rr(q[0] - 9, q[1] - 9, 18, 18, 4); g.fill();
+        T(d[1], q[0] + d[2], q[1] + d[3], { s: 13, w: 700, a: d[4] });
+      });
+      // cavités accélératrices
+      var rf = onEll(.9, RX, RY); g.fillStyle = "#ffd23c"; rr(rf[0] - 7, rf[1] - 7, 14, 14, 3); g.fill();
+      T("cavités accélératrices", rf[0] - 12, rf[1] - 14, { s: 12, c: "#ffd23c", a: "right" });
+      // centre
+      T("27 km de circonférence", CX, 160, { s: 15, w: 700, a: "center" });
+      T("à environ 100 m sous terre", CX, 180, { s: 13, c: MUTED, a: "center" });
+      T("1 232 aimants supraconducteurs à 1,9 K", CX, 206, { s: 13, a: "center" });
+      T("Chaîne d'injection :", CX, 238, { s: 12, c: MUTED, a: "center" });
+      T("Linac4 → Booster → PS → SPS → LHC", CX, 256, { s: 13, w: 600, a: "center", c: ACC });
+      T("faisceau 1", 24, 372, { s: 12, c: ACC }); T("faisceau 2 (sens inverse)", 90, 372, { s: 12, c: "#6edcff" });
+      T("aimants", 616, 372, { s: 12, c: "#7fa4ff", a: "right" });
+      live("E = " + fr(E, 2) + " TeV par proton · vitesse = " + fr(beta, 7) + " % de c · 11 245 tours par seconde · énergie de collision " + fr(2 * E, 1) + " TeV");
+    }
+    function drawDet() {
+      var cy = 200, i;
+      T("Un détecteur, vu de face", 24, 30, { s: 15, w: 700 });
+      g.strokeStyle = "rgba(160,175,215,.3)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(40, cy); g.lineTo(600, cy); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.setLineDash([3, 4]); g.beginPath(); g.arc(CX, cy, 24, 0, TAU); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = "rgba(90,150,255,.7)"; g.lineWidth = 1.5; g.beginPath(); g.arc(CX, cy, 52, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(93,255,154,.32)"; g.lineWidth = 12; g.beginPath(); g.arc(CX, cy, 82, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(180,130,255,.28)"; g.lineWidth = 22; g.beginPath(); g.arc(CX, cy, 112, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(255,107,107,.4)"; g.lineWidth = 7; g.beginPath(); g.arc(CX, cy, 160, 0, TAU); g.stroke();
+      var lg = [["#5a96ff", "trajectographe"], ["#5dff9a", "calorimètre (électrons)"], ["#b482ff", "calorimètre (hadrons)"], ["#ff6b6b", "chambres à muons"]];
+      lg.forEach(function (l, j) { g.fillStyle = l[0]; g.beginPath(); g.arc(486, 80 + j * 22, 5, 0, TAU); g.fill(); T(l[1], 497, 84 + j * 22, { s: 11, c: MUTED }); });
+      var cols = ["#e8eefc", "#5dff9a", "#ff6b6b", "#ffd23c"];
+      if (age < .45) {
+        var d = (1 - age / .45) * 230;
+        glow(CX - d, cy, 18, ACC, .8); glow(CX + d, cy, 18, "#6edcff", .8);
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(CX - d, cy, 4, 0, TAU); g.arc(CX + d, cy, 4, 0, TAU); g.fill();
+      } else {
+        var t = age - .45, al = age < 2.6 ? 1 : Math.max(0, 1 - (age - 2.6) / .8);
+        if (t < .5) glow(CX, cy, 40 + t * 120, "#ffffff", (1 - t / .5) * .9);
+        g.globalAlpha = al; g.lineWidth = 1.8;
+        tracks.forEach(function (tr) {
+          var n = Math.min(tr.pts.length, Math.floor(t * 130) + 1), pp = tr.pts;
+          g.strokeStyle = cols[tr.type]; g.setLineDash(tr.type === 3 ? [5, 4] : []);
+          g.beginPath(); g.moveTo(pp[0][0], pp[0][1]); for (i = 1; i < n; i++) g.lineTo(pp[i][0], pp[i][1]); g.stroke(); g.setLineDash([]);
+          if (n === pp.length) glow(pp[n - 1][0], pp[n - 1][1], 9, cols[tr.type], .9);
+        });
+        g.globalAlpha = 1;
+      }
+      T("La collision transforme l'énergie en nouvelles particules", 24, 384, { s: 13, w: 600, c: ACC });
+      live("≈ 40 millions de croisements de faisceaux par seconde · seuls quelques milliers sont enregistrés (tri automatique)");
+    }
+    return {
+      hint: "L'énergie des protons augmente, leur vitesse reste presque celle de la lumière. Lancez une collision pour voir les traces.",
+      update: function (dt) {
+        a0 += dt * .7; if (mode === "det") { age += dt; if (age > 3.5) burst(); }
+      },
+      draw: function () { if (mode === "ring") drawRing(); else drawDet(); }
+    };
+  }
+
+  /* ---------- Données des étapes ---------- */
+  var ERAS = [
+    { id: "grecs", rail: "−450", name: "Grecs", accent: "#e9b44c", make: sceneGrecs,
+      date: "Vers 450 av. J.-C.", who: "Leucippe et Démocrite, face à Aristote",
+      title: "La matière est-elle divisible à l'infini ?",
+      idea: "Démocrite imagine qu'en coupant toujours en deux, on finit par atteindre un grain insécable : l'atome (atomos, « qu'on ne peut pas couper »). Entre les atomes, il y a du vide.",
+      points: ["Tout est fait d'atomes éternels et de vide.", "Les atomes diffèrent par leur forme et leur taille.", "Aristote refuse le vide : pour lui la matière est continue. Son avis domine pendant près de 2 000 ans."],
+      limit: "C'est de la philosophie : aucune expérience ne permet de trancher." },
+    { id: "dalton", rail: "1803", name: "Dalton", accent: "#7ddc8f", make: sceneDalton,
+      date: "1803", who: "John Dalton, chimiste britannique",
+      title: "Les atomes expliquent les réactions chimiques",
+      idea: "Chaque élément est fait d'atomes identiques, de petites sphères pleines. Une réaction chimique ne fait que réarranger les atomes : aucun n'est créé ni détruit.",
+      points: ["Les atomes d'un même élément ont la même masse.", "Réaction = réarrangement, donc la masse totale se conserve (Lavoisier, 1789).", "Les composés ont des proportions fixes : 2 atomes H pour 1 atome O dans l'eau."],
+      limit: "L'atome est supposé insécable, or l'électricité semble venir de l'intérieur de la matière." },
+    { id: "thomson", rail: "1897", name: "Thomson", accent: "#5ec2ff", make: sceneThomson,
+      date: "1897", who: "Joseph John Thomson, physicien britannique",
+      title: "L'atome contient des particules négatives",
+      idea: "Dans un tube cathodique, un faisceau est dévié vers la plaque positive : il est fait de particules négatives, les électrons. Elles sont les mêmes quel que soit le métal ou le gaz utilisé.",
+      points: ["L'électron est environ 1 800 fois plus léger que l'atome d'hydrogène.", "Donc l'atome n'est pas insécable : il a des constituants.", "Modèle du « plum-pudding » (1904) : des électrons incrustés dans une masse positive."],
+      limit: "Où se trouve réellement la charge positive ? Une expérience va le montrer." },
+    { id: "rutherford", rail: "1911", name: "Rutherford", accent: "#ff7b7b", make: sceneRutherford,
+      date: "1909 – 1911", who: "Ernest Rutherford, avec Hans Geiger et Ernest Marsden",
+      title: "L'atome est presque vide, avec un noyau minuscule",
+      idea: "On envoie des particules α (positives) sur une feuille d'or très mince. Presque toutes la traversent, mais quelques-unes rebondissent : la charge positive est concentrée dans un tout petit noyau.",
+      points: ["Le noyau est environ 100 000 fois plus petit que l'atome.", "Presque toute la masse est dans le noyau.", "Les électrons se trouvent dans le vide autour : c'est le modèle planétaire."],
+      limit: "Un électron en orbite devrait perdre de l'énergie et s'écraser sur le noyau. Et pourquoi les atomes n'émettent-ils que certaines couleurs ?" },
+    { id: "bohr", rail: "1913", name: "Bohr", accent: "#b79bff", make: sceneBohr,
+      date: "1913", who: "Niels Bohr, physicien danois",
+      title: "Les électrons n'ont que certaines énergies",
+      idea: "Un électron ne peut occuper que des niveaux d'énergie précis. En passant d'un niveau à un autre, l'atome absorbe ou émet un photon dont l'énergie est exactement la différence entre les deux niveaux.",
+      points: ["Pour l'hydrogène, E = −13,6 eV / n² : −13,6 ; −3,4 ; −1,51 eV…", "Chaque saut émet une couleur précise : c'est un spectre de raies.", "Les raies visibles (656, 486, 434, 410 nm) correspondent aux retombées vers n = 2."],
+      limit: "Le modèle ne marche bien que pour l'hydrogène, et des orbites aussi nettes posent problème." },
+    { id: "quantique", rail: "1926", name: "Quantique", accent: "#4fe3cf", make: sceneQuantique,
+      date: "1926 – 1927", who: "Erwin Schrödinger et Werner Heisenberg",
+      title: "On ne connaît qu'une probabilité de présence",
+      idea: "L'électron n'a pas de trajectoire. On calcule seulement où il a le plus de chances de se trouver : c'est un nuage de probabilité, appelé orbitale.",
+      points: ["Chaque mesure donne un point ; beaucoup de mesures dessinent l'orbitale.", "Principe d'incertitude (1927) : on ne peut pas connaître à la fois la position et la vitesse exactes.", "Les formes s, p, d expliquent le tableau périodique et les liaisons chimiques."],
+      limit: "Il reste à comprendre de quoi le noyau lui-même est fait." },
+    { id: "aujourdhui", rail: "1932 →", name: "Quarks", accent: "#ffd166", make: sceneToday,
+      date: "De 1932 à nos jours", who: "Chadwick, Gell-Mann, le CERN…",
+      title: "Noyau, nucléons et quarks",
+      idea: "Le noyau contient des protons et des neutrons (Chadwick, 1932), eux-mêmes faits de quarks (années 1960). Le modèle standard décrit la matière avec quelques particules élémentaires, et l'on sait aujourd'hui voir et déplacer des atomes un par un.",
+      points: ["Atome ≈ 10⁻¹⁰ m ; noyau ≈ 10⁻¹⁴ m ; proton ≈ 10⁻¹⁵ m.", "Proton = 2 quarks up + 1 quark down ; neutron = 1 up + 2 down.", "La matière ordinaire est faite de quarks up, de quarks down et d'électrons."],
+      limit: "Il reste des questions ouvertes (matière noire, gravitation quantique). Le boson de Higgs n'a été observé qu'en 2012, au CERN." },
+    { id: "cern", rail: "2008 →", name: "CERN", accent: "#ff9f43", make: sceneCern,
+      date: "Depuis 2008", who: "CERN, près de Genève (Suisse et France)",
+      title: "Pour voir l'infiniment petit, on accélère des particules",
+      idea: "Pour sonder la matière à des échelles toujours plus petites, il faut beaucoup d'énergie. Au CERN, le LHC accélère des protons presque à la vitesse de la lumière et les fait se heurter : l'énergie de la collision se transforme en nouvelles particules, comme le boson de Higgs, observé en 2012.",
+      points: ["Un anneau de 27 km de circonférence, enterré à environ 100 m de profondeur.", "Des aimants supraconducteurs, refroidis à 1,9 K (−271 °C), courbent la trajectoire ; des cavités électriques accélèrent les protons.", "Quatre grands détecteurs (ATLAS, CMS, ALICE, LHCb) analysent les débris des collisions. ALICE étudie le plasma de quarks et de gluons."],
+      limit: "La recherche continue : on ne sait toujours pas de quoi est faite la matière noire, qui représente environ un quart du contenu de l'Univers." },
+    { id: "bilan", rail: "Aujourd'hui", name: "Bilan", accent: "#ff9bd0", make: sceneBilan,
+      date: "Le modèle à retenir", who: "Synthèse de Rutherford, Bohr, Chadwick et Schrödinger",
+      title: "L'atome simplifié : un noyau et un nuage d'électrons",
+      idea: "Un atome est formé d'un noyau minuscule (protons et neutrons) entouré d'un nuage d'électrons. Il est électriquement neutre : autant de protons (+) que d'électrons (−).",
+      points: ["Le numéro atomique Z est le nombre de protons : il définit l'élément chimique.", "Le nombre de nucléons A est la somme des protons et des neutrons.", "Les électrons se répartissent en couches : 2 sur la première, jusqu'à 8 sur la deuxième."],
+      limit: "Ce modèle suffit pour la chimie du lycée, mais le nuage n'est pas une orbite : la position d'un électron reste une probabilité." }
+  ];
+
+  /* ---------- Interface ---------- */
+  var railEl = document.getElementById("rail"), info = document.getElementById("info");
+  var el = {
+    tag: document.getElementById("tag"), title: document.getElementById("title"), who: document.getElementById("who"),
+    idea: document.getElementById("idea"), points: document.getElementById("points"), limit: document.getElementById("limit"),
+    prev: document.getElementById("prev"), next: document.getElementById("next"), hint: document.getElementById("hint"),
+    pause: document.getElementById("pause")
+  };
+  var cur = -1, scene = null, nodes = [];
+  ERAS.forEach(function (e, i) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.className = "node"; b.type = "button";
+    b.innerHTML = '<span class="dot"></span><span class="date"></span><span class="nm"></span>';
+    b.querySelector(".date").textContent = e.rail; b.querySelector(".nm").textContent = e.name;
+    b.addEventListener("click", function () { go(i); });
+    li.appendChild(b); railEl.appendChild(li); nodes.push(b);
+  });
+
+  function go(i) {
+    if (i < 0 || i >= ERAS.length) return;
+    cur = i; var E = ERAS[i];
+    ACC = E.accent; document.documentElement.style.setProperty("--accent", ACC);
+    ctrl.textContent = ""; lastLive = "x"; live(""); tNow = 0;
+    scene = E.make(ctrl);
+    el.hint.textContent = scene.hint || "";
+    el.tag.textContent = "Étape " + (i + 1) + " sur " + ERAS.length + " · " + E.date;
+    el.title.textContent = E.title; el.who.textContent = E.who; el.idea.textContent = E.idea;
+    el.points.textContent = "";
+    E.points.forEach(function (p) { var li = document.createElement("li"); li.textContent = p; el.points.appendChild(li); });
+    el.limit.textContent = E.limit;
+    if (i > 0) el.prev.style.setProperty("--pc", ERAS[i - 1].accent); else el.prev.style.removeProperty("--pc");
+    if (i < ERAS.length - 1) el.next.style.setProperty("--nc", ERAS[i + 1].accent); else el.next.style.removeProperty("--nc");
+    el.prev.disabled = i === 0; el.prev.style.opacity = i === 0 ? .4 : 1;
+    el.next.textContent = i === ERAS.length - 1 ? "Recommencer ↺" : "Suivant : " + ERAS[i + 1].name + " →";
+    nodes.forEach(function (n, k) { n.classList.toggle("on", k === i); n.classList.toggle("past", k < i); if (k === i) n.setAttribute("aria-current", "step"); else n.removeAttribute("aria-current"); });
+    railEl.style.setProperty("--p", i / (ERAS.length - 1));
+    info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
+    var onNode = nodes[i]; var box = railEl.parentNode;
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = onNode.offsetLeft - box.clientWidth / 2 + onNode.offsetWidth / 2;
+    try { if (location.hash.slice(1) !== E.id) history.replaceState(null, "", "#" + E.id); } catch (e) {}
+  }
+  el.prev.addEventListener("click", function () { go(cur - 1); });
+  el.next.addEventListener("click", function () { go(cur === ERAS.length - 1 ? 0 : cur + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT" && e.target.type === "range") return;
+    if (e.key === "ArrowRight") go(Math.min(cur + 1, ERAS.length - 1)); else if (e.key === "ArrowLeft") go(Math.max(cur - 1, 0));
+  });
+  window.addEventListener("hashchange", function () {
+    var i = ERAS.findIndex(function (e) { return e.id === location.hash.slice(1); });
+    if (i >= 0 && i !== cur) go(i);
+  });
+  el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused));
+  el.pause.addEventListener("click", function () { paused = !paused; el.pause.textContent = paused ? "Lecture" : "Pause"; el.pause.setAttribute("aria-pressed", String(paused)); });
+  ctrl.addEventListener("pointerdown", function () { if (paused) { paused = false; el.pause.textContent = "Pause"; el.pause.setAttribute("aria-pressed", "false"); } });
+  cv.addEventListener("pointerdown", function (e) {
+    if (scene && scene.onClick) { var r = cv.getBoundingClientRect(); scene.onClick((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); }
+  });
+
+  function resize() {
+    var w = cv.clientWidth || 640, d = window.devicePixelRatio || 1;
+    var pw = Math.round(w * d), ph = Math.round(w * H / W * d);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    S = w / W; g.setTransform(d * S, 0, 0, d * S, 0, 0);
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05); last = now;
+    resize();
+    if (!paused) tNow += dt;
+    g.clearRect(0, 0, W, H);
+    if (scene) { if (!paused) scene.update(dt); scene.draw(); }
+    requestAnimationFrame(frame);
+  }
+  var start = ERAS.findIndex(function (e) { return e.id === location.hash.slice(1); });
+  go(start >= 0 ? start : 0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

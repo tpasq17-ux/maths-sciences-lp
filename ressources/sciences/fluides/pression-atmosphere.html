@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pression et température dans l'atmosphère</title>
+<style>
+  :root{--bg:#0f141b;--panel:#171e28;--line:#27313f;--txt:#e6edf5;--mut:#8a98ab}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  canvas{display:block;width:100%;height:auto;border-radius:8px}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px}
+  @media(max-width:640px){.top{grid-template-columns:1fr}}
+  .lab{font-size:12px;color:var(--mut)}
+  .big{font-size:30px;font-weight:700;line-height:1.1}
+  .big small{font-size:15px;font-weight:400;color:var(--mut)}
+  .sub{font-size:13px;color:var(--mut)}
+  #P{color:#ffd54f} #T{color:#ff8a65} #L{color:#4fc3f7;font-size:22px;font-weight:600}
+  .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .row label{font-weight:600}
+  .val{font-size:20px;color:#a5d6a7}
+  input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;border-radius:3px;background:var(--line);outline:none;color:#a5d6a7}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:currentColor;cursor:pointer;border:2px solid #0b1016}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:currentColor;cursor:pointer;border:2px solid #0b1016}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  button{flex:1;background:var(--line);color:var(--txt);border:0;border-radius:8px;padding:9px 12px;font-size:14px;cursor:pointer}
+  button:hover{background:#34414f}
+  button.on{background:#2b6cb0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top">
+      <div><div class="lab">Pression</div><div class="big mono" id="P">—</div><div class="sub mono" id="P2">—</div></div>
+      <div><div class="lab">Température</div><div class="big mono" id="T">—</div><div class="sub mono" id="T2">—</div></div>
+      <div><div class="lab">Couche traversée</div><div id="L">—</div><div class="sub mono" id="L2">—</div></div>
+    </div>
+    <canvas id="sim" width="860" height="520"></canvas>
+  </div>
+  <div class="card">
+    <div class="row"><label for="rz">Altitude z</label><span class="val mono" id="vz"></span></div>
+    <input type="range" id="rz" min="0" max="100" step="0.1" value="0">
+    <div class="btns">
+      <button id="bUp">▲ Monter</button>
+      <button id="bStop">■ Stop</button>
+      <button id="bDown">▼ Descendre</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const R=8.31446, M=0.028964, G0=9.80665, RE=6356.766, ZMAX=100, SPEED=5; // km/s
+  const cv=document.getElementById('sim'), ctx=cv.getContext('2d');
+  const $=id=>document.getElementById(id);
+  const fmt=(x,d)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  // --- Atmosphère standard (ISA) ---
+  const TB=[[0,288.15,-6.5],[11,216.65,0],[20,216.65,1],[32,228.65,2.8],[47,270.65,0],[51,270.65,-2.8],[71,214.65,-2],[84.852,186.946,0]];
+  function Temp(z){ // z : altitude géométrique en km
+    if(z<=86){
+      const H=RE*z/(RE+z);
+      let b=TB[0]; for(const l of TB){ if(H>=l[0]) b=l; }
+      return b[1]+b[2]*(H-b[0]);
+    }
+    if(z<=91) return 186.8673;
+    const r=(z-91)/(-19.9429);
+    return 263.1905-76.3232*Math.sqrt(Math.max(0,1-r*r));
+  }
+  // pression par intégration hydrostatique, pas de 0,1 km
+  const DZ=0.1, N=Math.round(ZMAX/DZ), PT=new Float64Array(N+1), TT=new Float64Array(N+1);
+  PT[0]=101325;
+  for(let i=0;i<=N;i++) TT[i]=Temp(i*DZ);
+  for(let i=1;i<=N;i++){
+    const zm=(i-0.5)*DZ, g=G0*Math.pow(RE/(RE+zm),2);
+    PT[i]=PT[i-1]*Math.exp(-M*g/(R*Temp(zm))*DZ*1000);
+  }
+  const lerpT=(a,z)=>{const f=Math.min(N-1e-9,Math.max(0,z/DZ)),i=Math.floor(f),k=f-i;return a[i]*(1-k)+a[i+1]*k;};
+  const Pof=z=>Math.exp(Math.log(lerpT(PT,z)) * 1) , Tof=z=>lerpT(TT,z);
+  const Pat=z=>{const f=Math.min(N-1e-9,Math.max(0,z/DZ)),i=Math.floor(f),k=f-i;return Math.exp(Math.log(PT[i])*(1-k)+Math.log(PT[i+1])*k);};
+
+  const LAYERS=[
+    {n:'Troposphère',a:0,b:11,c:'rgba(120,190,255,0.16)'},
+    {n:'Stratosphère',a:11,b:50,c:'rgba(120,255,200,0.10)'},
+    {n:'Mésosphère',a:50,b:86,c:'rgba(255,200,120,0.10)'},
+    {n:'Thermosphère',a:86,b:100,c:'rgba(255,120,120,0.14)'}
+  ];
+  const layerOf=z=>LAYERS.find(l=>z<l.b)||LAYERS[3];
+
+  function fmtP(p){
+    if(p>=1000) return [fmt(p/1000,1),'kPa'];
+    if(p>=10) return [fmt(p,1),'Pa'];
+    if(p>=1) return [fmt(p,2),'Pa'];
+    return [fmt(p,3),'Pa'];
+  }
+  function sci(x,d){const e=Math.floor(Math.log10(x));return fmt(x/Math.pow(10,e),d)+' × 10^'+e;}
+
+  let z=0, dir=0, t=0;
+  const rz=$('rz');
+  const mark=()=>{$('bUp').classList.toggle('on',dir>0);$('bDown').classList.toggle('on',dir<0);};
+  rz.addEventListener('input',()=>{z=+rz.value;dir=0;mark();ui();});
+  $('bUp').onclick=()=>{dir=1;mark();};
+  $('bDown').onclick=()=>{dir=-1;mark();};
+  $('bStop').onclick=()=>{dir=0;mark();};
+
+  function ui(){
+    const p=Pat(z), T=Tof(z), l=layerOf(z), [v,u]=fmtP(p);
+    $('vz').textContent=fmt(z,1)+' km';
+    $('P').innerHTML=v+' <small>'+u+'</small>';
+    $('P2').textContent=p>=100?fmt(p/101325,3)+' atm  ·  '+fmt(p/100,1)+' hPa':sci(p/101325,2)+' atm';
+    $('T').innerHTML=fmt(T,1)+' <small>K</small>';
+    $('T2').textContent=fmt(T-273.15,1)+' °C';
+    $('L').textContent=l.n;
+    $('L2').textContent=l.a+' – '+l.b+' km';
+    rz.value=z;
+  }
+
+  // --- dessin ---
+  const X0=0, XS=560, XP0=610, XP1=840, YT=24, YB=496;
+  const Y=zz=>YB-(zz/ZMAX)*(YB-YT);
+  const TMIN=170, TMAX=300, XT=T=>XP0+(T-TMIN)/(TMAX-TMIN)*(XP1-XP0);
+  const dots=Array.from({length:700},()=>({x:Math.random()*XS,z:Math.random()*ZMAX,u:Math.random()}));
+  const lerp=(a,b,k)=>a+(b-a)*k;
+  function skyColor(zz){
+    const k=Math.pow(zz/ZMAX,0.6);
+    return `rgb(${Math.round(lerp(120,3,k))},${Math.round(lerp(190,5,k))},${Math.round(lerp(255,22,k))})`;
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // ciel
+    const g=ctx.createLinearGradient(0,YT,0,YB);
+    for(let i=0;i<=10;i++) g.addColorStop(i/10,skyColor(ZMAX*(1-i/10)));
+    ctx.fillStyle=g;ctx.fillRect(0,YT,XS,YB-YT);
+    // sol
+    ctx.fillStyle='#3a5a2e';ctx.fillRect(0,YB,XS,cv.height-YB);
+    // couches
+    ctx.font='13px system-ui,sans-serif';
+    for(const l of LAYERS){
+      const y1=Y(l.b), y2=Y(l.a);
+      ctx.fillStyle=l.c;ctx.fillRect(0,y1,XS,y2-y1);
+      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.setLineDash([6,5]);ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,y1);ctx.lineTo(XS,y1);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#fff';ctx.textAlign='left';
+      ctx.font='bold 14px system-ui,sans-serif';
+      ctx.fillText(l.n,70,(y1+y2)/2+(l.b-l.a<20?5:-2));
+      if(l.b-l.a>=20){ctx.font='12px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(l.a+' – '+l.b+' km',70,(y1+y2)/2+14);}
+    }
+    // molécules (densité ~ log P)
+    const pmin=0.03,pmax=101325;
+    for(const d of dots){
+      const p=Pat(d.z), f=Math.log(p/pmin)/Math.log(pmax/pmin);
+      if(d.u<f){
+        const a=0.15+0.5*f;
+        ctx.fillStyle=`rgba(255,255,255,${a})`;
+        ctx.beginPath();ctx.arc((d.x+Math.sin(t*0.8+d.z)*4+XS)%XS,Y(d.z)+Math.cos(t*0.9+d.x)*3,1.4,0,6.283);ctx.fill();
+      }
+    }
+    // graduations altitude + pression
+    ctx.textBaseline='alphabetic';
+    for(let k=0;k<=ZMAX;k+=10){
+      const y=Y(k);
+      ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(14,y);ctx.stroke();
+      ctx.font='12px ui-monospace,Menlo,monospace';ctx.textAlign='left';
+      ctx.fillStyle='#fff';ctx.fillText(k+' km',18,y+(k===0?-4:4));
+      const [v,u]=fmtP(Pat(k));
+      ctx.textAlign='right';
+      if(k===0){ctx.fillStyle='#ff3b3b';ctx.font='bold 14px ui-monospace,Menlo,monospace';ctx.fillText(v+' '+u,XS-8,y-5);}
+      else{ctx.fillStyle='rgba(255,236,160,.95)';ctx.fillText(v+' '+u,XS-8,y+4);}
+    }
+    // sonde
+    const py=Y(z), px=330;
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(XP1,py);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.translate(px,py+Math.sin(t*2)*1.5);
+    ctx.fillStyle='#e8eef5';ctx.beginPath();ctx.ellipse(0,0,14,20,0,0,6.283);ctx.fill(); // ballon / sonde
+    ctx.fillStyle='#ff5a4a';ctx.beginPath();ctx.ellipse(0,-6,14,9,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#333';ctx.fillRect(-5,20,10,8);
+    ctx.strokeStyle='#ccc';ctx.beginPath();ctx.moveTo(-8,16);ctx.lineTo(-4,20);ctx.moveTo(8,16);ctx.lineTo(4,20);ctx.stroke();
+    ctx.restore();
+
+    // panneau profil de température
+    ctx.fillStyle='#0b1016';ctx.fillRect(XP0-40,YT-14,XP1-XP0+60,YB-YT+34);
+    ctx.font='12px ui-monospace,Menlo,monospace';ctx.textAlign='center';ctx.fillStyle='#8a98ab';
+    ctx.fillText('Température (K)',(XP0+XP1)/2,YT-2);
+    for(const T of [200,250,300]){
+      const x=XT(T);
+      ctx.strokeStyle='#27313f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,YT+6);ctx.lineTo(x,YB);ctx.stroke();
+      ctx.fillStyle='#8a98ab';ctx.fillText(T,x,YB+14);
+    }
+    for(const l of LAYERS){const y=Y(l.b);ctx.strokeStyle='#27313f';ctx.beginPath();ctx.moveTo(XP0-40,y);ctx.lineTo(XP1,y);ctx.stroke();}
+    ctx.strokeStyle='#ff8a65';ctx.lineWidth=2.5;ctx.beginPath();
+    for(let i=0;i<=N;i+=5){const x=XT(TT[i]),y=Y(i*DZ);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.stroke();
+    // marqueur courant
+    const T=Tof(z), mx=XT(T);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx,py,6,0,6.283);ctx.fill();
+    ctx.strokeStyle='#ff8a65';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#ff8a65';ctx.font='bold 13px ui-monospace,Menlo,monospace';
+    ctx.textAlign=mx>XP0+120?'right':'left';
+    ctx.fillText(fmt(T,0)+' K',mx+(mx>XP0+120?-12:12),py-8);
+  }
+
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
+    if(dir){
+      z+=dir*SPEED*dt;
+      if(z>=ZMAX){z=ZMAX;dir=0;mark();}
+      if(z<=0){z=0;dir=0;mark();}
+      ui();
+    }
+    draw();requestAnimationFrame(frame);
+  }
+  ui();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

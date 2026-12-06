@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cours de probabilités</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : cours en une colonne, chaque notion suivie de son atelier interactif. Bleu = événement A, rouge = contraire, ambre = probabilités. */
+:root{--bg:#F3F6F7;--surface:#FFFFFF;--ink:#14262B;--muted:#56686D;--line:#D2DCDF;--accent:#0F6E7C;--sin:#1F5FBF;--cos:#C8412B;--warm:#C98300;--soft:#E4F0F2;--warnbg:#FDEDEA;--tipbg:#FFF5DD;--qa:rgba(31,95,191,.10);--qb:rgba(200,65,43,.10);--qc:rgba(60,140,80,.10);--qd:rgba(201,131,0,.12);--font:'Source Sans 3',system-ui,sans-serif;--disp:'Source Serif 4',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font)}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.2;margin:0}
+main{max-width:1020px;margin:0 auto;padding:0 16px 80px}
+a{color:var(--accent)}
+.sr{position:absolute;left:-9999px}
+</style>
+<style>
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1020px;margin:0 auto;padding:30px 16px 22px;display:grid;gap:10px}
+.hwrap .kick{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.hwrap h1{font-size:clamp(30px,5vw,46px)}
+.hwrap p{margin:0;color:var(--muted);max-width:62ch}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc ul{max-width:1020px;margin:0 auto;padding:8px 16px;list-style:none;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{display:block;padding:5px 12px;border-radius:999px;text-decoration:none;font-size:15px;color:var(--ink);border:1px solid var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft);outline:2px solid var(--accent)}
+section.ch{margin-top:44px;display:grid;gap:16px}
+section.ch>h2{font-size:clamp(24px,3.4vw,32px);display:flex;gap:12px;align-items:baseline}
+section.ch>h2 .n{font:700 15px var(--font);color:var(--accent);border:1.5px solid var(--accent);border-radius:8px;padding:1px 9px;flex:none}
+p{margin:0;max-width:72ch}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.cap div{padding:12px 16px}.cap div:nth-child(odd){border-right:1px solid var(--line)}
+.cap .h{background:var(--soft);font-weight:700;color:var(--accent)}
+@media(max-width:640px){.cap{grid-template-columns:1fr}.cap div:nth-child(odd){border-right:0}}
+.box{border-left:5px solid var(--accent);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;display:grid;gap:6px;max-width:80ch}
+.box b.t{font-family:var(--disp);color:var(--accent);font-size:17px}
+.box.warn{border-color:var(--cos);background:var(--warnbg)}.box.warn b.t{color:var(--cos)}
+.box.ex{border-color:var(--warm);background:var(--tipbg)}.box.ex b.t{color:var(--warm)}
+.box p{max-width:none}
+.m{font-family:'Source Serif 4',Georgia,serif;font-style:italic;white-space:nowrap}
+.sinc{color:var(--sin);font-weight:600}.cosc{color:var(--cos);font-weight:600}.angc{color:var(--warm);font-weight:600}
+.widget{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.widget>.wt{font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline}
+.widget>.wt span{font-weight:400;color:var(--muted);font-size:15px}
+.wgrid{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:14px;align-items:center}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto;touch-action:none}
+svg text{font-family:var(--font);fill:var(--ink)}
+.gridM{stroke:var(--line);stroke-width:1.2}.gridm{stroke:var(--line);stroke-width:.5;opacity:.7}
+.axis{stroke:var(--ink);stroke-width:1.3}.circ{fill:none;stroke:var(--ink);stroke-width:2}
+.lbl{font-size:14px}.sm{font-size:12px;fill:var(--muted)}
+.quad{stroke:none}.q1{fill:var(--qa)}.q2{fill:var(--qb)}.q3{fill:var(--qc)}.q4{fill:var(--qd)}
+.quad.on{opacity:1;filter:saturate(1.6)}.quad{opacity:.55}
+.sinl{stroke:var(--sin);fill:none}.cosl{stroke:var(--cos);fill:none}.angl{stroke:var(--warm);fill:none}
+.drag{cursor:grab}.drag:active{cursor:grabbing}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ctrl label{display:flex;gap:8px;align-items:center;font-size:15px}
+.ctrl input[type=range]{width:150px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip,.seg button{font:inherit;font-size:15px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.chip:hover,.seg button:hover{border-color:var(--accent)}
+button.chip:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.read div{background:var(--bg);border-radius:8px;padding:7px 11px;font-size:15px}
+.read b{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.read .v{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+table.tb{border-collapse:collapse;background:var(--surface);font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+table.tb th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.steps{display:grid;gap:6px;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:16px}
+.steps .s{display:flex;gap:10px}.steps .s i{font-style:normal;font-weight:700;color:var(--accent);flex:none}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:14px;font-weight:600}
+.ok{background:var(--soft);color:var(--accent)}.ko{background:var(--warnbg);color:var(--cos)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.symt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+footer{margin-top:50px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs></svg>
+<style>@media(max-width:760px){.wgrid{grid-template-columns:1fr!important}}section.ch>*{min-width:0}.ctrl label{flex-wrap:wrap}@media(max-width:700px){.m{white-space:normal}.box{max-width:100%}}</style>
+<header class="top"><div class="hwrap">
+<div class="kick">Baccalauréat professionnel · Mathématiques</div>
+<h1>Probabilités</h1>
+<p>Tableaux croisés, arbres pondérés, probabilités conditionnelles, formule des probabilités totales et indépendance : manipulez chaque figure pour voir pourquoi les règles fonctionnent.</p>
+</div></header>
+<nav class="toc" aria-label="Plan du cours"><ul>
+<li><a href="#tab">1 Tableau croisé</a></li><li><a href="#cond">2 Probabilité conditionnelle</a></li><li><a href="#arbre">3 Arbre pondéré</a></li><li><a href="#tot">4 Probabilités totales</a></li><li><a href="#inv">5 Remonter l’arbre</a></li><li><a href="#indep">6 Indépendance</a></li><li><a href="#meth">7 Méthode</a></li></ul></nav>
+<main>
+
+<section class="ch" id="tab"><h2><span class="n">1</span>Du tableau croisé aux probabilités</h2>
+<p>On interroge 1 000 personnes : elles sont <b>filles</b> ou <b>garçons</b> (événements <span class="m">F</span> et <span class="m">G</span>) et ont les cheveux <b>longs</b> ou <b>courts</b> (<span class="m">L</span> et <span class="m">C</span>). Dans un tableau croisé, la probabilité d’un événement est le <b>nombre de cas favorables divisé par le total</b>.</p>
+<div class="widget" id="w1"><div class="wt">Atelier 1 · Tableau croisé <span>modifiez les effectifs, puis choisissez une probabilité</span></div>
+<div class="ctrl"><label><span>filles, cheveux longs</span> <input type="range" id="t_a" min="0" max="600" step="10" value="480"><b id="t_av"></b></label><label>garçons, cheveux longs <input type="range" id="t_b" min="0" max="600" step="10" value="40"><b id="t_bv"></b></label><label>filles, cheveux courts <input type="range" id="t_c" min="0" max="600" step="10" value="120"><b id="t_cv"></b></label><label>garçons, cheveux courts <input type="range" id="t_d" min="0" max="600" step="10" value="360"><b id="t_dv"></b></label></div>
+<div class="chips" id="t_chips" aria-label="Choix de la probabilité"></div>
+<div class="wgrid" style="grid-template-columns:minmax(280px,420px) 1fr"><div class="scroll"><table class="tb" id="t_tab"></table></div><div class="steps" id="t_out" aria-live="polite"></div></div></div>
+<div class="box"><b class="t">À retenir</b><p><span class="m">P(F) = 600/1000 = 0,6</span> : on divise l’effectif de la ligne ou de la colonne par le total général.</p><p><span class="m">P(F ∩ L)</span> se lit dans <b>une case</b> du tableau : 480/1000 = 0,48. « F ∩ L » se lit « F <b>et</b> L ».</p></div>
+</section>
+
+<section class="ch" id="cond"><h2><span class="n">2</span>Probabilité conditionnelle</h2>
+<p>La probabilité qu’une personne ait les cheveux longs <b>sachant que c’est une fille</b> se calcule en restant dans la colonne des filles : <span class="m">P<sub>F</sub>(L) = 480/600 = 0,8</span>. On ne divise plus par 1 000 mais par l’effectif de la condition (600).</p>
+<div class="box"><b class="t">Définition</b><p><span class="m">P<sub>A</sub>(B) = P(A ∩ B) / P(A)</span> avec P(A) ≠ 0. On lit « probabilité de B sachant A ».</p><p>Exemple : <span class="m">P<sub>F</sub>(L) = P(F ∩ L)/P(F) = 0,48/0,6 = 0,8</span>.</p></div>
+<div class="box warn"><b class="t">Attention à l’ordre</b><p><span class="m">P<sub>F</sub>(L) = 0,8</span> mais <span class="m">P<sub>L</sub>(F) = 480/520 ≈ 0,92</span> : ce n’est pas la même chose. Dans <span class="m">P<sub>A</sub>(B)</span>, l’événement placé en indice est la <b>condition</b> (celui qui est « connu »). Choisissez-les tous les deux dans l’atelier 1.</p></div>
+</section>
+
+<section class="ch" id="arbre"><h2><span class="n">3</span>Arbre de probabilités pondéré</h2>
+<p>Une situation à deux étapes se traduit par un <b>arbre pondéré</b> lu de gauche à droite. Sur la première étape, on place les probabilités <span class="m">P(F)</span> et <span class="m">P(G)</span> ; sur la seconde, les probabilités conditionnelles <span class="m">P<sub>F</sub>(L)</span>, <span class="m">P<sub>F</sub>(C)</span>, <span class="m">P<sub>G</sub>(L)</span>, <span class="m">P<sub>G</sub>(C)</span>.</p>
+<div class="box"><b class="t">Deux règles</b><p><b>Règle 1.</b> La somme des probabilités des branches qui partent d’un même nœud vaut <b>1</b> (<span class="m">P<sub>F</sub>(C) = 1 − P<sub>F</sub>(L) = 0,2</span>).</p><p><b>Règle 2.</b> Pour obtenir la probabilité à la fin d’un chemin, on <b>multiplie</b> les probabilités des branches du chemin : <span class="m">P(F ∩ L) = 0,6 × 0,8 = 0,48</span>.</p></div>
+<div class="widget" id="w2"><div class="wt">Atelier 2 · Arbre pondéré <span>réglez les trois probabilités, puis cliquez sur un résultat</span></div>
+<div class="ctrl"><label><span>P(F)</span> <input type="range" id="a_p" min="5" max="95" step="5" value="60"><b id="a_pv"></b></label><label><span>P<sub>F</sub>(L)</span> <input type="range" id="a_r" min="0" max="100" step="5" value="80"><b id="a_rv"></b></label><label><span>P<sub>G</sub>(L)</span> <input type="range" id="a_s" min="0" max="100" step="5" value="10"><b id="a_sv"></b></label></div>
+<div class="chips" id="a_chips" aria-label="Choix du résultat à calculer"></div>
+<svg id="a_tree" style="max-width:640px;margin:0 auto" viewBox="0 0 600 300" role="img" aria-label="Arbre pondéré"></svg>
+<svg id="a_bar" style="max-width:640px;margin:0 auto" viewBox="0 0 600 70" role="img" aria-label="Barre des probabilités des quatre chemins"></svg>
+<div class="steps" id="a_out" aria-live="polite"></div></div>
+</section>
+
+<section class="ch" id="tot"><h2><span class="n">4</span>Formule des probabilités totales</h2>
+<p>Pour la probabilité d’avoir les cheveux longs, <span class="m">L</span> est au bout de <b>deux chemins</b> : « F puis L » et « G puis L ». On additionne leurs probabilités.</p>
+<div class="box"><b class="t">Probabilités totales</b><p><span class="m">P(L) = P(F ∩ L) + P(G ∩ L) = P(F) × P<sub>F</sub>(L) + P(G) × P<sub>G</sub>(L) = 0,48 + 0,04 = 0,52</span></p><p>Si B est précédé dans l’arbre par A₁, A₂, …, Aₙ : <span class="m">P(B) = P(A₁ ∩ B) + P(A₂ ∩ B) + … + P(Aₙ ∩ B)</span>.</p></div>
+<p>Dans l’atelier 2, cliquez sur <b>« L (tous les chemins) »</b> : les deux chemins s’allument et leurs probabilités s’additionnent. La barre du bas montre que les quatre chemins se partagent exactement le total 1.</p>
+<div class="box ex"><b class="t">Contraire</b><p>La probabilité de l’événement contraire se déduit : <span class="m">P(C) = 1 − P(L) = 0,48</span>. On peut aussi additionner les chemins qui mènent à C : 0,12 + 0,36.</p></div>
+</section>
+
+<section class="ch" id="inv"><h2><span class="n">5</span>Remonter l’arbre : P<sub>L</sub>(F)</h2>
+<p>Le calcul de <span class="m">P<sub>L</sub>(F)</span> « remonte » l’arbre : on connaît le résultat (cheveux longs) et on cherche la probabilité de la cause (fille). On utilise la définition :</p>
+<div class="box"><b class="t">Méthode</b><p><b>1.</b> Calculer <span class="m">P(F ∩ L)</span> (un chemin) = 0,48.</p><p><b>2.</b> Calculer <span class="m">P(L)</span> (probabilités totales) = 0,52.</p><p><b>3.</b> <span class="m">P<sub>L</sub>(F) = P(F ∩ L)/P(L) = 0,48/0,52 ≈ 0,923</span>.</p></div>
+<p>Dans l’atelier 2, le bouton <b>« P<sub>L</sub>(F) »</b> allume le chemin cherché et l’ensemble des chemins qui mènent à L : la probabilité cherchée est la part du premier dans le total.</p>
+</section>
+
+<section class="ch" id="indep"><h2><span class="n">6</span>Événements indépendants</h2>
+<p>Deux événements sont indépendants si la réalisation de l’un ne change pas la probabilité de l’autre. Mathématiquement :</p>
+<div class="box"><b class="t">Définition</b><p>A et B sont indépendants si <span class="m">P(A ∩ B) = P(A) × P(B)</span>. De façon équivalente : <span class="m">P<sub>A</sub>(B) = P(B)</span>.</p></div>
+<p>Dans l’atelier 3, le grand carré représente toutes les issues (aire 1). La largeur d’une colonne vaut <span class="m">P(A)</span> ou <span class="m">P(Ā)</span> ; dans chaque colonne, la part ambre représente B. Les événements sont indépendants exactement quand <b>les deux parts ambre sont à la même hauteur</b>.</p>
+<div class="widget" id="w3"><div class="wt">Atelier 3 · Indépendance <span>réglez P(A), P<sub>A</sub>(B) et P<sub>Ā</sub>(B)</span></div>
+<div class="ctrl"><label><span>P(A)</span> <input type="range" id="i_a" min="10" max="90" step="5" value="40"><b id="i_av"></b></label><label><span>P<sub>A</sub>(B)</span> <input type="range" id="i_b" min="0" max="100" step="5" value="50"><b id="i_bv"></b></label><label><span>P<sub>Ā</sub>(B)</span> <input type="range" id="i_c" min="0" max="100" step="5" value="30"><b id="i_cv"></b></label><button class="chip" id="i_eq">Rendre A et B indépendants</button></div>
+<svg id="i_svg" style="max-width:560px;margin:0 auto" viewBox="0 0 560 330" role="img" aria-label="Carré de probabilité"></svg>
+<div class="read" id="i_read"></div><div class="steps" id="i_out" aria-live="polite"></div></div>
+<div class="box ex"><b class="t">Exemple : jeu de 32 cartes</b><p>A : « dame », B : « carte noire ». P(A) = 4/32 = 1/8, P(B) = 1/2, P(A ∩ B) = 2/32 = 1/16 = P(A) × P(B) : <b>indépendants</b>.</p><p>A : « dame », B : « figure ». P(A ∩ B) = 4/32 = 1/8 mais P(A) × P(B) = 1/8 × 12/32 = 3/64 : <b>non indépendants</b>.</p></div>
+<div class="box warn"><b class="t">Ne pas confondre</b><p><b>Indépendants</b> n’est pas « incompatibles ». Deux événements incompatibles (A ∩ B vide) de probabilités non nulles ne sont jamais indépendants.</p></div>
+</section>
+
+<section class="ch" id="meth"><h2><span class="n">7</span>Méthode générale</h2>
+<div class="scroll"><table class="tb" style="text-align:left"><tr><th>Étape</th><th style="text-align:left">Question à se poser</th></tr>
+<tr><td>1</td><td style="text-align:left">Nommer les événements (lettres) et traduire chaque pourcentage de l’énoncé en probabilité.</td></tr>
+<tr><td>2</td><td style="text-align:left">Distinguer « probabilité de B » et « probabilité de B <b>sachant</b> A » : « parmi les A… » indique une condition.</td></tr>
+<tr><td>3</td><td style="text-align:left">Construire l’arbre : branches du 1<sup>er</sup> niveau = P(A) ; branches du 2<sup>e</sup> niveau = probabilités conditionnelles. Somme = 1 sur chaque nœud.</td></tr>
+<tr><td>4</td><td style="text-align:left">Probabilité d’un chemin : on multiplie. Probabilité d’un événement à plusieurs chemins : on additionne.</td></tr>
+<tr><td>5</td><td style="text-align:left">Probabilité « à l’envers » : <span class="m">P<sub>B</sub>(A) = P(A ∩ B)/P(B)</span>.</td></tr>
+<tr><td>6</td><td style="text-align:left">Indépendance : comparer <span class="m">P(A ∩ B)</span> et <span class="m">P(A) × P(B)</span>.</td></tr></table></div>
+<footer>Pour s’entraîner : la page d’exercices à valeurs variables.</footer>
+</section>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(txt,attrs,parent){const e=S('text',attrs,parent);e.textContent=txt;return e}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+function $(s,r){return (r||document).querySelector(s)}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t}return a}
+function rng(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function shuffle(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ri(r,a,b){return a+Math.floor(r()*(b-a+1))}
+/* nombre français : 0,48 ; arrondi à n décimales, zéros inutiles retirés */
+function fp(x,n){n=n===undefined?4:n;var s=(Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',').replace('-','−')}
+function pct(x){return fp(x*100,2)+' %'}
+/* lecture d'une probabilité saisie : 0,48 ; 48 % ; 12/25 ; 3/4 */
+function parseP(s){if(s==null)return NaN;s=String(s).toLowerCase().replace(/\s+/g,'').replace(/−|–/g,'-').replace(/,/g,'.');if(!s)return NaN;
+ var isPct=/%$/.test(s);s=s.replace(/%$/,'');if(!/^[0-9.+\-*\/()]+$/.test(s))return NaN;
+ try{var v=Function('"use strict";return ('+s+')')();if(typeof v!=='number'||!isFinite(v))return NaN;return isPct?v/100:v}catch(e){return NaN}}
+function close(a,b,tol){return Math.abs(a-b)<=(tol===undefined?0.006:tol)}
+function ov(t){return '<span style="text-decoration:overline">'+t+'</span>'}
+function PA(a,b){return 'P<sub>'+a+'</sub>('+b+')'}
+/* ---- arbre pondéré à deux niveaux ----
+ o = {w,h, root, l1:[{label,p,col}], l2:[[{label,p}],[{label,p}]], hl:function(i,j){return state}, pt:function(p)->string, hlnode:function(i)}
+ label peut contenir un contraire : préfixer par '~' pour surligner (barre) */
+function drawTree(svg,o){svg.innerHTML='';var w=o.w||600,h=o.h||300;svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ var rx=34,x1=w*.40,x2=w*.84,n1=o.l1.length,pt=o.pt||function(p){return fp(p)};
+ var y1=function(i){return h*(i+.5)/n1};
+ var nl=o.l2[0].length,y2=function(i,j){var bh=h/n1;return bh*i+bh*(j+.5)/nl};
+ var fmt=function(l){return l};
+ function node(x,y,l,col,on){var g=S('g',{},svg);var tw=Math.max(34,l.replace('~','').length*11+16);S('rect',{x:x-tw/2,y:y-15,width:tw,height:30,rx:15,fill:on?'var(--accent)':'var(--surface)',stroke:col||'var(--accent)','stroke-width':2},g);
+  var t=T(l.replace('~',''),{x:x,y:y+5,'text-anchor':'middle','font-size':16,'font-weight':700,style:'fill:'+(on?'var(--surface)':(col||'var(--ink)'))},g);if(l[0]==='~')t.setAttribute('text-decoration','overline');return g}
+ function branch(xa,ya,xb,yb,p,state,side,lab){var col=state==='on'?'var(--accent)':(state==='dim'?'var(--line)':'var(--muted)');
+  S('line',{x1:xa,y1:ya,x2:xb,y2:yb,stroke:col,'stroke-width':state==='on'?4:2},svg);
+  var mx=(xa+xb)/2,my=(ya+yb)/2,dy=(yb>ya?-1:1)*0,ang=Math.atan2(yb-ya,xb-xa),ox=-Math.sin(ang)*14*(yb>=ya?-1:1),oy=Math.cos(ang)*14*(yb>=ya?-1:1);
+  if(yb===ya){ox=0;oy=-12}
+  var tx=mx+(yb>=ya?1:-1)*Math.abs(ox)*0+ox*(yb>ya?-1:1)*-1,ty=my-14*(yb>ya?-1:(yb<ya?-1:1));
+  var lb=T(lab!==undefined?lab:pt(p),{x:mx+(yb<ya?-6:-6),y:my+(yb<ya?-9:(yb>ya?20:-9)),'text-anchor':'middle','font-size':15,'font-weight':700,style:'fill:'+(state==='dim'?'var(--muted)':'var(--warm)')},svg);lb.setAttribute('paint-order','stroke');lb.setAttribute('stroke','var(--surface)');lb.setAttribute('stroke-width','4')}
+ for(var i=0;i<n1;i++){var st=o.hl?o.hl(i,-1):'';var any=false;for(var j=0;j<nl;j++){if((o.hl?o.hl(i,j):'')==='on')any=true}
+  var s1=!o.hl?'':(any||st==='on'?'on':'dim');
+  branch(rx+14,h/2,x1-26,y1(i),o.l1[i].p,s1,0,o.l1[i].plab);
+  for(var j=0;j<nl;j++){var sj=!o.hl?'':o.hl(i,j);branch(x1+26,y1(i),x2-26,y2(i,j),o.l2[i][j].p,sj,0,o.l2[i][j].plab)}}
+ S('circle',{cx:rx,cy:h/2,r:14,fill:'var(--surface)',stroke:'var(--accent)','stroke-width':2},svg);T('Ω',{x:rx,y:h/2+5,'text-anchor':'middle','font-size':16,'font-weight':700},svg);
+ for(var i=0;i<n1;i++){node(x1,y1(i),o.l1[i].label,o.l1[i].col);for(var j=0;j<nl;j++){var sj=o.hl?o.hl(i,j):'';node(x2,y2(i,j),o.l2[i][j].label,o.l2[i][j].col,sj==='on')}}
+ return {x1:x1,x2:x2,y1:y1,y2:y2}}
+
+(function(){
+function bind(ids,f){ids.forEach(function(i){document.getElementById(i).addEventListener('input',f)})}
+/* ===== Atelier 1 : tableau croisé ===== */
+var tsel='F';
+var CH=[['F','P(F)'],['G','P(G)'],['L','P(L)'],['C','P(C)'],['FL','P(F ∩ L)'],['FL_F','P_F(L)'],['FL_L','P_L(F)'],['GC_G','P_G(C)']];
+var tc=$('#t_chips');CH.forEach(function(c){var b=el('button','chip',c[1].replace(/P_(\w)\((\w)\)/,'P<sub>$1</sub>($2)'));b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){tsel=c[0];t_render()});tc.appendChild(b);c.push(b)});
+function t_render(){var a=+$('#t_a').value,b=+$('#t_b').value,c=+$('#t_c').value,d=+$('#t_d').value;['a','b','c','d'].forEach(function(k,i){$('#t_'+k+'v').textContent=[a,b,c,d][i]});
+ var N=a+b+c+d,F=a+c,G=b+d,L=a+b,C=c+d,out=$('#t_out'),tb=$('#t_tab');
+ CH.forEach(function(c){c[2].setAttribute('aria-pressed',c[0]===tsel)});
+ var hi={F:['a','c','Fr'],G:['b','d','Gr'],L:['a','b','Lc'],C:['c','d','Cc'],FL:['a'],FL_F:['a','c','Fr'],FL_L:['a','b','Lc'],GC_G:['b','d','Gr']};
+ var key={F:['a','c'],G:['b','d'],L:['a','b'],C:['c','d'],FL:['a'],FL_F:['a','c'],FL_L:['a','b'],GC_G:['d','b']}[tsel];
+ var on=function(k){return key.indexOf(k)>=0?' style="background:var(--tipbg);font-weight:700"':''};
+ var onTot=function(t){return ({F:'Fr',G:'Gr',L:'Lc',C:'Cc',FL:'',FL_F:'Fr',FL_L:'Lc',GC_G:'Gr'}[tsel]===t)?' style="background:var(--tipbg);font-weight:700"':''};
+ tb.innerHTML='<tr><th></th><th>filles</th><th>garçons</th><th>total</th></tr><tr><th>cheveux longs</th><td'+on('a')+'>'+a+'</td><td'+on('b')+'>'+b+'</td><td'+onTot('Lc')+'>'+L+'</td></tr><tr><th>cheveux courts</th><td'+on('c')+'>'+c+'</td><td'+on('d')+'>'+d+'</td><td'+onTot('Cc')+'>'+C+'</td></tr><tr><th>total</th><td'+onTot('Fr')+'>'+F+'</td><td'+onTot('Gr')+'>'+G+'</td><td>'+N+'</td></tr>';
+ var s='';function frac(n,m,lab){return '<div class="s"><i>→</i><span>'+lab+' = '+n+' / '+m+' = <b>'+(m?fp(n/m,4):'?')+'</b></span></div>'}
+ if(!N){out.innerHTML='Il faut au moins une personne.';return}
+ var r={F:[F,N,'P(F)'],G:[G,N,'P(G)'],L:[L,N,'P(L)'],C:[C,N,'P(C)'],FL:[a,N,'P(F ∩ L)'],FL_F:[a,F,PA('F','L')],FL_L:[a,L,PA('L','F')],GC_G:[d,G,PA('G','C')]}[tsel];
+ var why={F:'effectif de la ligne « total filles » / total général',G:'effectif de « garçons » / total',L:'effectif « cheveux longs » / total',C:'effectif « cheveux courts » / total',FL:'effectif de la case F et L / total général',FL_F:'on se limite aux <b>filles</b> : effectif F et L / effectif de F',FL_L:'on se limite aux <b>cheveux longs</b> : effectif F et L / effectif de L',GC_G:'on se limite aux <b>garçons</b> : effectif G et C / effectif de G'}[tsel];
+ out.innerHTML='<div class="s"><i>1</i><span>'+why+'.</span></div>'+frac(r[0],r[1],r[2]);
+ if(r[1]!==N&&(tsel==='FL_F'||tsel==='FL_L'||tsel==='GC_G')){var base={FL_F:a,FL_L:a,GC_G:d}[tsel];out.innerHTML+='<div class="s"><i>2</i><span>Même résultat avec la définition : P(A ∩ B)/P(A) = '+fp(base/N,4)+' / '+fp(r[1]/N,4)+'.</span></div>'}}
+bind(['t_a','t_b','t_c','t_d'],t_render);t_render();
+
+/* ===== Atelier 2 : arbre ===== */
+var asel='none',pts={};
+var END=[['FL','F ∩ L',0,0],['FC','F ∩ C',0,1],['GL','G ∩ L',1,0],['GC','G ∩ C',1,1],['L','L (tous les chemins)'],['LF','P_L(F)']];
+var ac=$('#a_chips');END.forEach(function(c){var b=el('button','chip',c[1].replace(/P_(\w)\((\w)\)/,'P<sub>$1</sub>($2)'));b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){asel=asel===c[0]?'none':c[0];a_render()});ac.appendChild(b);c.btn=b});
+function a_render(){var p=+$('#a_p').value/100,r=+$('#a_r').value/100,s=+$('#a_s').value/100;$('#a_pv').textContent=fp(p);$('#a_rv').textContent=fp(r);$('#a_sv').textContent=fp(s);
+ var q=1-p,pr=[[p*r,p*(1-r)],[q*s,q*(1-s)]],PL=p*r+q*s;
+ END.forEach(function(c){c.btn.setAttribute('aria-pressed',c[0]===asel)});
+ function hl(i,j){if(asel==='none')return '';var sel=asel;
+  if(sel==='L'||sel==='LF'){return j===0?'on':(j===-1?'':'dim')}
+  var e=END.filter(function(c){return c[0]===sel})[0];if(j===-1)return e[2]===i?'on':'dim';return (e[2]===i&&e[3]===j)?'on':'dim'}
+ drawTree($('#a_tree'),{w:600,h:300,l1:[{label:'F',p:p,col:'var(--sin)'},{label:'G',p:q,col:'var(--cos)'}],l2:[[{label:'L',p:r},{label:'C',p:1-r}],[{label:'L',p:s},{label:'C',p:1-s}]],hl:asel==='none'?null:hl});
+ /* barre des quatre chemins */
+ var bar=$('#a_bar');bar.innerHTML='';var x=10,W=580,names=['F∩L','F∩C','G∩L','G∩C'],cols=['var(--sin)','#6FA3FF','var(--cos)','#E58B76'],vals=[pr[0][0],pr[0][1],pr[1][0],pr[1][1]];
+ var on={FL:[0],FC:[1],GL:[2],GC:[3],L:[0,2],LF:[0,2],none:[]}[asel];
+ vals.forEach(function(v,k){var w=v*W;S('rect',{x:x,y:14,width:Math.max(w,0),height:28,fill:cols[k],opacity:(asel==='none'||on.indexOf(k)>=0)?1:.25,stroke:'var(--surface)','stroke-width':2},bar);if(w>46)T(names[k]+' '+fp(v,3),{x:x+w/2,y:33,'text-anchor':'middle','font-size':12,'font-weight':700,style:'fill:#fff'},bar);x+=w});
+ T('0',{x:10,y:62,'font-size':12,class:'sm'},bar);T('1',{x:590,y:62,'font-size':12,class:'sm','text-anchor':'end'},bar);T('les quatre chemins se partagent 1',{x:300,y:62,'font-size':12,class:'sm','text-anchor':'middle'},bar);
+ var out=$('#a_out'),h='';
+ if(asel==='none')h='<div class="s"><i>i</i><span>Cliquez sur un résultat pour allumer son chemin. Règle : on <b>multiplie</b> le long d’un chemin, on <b>additionne</b> les chemins.</span></div>';
+ else if(asel==='L')h='<div class="s"><i>1</i><span>Deux chemins mènent à L : F puis L, et G puis L.</span></div><div class="s"><i>2</i><span>P(L) = P(F) × '+PA('F','L')+' + P(G) × '+PA('G','L')+' = '+fp(p)+' × '+fp(r)+' + '+fp(q)+' × '+fp(s)+' = '+fp(p*r,4)+' + '+fp(q*s,4)+' = <b>'+fp(PL,4)+'</b></span></div>';
+ else if(asel==='LF'){h='<div class="s"><i>1</i><span>P(F ∩ L) = '+fp(p)+' × '+fp(r)+' = '+fp(p*r,4)+'</span></div><div class="s"><i>2</i><span>P(L) = '+fp(p*r,4)+' + '+fp(q*s,4)+' = '+fp(PL,4)+'</span></div><div class="s"><i>3</i><span>'+PA('L','F')+' = P(F ∩ L)/P(L) = '+fp(p*r,4)+' / '+fp(PL,4)+' = <b>'+(PL>0?fp(p*r/PL,3):'indéfini')+'</b></span></div>'}
+ else{var e=END.filter(function(c){return c[0]===asel})[0],pa=[p,q][e[2]],pb=[[r,1-r],[s,1-s]][e[2]][e[3]],nA=['F','G'][e[2]],nB=['L','C'][e[3]];h='<div class="s"><i>1</i><span>Chemin : '+nA+' puis '+nB+'. On multiplie les branches.</span></div><div class="s"><i>2</i><span>P('+nA+' ∩ '+nB+') = P('+nA+') × '+PA(nA,nB)+' = '+fp(pa)+' × '+fp(pb)+' = <b>'+fp(pa*pb,4)+'</b></span></div>'}
+ h+='<div class="s"><i>✓</i><span>Contrôle : les branches d’un même nœud ont pour somme 1, et les quatre chemins ont pour somme '+fp(pr[0][0]+pr[0][1]+pr[1][0]+pr[1][1],4)+'.</span></div>';out.innerHTML=h}
+bind(['a_p','a_r','a_s'],a_render);a_render();
+
+/* ===== Atelier 3 : indépendance ===== */
+function i_render(){var a=+$('#i_a').value/100,b=+$('#i_b').value/100,c=+$('#i_c').value/100;$('#i_av').textContent=fp(a);$('#i_bv').textContent=fp(b);$('#i_cv').textContent=fp(c);
+ var svg=$('#i_svg');svg.innerHTML='';var X0=60,Y0=20,W=470,H=250,wa=a*W,wc=W-wa;
+ var PB=a*b+(1-a)*c,I=a*b,PP=a*PB,indep=Math.abs(b-c)<1e-9;
+ function col(x,w,pb,lab,fillB,fillN){var hb=pb*H;S('rect',{x:x,y:Y0,width:w,height:H-hb,fill:fillN},svg);S('rect',{x:x,y:Y0+H-hb,width:w,height:hb,fill:'var(--warm)',opacity:.85},svg);S('rect',{x:x,y:Y0,width:w,height:H,fill:'none',stroke:'var(--ink)','stroke-width':1.6},svg);
+  var t=T(lab,{x:x+w/2,y:Y0+H+22,'text-anchor':'middle','font-size':16,'font-weight':700,style:'fill:'+(lab==='A'?'var(--sin)':'var(--cos)')},svg);if(lab!=='A')t.setAttribute('text-decoration','overline');
+  T(fp(w/W,3),{x:x+w/2,y:Y0+H+42,'text-anchor':'middle','font-size':13,class:'sm'},svg);
+  if(hb>20&&w>40)T('B',{x:x+w/2,y:Y0+H-hb/2+5,'text-anchor':'middle','font-size':16,'font-weight':700,style:'fill:#fff'},svg);}
+ col(X0,wa,b,'A','','var(--qa)');col(X0+wa,wc,c,'Ā','','var(--qb)');
+ S('line',{x1:X0-6,x2:X0+W+6,y1:Y0+H-PB*H,y2:Y0+H-PB*H,stroke:'var(--ink)','stroke-width':2,'stroke-dasharray':'6 5'},svg);T('P(B) = '+fp(PB,3),{x:X0+W+4,y:Y0+H-PB*H-6,'text-anchor':'end','font-size':14,'font-weight':700},svg);
+ T('1',{x:X0-8,y:Y0+5,'text-anchor':'end',class:'sm'},svg);T('0',{x:X0-8,y:Y0+H+5,'text-anchor':'end',class:'sm'},svg);
+ var rd=$('#i_read');rd.innerHTML='<div><b>P(A ∩ B)</b><span class="v">'+fp(I,4)+'</span></div><div><b>P(A) × P(B)</b><span class="v">'+fp(PP,4)+'</span></div><div><b>P(B)</b><span class="v">'+fp(PB,4)+'</span></div><div><b>'+PA('A','B')+'</b><span class="v">'+fp(b,3)+'</span></div>';
+ $('#i_out').innerHTML='<div class="s"><i>1</i><span>P(A ∩ B) = P(A) × '+PA('A','B')+' = '+fp(a)+' × '+fp(b)+' = <b>'+fp(I,4)+'</b></span></div><div class="s"><i>2</i><span>P(B) = '+fp(a*b,4)+' + '+fp((1-a)*c,4)+' = '+fp(PB,4)+' donc P(A) × P(B) = <b>'+fp(PP,4)+'</b></span></div><div class="s"><i>✓</i><span>'+(indep?'<span class="pill ok">P(A ∩ B) = P(A) × P(B) : A et B sont indépendants</span> : les deux parts ambre sont à la même hauteur.':'<span class="pill ko">P(A ∩ B) ≠ P(A) × P(B) : A et B ne sont pas indépendants</span> : les parts ambre n’ont pas la même hauteur.')+'</span></div>'}
+bind(['i_a','i_b','i_c'],i_render);$('#i_eq').addEventListener('click',function(){$('#i_c').value=$('#i_b').value;i_render()});i_render();
+})();
+
+</script>
+</body>
+</html>

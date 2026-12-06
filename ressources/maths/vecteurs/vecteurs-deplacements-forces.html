@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les vecteurs : déplacements, vitesses, forces, champs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ac2:#1F4E79;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+.card h2{margin:0 0 4px;font-size:21px;color:var(--ac2)}.card .lead{margin:0 0 10px;color:var(--mu)}
+canvas#cv{display:block;width:100%;height:440px;border-radius:12px;border:1px solid var(--ln);background:#fff;touch-action:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;padding:10px 14px;background:#fafbff;border:1px solid var(--ln);border-radius:12px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14.5px}.ctl input[type=range]{width:140px}.ctl b{min-width:3em;display:inline-block;text-align:right}
+.btn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ac2);background:#fff;color:var(--ac2);padding:8px 14px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--ac2);color:#fff;font-weight:700}.btn.on{background:#dfe9fb}
+.two{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:.3em 0}
+.rd{font-variant-numeric:tabular-nums;line-height:1.75}.rd .u{color:#1F4E79}.rd .v{color:#1f8a4c}.rd .s{color:#c62828}.rd .o{color:#c25b00}
+.hint{color:var(--mu);font-size:14px}
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:6px;padding:6px 14px;margin:6px 0 12px}.rap summary{cursor:pointer;font-weight:700;color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}.rap p{margin:.3em 0}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fld label{flex:1 1 330px;min-width:200px}
+.fld input,.fld select{font:inherit;font-size:17px;padding:5px 8px;border:2px solid #8ea4c0;border-radius:8px;width:9em}.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:var(--ko);background:#fdecea}
+.fld .u{min-width:3em;color:var(--mu)}.fld .mk{font-weight:700;min-width:1.2em}.fld .h{flex-basis:100%;font-size:13.5px;color:#8e1f20}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fb{margin-top:8px;font-weight:700}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:6px}.corr p{margin:.3em 0}
+.fig{text-align:center;margin:8px 0}.fig svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--ln);border-radius:10px}
+sub{font-size:.7em}
+</style>
+</head>
+<body>
+<header><h1>➡️ Les vecteurs : déplacements, vitesses, forces, champs</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card" id="demo">
+ <div id="intro"></div>
+ <canvas id="cv"></canvas>
+ <div class="ctl" id="ctl"></div>
+ <div class="two"><div class="box"><h3>Mesures en direct</h3><div class="rd" id="read"></div></div><div class="box" id="idea"></div></div>
+</section>
+<section class="card" id="exo">
+ <h2 id="exh">Exerciseur</h2>
+ <details class="rap" open><summary>Rappel de cours</summary><div id="rap"></div></details>
+ <div id="eint" class="lead"></div><div class="fig" id="fig"></div>
+ <div class="fields" id="fields"></div>
+ <div class="bar"><button class="btn main" id="ver">✔ Vérifier</button><button class="btn" id="cor">Voir la correction</button><button class="btn" id="nw">🎲 Nouvelles valeurs</button></div>
+ <div class="fb" id="fb" aria-live="polite"></div><div class="corr" id="corr" hidden></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R={ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)]};
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const fm=(x,d=2)=>String(+(+x).toFixed(d)).replace('.',',').replace('-','−');
+const nm=(x)=>Math.hypot(x[0],x[1]);
+const cp=(p,d=0)=>`(${fm(p[0],d)} ; ${fm(p[1],d)})`;
+const cv=$('#cv');const V={s:40,ox:0,oy:0,xr:8,yr:5,W:0,H:0};
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}V.W=w;V.H=h;V.s=Math.min(w/(2*V.xr+1.4),h/(2*V.yr+1.4));V.ox=w/2;V.oy=h/2;const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return c}
+const px=x=>V.ox+x*V.s,py=y=>V.oy-y*V.s;
+function grid(c){c.fillStyle='#fff';c.fillRect(0,0,V.W,V.H);c.lineWidth=1;c.strokeStyle='#e6ebf5';c.beginPath();for(let x=-V.xr;x<=V.xr;x++){c.moveTo(px(x),py(-V.yr));c.lineTo(px(x),py(V.yr))}for(let y=-V.yr;y<=V.yr;y++){c.moveTo(px(-V.xr),py(y));c.lineTo(px(V.xr),py(y))}c.stroke();
+  c.strokeStyle='#8795ab';c.lineWidth=1.6;c.beginPath();c.moveTo(px(-V.xr),py(0));c.lineTo(px(V.xr),py(0));c.moveTo(px(0),py(-V.yr));c.lineTo(px(0),py(V.yr));c.stroke();
+  c.fillStyle='#7b879c';c.font='11px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='top';for(let x=-V.xr;x<=V.xr;x+=2)if(x)c.fillText(x,px(x),py(0)+4);c.textAlign='right';c.textBaseline='middle';for(let y=-V.yr;y<=V.yr;y+=1)if(y)c.fillText(y,px(0)-5,py(y));}
+function arrow(c,x0,y0,x1,y1,col,w=3,lab,o={}){const a=[px(x0),py(y0)],b=[px(x1),py(y1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<2)return;const an=Math.atan2(b[1]-a[1],b[0]-a[0]),hl=o.hl||Math.min(15,d*.45)+4;
+  c.save();c.globalAlpha=o.al||1;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';if(o.dash)c.setLineDash(o.dash);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]-Math.cos(an)*hl*.6,b[1]-Math.sin(an)*hl*.6);c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-hl*Math.cos(an-.38),b[1]-hl*Math.sin(an-.38));c.lineTo(b[0]-hl*Math.cos(an+.38),b[1]-hl*Math.sin(an+.38));c.closePath();c.fill();
+  if(lab){c.font='italic 700 16px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='middle';const mx=(a[0]+b[0])/2-Math.sin(an)*(o.off||16),my=(a[1]+b[1])/2+Math.cos(an)*(o.off||16);c.fillText(lab,mx,my)}c.restore();}
+function seg(c,x0,y0,x1,y1,col,w=1.6,dash=[5,4],al=1){c.save();c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(px(x0),py(y0));c.lineTo(px(x1),py(y1));c.stroke();c.restore()}
+function txt(c,t,x,y,col='#1b2438',f='700 14px Space Grotesk,sans-serif',al='center'){c.save();c.fillStyle=col;c.font=f;c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y);c.restore()}
+function dot(c,x,y,r,fill,stroke='#1b2438'){c.beginPath();c.arc(px(x),py(y),r,0,7);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
+function house(c,x,y,col,al=1,s=.55){const P=[[-1,-.8],[1,-.8],[1,.3],[0,1.1],[-1,.3]];c.save();c.globalAlpha=al;c.fillStyle=col;c.strokeStyle='#1b2438';c.lineWidth=1.6;c.beginPath();P.forEach((p,i)=>{const X=px(x+p[0]*s),Y=py(y+p[1]*s);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(px(x-.25*s),py(y-.1*s+.45*s*0)-4,px(x+.25*s)-px(x-.25*s),V.s*s*.9);c.restore()}
+function handle(c,h){const [x,y]=h.p;c.beginPath();c.arc(px(x),py(y),9,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=h.col||'#1F4E79';c.lineWidth=3;c.stroke();if(h.name)txt(c,h.name,px(x)+(h.dx||14),py(y)+(h.dy||-14),h.col||'#1F4E79','italic 700 16px Space Grotesk,sans-serif')}
+/* glisser-déposer des poignées (coordonnées entières) */
+let drag=null;const wx=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left-V.ox)/V.s,-(e.clientY-r.top-V.oy)/V.s]};
+cv.addEventListener('pointerdown',e=>{const D=DEMOS[cur],H=(D.handles&&D.handles())||[],w=wx(e);let best=null,bd=1e9;H.forEach(h=>{const d=Math.hypot(h.p[0]-w[0],h.p[1]-w[1])*V.s;if(d<bd){bd=d;best=h}});if(best&&bd<22){drag=best;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{const w=wx(e);if(drag){let x=Math.max(-V.xr,Math.min(V.xr,Math.round(w[0]))),y=Math.max(-V.yr,Math.min(V.yr,Math.round(w[1])));if(drag.set)drag.set(x,y);else{drag.p[0]=x;drag.p[1]=y}}else{const H=(DEMOS[cur].handles&&DEMOS[cur].handles())||[];cv.style.cursor=H.some(h=>Math.hypot(h.p[0]-w[0],h.p[1]-w[1])*V.s<22)?'grab':'default'}});
+const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* figure SVG pour les exercices */
+function figSVG(xr,yr,items,cell=34){const W=(2*xr+1)*cell,H=(2*yr+1)*cell,X=x=>W/2+x*cell,Y=y=>H/2-y*cell;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Space Grotesk,sans-serif">`;
+  for(let x=-xr;x<=xr;x++)s+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="${x?'#e6ebf5':'#8795ab'}" stroke-width="${x?1:1.6}"/>`;for(let y=-yr;y<=yr;y++)s+=`<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="${y?'#e6ebf5':'#8795ab'}" stroke-width="${y?1:1.6}"/>`;
+  for(let x=-xr;x<=xr;x+=2)if(x)s+=`<text x="${X(x)}" y="${Y(0)+13}" font-size="10" fill="#7b879c" text-anchor="middle">${x}</text>`;for(let y=-yr;y<=yr;y++)if(y)s+=`<text x="${X(0)-5}" y="${Y(y)+3}" font-size="10" fill="#7b879c" text-anchor="end">${y}</text>`;
+  s+=`<defs>${['#1F4E79','#1f8a4c','#c62828','#c25b00','#7a3fb3','#333'].map((c,i)=>`<marker id="m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+  const CI={'#1F4E79':0,'#1f8a4c':1,'#c62828':2,'#c25b00':3,'#7a3fb3':4,'#333':5};
+  items.forEach(it=>{if(it.t==='ar'){const ax=X(it.x0),ay=Y(it.y0),bx=X(it.x1),by=Y(it.y1),Ls=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/Ls*14,ny=(bx-ax)/Ls*14;s+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${it.c}" stroke-width="3" ${it.d?'stroke-dasharray="6 4"':''} marker-end="url(#m${CI[it.c]??0})"/>`;if(it.l)s+=`<text x="${(ax+bx)/2+nx}" y="${(ay+by)/2+ny+5}" font-size="15" font-style="italic" font-weight="700" fill="${it.c}" text-anchor="middle">${it.l}</text>`}
+    else if(it.t==='pt')s+=`<circle cx="${X(it.x)}" cy="${Y(it.y)}" r="5" fill="${it.c||'#1b2438'}"/><text x="${X(it.x)+8}" y="${Y(it.y)-8}" font-size="15" font-weight="700" fill="${it.c||'#1b2438'}">${it.n}</text>`;
+    else if(it.t==='tx')s+=`<text x="${X(it.x)}" y="${Y(it.y)}" font-size="13" fill="${it.c||'#444'}" text-anchor="middle">${it.n}</text>`});
+  return s+'</svg>'}
+const DEG=180/Math.PI;
+const DEMOS=[
+/* ---------- 1. le vecteur = un déplacement ---------- */
+(()=>{const S={A:[-5,-2],B:[3,3],tp:0,play:false,ghost:true};
+ return{ctl:`<button class="btn main" id="d1p">▶ Déplacer</button><label>avancement <input type="range" id="d1t" min="0" max="100" value="0"></label><label><input type="checkbox" id="d1g" checked> vecteurs égaux</label><button class="btn" id="d1r">🎲 Autre vecteur</button><span class="hint">Glisse les points A et B sur la grille.</span>`,
+ idea:`<h3>L'idée</h3><p>Le vecteur <b>AB</b> décrit le <b>déplacement</b> qui amène le point A en B : une direction, un sens, une longueur.</p><p>Ses <b>coordonnées</b> indiquent « de combien aller vers la droite et vers le haut ». Tous les vecteurs de même direction, même sens et même longueur sont <b>égaux</b>, où qu'on les dessine : la maison est simplement <b>translatée</b>.</p>`,
+ bind(){$('#d1p').onclick=()=>{if(S.tp>=1)S.tp=0;S.play=!S.play};$('#d1t').oninput=e=>{S.play=false;S.tp=e.target.value/100};$('#d1g').onchange=e=>S.ghost=e.target.checked;$('#d1r').onclick=()=>{S.A=[R.ri(-7,-1),R.ri(-4,2)];S.B=[R.ri(0,7),R.ri(-3,4)];S.tp=0;S.play=false}},
+ handles:()=>[{p:S.A,name:'A',col:'#1F4E79'},{p:S.B,name:'B',col:'#d62828'}],
+ update(dt){if(S.play){S.tp+=dt/3;if(S.tp>=1){S.tp=1;S.play=false}}$('#d1t').value=Math.round(S.tp*100);$('#d1p').textContent=S.play?'⏸ Pause':'▶ Déplacer'},
+ draw(c){grid(c);const A=S.A,B=S.B,u=[B[0]-A[0],B[1]-A[1]];
+  if(S.ghost){arrow(c,0,0,u[0],u[1],'#1F4E79',3,'',{al:.35});arrow(c,A[0],A[1]-3,A[0]+u[0],A[1]-3+u[1],'#1F4E79',3,'',{al:.35});txt(c,'= AB',px(u[0]/2),py(u[1]/2)+22,'#7f98c6','italic 700 14px Space Grotesk,sans-serif')}
+  seg(c,A[0],A[1],B[0],A[1],'#c25b00',2);seg(c,B[0],A[1],B[0],B[1],'#c25b00',2);
+  txt(c,'Δx = '+fm(u[0],0),px((A[0]+B[0])/2),py(A[1])+(u[1]>=0?16:-16),'#c25b00');txt(c,'Δy = '+fm(u[1],0),px(B[0])+(u[0]>=0?34:-34),py((A[1]+B[1])/2),'#c25b00');
+  house(c,A[0],A[1],'#cfd8e8',.45);house(c,B[0],B[1],'#cfd8e8',.45);
+  arrow(c,A[0],A[1],B[0],B[1],'#1F4E79',4,'AB',{off:-18});
+  const t=S.tp;if(t>0)seg(c,A[0],A[1],A[0]+t*u[0],A[1]+t*u[1],'#e8912a',3,[],1);house(c,A[0]+t*u[0],A[1]+t*u[1],'#ffc857',1);
+  handles(c)},
+ read(){const A=S.A,B=S.B,u=[B[0]-A[0],B[1]-A[1]];return `A${cp(A)} &nbsp; B${cp(B)}<br><span class="u"><b>AB</b> = (x<sub>B</sub> − x<sub>A</sub> ; y<sub>B</sub> − y<sub>A</sub>) = (${fm(B[0],0)} − ${fm(A[0],0).replace('−','(−')+(A[0]<0?')':'')} ; ${fm(B[1],0)} − ${fm(A[1],0).replace('−','(−')+(A[1]<0?')':'')}) = <b>${cp(u)}</b></span><br>‖<b>AB</b>‖ = √(${fm(u[0],0)}² + ${fm(u[1],0)}²) = <b>${fm(nm(u),2)}</b><br>direction : ${fm(Math.atan2(u[1],u[0])*DEG,1)}° par rapport à l'axe des x`}}})(),
+/* ---------- 2. somme de déplacements : Chasles ---------- */
+(()=>{const S={A:[-6,-2],B:[-1,3],C:[4,0],tp:0,play:false,par:false};
+ return{ctl:`<button class="btn main" id="d2p">▶ Marcher A → B → C</button><label><input type="checkbox" id="d2g"> parallélogramme</label><button class="btn" id="d2r">🎲 Autres points</button><span class="hint">Glisse A, B et C.</span>`,
+ idea:`<h3>L'idée</h3><p>Faire le déplacement <b>u</b> puis le déplacement <b>v</b> revient à faire <b>un seul déplacement</b> : le vecteur somme <b>u + v</b> (relation de Chasles : AB + BC = AC).</p><p>Les coordonnées s'additionnent. La longueur du trajet direct est <b>plus courte</b> que celle des deux étapes (inégalité triangulaire).</p>`,
+ bind(){$('#d2p').onclick=()=>{if(S.tp>=1)S.tp=0;S.play=!S.play};$('#d2g').onchange=e=>S.par=e.target.checked;$('#d2r').onclick=()=>{S.A=[R.ri(-7,-3),R.ri(-4,1)];S.B=[R.ri(-3,2),R.ri(0,4)];S.C=[R.ri(2,7),R.ri(-4,2)];S.tp=0;S.play=false}},
+ handles:()=>[{p:S.A,name:'A',col:'#1b2438'},{p:S.B,name:'B',col:'#1F4E79'},{p:S.C,name:'C',col:'#1f8a4c'}],
+ update(dt){if(S.play){S.tp+=dt/4;if(S.tp>=1){S.tp=1;S.play=false}}$('#d2p').textContent=S.play?'⏸ Pause':'▶ Marcher A → B → C'},
+ draw(c){grid(c);const A=S.A,B=S.B,C=S.C,u=[B[0]-A[0],B[1]-A[1]],v=[C[0]-B[0],C[1]-B[1]];
+  if(S.par){const D=[A[0]+v[0],A[1]+v[1]];arrow(c,A[0],A[1],D[0],D[1],'#1f8a4c',2,'',{dash:[6,4],al:.6});arrow(c,D[0],D[1],C[0],C[1],'#1F4E79',2,'',{dash:[6,4],al:.6})}
+  arrow(c,A[0],A[1],C[0],C[1],'#c62828',5,'u + v',{off:-20});arrow(c,A[0],A[1],B[0],B[1],'#1F4E79',4,'u');arrow(c,B[0],B[1],C[0],C[1],'#1f8a4c',4,'v');
+  const t=S.tp,L1=nm(u),L2=nm(v),f=t*(L1+L2);let w;if(f<=L1&&L1>0)w=[A[0]+u[0]*f/L1,A[1]+u[1]*f/L1];else w=[B[0]+v[0]*((f-L1)/(L2||1)),B[1]+v[1]*((f-L1)/(L2||1))];
+  if(t>0)dot(c,w[0],w[1],9,'#ffc857');handles(c)},
+ read(){const A=S.A,B=S.B,C=S.C,u=[B[0]-A[0],B[1]-A[1]],v=[C[0]-B[0],C[1]-B[1]],s=[u[0]+v[0],u[1]+v[1]];return `<span class="u"><b>u</b> = AB = ${cp(u)}</span><br><span class="v"><b>v</b> = BC = ${cp(v)}</span><br><span class="s"><b>u + v</b> = (${fm(u[0],0)}+${fm(v[0],0)} ; ${fm(u[1],0)}+${fm(v[1],0)}) = <b>${cp(s)}</b> = AC</span><br>‖u‖ = ${fm(nm(u))} &nbsp; ‖v‖ = ${fm(nm(v))} &nbsp; ‖u+v‖ = ${fm(nm(s))}<br>‖u+v‖ ${nm(s)<nm(u)+nm(v)-1e-9?'<':'='} ‖u‖ + ‖v‖ = ${fm(nm(u)+nm(v))}`}}})(),
+/* ---------- 3. vitesse : un déplacement par unité de temps ---------- */
+(()=>{const TY=[{n:'Rectiligne uniforme',T:6,dt:.5,r:t=>[-6+2*t,-3+t],v:t=>[2,1],a:t=>[0,0]},{n:'Chute parabolique',T:1.35,dt:.15,r:t=>[-7+3.3*t,-4.2+6.6*t-4.9*t*t],v:t=>[3.3,6.6-9.8*t],a:t=>[0,-9.8]},{n:'Circulaire uniforme',T:6.28,dt:.5,r:t=>[3.5*Math.cos(t),3.5*Math.sin(t)],v:t=>[-3.5*Math.sin(t),3.5*Math.cos(t)],a:t=>[-3.5*Math.cos(t),-3.5*Math.sin(t)]},{n:'Rectiligne accéléré',T:4.4,dt:.4,r:t=>[-7+.7*t*t,-4+.3*t*t],v:t=>[1.4*t,.6*t],a:t=>[1.4,.6]}];
+ const S={k:0,t:0,sp:1,acc:false};const KV=.45,KA=.4;
+ return{ctl:TY.map((y,i)=>`<button class="btn d3b" data-k="${i}">${y.n}</button>`).join('')+`<label>vitesse de l'animation <input type="range" id="d3s" min="0.3" max="2" step="0.1" value="1"></label><label><input type="checkbox" id="d3a"> accélération</label>`,
+ idea:`<h3>L'idée</h3><p>La <b>vitesse</b> est un vecteur : c'est le déplacement divisé par la durée. Entre deux positions successives M<sub>i</sub> et M<sub>i+1</sub>, <b>v ≈ M<sub>i</sub>M<sub>i+1</sub> / Δt</b>. Elle est <b>tangente à la trajectoire</b>.</p><p>Quand la direction ou la valeur de <b>v</b> change, le mouvement est accéléré : l'accélération est le vecteur qui décrit la <b>variation</b> de la vitesse. <span class="hint">Échelle : 1 m/s ↔ ${KV} carreau ; 1 carreau = 1 m.</span></p>`,
+ bind(){$$('.d3b').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;S.t=0});$('#d3s').oninput=e=>S.sp=+e.target.value;$('#d3a').onchange=e=>S.acc=e.target.checked},
+ update(dt){const y=TY[S.k];S.t+=dt*S.sp;if(S.t>y.T)S.t=0;$$('.d3b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.k))},
+ draw(c){grid(c);const y=TY[S.k];c.save();c.strokeStyle='#b9c3d8';c.lineWidth=2;c.setLineDash([5,5]);c.beginPath();for(let i=0;i<=120;i++){const p=y.r(y.T*i/120);i?c.lineTo(px(p[0]),py(p[1])):c.moveTo(px(p[0]),py(p[1]))}c.stroke();c.restore();
+  for(let t=0;t<=y.T+1e-9;t+=y.dt){const p=y.r(t),v=y.v(t);arrow(c,p[0],p[1],p[0]+v[0]*KV,p[1]+v[1]*KV,'#1f8a4c',2,'',{al:.55,hl:9});dot(c,p[0],p[1],4.5,'#e6ecf7','#5d6b88')}
+  const p=y.r(S.t),v=y.v(S.t),a=y.a(S.t);if(S.acc)arrow(c,p[0],p[1],p[0]+a[0]*KA,p[1]+a[1]*KA,'#c25b00',3,'a',{off:-16});arrow(c,p[0],p[1],p[0]+v[0]*KV,p[1]+v[1]*KV,'#c62828',4,'v',{off:16});dot(c,p[0],p[1],9,'#ffc857');
+  txt(c,y.n+'  ·  Δt entre deux points = '+fm(y.dt,2)+' s',16,18,'#1F4E79','700 15px Space Grotesk,sans-serif','left')},
+ read(){const y=TY[S.k],p=y.r(S.t),v=y.v(S.t),a=y.a(S.t);return `t = ${fm(S.t)} s<br>position M = ${cp(p,2)} m<br><span class="s"><b>v</b> = ${cp(v,2)} m/s &nbsp; ‖v‖ = ${fm(nm(v))} m/s</span><br><span class="o"><b>a</b> = ${cp(a,2)} m/s² &nbsp; ‖a‖ = ${fm(nm(a))} m/s²</span>`}}})(),
+/* ---------- 4. forces ---------- */
+(()=>{const S={F:[[3,1],[-1,2],[-1,-3]],m:2,tp:0,play:false,chain:false,p:[0,0],v:[0,0],trail:[]};const CL=['#1F4E79','#1f8a4c','#7a3fb3'];
+ const sum=()=>[S.F[0][0]+S.F[1][0]+S.F[2][0],S.F[0][1]+S.F[1][1]+S.F[2][1]];
+ return{ctl:`<button class="btn main" id="d4p">▶ Lâcher</button><button class="btn" id="d4z">↺ Remettre</button><label>masse <input type="range" id="d4m" min="1" max="5" step="1" value="2"><b id="d4mv">2 kg</b></label><label><input type="checkbox" id="d4c"> bout à bout</label><button class="btn" id="d4e">⚖ Équilibrer avec F₃</button><span class="hint">Glisse les pointes des flèches.</span>`,
+ idea:`<h3>L'idée</h3><p>Une force est un vecteur (direction, sens, valeur en newtons). Plusieurs forces agissent comme <b>une seule</b> : la <b>résultante ΣF</b>, somme des vecteurs. En les mettant <b>bout à bout</b>, la flèche qui ferme la chaîne est la résultante.</p><p>Si ΣF = <b>0</b>, le solide est en équilibre (il reste immobile ou à vitesse constante). Sinon il accélère : <b>a = ΣF / m</b>, dans le sens de ΣF.</p>`,
+ bind(){$('#d4p').onclick=()=>{if(!S.play){S.p=[0,0];S.v=[0,0];S.tp=0;S.trail=[];S.play=true}};$('#d4z').onclick=()=>{S.play=false;S.p=[0,0];S.v=[0,0];S.tp=0;S.trail=[]};$('#d4m').oninput=e=>{S.m=+e.target.value;$('#d4mv').textContent=S.m+' kg'};$('#d4c').onchange=e=>S.chain=e.target.checked;$('#d4e').onclick=()=>{const s=[S.F[0][0]+S.F[1][0],S.F[0][1]+S.F[1][1]];S.F[2]=[Math.max(-8,Math.min(8,-s[0])),Math.max(-5,Math.min(5,-s[1]))];S.play=false;S.p=[0,0];S.v=[0,0];S.trail=[]}},
+ handles:()=>S.play||S.tp>0?[]:S.F.map((f,i)=>({p:[f[0],f[1]],name:'F'+(i+1),col:CL[i],set:(x,y)=>{S.F[i]=[x,y]}})),
+ update(dt){if(S.play){const s=sum(),a=[s[0]/S.m,s[1]/S.m];S.tp+=dt;S.v=[a[0]*S.tp,a[1]*S.tp];S.p=[.5*a[0]*S.tp*S.tp,.5*a[1]*S.tp*S.tp];S.trail.push([S.p[0],S.p[1]]);if(Math.abs(S.p[0])>V.xr-.5||Math.abs(S.p[1])>V.yr-.5||S.tp>4)S.play=false}},
+ draw(c){grid(c);const p=S.p,s=sum();S.trail.forEach(q=>dot(c,q[0],q[1],2.5,'#d8c07a','#d8c07a'));
+  c.save();c.fillStyle='#ffc857';c.strokeStyle='#1b2438';c.lineWidth=2;c.beginPath();c.roundRect(px(p[0])-16,py(p[1])-16,32,32,6);c.fill();c.stroke();c.restore();
+  if(S.chain){let o=[p[0],p[1]];S.F.forEach((f,i)=>{arrow(c,o[0],o[1],o[0]+f[0],o[1]+f[1],CL[i],3.5,'F'+(i+1),{al:i?.85:1});o=[o[0]+f[0],o[1]+f[1]]});arrow(c,p[0],p[1],o[0],o[1],'#c62828',5,'ΣF',{off:-18})}
+  else{S.F.forEach((f,i)=>arrow(c,p[0],p[1],p[0]+f[0],p[1]+f[1],CL[i],3.5,'F'+(i+1)));if(nm(s)>0)arrow(c,p[0],p[1],p[0]+s[0],p[1]+s[1],'#c62828',5,'ΣF',{al:.9,off:-18})}
+  if(nm(s)===0)txt(c,'ΣF = 0 : équilibre',px(0),py(V.yr-.3),'#1f9d55','700 17px Space Grotesk,sans-serif');
+  if(S.play||S.tp>0)arrow(c,p[0],p[1],p[0]+S.v[0]*.4,p[1]+S.v[1]*.4,'#333',2.5,'v',{off:14,al:.8});handles(c)},
+ read(){const s=sum(),a=[s[0]/S.m,s[1]/S.m];return `<span class="u">F₁ = ${cp(S.F[0])} N</span> &nbsp; <span class="v">F₂ = ${cp(S.F[1])} N</span> &nbsp; <span style="color:#7a3fb3">F₃ = ${cp(S.F[2])} N</span><br><span class="s"><b>ΣF</b> = ${cp(s)} N &nbsp; ‖ΣF‖ = ${fm(nm(s))} N</span><br>m = ${S.m} kg ⇒ <b>a</b> = ΣF / m = ${cp(a,2)} m/s² &nbsp; (‖a‖ = ${fm(nm(a))})<br>${nm(s)===0?'<span style="color:#1f9d55"><b>Équilibre</b> : le solide n\'accélère pas.</span>':'Le solide accélère dans le sens de ΣF.'}`}}})(),
+/* ---------- 5. champs de vecteurs ---------- */
+(()=>{const MODES=[{n:'Pesanteur (uniforme)',ch:[]},{n:'Charge +',ch:[{p:[0,0],q:3}]},{n:'Charge −',ch:[{p:[0,0],q:-3}]},{n:'Deux charges + et −',ch:[{p:[-4,0],q:3},{p:[4,0],q:-3}]},{n:'Deux charges + et +',ch:[{p:[-4,0],q:3},{p:[4,0],q:3}]}];
+ const S={m:3,ch:JSON.parse(JSON.stringify(MODES[3].ch)),P:[2,3],part:null};
+ const E1=(x,y,h)=>{const dx=x-h.p[0],dy=y-h.p[1],r2=dx*dx+dy*dy,r=Math.sqrt(r2);if(r<.45)return [0,0];const k=9*h.q/(r2*r);return [k*dx,k*dy]};
+ const E=(x,y)=>S.m===0?[0,-9.8]:S.ch.reduce((s,h)=>{const e=E1(x,y,h);return [s[0]+e[0],s[1]+e[1]]},[0,0]);
+ return{ctl:MODES.map((m,i)=>`<button class="btn d5b" data-k="${i}">${m.n}</button>`).join('')+`<button class="btn main" id="d5l">▶ Lâcher une charge test +</button><span class="hint">Glisse les charges et le point P.</span>`,
+ idea:`<h3>L'idée</h3><p>Un <b>champ</b> associe un vecteur à <b>chaque point</b> de l'espace : champ de pesanteur (g), champ électrique (E). Il indique la force qu'subirait un objet placé là, par unité de masse ou de charge.</p><p>Quand il y a plusieurs sources, les champs <b>s'additionnent comme des vecteurs</b> : E = E₁ + E₂. Une charge q placée en P subit F = qE : même sens que E si q > 0, sens <b>opposé</b> si q < 0.</p>`,
+ bind(){$$('.d5b').forEach(b=>b.onclick=()=>{S.m=+b.dataset.k;S.ch=JSON.parse(JSON.stringify(MODES[S.m].ch));S.part=null});$('#d5l').onclick=()=>{S.part={x:S.P[0],y:S.P[1],vx:0,vy:0,tr:[],t:0}}},
+ handles:()=>[...S.ch.map(h=>({p:h.p,col:h.q>0?'#c62828':'#1F4E79'})),{p:S.P,name:'P',col:'#1b2438',dx:12,dy:-14}],
+ update(dt){$$('.d5b').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.m));const q=S.part;if(q){const k=S.m===0?.5:.45,sub=4;for(let i=0;i<sub;i++){const e=E(q.x,q.y);q.vx+=e[0]*k*dt/sub;q.vy+=e[1]*k*dt/sub;q.vx*=.998;q.vy*=.998;q.x+=q.vx*dt/sub;q.y+=q.vy*dt/sub}q.t+=dt;q.tr.push([q.x,q.y]);if(Math.abs(q.x)>V.xr||Math.abs(q.y)>V.yr||q.t>10||S.ch.some(h=>Math.hypot(q.x-h.p[0],q.y-h.p[1])<.35))S.part.done=true}},
+ draw(c){grid(c);for(let x=-V.xr;x<=V.xr;x++)for(let y=-V.yr;y<=V.yr;y++){if(S.ch.some(h=>Math.hypot(x-h.p[0],y-h.p[1])<.6))continue;const e=E(x,y),n=nm(e);if(n<1e-6)continue;const L=.62,al=Math.min(1,.22+.78*Math.min(1,n/(S.m===0?9.8:3.5)));arrow(c,x-e[0]/n*L/2,y-e[1]/n*L/2,x+e[0]/n*L/2,y+e[1]/n*L/2,S.m===0?'#7a3fb3':'#3d5a9e',1.8,'',{al,hl:8})}
+  S.ch.forEach(h=>{dot(c,h.p[0],h.p[1],13,h.q>0?'#ff6b6b':'#6fa8ff');txt(c,h.q>0?'+':'−',px(h.p[0]),py(h.p[1])+1,'#fff','700 18px Space Grotesk,sans-serif')});
+  const P=S.P,sc=S.m===0?.18:.45;const cap=v=>{const n=nm(v),k=n*sc>4?4/n:sc;return [v[0]*k,v[1]*k]};
+  if(S.m>0&&S.ch.length>1){S.ch.forEach((h,i)=>{const e=cap(E1(P[0],P[1],h));arrow(c,P[0],P[1],P[0]+e[0],P[1]+e[1],i?'#1f8a4c':'#c25b00',3,'E'+(i+1),{off:16})})}
+  const et=cap(E(P[0],P[1]));arrow(c,P[0],P[1],P[0]+et[0],P[1]+et[1],'#c62828',4.5,S.m===0?'g':'E',{off:-16});
+  if(S.part){c.strokeStyle='#e8912a';c.lineWidth=2;c.beginPath();S.part.tr.forEach((q,i)=>i?c.lineTo(px(q[0]),py(q[1])):c.moveTo(px(q[0]),py(q[1])));c.stroke();if(!S.part.done)dot(c,S.part.x,S.part.y,7,'#ff6b6b')}
+  handles(c)},
+ read(){const P=S.P,e=E(P[0],P[1]),u=S.m===0?'N/kg':'kN/C';let h=`P${cp(P)}<br>`;if(S.m>0&&S.ch.length>1){const a=E1(P[0],P[1],S.ch[0]),b=E1(P[0],P[1],S.ch[1]);h+=`<span class="o"><b>E₁</b> = ${cp(a,2)} ${u}</span><br><span class="v"><b>E₂</b> = ${cp(b,2)} ${u}</span><br>`}return h+`<span class="s"><b>${S.m===0?'g':'E'}</b> = ${cp(e,2)} ${u} &nbsp; ‖${S.m===0?'g':'E'}‖ = ${fm(nm(e))}</span>`}}})(),
+/* ---------- 6. composition des vitesses ---------- */
+(()=>{const S={b:[0,3],c:2,pos:[-3,-3.5],tp:0,play:false,tr:[]},K=.8,Y0=-3.5,Y1=3.5;
+ return{ctl:`<button class="btn main" id="d6p">▶ Traverser</button><button class="btn" id="d6z">↺ Retour</button><label>courant <input type="range" id="d6c" min="0" max="5" step="1" value="2"><b id="d6cv">2 km/h</b></label><span class="hint">Glisse la pointe bleue : vitesse du bateau par rapport à l'eau.</span>`,
+ idea:`<h3>L'idée</h3><p>Un bateau a une vitesse <b>par rapport à l'eau</b> (vecteur <b>b</b>), mais l'eau elle-même est entraînée par le <b>courant</b> (vecteur <b>c</b>). Par rapport aux berges, le bateau a la vitesse <b>v = b + c</b> : les déplacements s'ajoutent.</p><p>Le bateau traverse en un temps <b>L / b<sub>y</sub></b> (seule la composante vers l'autre rive compte), mais il est <b>emporté</b> de <b>c<sub>x</sub> × durée</b>.</p>`,
+ bind(){$('#d6p').onclick=()=>{S.pos=[-3,Y0];S.tr=[];S.play=true};$('#d6z').onclick=()=>{S.play=false;S.pos=[-3,Y0];S.tr=[]};$('#d6c').oninput=e=>{S.c=+e.target.value;$('#d6cv').textContent=S.c+' km/h'}},
+ handles:()=>S.play||S.pos[1]>Y0?[]:[{p:[S.pos[0]+S.b[0]*K,S.pos[1]+S.b[1]*K],name:'b',col:'#1F4E79',set:(x,y)=>{S.b=[Math.max(-4,Math.min(4,Math.round((x-S.pos[0])/K))),Math.max(1,Math.min(5,Math.round((y-S.pos[1])/K)))]}}],
+ update(dt){S.w=(S.w||0)+dt*S.c*.35;if(S.play){const v=[S.b[0]+S.c,S.b[1]];S.pos=[S.pos[0]+v[0]*dt*.45,S.pos[1]+v[1]*dt*.45];S.tr.push([S.pos[0],S.pos[1]]);if(S.pos[1]>=Y1||Math.abs(S.pos[0])>V.xr){S.play=false}}},
+ draw(c){grid(c);c.fillStyle='#bfe3ff';c.fillRect(px(-V.xr),py(Y1),px(V.xr)-px(-V.xr),py(Y0)-py(Y1));c.fillStyle='#a9d58e';c.fillRect(px(-V.xr),py(V.yr),px(V.xr)-px(-V.xr),py(Y1)-py(V.yr));c.fillRect(px(-V.xr),py(Y0),px(V.xr)-px(-V.xr),py(-V.yr)-py(Y0));
+  txt(c,'rive nord',px(-6),py(4.25),'#3a6b24');txt(c,'rive sud',px(-6),py(-4.25),'#3a6b24');
+  if(S.c>0)for(let i=0;i<9;i++)for(let j=0;j<4;j++){const x=((-V.xr+2*i+S.w)%(2*V.xr+2))-V.xr,y=Y0+.9+j*1.7;if(x>-V.xr+.5&&x<V.xr-1.2)arrow(c,x,y,x+.7,y,'#6aa6d8',2,'',{al:.55,hl:8})}
+  c.strokeStyle='#e8912a';c.lineWidth=2.5;c.setLineDash([6,4]);c.beginPath();S.tr.forEach((q,i)=>i?c.lineTo(px(q[0]),py(q[1])):c.moveTo(px(q[0]),py(q[1])));c.stroke();c.setLineDash([]);
+  const p=S.pos,b=S.b,v=[b[0]+S.c,b[1]];
+  c.save();c.translate(px(p[0]),py(p[1]));c.rotate(-Math.atan2(b[1],b[0])+Math.PI/2*0);c.rotate(0);c.rotate(-0);c.fillStyle='#fff';c.strokeStyle='#1b2438';c.lineWidth=2;c.beginPath();c.moveTo(16,0);c.lineTo(-10,-9);c.lineTo(-10,9);c.closePath();c.fill();c.stroke();c.restore();
+  arrow(c,p[0],p[1],p[0]+b[0]*K,p[1]+b[1]*K,'#1F4E79',4,'b',{off:-16});if(S.c>0)arrow(c,p[0]+b[0]*K,p[1]+b[1]*K,p[0]+v[0]*K,p[1]+v[1]*K,'#c25b00',4,'c',{off:-16});arrow(c,p[0],p[1],p[0]+v[0]*K,p[1]+v[1]*K,'#c62828',5,'v',{off:18});
+  txt(c,'vecteurs : 1 km/h ↔ 0,8 carreau',16,18,'#5d6b88','600 13px Space Grotesk,sans-serif','left');handles(c)},
+ read(){const b=S.b,v=[b[0]+S.c,b[1]],t=1/b[1],al=Math.atan2(v[1],v[0])*DEG;return `<span class="u"><b>b</b> = ${cp(b)} km/h</span> &nbsp; <span class="o"><b>c</b> = (${S.c} ; 0) km/h</span><br><span class="s"><b>v = b + c</b> = ${cp(v)} km/h &nbsp; ‖v‖ = ${fm(nm(v))} km/h</span><br>angle de la trajectoire avec la rive : ${fm(al,1)}°<br>pour une rivière de 1 km : durée ${fm(t*60,1)} min, dérive ${fm(S.c*t*1000,0)} m`}}})()
+];
+function handles(c){((DEMOS[cur].handles&&DEMOS[cur].handles())||[]).forEach(h=>handle(c,h))}
+let cur=0;
+const TITLES=[['Le vecteur : un déplacement','Du point A au point B : direction, sens, longueur.'],['Somme de déplacements','Enchaîner deux déplacements : relation de Chasles.'],['La vitesse : un vecteur','Le déplacement par unité de temps, tangent à la trajectoire.'],['Les forces et leur résultante','Additionner des forces pour prévoir le mouvement.'],['Les champs de vecteurs','Un vecteur en chaque point : pesanteur et champ électrique.'],['Composition de vitesses','Bateau, courant et berges.']];
+const NAMES=['Déplacement','Somme','Vitesse','Forces','Champs','Vitesses composées'],STARS=['★','★★','★★','★★','★★★','★★★'];
+const B2=(a,b)=>[b[0]-a[0],b[1]-a[1]];
+const NORM='arrondie au centième';
+function ex1(){const A=[R.ri(-6,-1),R.ri(-3,2)];let u;do u=[R.ri(-4,6),R.ri(-4,4)];while(!u[0]&&!u[1]||Math.abs(A[0]+u[0])>7||Math.abs(A[1]+u[1])>4);const B=[A[0]+u[0],A[1]+u[1]];let C,D;do{C=[R.ri(-7,7),R.ri(-4,4)];D=[C[0]+u[0],C[1]+u[1]]}while(Math.abs(D[0])>7||Math.abs(D[1])>4||C.join()===A.join());
+ return{intro:`Sur la grille, on lit les points A${cp(A)} et B${cp(B)}. Un point C${cp(C)} subit le même déplacement que A → B.`,fig:figSVG(8,5,[{t:'ar',x0:A[0],y0:A[1],x1:B[0],y1:B[1],c:'#1F4E79',l:'AB'},{t:'pt',x:A[0],y:A[1],n:'A'},{t:'pt',x:B[0],y:B[1],n:'B'},{t:'pt',x:C[0],y:C[1],n:'C',c:'#1f8a4c'}]),
+ fields:[{l:'Abscisse de AB',a:u[0]},{l:'Ordonnée de AB',a:u[1]},{l:'Norme ‖AB‖ ('+NORM+')',a:nm(u),tol:.02},{l:'Abscisse de D, image de C par ce déplacement (CD = AB)',a:D[0]},{l:'Ordonnée de D',a:D[1]}],
+ corr:`AB = (${fm(B[0],0)} − ${fm(A[0],0)} ; ${fm(B[1],0)} − ${fm(A[1],0)}) = ${cp(u)}.<br>‖AB‖ = √(${fm(u[0],0)}² + ${fm(u[1],0)}²) = √${u[0]*u[0]+u[1]*u[1]} ≈ ${fm(nm(u))}.<br>D = C + AB = (${fm(C[0],0)} + ${fm(u[0],0)} ; ${fm(C[1],0)} + ${fm(u[1],0)}) = ${cp(D)}.`}}
+function ex2(){let A,u,v,s;do{A=[R.ri(-6,-2),R.ri(-3,1)];u=[R.ri(-3,5),R.ri(-3,4)];v=[R.ri(-3,5),R.ri(-3,4)];s=[u[0]+v[0],u[1]+v[1]]}while(!s[0]&&!s[1]||u[0]*v[1]-u[1]*v[0]===0||Math.abs(A[0]+s[0])>7||Math.abs(A[1]+s[1])>4||Math.abs(A[0]+u[0])>7||Math.abs(A[1]+u[1])>4);const B=[A[0]+u[0],A[1]+u[1]],C=[A[0]+s[0],A[1]+s[1]];
+ return{intro:`Un robot part de A${cp(A)}, effectue le déplacement <b>u</b> = ${cp(u)} jusqu'en B, puis le déplacement <b>v</b> = ${cp(v)} jusqu'en C.`,fig:figSVG(8,5,[{t:'ar',x0:A[0],y0:A[1],x1:B[0],y1:B[1],c:'#1F4E79',l:'u'},{t:'ar',x0:B[0],y0:B[1],x1:C[0],y1:C[1],c:'#1f8a4c',l:'v'},{t:'pt',x:A[0],y:A[1],n:'A'},{t:'pt',x:B[0],y:B[1],n:'B'}]),
+ fields:[{l:'Abscisse de u + v',a:s[0]},{l:'Ordonnée de u + v',a:s[1]},{l:'‖u + v‖ ('+NORM+')',a:nm(s),tol:.02},{l:'Abscisse de C',a:C[0]},{l:'Ordonnée de C',a:C[1]},{l:'Comparer ‖u + v‖ et ‖u‖ + ‖v‖',a:'<',sel:['<','=','>']}],
+ corr:`u + v = (${fm(u[0],0)}+${fm(v[0],0)} ; ${fm(u[1],0)}+${fm(v[1],0)}) = ${cp(s)}, donc AC = u + v (Chasles).<br>‖u+v‖ = √${s[0]*s[0]+s[1]*s[1]} ≈ ${fm(nm(s))}.<br>C = A + (u+v) = ${cp(C)}.<br>‖u‖ + ‖v‖ ≈ ${fm(nm(u))} + ${fm(nm(v))} = ${fm(nm(u)+nm(v))} : les vecteurs ne sont pas colinéaires, donc ‖u+v‖ &lt; ‖u‖+‖v‖.`}}
+function ex3(){const dt=R.pick([.5,1,2]);let M0,d;do{M0=[R.ri(-7,-4),R.ri(-4,-1)];d=[R.ri(1,5),R.ri(0,3)]}while(false);const M1=[M0[0]+d[0],M0[1]+d[1]],M2=[M1[0]+d[0],M1[1]+d[1]],v=[d[0]/dt,d[1]/dt];
+ return{intro:`Une balle est photographiée à intervalles réguliers de <b>Δt = ${fm(dt)} s</b> (1 carreau = 1 m). Elle est en M₀${cp(M0)} puis en M₁${cp(M1)}. Sa vitesse est supposée constante.`,fig:figSVG(8,5,[{t:'ar',x0:M0[0],y0:M0[1],x1:M1[0],y1:M1[1],c:'#c62828',l:'M₀M₁'},{t:'pt',x:M0[0],y:M0[1],n:'M₀'},{t:'pt',x:M1[0],y:M1[1],n:'M₁'}]),
+ fields:[{l:'Abscisse de la vitesse v (m/s)',a:v[0],u:'m/s'},{l:'Ordonnée de v (m/s)',a:v[1],u:'m/s'},{l:'‖v‖ ('+NORM+')',a:nm(v),tol:.02,u:'m/s'},{l:'Abscisse de la position M₂ à l\'instant suivant (après un nouveau Δt)',a:M2[0]},{l:'Ordonnée de M₂',a:M2[1]}],
+ corr:`M₀M₁ = ${cp(d)} m, donc v = M₀M₁ / Δt = (${fm(d[0],0)} ; ${fm(d[1],0)}) / ${fm(dt)} = ${cp(v,2)} m/s.<br>‖v‖ ≈ ${fm(nm(v))} m/s.<br>M₂ = M₁ + M₀M₁ = ${cp(M2)} (même déplacement pendant le même Δt).`}}
+function ex4(){const eq=Math.random()<.35;let F1,F2,F3,s;do{F1=[R.ri(-3,3),R.ri(-3,3)];F2=[R.ri(-3,3),R.ri(-3,3)];F3=eq?[-F1[0]-F2[0],-F1[1]-F2[1]]:[R.ri(-4,4),R.ri(-4,4)];s=[F1[0]+F2[0]+F3[0],F1[1]+F2[1]+F3[1]]}while(!F1[0]&&!F1[1]||!F2[0]&&!F2[1]||!F3[0]&&!F3[1]||(!eq&&!s[0]&&!s[1]));const m=R.pick([1,2,4,5]),a=[s[0]/m,s[1]/m];
+ return{intro:`Un solide de masse <b>m = ${m} kg</b> subit trois forces (1 carreau = 1 N) : F₁ = ${cp(F1)}, F₂ = ${cp(F2)}, F₃ = ${cp(F3)} (en N).`,fig:figSVG(7,6,[{t:'ar',x0:0,y0:0,x1:F1[0],y1:F1[1],c:'#1F4E79',l:'F₁'},{t:'ar',x0:0,y0:0,x1:F2[0],y1:F2[1],c:'#1f8a4c',l:'F₂'},{t:'ar',x0:0,y0:0,x1:F3[0],y1:F3[1],c:'#7a3fb3',l:'F₃'},{t:'pt',x:0,y:0,n:''}]),
+ fields:[{l:'Abscisse de ΣF (N)',a:s[0],u:'N'},{l:'Ordonnée de ΣF (N)',a:s[1],u:'N'},{l:'‖ΣF‖ ('+NORM+')',a:nm(s),tol:.02,u:'N'},{l:'Valeur de l\'accélération a = ‖ΣF‖ / m ('+NORM+')',a:nm(a),tol:.02,u:'m/s²'},{l:'Le solide…',a:eq?'est en équilibre':'accélère',sel:['accélère','est en équilibre']}],
+ corr:`ΣF = (${fm(F1[0],0)}+${fm(F2[0],0)}+${fm(F3[0],0)} ; ${fm(F1[1],0)}+${fm(F2[1],0)}+${fm(F3[1],0)}) = ${cp(s)} N, ‖ΣF‖ ≈ ${fm(nm(s))} N.<br>a = ΣF / m, donc ‖a‖ = ${fm(nm(s))} / ${m} ≈ ${fm(nm(a))} m/s².<br>${eq?'ΣF = 0 : le solide est en équilibre (a = 0).':'ΣF ≠ 0 : le solide accélère dans le sens de ΣF.'}`}}
+function ex5(){let E1,E2,s,q;do{E1=[R.ri(-4,4),R.ri(-4,4)];E2=[R.ri(-4,4),R.ri(-4,4)];s=[E1[0]+E2[0],E1[1]+E2[1]]}while(!E1[0]&&!E1[1]||!E2[0]&&!E2[1]||!s[0]&&!s[1]);q=R.pick([2,3,5,-2,-3,-4]);const F=[q*s[0],q*s[1]];
+ return{intro:`Au point P, deux charges sources créent les champs électriques <b>E₁</b> = ${cp(E1)} kN/C et <b>E₂</b> = ${cp(E2)} kN/C (1 carreau = 1 kN/C). On place en P une charge <b>q = ${q>0?'+':'−'}${Math.abs(q)} µC</b>.`,fig:figSVG(8,6,[{t:'ar',x0:0,y0:0,x1:E1[0],y1:E1[1],c:'#c25b00',l:'E₁'},{t:'ar',x0:0,y0:0,x1:E2[0],y1:E2[1],c:'#1f8a4c',l:'E₂'},{t:'pt',x:0,y:0,n:'P'}]),
+ fields:[{l:'Abscisse du champ total E = E₁ + E₂',a:s[0],u:'kN/C'},{l:'Ordonnée de E',a:s[1],u:'kN/C'},{l:'‖E‖ ('+NORM+')',a:nm(s),tol:.02,u:'kN/C'},{l:'Abscisse de la force F = qE',a:F[0],u:'mN'},{l:'Ordonnée de F',a:F[1],u:'mN'}],
+ corr:`E = E₁ + E₂ = (${fm(E1[0],0)}+${fm(E2[0],0)} ; ${fm(E1[1],0)}+${fm(E2[1],0)}) = ${cp(s)} kN/C, ‖E‖ ≈ ${fm(nm(s))}.<br>F = qE avec q = ${q} µC : F = (${q} × ${fm(s[0],0)} ; ${q} × ${fm(s[1],0)}) = ${cp(F)} mN (µC × kN/C = mN).<br>${q<0?'q < 0 : F est de sens opposé à E.':'q > 0 : F a le même sens que E.'}`}}
+function ex6(){const b=[R.ri(-3,3),R.ri(2,5)],c=R.ri(1,5),v=[b[0]+c,b[1]],L=R.pick([1,2,3]),t=L/b[1]*60,dr=c*L/b[1]*1000,ang=Math.atan2(v[1],v[0])*DEG;
+ return{intro:`Un bateau navigue à <b>b</b> = ${cp(b)} km/h par rapport à l'eau (la composante y est dirigée vers l'autre rive). Le courant vaut <b>c</b> = (${c} ; 0) km/h. La rivière est large de <b>${L} km</b>.`,fig:figSVG(8,5,[{t:'ar',x0:0,y0:0,x1:b[0],y1:b[1],c:'#1F4E79',l:'b'},{t:'ar',x0:b[0],y0:b[1],x1:v[0],y1:v[1],c:'#c25b00',l:'c'},{t:'pt',x:0,y:0,n:''}]),
+ fields:[{l:'Abscisse de v = b + c (km/h)',a:v[0],u:'km/h'},{l:'‖v‖ ('+NORM+')',a:nm(v),tol:.02,u:'km/h'},{l:'Durée de la traversée (minutes, '+'arrondie au dixième)',a:t,tol:.1,u:'min'},{l:'Dérive le long de la rive (mètres, arrondie à l\'unité)',a:dr,tol:2,u:'m'},{l:'Angle de la trajectoire avec la rive (degrés, arrondi à l\'unité)',a:ang,tol:1,u:'°'}],
+ corr:`v = b + c = (${fm(b[0],0)}+${c} ; ${fm(b[1],0)}) = ${cp(v)} km/h, ‖v‖ ≈ ${fm(nm(v))} km/h.<br>Seule la composante y traverse : durée = L / b<sub>y</sub> = ${L} / ${b[1]} h ≈ ${fm(t,1)} min.<br>Dérive = c × durée = ${c} × ${fm(L/b[1],3)} h ≈ ${fm(dr,0)} m.<br>Angle = arctan(${b[1]} / ${v[0]}) ≈ ${fm(ang,0)}° (mesuré depuis l'axe x).`}}
+const GEN=[ex1,ex2,ex3,ex4,ex5,ex6];
+const RAP=[`<ul><li>AB = (x<sub>B</sub> − x<sub>A</sub> ; y<sub>B</sub> − y<sub>A</sub>) : <b>arrivée − départ</b>.</li><li>‖AB‖ = √(x² + y²).</li><li>CD = AB ⇔ D = C + AB.</li></ul>`,`<ul><li>Chasles : AB + BC = AC.</li><li>(x ; y) + (x' ; y') = (x + x' ; y + y').</li><li>Inégalité triangulaire : ‖u+v‖ ≤ ‖u‖ + ‖v‖ (égalité seulement si u et v sont colinéaires de même sens).</li></ul>`,`<ul><li>v = M<sub>i</sub>M<sub>i+1</sub> / Δt (vitesse moyenne).</li><li>Si v est constante, on avance du même vecteur à chaque Δt.</li></ul>`,`<ul><li>ΣF = F₁ + F₂ + F₃ (somme de vecteurs).</li><li>ΣF = m·a : a a la direction et le sens de ΣF.</li><li>ΣF = 0 ⇒ équilibre.</li></ul>`,`<ul><li>Superposition : E = E₁ + E₂.</li><li>F = qE : même sens que E si q &gt; 0, sens opposé si q &lt; 0.</li><li>1 µC × 1 kN/C = 1 mN.</li></ul>`,`<ul><li>v<sub>sol</sub> = v<sub>bateau</sub> + v<sub>courant</sub>.</li><li>Durée de traversée = largeur / composante perpendiculaire à la rive.</li><li>Dérive = composante du courant × durée.</li></ul>`];
+const solved=new Set();let X=null,done=false;
+const num=s=>{s=String(s).trim().replace(/\s/g,'').replace('−','-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+function buildTabs(){$('#tabs').innerHTML=NAMES.map((n,i)=>`<button class="tab${i===cur?' on':''}${solved.has(i)?' done':''}" data-i="${i}"><b>${i+1}. ${n}</b><small>${STARS[i]}</small></button>`).join('');$$('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));$('#score').innerHTML=`Exercices réussis : <b>${solved.size} / ${NAMES.length}</b>`}
+function newEx(){X=GEN[cur]();done=false;$('#eint').innerHTML=X.intro;$('#fig').innerHTML=X.fig;$('#fb').textContent='';$('#fb').className='fb';$('#corr').hidden=true;
+ $('#fields').innerHTML=X.fields.map((f,i)=>`<div class="fld"><label for="f${i}">${f.l}</label>${f.sel?`<select id="f${i}"><option value="">—</option>${f.sel.map(o=>`<option>${o.replace('<','&lt;').replace('>','&gt;')}</option>`).join('')}</select>`:`<input id="f${i}" inputmode="decimal" autocomplete="off">`}<span class="u">${f.u||''}</span><span class="mk" id="k${i}"></span><div class="h" id="h${i}" hidden></div></div>`).join('')}
+function go(i){cur=i;const D=DEMOS[cur];$('#intro').innerHTML=`<h2>${i+1}. ${TITLES[i][0]}</h2><p class="lead">${TITLES[i][1]}</p>`;$('#ctl').innerHTML=D.ctl;D.bind();$('#idea').innerHTML=D.idea;$('#exh').textContent='Exerciseur — '+NAMES[i];$('#rap').innerHTML=RAP[i];$('#read').dataset.l='';newEx();buildTabs()}
+function verify(){let ok=0,hint=false;X.fields.forEach((f,i)=>{const el=$('#f'+i),k=$('#k'+i),h=$('#h'+i);let good;h.hidden=true;if(f.sel){good=el.value===f.a}else{const v=num(el.value);good=!isNaN(v)&&Math.abs(v-f.a)<=(f.tol||.01)+1e-9;if(!good&&!isNaN(v)&&f.a!==0&&Math.abs(v+f.a)<=(f.tol||.01)+1e-9){h.textContent='Attention au signe : pense à « arrivée − départ » et au sens des flèches.';h.hidden=false}else if(!good&&isNaN(v)&&el.value.trim()){h.textContent='Écris un nombre (virgule acceptée).';h.hidden=false}}
+  el.classList.toggle('ok',good);el.classList.toggle('ko',!good);k.textContent=good?'✓':'✗';k.style.color=good?'#1f9d55':'#d6393a';if(good)ok++});
+ const n=X.fields.length,fb=$('#fb');if(ok===n){fb.textContent='🎉 Bravo, tout est correct !';fb.className='fb g';done=true;if(!solved.has(cur)){solved.add(cur);buildTabs()}}else{fb.textContent=`${ok} réponse(s) correcte(s) sur ${n}. Corrige celles marquées ✗.`;fb.className='fb '+(ok?'o':'r')}}
+$('#ver').onclick=verify;$('#nw').onclick=newEx;$('#cor').onclick=()=>{const c=$('#corr');c.innerHTML='<b>Correction</b><p>'+X.corr+'</p>';c.hidden=false};
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const c=fit(),D=DEMOS[cur];D.update(dt);D.draw(c);const r=D.read();if($('#read').dataset.l!==r){$('#read').innerHTML=r;$('#read').dataset.l=r}requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

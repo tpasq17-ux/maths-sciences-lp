@@ -1,0 +1,766 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Atomes, ions, molécules</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f3f1ec;
+  --surface:#ffffff;
+  --ink:#1a1a1a;
+  --ink-dim:#68645c;
+  --line:#ddd8cc;
+  --accent:#2f6f6b;
+  --plus:#b5432f;
+  --minus:#2f5fb5;
+  --canvas-bg:#fbfaf6;
+  --canvas-surface:#ffffff;
+  --canvas-ink:#1a1a1a;
+  --canvas-ink-dim:#68645c;
+  --canvas-line:#ddd8cc;
+  --font-disp:'Fraunces', Georgia, serif;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0d10; --surface:#15181c; --ink:#eceae4; --ink-dim:#8c9097; --line:#2a2e34;
+    --accent:#5fcfc4; --plus:#ff8b70; --minus:#6fb3ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0d10; --surface:#15181c; --ink:#eceae4; --ink-dim:#8c9097; --line:#2a2e34;
+  --accent:#5fcfc4; --plus:#ff8b70; --minus:#6fb3ff;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-sans);
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:24px 44px;
+}
+.wrap{max-width:980px; margin:0 auto;}
+
+.eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px;}
+h1{font-family:var(--font-disp); font-weight:600; font-size:clamp(26px,4.6vw,38px); margin:0 0 8px; letter-spacing:-.01em; text-wrap:balance;}
+.lede{color:var(--ink-dim); font-size:14px; max-width:68ch; line-height:1.55; margin:0 0 18px;}
+
+.tabs{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid var(--line); padding-bottom:14px;}
+.tabs button{
+  font-family:var(--font-sans); font-weight:600; font-size:13.5px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:9px; padding:9px 15px; cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
+}
+.tabs button:hover{border-color:var(--accent);}
+.tabs button.active{background:var(--accent); color:#06201c; border-color:var(--accent);}
+
+.panel{display:flex; flex-direction:column; gap:14px;}
+.panel[hidden]{display:none;}
+
+.rowpick{display:flex; gap:7px; flex-wrap:wrap;}
+.rowpick button{
+  font-family:var(--font-mono); font-weight:600; font-size:13px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:8px; padding:7px 12px; cursor:pointer;
+}
+.rowpick button:hover{border-color:var(--accent);}
+.rowpick button.active{background:var(--ink); color:var(--surface); border-color:var(--ink);}
+
+.stagewrap{
+  background:var(--canvas-bg); border:1px solid var(--canvas-line); border-radius:16px;
+  overflow:hidden; position:relative;
+}
+.stagewrap svg{display:block; width:100%; height:auto;}
+.part{transition: transform .7s cubic-bezier(.22,.9,.3,1), opacity .45s ease;}
+
+.actions{display:flex; gap:9px; flex-wrap:wrap; align-items:center;}
+.actions button{
+  font-family:var(--font-sans); font-weight:700; font-size:13.5px;
+  border:1px solid var(--accent); background:var(--accent); color:#06201c;
+  border-radius:9px; padding:10px 16px; cursor:pointer;
+}
+.actions button.secondary{background:var(--surface); color:var(--ink); border-color:var(--line);}
+.actions button:disabled{opacity:.4; cursor:not-allowed;}
+
+.info{
+  background:var(--surface); border:1px solid var(--line); border-radius:16px;
+  padding:16px 18px; display:flex; flex-direction:column; gap:10px;
+}
+.info .formula{font-family:var(--font-disp); font-weight:600; font-size:22px;}
+.info .formula sup{font-size:60%;}
+.badge{
+  display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:12px;
+  border:1px solid var(--line); border-radius:999px; padding:3px 10px; width:fit-content;
+}
+.badge.plus{color:var(--plus); border-color:color-mix(in srgb, var(--plus) 45%, var(--line));}
+.badge.minus{color:var(--minus); border-color:color-mix(in srgb, var(--minus) 45%, var(--line));}
+.config{font-family:var(--font-mono); font-size:13px; color:var(--ink-dim);}
+.caption{font-size:13.5px; line-height:1.55; color:var(--ink);}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-dim); padding-top:4px; border-top:1px solid var(--line);}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.legend i{width:9px; height:9px; border-radius:50%; background:var(--ink); display:inline-block;}
+.legend i.line{width:16px; height:0; border-top:3px dotted var(--ink-dim); border-radius:0; background:none;}
+
+footer{margin-top:22px; font-family:var(--font-mono); font-size:11px; color:var(--ink-dim);}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="wrap">
+  <p class="eyebrow">Chimie — structure de la matière</p>
+  <h1>Atomes, ions, molécules</h1>
+  <p class="lede">Trois animations : le passage d'un atome à un ion (et inversement), la mise en commun d'électrons lors de la formation d'une molécule, et la formation d'un ion polyatomique par transfert de proton.</p>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="ion" class="active">Atome ⇌ Ion</button>
+    <button data-tab="mol">Formation d'une molécule</button>
+    <button data-tab="poly">Ion polyatomique</button>
+  </div>
+
+  <!-- ===================== PANEL 1 : ATOME / ION ===================== -->
+  <section class="panel" id="panel-ion">
+    <div class="rowpick" id="ionPicker"></div>
+    <div class="stagewrap">
+      <svg id="ionSvg" viewBox="0 0 500 420"></svg>
+    </div>
+    <div class="actions">
+      <button id="ionToggle">Former l'ion →</button>
+      <span class="caption" id="ionHint" style="flex:1; min-width:220px;"></span>
+    </div>
+    <div class="info">
+      <div class="formula" id="ionFormula"></div>
+      <span class="badge" id="ionBadge"></span>
+      <div class="config" id="ionConfig"></div>
+      <div class="caption" id="ionCaption"></div>
+      <div class="legend">
+        <span><i></i>Électron</span>
+        <span><i class="line"></i>Couche électronique</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PANEL 2 : MOLÉCULE ===================== -->
+  <section class="panel" id="panel-mol" hidden>
+    <div class="rowpick" id="molPicker"></div>
+    <div class="stagewrap">
+      <svg id="molSvg" viewBox="0 0 640 380"></svg>
+    </div>
+    <div class="actions">
+      <button id="molToggle">Former la molécule →</button>
+    </div>
+    <div class="info">
+      <div class="formula" id="molFormula"></div>
+      <div class="config" id="molConfig"></div>
+      <div class="caption" id="molCaption"></div>
+      <div class="legend">
+        <span><i></i>Doublet d'électrons (liant ou non liant)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PANEL 3 : ION POLYATOMIQUE ===================== -->
+  <section class="panel" id="panel-poly" hidden>
+    <div class="rowpick" id="polyPicker"></div>
+    <div class="stagewrap">
+      <svg id="polySvg" viewBox="0 0 640 400"></svg>
+    </div>
+    <div class="actions">
+      <button id="polyPlus">Capter un proton H⁺ →</button>
+      <button id="polyMinus" class="secondary">← Perdre un proton H⁺</button>
+      <button id="polyReset" class="secondary">Réinitialiser</button>
+    </div>
+    <div class="info">
+      <div class="formula" id="polyFormula"></div>
+      <span class="badge" id="polyBadge"></span>
+      <div class="caption" id="polyCaption"></div>
+      <div class="legend">
+        <span><i></i>Doublet d'électrons</span>
+        <span style="color:var(--plus)">●  H⁺ gagné</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>Modèle de Lewis simplifié · représentations schématiques en 2D, angles non réalistes (géométrie VSEPR non respectée).</footer>
+</div>
+
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs={}, parent=null){
+  const n = document.createElementNS(SVGNS, tag);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function setPart(node, x, y, op=1){
+  node.classList.add('part');
+  node.style.transform = `translate(${x}px,${y}px)`;
+  node.style.opacity = op;
+}
+function dot(parent, r=4.3){
+  return el('circle', {r, fill:'#111'}, parent);
+}
+function dotPairAt(parent, cx, cy, angleDeg, sep=6.6){
+  const rad = angleDeg*Math.PI/180;
+  const px = -Math.sin(rad)*sep, py = Math.cos(rad)*sep;
+  const g = el('g', {}, parent);
+  const d1 = dot(g); d1.setAttribute('transform', `translate(${cx+px},${cy+py})`);
+  const d2 = dot(g); d2.setAttribute('transform', `translate(${cx-px},${cy-py})`);
+  return g;
+}
+function atomCircle(parent, sym, r=24){
+  const g = el('g', {}, parent);
+  el('circle', {r, fill:'var(--canvas-surface)', stroke:'var(--canvas-ink)', 'stroke-width':1.6}, g);
+  const t = el('text', {x:0, y:0, 'text-anchor':'middle', 'dominant-baseline':'central',
+    'font-family':'var(--font-disp)', 'font-weight':700, 'font-size':r*0.95, fill:'var(--canvas-ink)'}, g);
+  t.textContent = sym;
+  return g;
+}
+function vec(angleDeg, len){
+  const r = angleDeg*Math.PI/180;
+  return [Math.cos(r)*len, Math.sin(r)*len];
+}
+
+/* =========================================================================
+   TAB 1 — ATOME ⇌ ION
+   ========================================================================= */
+const IONS = [
+  {sym:'Na', name:'sodium',    Z:11, atomShells:[2,8,1], ionShells:[2,8],   charge:+1, ionName:'ion sodium',    gas:'néon'},
+  {sym:'Mg', name:'magnésium', Z:12, atomShells:[2,8,2], ionShells:[2,8],   charge:+2, ionName:'ion magnésium', gas:'néon'},
+  {sym:'Al', name:'aluminium', Z:13, atomShells:[2,8,3], ionShells:[2,8],   charge:+3, ionName:'ion aluminium', gas:'néon'},
+  {sym:'Ca', name:'calcium',   Z:20, atomShells:[2,8,8,2], ionShells:[2,8,8], charge:+2, ionName:'ion calcium', gas:'argon'},
+  {sym:'Li', name:'lithium',   Z:3,  atomShells:[2,1],  ionShells:[2],     charge:+1, ionName:'ion lithium',   gas:'hélium'},
+  {sym:'F',  name:'fluor',     Z:9,  atomShells:[2,7],  ionShells:[2,8],   charge:-1, ionName:'ion fluorure',  gas:'néon'},
+  {sym:'Cl', name:'chlore',    Z:17, atomShells:[2,8,7], ionShells:[2,8,8], charge:-1, ionName:'ion chlorure',  gas:'argon'},
+  {sym:'O',  name:'oxygène',   Z:8,  atomShells:[2,6],  ionShells:[2,8],   charge:-2, ionName:'ion oxyde',     gas:'néon'},
+];
+const SHELL_NAMES = ['K','L','M','N'];
+const SHELL_CAP = [2,8,8,8]; // règle du duet (K) et de l'octet (L, M, N) : utilisée pour savoir
+                              // à partir de quand les électrons commencent à former des doublets
+                              // (doublet seulement après que la moitié de la couche est occupée
+                              // par des électrons célibataires, un par position).
+const ionSvg = document.getElementById('ionSvg');
+const ionPicker = document.getElementById('ionPicker');
+const ionToggle = document.getElementById('ionToggle');
+let ionIdx = 0, isIon = false;
+
+IONS.forEach((e,i)=>{
+  const b = document.createElement('button');
+  b.textContent = e.sym;
+  b.addEventListener('click', ()=>{ ionIdx=i; isIon=false; buildIon(); });
+  ionPicker.appendChild(b);
+});
+
+function chargeLabel(c){
+  if(c===0) return '';
+  const mag = Math.abs(c)>1 ? Math.abs(c) : '';
+  return mag + (c>0 ? '+' : '−');
+}
+
+function buildIon(){
+  [...ionPicker.children].forEach((b,i)=>b.classList.toggle('active', i===ionIdx));
+  ionSvg.innerHTML = '';
+  const data = IONS[ionIdx];
+  const cx=250, cy=210;
+
+  // nucleus
+  const nucGroup = el('g', {transform:`translate(${cx},${cy})`}, ionSvg);
+  el('circle', {r:30, fill:'var(--canvas-surface)', stroke:'var(--canvas-ink)', 'stroke-width':1.8}, nucGroup);
+  const symText = el('text', {x:0,y:-3,'text-anchor':'middle','dominant-baseline':'central',
+    'font-family':'var(--font-disp)','font-weight':700,'font-size':24, fill:'var(--canvas-ink)'}, nucGroup);
+  symText.textContent = data.sym;
+  const chargeText = el('text', {id:'chargeTxt', x:22,y:-20,'text-anchor':'middle',
+    'font-family':'var(--font-mono)','font-weight':700,'font-size':15}, nucGroup);
+
+  // shells
+  const nShells = Math.max(data.atomShells.length, data.ionShells.length);
+  const R0=50, Rstep=38;
+  const dots = []; // {el, p, numSlots, angle, r, inAtom, inIon}
+  for(let s=0;s<nShells;s++){
+    const r = R0 + s*Rstep;
+    el('circle', {cx, cy, r, fill:'none', stroke:'var(--canvas-line)', 'stroke-dasharray':'3 4', 'stroke-width':1.3}, ionSvg);
+    const inAtom = data.atomShells[s]||0;
+    const inIon = data.ionShells[s]||0;
+    const cap = SHELL_CAP[s] || 8;
+    // Règle de remplissage : un électron célibataire occupe chacune des numSlots
+    // positions de la couche avant qu'un doublet ne commence à se former (c'est-à-dire
+    // tant qu'on n'a pas dépassé la moitié de la capacité de la couche).
+    const numSlots = cap/2;
+    for(let p=0; p<numSlots; p++){
+      const angle = (p*(360/numSlots)) + s*17;
+      // deux électrons peuvent occuper ce slot : k=p (le premier, célibataire)
+      // puis k=numSlots+p (le second, qui ne forme un doublet qu'une fois arrivé)
+      [p, numSlots+p].forEach((k, role)=>{
+        if(k>=cap) return;
+        const d = dot(ionSvg);
+        dots.push({el:d, p, role, numSlots, angle, r, inAtom, inIon});
+      });
+    }
+  }
+
+  function applyState(){
+    dots.forEach(o=>{
+      const N = isIon ? o.inIon : o.inAtom;
+      const k = o.role*o.numSlots + o.p;
+      const [rx,ry] = vec(o.angle, o.r);
+      let x, y, op;
+      if(N<=k){
+        // électron absent dans cet état : repoussé vers l'extérieur et invisible
+        x = cx+rx*1.6; y = cy+ry*1.6; op = 0;
+      } else {
+        const countInSlot = (N>o.p?1:0) + (N>o.numSlots+o.p?1:0);
+        if(countInSlot<2){
+          // seul dans son slot : électron célibataire, centré
+          x = cx+rx; y = cy+ry;
+        } else {
+          // slot complet : les deux électrons forment un doublet, légèrement écartés
+          const rad = o.angle*Math.PI/180;
+          const sep = 6.8;
+          const perpX = -Math.sin(rad)*sep, perpY = Math.cos(rad)*sep;
+          const sign = o.role===0 ? 1 : -1;
+          x = cx+rx+sign*perpX; y = cy+ry+sign*perpY;
+        }
+        op = 1;
+      }
+      setPart(o.el, x, y, op);
+    });
+    chargeText.textContent = isIon ? chargeLabel(data.charge) : '';
+    chargeText.style.fill = data.charge>0 ? 'var(--plus)' : 'var(--minus)';
+
+    const shellsFrom = isIon ? data.ionShells : data.atomShells;
+    const cfg = shellsFrom.map((c,i)=>`(${SHELL_NAMES[i]})${c}`).join(' ');
+    document.getElementById('ionConfig').textContent = `Configuration électronique : ${cfg}`;
+
+    const e = data;
+    document.getElementById('ionFormula').innerHTML = isIon
+      ? `${e.sym}<sup>${chargeLabel(e.charge)}</sup> — ${e.ionName}`
+      : `${e.sym} — atome de ${e.name}`;
+    const badge = document.getElementById('ionBadge');
+    if(isIon){
+      const nElec = e.Z - e.charge;
+      badge.textContent = `${e.Z} protons · ${nElec} électrons · charge ${chargeLabel(e.charge)}`;
+      badge.className = 'badge ' + (e.charge>0 ? 'plus':'minus');
+    } else {
+      badge.textContent = `${e.Z} protons · ${e.Z} électrons · atome neutre`;
+      badge.className = 'badge';
+    }
+
+    const n = Math.abs(e.charge);
+    const verb = (e.charge>0?'perd':'gagne') + ' ' + (n>1?n:'un') + ' électron' + (n>1?'s':'');
+    document.getElementById('ionCaption').textContent = isIon
+      ? `Le ${e.name} ${verb} pour atteindre la structure électronique stable du ${e.gas} (couche externe à 2 ou 8 électrons). Les protons du noyau, eux, ne changent pas.`
+      : `Cliquez pour voir le ${e.name} ${e.charge>0?'perdre':'gagner'} ${Math.abs(e.charge)>1?Math.abs(e.charge):'un'} électron${Math.abs(e.charge)>1?'s':''} et former un ion stable.`;
+
+    ionToggle.textContent = isIon ? '← Revenir à l’atome' : 'Former l’ion →';
+  }
+  ionSvg._applyState = applyState;
+  applyState();
+}
+
+ionToggle.addEventListener('click', ()=>{ isIon = !isIon; ionSvg._applyState(); });
+
+/* =========================================================================
+   TAB 2 — FORMATION D'UNE MOLÉCULE
+   ========================================================================= */
+function bondVecs(cx,cy,angleDeg,len){ const [dx,dy]=vec(angleDeg,len); return [cx+dx, cy+dy]; }
+
+const MOLECULES = {
+  H2: {
+    formula:'H<sub>2</sub> — dihydrogène',
+    caption:"Chaque atome d'hydrogène apporte son unique électron : ensemble, ils forment un doublet liant. La molécule H₂ respecte ainsi la règle du duet.",
+    config:'1 doublet liant · 0 doublet non liant',
+    atoms:[
+      {sym:'H', cx:277, cy:190, away:130, bondAngles:[0]},
+      {sym:'H', cx:363, cy:190, away:510, bondAngles:[180]},
+    ],
+    bonds:[{a:0,b:1,order:1}],
+  },
+  Cl2: {
+    formula:'Cl<sub>2</sub> — dichlore',
+    caption:"Chaque atome de chlore met en commun 1 électron célibataire pour former un doublet liant ; les 3 doublets non liants de chaque atome ne changent pas. Règle de l'octet respectée.",
+    config:'1 doublet liant · 6 doublets non liants',
+    atoms:[
+      {sym:'Cl', cx:272, cy:190, away:130, bondAngles:[0],   lpAngles:[90,270,180]},
+      {sym:'Cl', cx:368, cy:190, away:510, bondAngles:[180], lpAngles:[90,270,0]},
+    ],
+    bonds:[{a:0,b:1,order:1}],
+  },
+  H2O: {
+    formula:'H<sub>2</sub>O — eau',
+    caption:"L'oxygène met en commun 2 de ses électrons pour former 2 liaisons O–H ; il conserve 2 doublets non liants. Chaque atome atteint sa structure stable (octet pour O, duet pour H).",
+    config:'2 doublets liants · 2 doublets non liants',
+    atoms:[
+      {sym:'O', cx:320, cy:172, away:320, awayY:75,  bondAngles:[45,135], lpAngles:[225,315]},
+      {sym:'H', cx:375.2, cy:227.2, away:430, awayY:270, bondAngles:[225]},
+      {sym:'H', cx:264.8, cy:227.2, away:210, awayY:270, bondAngles:[315]},
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],
+  },
+  CH4: {
+    formula:'CH<sub>4</sub> — méthane',
+    caption:"Le carbone met en commun ses 4 électrons de valence, un avec chaque atome d'hydrogène : 4 doublets liants, aucun doublet non liant. Dessin schématique en croix (la vraie molécule est tétraédrique, en 3D).",
+    config:'4 doublets liants · 0 doublet non liant',
+    atoms:[
+      {sym:'C', cx:320, cy:190, away:320, awayY:190, bondAngles:[0,90,180,270]},
+      {sym:'H', cx:398, cy:190, away:560, bondAngles:[180]},
+      {sym:'H', cx:320, cy:268, away:320, awayY:320, bondAngles:[270]},
+      {sym:'H', cx:242, cy:190, away:80,  bondAngles:[0]},
+      {sym:'H', cx:320, cy:112, away:320, awayY:55, bondAngles:[90]},
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+  },
+  CO2: {
+    formula:'CO<sub>2</sub> — dioxyde de carbone',
+    caption:"Le carbone forme une double liaison avec chaque atome d'oxygène (2 doublets liants par liaison, soit 4 doublets liants au total : le carbone est bien tétravalent). Chaque oxygène conserve 2 doublets non liants. Molécule linéaire.",
+    config:'4 doublets liants · 4 doublets non liants',
+    atoms:[
+      {sym:'O', cx:230, cy:190, away:60,  bondAngles:[0],   bondOrders:[2], lpAngles:[270,90]},
+      {sym:'C', cx:320, cy:190, away:320, awayY:190, bondAngles:[180,0], bondOrders:[2,2]},
+      {sym:'O', cx:410, cy:190, away:580, bondAngles:[180], bondOrders:[2], lpAngles:[270,90]},
+    ],
+    bonds:[{a:1,b:0,order:2},{a:1,b:2,order:2}],
+  },
+  N2: {
+    formula:'N<sub>2</sub> — diazote',
+    caption:"Les deux atomes d'azote mettent en commun 3 électrons chacun pour former une triple liaison (3 doublets liants) ; chaque azote conserve 1 doublet non liant.",
+    config:'3 doublets liants · 2 doublets non liants',
+    atoms:[
+      {sym:'N', cx:274, cy:190, away:80,  bondAngles:[0],   bondOrders:[3], lpAngles:[180]},
+      {sym:'N', cx:366, cy:190, away:560, bondAngles:[180], bondOrders:[3], lpAngles:[0]},
+    ],
+    bonds:[{a:0,b:1,order:3}],
+  },
+};
+const MOL_ORDER = ['H2','Cl2','H2O','CH4','CO2','N2'];
+const molSvg = document.getElementById('molSvg');
+const molPicker = document.getElementById('molPicker');
+const molToggle = document.getElementById('molToggle');
+let molKey = 'H2', formed = false;
+
+const MOL_LABELS = {H2:'H<sub>2</sub>', Cl2:'Cl<sub>2</sub>', H2O:'H<sub>2</sub>O', CH4:'CH<sub>4</sub>', CO2:'CO<sub>2</sub>', N2:'N<sub>2</sub>'};
+MOL_ORDER.forEach(k=>{
+  const b = document.createElement('button');
+  b.innerHTML = MOL_LABELS[k];
+  b.addEventListener('click', ()=>{ molKey=k; formed=false; buildMol(); });
+  molPicker.appendChild(b);
+});
+
+function buildMol(){
+  [...molPicker.children].forEach((b,i)=>b.classList.toggle('active', MOL_ORDER[i]===molKey));
+  molSvg.innerHTML = '';
+  const m = MOLECULES[molKey];
+
+  const atomNodes = m.atoms.map(a=>{
+    const g = atomCircle(molSvg, a.sym);
+    return g;
+  });
+  // Les électrons de liaison sont représentés par les MÊMES points avant et après
+  // formation : célibataires et bien séparés autour de chaque atome à l'état séparé,
+  // ils se déplacent et se réarrangent en doublets liants quand la molécule se forme.
+  const facingDots = []; // {node, atomIdx, bondIdx, slot, side, angleFromAtom, sepOff}
+  const lpNodes = []; // doublets non liants, statiques par rapport à leur atome
+
+  // géométrie de chaque liaison (positions une fois la molécule formée, fixes).
+  // Les slots sont assez espacés (>2×pairSep) pour qu'un doublet ne chevauche jamais
+  // visuellement son voisin une fois les deux électrons réunis.
+  const bondGeoms = m.bonds.map(bd=>{
+    const a1=m.atoms[bd.a], a2=m.atoms[bd.b];
+    const angle = Math.atan2(a2.cy-a1.cy, a2.cx-a1.cx) * 180/Math.PI;
+    const perp = angle+90;
+    const mx=(a1.cx+a2.cx)/2, my=(a1.cy+a2.cy)/2;
+    const offs = bd.order===1 ? [0] : bd.order===2 ? [-11,11] : [-18,0,18];
+    return {a:bd.a, b:bd.b, angle, perp, mx, my, offs, order:bd.order};
+  });
+
+  // À l'état séparé, chaque électron célibataire occupe sa PROPRE position cardinale
+  // (0°/90°/180°/270°) autour de son atome — comme dans l'onglet 1, un électron par
+  // position tant qu'elle n'est pas appariée — plutôt que d'être fondu avec les autres
+  // sur l'axe de la liaison. On recense d'abord tous les électrons nécessaires par atome,
+  // puis on leur attribue des positions cardinales distinctes (hors de celles déjà prises
+  // par les doublets non liants), en privilégiant la direction qui pointe vers le
+  // partenaire de liaison quand elle est libre.
+  const normAngle = a => ((a%360)+360)%360;
+  const atomNeeds = {};
+  bondGeoms.forEach((bg, bi)=>{
+    for(let slot=0; slot<bg.order; slot++){
+      [['a',bg.a,bg.angle], ['b',bg.b,bg.angle+180]].forEach(([side,atomIdx,facingAngle])=>{
+        (atomNeeds[atomIdx] = atomNeeds[atomIdx]||[]).push({bondIdx:bi, slot, side, facingAngle});
+      });
+    }
+  });
+  Object.keys(atomNeeds).forEach(key=>{
+    const atomIdx = +key;
+    const atom = m.atoms[atomIdx];
+    const used = new Set((atom.lpAngles||[]).map(normAngle));
+    const cardinals = [0,90,180,270].filter(a=>!used.has(a));
+    const taken = new Set();
+    atomNeeds[atomIdx].forEach(n=>{
+      const fa = normAngle(n.facingAngle);
+      let chosen = (cardinals.includes(fa) && !taken.has(fa)) ? fa : cardinals.find(a=>!taken.has(a));
+      taken.add(chosen);
+      const d = dot(molSvg);
+      facingDots.push({node:d, atomIdx, bondIdx:n.bondIdx, slot:n.slot, side:n.side, angleFromAtom:chosen});
+    });
+  });
+
+  m.atoms.forEach((a, idx)=>{
+    (a.lpAngles||[]).forEach(angle=>{
+      const g = dotPairAt(molSvg, 0, 0, angle);
+      lpNodes.push({node:g, atomIdx:idx, angle});
+    });
+  });
+
+  // render(atomsAt, dotsPaired) : positionne tout le monde.
+  // atomsAt=true  -> atomes à leur position finale (formée), false -> position séparée
+  // dotsPaired=true -> les électrons de liaison sont réarrangés en doublets liants,
+  // false -> ils restent des électrons célibataires individuels, rattachés à leur atome
+  // (qui peut lui-même être déjà rapproché ou non, selon atomsAt)
+  function render(atomsAt, dotsPaired){
+    m.atoms.forEach((a, idx)=>{
+      const x = atomsAt ? a.cx : (a.away!==undefined? a.away : a.cx);
+      const y = atomsAt ? a.cy : (a.awayY!==undefined? a.awayY : a.cy);
+      setPart(atomNodes[idx], x, y, 1);
+    });
+    facingDots.forEach(fd=>{
+      if(!dotsPaired){
+        const a = m.atoms[fd.atomIdx];
+        const atomX = atomsAt ? a.cx : (a.away!==undefined? a.away : a.cx);
+        const atomY = atomsAt ? a.cy : (a.awayY!==undefined? a.awayY : a.cy);
+        const [dx,dy] = vec(fd.angleFromAtom, 32);
+        setPart(fd.node, atomX+dx, atomY+dy, 1);
+      } else {
+        const bg = bondGeoms[fd.bondIdx];
+        const pairSep = 6.6 * (fd.side==='a' ? -1 : 1);
+        const [ox,oy] = vec(bg.perp, bg.offs[fd.slot] + pairSep);
+        setPart(fd.node, bg.mx+ox, bg.my+oy, 1);
+      }
+    });
+    lpNodes.forEach(lp=>{
+      const a = m.atoms[lp.atomIdx];
+      const atomX = atomsAt ? a.cx : (a.away!==undefined? a.away : a.cx);
+      const atomY = atomsAt ? a.cy : (a.awayY!==undefined? a.awayY : a.cy);
+      const [dx,dy] = vec(lp.angle, 36);
+      setPart(lp.node, atomX+dx, atomY+dy, 1);
+    });
+  }
+  function updateMolText(){
+    document.getElementById('molFormula').innerHTML = m.formula;
+    document.getElementById('molConfig').textContent = m.config;
+    document.getElementById('molCaption').textContent = formed ? m.caption : "Cliquez sur « Former la molécule » pour rapprocher les atomes et voir les doublets liants apparaître.";
+    molToggle.textContent = formed ? '← Séparer les atomes' : 'Former la molécule →';
+  }
+  function applyState(){
+    render(formed, formed);
+    updateMolText();
+  }
+  molSvg._applyState = applyState;
+  molSvg._render = render;
+  applyState();
+}
+let molAnimTimer = null;
+molToggle.addEventListener('click', ()=>{
+  clearTimeout(molAnimTimer);
+  formed = !formed;
+  if(formed){
+    // 1) les atomes se rapprochent d'abord, chaque électron reste individuel sur son atome
+    molSvg._render(true, false);
+    // 2) une fois rapprochés, les électrons se réarrangent visiblement en doublets liants
+    molAnimTimer = setTimeout(()=>{ molSvg._render(true, true); }, 720);
+  } else {
+    // 1) les doublets se séparent d'abord en électrons individuels (atomes encore proches)
+    molSvg._render(true, false);
+    // 2) puis les atomes s'écartent
+    molAnimTimer = setTimeout(()=>{ molSvg._render(false, false); }, 720);
+  }
+  // les textes (formule, légende, bouton) reflètent le nouvel état tout de suite
+  const m = MOLECULES[molKey];
+  document.getElementById('molFormula').innerHTML = m.formula;
+  document.getElementById('molConfig').textContent = m.config;
+  document.getElementById('molCaption').textContent = formed ? m.caption : "Cliquez sur « Former la molécule » pour rapprocher les atomes et voir les doublets liants apparaître.";
+  molToggle.textContent = formed ? '← Séparer les atomes' : 'Former la molécule →';
+});
+
+/* =========================================================================
+   TAB 3 — ION POLYATOMIQUE (transfert de proton)
+   ========================================================================= */
+function awayFrom(cx,cy,angle,factor=200){ const [dx,dy]=vec(angle,factor); return [cx+dx, cy+dy]; }
+function bondPos(cx,cy,angle,len=80){ const [dx,dy]=vec(angle,len); return [cx+dx, cy+dy]; }
+function lpPos(cx,cy,angle,r=36){ const [dx,dy]=vec(angle,r); return [cx+dx, cy+dy]; }
+function bpPos(cx,cy,angle,r=40){ const [dx,dy]=vec(angle,r); return [cx+dx, cy+dy]; }
+
+const POLY = {
+  water: {
+    formula: {neutral:'H<sub>2</sub>O — eau', plus:'H<sub>3</sub>O<sup>+</sup> — ion hydronium', minus:'HO<sup>−</sup> — ion hydroxyde'},
+    caption: {
+      neutral:"L'oxygène porte 2 doublets non liants : l'un peut capter un proton H⁺ (eau = base), ou une liaison O–H peut se rompre en laissant ses électrons sur l'oxygène (eau = acide).",
+      plus:"Un doublet non liant de l'oxygène a capté le proton H⁺ : il devient un doublet liant O–H. Le nombre d'électrons ne change pas, mais il y a un proton de plus : charge +1.",
+      minus:"La liaison O–H s'est rompue en laissant ses deux électrons sur l'oxygène, qui porte un doublet non liant de plus. Le proton H⁺ est parti seul, sans électron : charge −1.",
+    },
+    cx:320, cy:190, chargeAngle:270,
+    O:{sym:'O'},
+    Ha:{sym:'H', angle:45},   // liaison permanente
+    Hb:{sym:'H', angle:135},  // peut partir (→ HO-)
+    Hc:{sym:'H', angle:315},  // peut arriver (→ H3O+)
+    lp1:{angle:225},          // doublet permanent
+    lp2:{angle:315},          // doublet qui devient liaison en mode plus
+    lp3:{angle:135},          // nouveau doublet en mode minus
+  },
+  ammonia: {
+    formula: {neutral:'NH<sub>3</sub> — ammoniac', plus:'NH<sub>4</sub><sup>+</sup> — ion ammonium'},
+    caption: {
+      neutral:"L'azote porte 1 doublet non liant, disponible pour capter un proton H⁺.",
+      plus:"Le doublet non liant de l'azote a capté le proton H⁺ et devient un 4ᵉ doublet liant N–H. Le nombre d'électrons ne change pas, mais il y a un proton de plus : charge +1.",
+    },
+    cx:320, cy:200, chargeAngle:315,
+    N:{sym:'N'},
+    Ha:{sym:'H', angle:0},
+    Hb:{sym:'H', angle:90},
+    Hc:{sym:'H', angle:180},
+    Hd:{sym:'H', angle:270}, // peut arriver (→ NH4+)
+    lp1:{angle:270},          // devient liaison en mode plus
+    noMinus:true,
+  },
+};
+const polySvg = document.getElementById('polySvg');
+const polyPicker = document.getElementById('polyPicker');
+const polyPlusBtn = document.getElementById('polyPlus');
+const polyMinusBtn = document.getElementById('polyMinus');
+const polyResetBtn = document.getElementById('polyReset');
+let polyKey = 'water', polyMode = 'neutral';
+
+[['water','Eau (H₂O)'],['ammonia','Ammoniac (NH₃)']].forEach(([k,label])=>{
+  const b = document.createElement('button');
+  b.innerHTML = label;
+  b.addEventListener('click', ()=>{ polyKey=k; polyMode='neutral'; buildPoly(); });
+  polyPicker.appendChild(b);
+});
+
+function buildPoly(){
+  [...polyPicker.children].forEach((b,i)=>b.classList.toggle('active', ['water','ammonia'][i]===polyKey));
+  polySvg.innerHTML = '';
+  const p = POLY[polyKey];
+  const {cx,cy} = p;
+
+  const [ccx,ccy] = vec(p.chargeAngle!==undefined?p.chargeAngle:270, 52);
+  const chargeMark = el('text', {x:cx+ccx, y:cy+ccy, 'text-anchor':'middle', 'dominant-baseline':'central',
+    'font-family':'var(--font-disp)', 'font-weight':700, 'font-size':30}, polySvg);
+
+  if(polyKey==='water'){
+    const O = atomCircle(polySvg, 'O');
+    const Ha = atomCircle(polySvg, 'H');
+    const Hb = atomCircle(polySvg, 'H');
+    const Hc = atomCircle(polySvg, 'H');
+    const lp1 = dotPairAt(polySvg,0,0,p.lp1.angle);
+    const lp2 = dotPairAt(polySvg,0,0,p.lp2.angle);
+    const lp3 = dotPairAt(polySvg,0,0,p.lp3.angle);
+    const bpA = dotPairAt(polySvg,0,0,p.Ha.angle);
+    const bpB = dotPairAt(polySvg,0,0,p.Hb.angle);
+    const bpC = dotPairAt(polySvg,0,0,p.Hc.angle);
+
+    function apply(){
+      setPart(O, cx, cy, 1);
+      const [hax,hay] = bondPos(cx,cy,p.Ha.angle); setPart(Ha, hax, hay, 1);
+
+      const hbAt = bondPos(cx,cy,p.Hb.angle), hbAway = awayFrom(cx,cy,p.Hb.angle);
+      setPart(Hb, polyMode==='minus'?hbAway[0]:hbAt[0], polyMode==='minus'?hbAway[1]:hbAt[1], polyMode==='minus'?0:1);
+
+      const hcAt = bondPos(cx,cy,p.Hc.angle), hcAway = awayFrom(cx,cy,p.Hc.angle);
+      setPart(Hc, polyMode==='plus'?hcAt[0]:hcAway[0], polyMode==='plus'?hcAt[1]:hcAway[1], polyMode==='plus'?1:0);
+
+      const [lp1x,lp1y] = lpPos(cx,cy,p.lp1.angle); setPart(lp1, lp1x, lp1y, 1);
+      const [lp2x,lp2y] = lpPos(cx,cy,p.lp2.angle); setPart(lp2, lp2x, lp2y, polyMode==='plus'?0:1);
+      const [lp3x,lp3y] = lpPos(cx,cy,p.lp3.angle); setPart(lp3, lp3x, lp3y, polyMode==='minus'?1:0);
+
+      const [bax,bay] = bpPos(cx,cy,p.Ha.angle); setPart(bpA, bax, bay, 1);
+      const [bbx,bby] = bpPos(cx,cy,p.Hb.angle); setPart(bpB, bbx, bby, polyMode==='minus'?0:1);
+      const [bcx,bcy] = bpPos(cx,cy,p.Hc.angle); setPart(bpC, bcx, bcy, polyMode==='plus'?1:0);
+
+      document.getElementById('polyFormula').innerHTML = p.formula[polyMode];
+      document.getElementById('polyCaption').textContent = p.caption[polyMode];
+      const badge = document.getElementById('polyBadge');
+      if(polyMode==='neutral'){ badge.textContent='molécule neutre'; badge.className='badge'; }
+      else if(polyMode==='plus'){ badge.textContent='charge +1'; badge.className='badge plus'; }
+      else { badge.textContent='charge −1'; badge.className='badge minus'; }
+      chargeMark.textContent = polyMode==='plus' ? '+' : polyMode==='minus' ? '−' : '';
+      chargeMark.style.fill = polyMode==='minus' ? 'var(--minus)' : 'var(--plus)';
+      chargeMark.style.opacity = polyMode==='neutral' ? 0 : 1;
+      chargeMark.style.transition = 'opacity .4s ease';
+
+      polyPlusBtn.disabled = polyMode!=='neutral';
+      polyMinusBtn.disabled = polyMode!=='neutral';
+      polyPlusBtn.textContent = 'Capter un proton H⁺ →';
+      polyMinusBtn.textContent = '← Perdre un proton H⁺';
+      polyMinusBtn.style.display = '';
+    }
+    polySvg._apply = apply;
+    apply();
+  } else {
+    const N = atomCircle(polySvg, 'N');
+    const Ha = atomCircle(polySvg, 'H');
+    const Hb = atomCircle(polySvg, 'H');
+    const Hc = atomCircle(polySvg, 'H');
+    const Hd = atomCircle(polySvg, 'H');
+    const lp1 = dotPairAt(polySvg,0,0,p.lp1.angle);
+    const bpA = dotPairAt(polySvg,0,0,p.Ha.angle);
+    const bpB = dotPairAt(polySvg,0,0,p.Hb.angle);
+    const bpC = dotPairAt(polySvg,0,0,p.Hc.angle);
+    const bpD = dotPairAt(polySvg,0,0,p.Hd.angle);
+
+    function apply(){
+      setPart(N, cx, cy, 1);
+      const [hax,hay] = bondPos(cx,cy,p.Ha.angle); setPart(Ha, hax, hay, 1);
+      const [hbx,hby] = bondPos(cx,cy,p.Hb.angle); setPart(Hb, hbx, hby, 1);
+      const [hcx,hcy] = bondPos(cx,cy,p.Hc.angle); setPart(Hc, hcx, hcy, 1);
+      const hdAt = bondPos(cx,cy,p.Hd.angle), hdAway = awayFrom(cx,cy,p.Hd.angle,160);
+      setPart(Hd, polyMode==='plus'?hdAt[0]:hdAway[0], polyMode==='plus'?hdAt[1]:hdAway[1], polyMode==='plus'?1:0);
+
+      const [lp1x,lp1y] = lpPos(cx,cy,p.lp1.angle); setPart(lp1, lp1x, lp1y, polyMode==='plus'?0:1);
+      const [bax,bay] = bpPos(cx,cy,p.Ha.angle); setPart(bpA, bax, bay, 1);
+      const [bbx,bby] = bpPos(cx,cy,p.Hb.angle); setPart(bpB, bbx, bby, 1);
+      const [bcx,bcy] = bpPos(cx,cy,p.Hc.angle); setPart(bpC, bcx, bcy, 1);
+      const [bdx,bdy] = bpPos(cx,cy,p.Hd.angle); setPart(bpD, bdx, bdy, polyMode==='plus'?1:0);
+
+      document.getElementById('polyFormula').innerHTML = p.formula[polyMode];
+      document.getElementById('polyCaption').textContent = p.caption[polyMode];
+      const badge = document.getElementById('polyBadge');
+      if(polyMode==='neutral'){ badge.textContent='molécule neutre'; badge.className='badge'; }
+      else { badge.textContent='charge +1'; badge.className='badge plus'; }
+      chargeMark.textContent = polyMode==='plus' ? '+' : '';
+      chargeMark.style.fill = 'var(--plus)';
+      chargeMark.style.opacity = polyMode==='neutral' ? 0 : 1;
+      chargeMark.style.transition = 'opacity .4s ease';
+
+      polyPlusBtn.disabled = polyMode!=='neutral';
+      polyMinusBtn.style.display = 'none';
+    }
+    polySvg._apply = apply;
+    apply();
+  }
+}
+polyPlusBtn.addEventListener('click', ()=>{ if(polyMode==='neutral'){ polyMode='plus'; polySvg._apply(); } });
+polyMinusBtn.addEventListener('click', ()=>{ if(polyMode==='neutral'){ polyMode='minus'; polySvg._apply(); } });
+polyResetBtn.addEventListener('click', ()=>{ polyMode='neutral'; polySvg._apply(); });
+
+/* =========================================================================
+   NAVIGATION ENTRE ONGLETS
+   ========================================================================= */
+const tabsBar = document.getElementById('tabs');
+tabsBar.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  [...tabsBar.children].forEach(b=>b.classList.toggle('active', b===btn));
+  ['ion','mol','poly'].forEach(name=>{
+    document.getElementById('panel-'+name).hidden = (name!==btn.dataset.tab);
+  });
+});
+
+buildIon();
+buildMol();
+buildPoly();
+</script>
+
+</body></html>

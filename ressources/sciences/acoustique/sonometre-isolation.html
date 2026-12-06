@@ -1,0 +1,532 @@
+<title>Sonomètre d'Isolation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --page: #f2f0e3;
+    --surface: #fbfaf4;
+    --surface-2: #ffffff;
+    --ink: #16160f;
+    --ink-2: #56543f;
+    --ink-muted: #8c8972;
+    --border: rgba(22,22,15,0.12);
+    --border-strong: rgba(22,22,15,0.22);
+    --accent: #2f6f4f;
+    --accent-soft: rgba(47,111,79,0.12);
+    --gauge-green: #0ca30c;
+    --gauge-amber: #e6a412;
+    --gauge-red: #d03b3b;
+    --gauge-track: #e3e0cf;
+    --shadow: 0 1px 0 rgba(20,18,10,0.04), 0 10px 26px -14px rgba(20,18,10,0.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page: #100f0a;
+      --surface: #1c1c14;
+      --surface-2: #232319;
+      --ink: #f2f0e2;
+      --ink-2: #c4c0a9;
+      --ink-muted: #8f8b74;
+      --border: rgba(242,240,226,0.10);
+      --border-strong: rgba(242,240,226,0.20);
+      --accent: #74d19c;
+      --accent-soft: rgba(116,209,156,0.14);
+      --gauge-green: #24c724;
+      --gauge-amber: #f0b429;
+      --gauge-red: #e6605f;
+      --gauge-track: #2d2d21;
+      --shadow: 0 1px 0 rgba(0,0,0,0.35), 0 10px 30px -14px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --page: #100f0a;
+    --surface: #1c1c14;
+    --surface-2: #232319;
+    --ink: #f2f0e2;
+    --ink-2: #c4c0a9;
+    --ink-muted: #8f8b74;
+    --border: rgba(242,240,226,0.10);
+    --border-strong: rgba(242,240,226,0.20);
+    --accent: #74d19c;
+    --accent-soft: rgba(116,209,156,0.14);
+    --gauge-green: #24c724;
+    --gauge-amber: #f0b429;
+    --gauge-red: #e6605f;
+    --gauge-track: #2d2d21;
+    --shadow: 0 1px 0 rgba(0,0,0,0.35), 0 10px 30px -14px rgba(0,0,0,0.6);
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background:
+      linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 28px,
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 28px 100%,
+      var(--page);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    padding: 36px 16px 48px;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap{ max-width: 520px; width: 100%; }
+
+  header{ margin-bottom: 18px; text-align: center; }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1{
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  header p{
+    margin: 0 auto;
+    max-width: 40ch;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .panel{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- gauge ---------- */
+  .gauge-panel{ padding: 22px 22px 18px; margin-bottom: 16px; }
+  #gauge{ width: 100%; max-width: 340px; display: block; margin: 0 auto; }
+  .gauge-tick{ font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; fill: var(--ink-muted); }
+  .gauge-readout{ text-align: center; margin-top: -8px; }
+  .gauge-value{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 46px; font-weight: 700; line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .gauge-value .unit{ font-size: 17px; color: var(--ink-muted); margin-left: 4px; font-weight: 500; }
+  .gauge-caption{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted); margin-top: 4px;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{ padding: 18px 20px 20px; }
+  .control-block + .control-block{ margin-top: 20px; }
+  .control-head{
+    display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px;
+  }
+  .control-label{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .control-value{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+
+  .material-row{
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .material-btn{
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 4px 8px; cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; color: var(--ink-2);
+  }
+  .material-btn .swatch{ width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border-strong); }
+  .material-btn:hover{ border-color: var(--border-strong); }
+  .material-btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+  .material-btn.active{ background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+
+  input[type="range"]{
+    -webkit-appearance: none; width: 100%; height: 4px; border-radius: 3px; outline: none;
+    background: var(--border-strong);
+  }
+  input[type="range"]::-webkit-slider-runnable-track{ height: 4px; border-radius: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--surface-2);
+    box-shadow: 0 0 0 1px var(--border-strong); margin-top: -6.5px; cursor: pointer;
+  }
+  input[type="range"]::-moz-range-track{ height: 4px; border-radius: 3px; background: var(--border-strong); }
+  input[type="range"]::-moz-range-thumb{
+    width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--surface-2);
+    box-shadow: 0 0 0 1px var(--border-strong); cursor: pointer;
+  }
+  input[type="range"]:focus-visible::-webkit-slider-thumb{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .freq-ticks{ position: relative; height: 14px; margin-top: 3px; }
+  .freq-ticks span{
+    position: absolute; transform: translateX(-50%);
+    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-muted);
+  }
+
+  .freq-number-row{ display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+  #freqNumber{
+    font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 8px; width: 100px;
+  }
+  #freqNumber:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .unit-dim{ font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-muted); }
+
+  .transport-row{
+    display: flex; align-items: center; gap: 16px; padding: 14px 20px; margin-top: 14px;
+  }
+  #playBtn{
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #0d1510;
+    border: none; border-radius: 999px; padding: 10px 20px; cursor: pointer;
+  }
+  #playBtn.playing{ background: var(--surface-2); color: var(--ink); border: 1px solid var(--border-strong); }
+  #playBtn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+  .volume-control{ flex: 1; display: flex; align-items: center; gap: 10px; }
+  .volume-control .control-label{ white-space: nowrap; }
+
+  footer.note{
+    text-align: center; font-size: 11.5px; color: var(--ink-muted);
+    padding: 16px 8px 0; line-height: 1.6;
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Banc d'essai acoustique</p>
+    <h1>Sonomètre d'isolation</h1>
+    <p>Choisissez un matériau et son épaisseur, puis balayez les fréquences pour voir le niveau sonore transmis.</p>
+  </header>
+
+  <div class="panel gauge-panel">
+    <svg id="gauge" viewBox="0 0 300 190" role="img" aria-label="Sonomètre analogique affichant le niveau sonore mesuré"></svg>
+    <div class="gauge-readout">
+      <div class="gauge-value" id="gaugeValue">90<span class="unit">dB</span></div>
+      <div class="gauge-caption">Niveau mesuré côté récepteur</div>
+    </div>
+  </div>
+
+  <div class="panel controls">
+    <div class="control-block">
+      <div class="control-head"><span class="control-label">Matériau isolant</span></div>
+      <div class="material-row" id="materialRow"></div>
+    </div>
+
+    <div class="control-block">
+      <div class="control-head">
+        <span class="control-label">Épaisseur</span>
+        <span class="control-value" id="thicknessDisplay">15 mm</span>
+      </div>
+      <input type="range" id="thicknessSlider" aria-label="Épaisseur du matériau">
+    </div>
+
+    <div class="control-block">
+      <div class="control-head">
+        <span class="control-label">Fréquence de la source</span>
+        <span class="control-value" id="freqDisplay">1000 Hz</span>
+      </div>
+      <input type="range" id="freqSlider" min="0" max="1000" value="500" aria-label="Fréquence (échelle logarithmique)">
+      <div class="freq-ticks" id="freqTicks"></div>
+      <div class="freq-number-row">
+        <input type="number" id="freqNumber" min="20" max="20000" step="1" value="1000" inputmode="decimal">
+        <span class="unit-dim">Hz — réglage précis</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel transport-row">
+    <button id="playBtn"><span id="playGlyph">▶</span><span id="playLabel">Écouter</span></button>
+    <div class="volume-control">
+      <span class="control-label">Volume</span>
+      <input type="range" id="volume" min="0" max="100" value="55" aria-label="Volume d'écoute">
+    </div>
+  </div>
+
+  <footer class="note">Source fixée à 100 dB à l'intérieur du caisson · Simulation pédagogique simplifiée.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var C0 = 343;
+  var MIN_F = 20, MAX_F = 20000, SLIDER_MAX = 1000;
+  var LS = 100; // reference source level (dB) inside the box
+  var EXTRA_SLOPE_DB = 4; // additional dB/octave above fc
+
+  var MATERIALS = {
+    bois:    { label: "Bois",        rho: 600,   E: 10e9,  nu: 0.30, eta: 0.02, tMin: 3,   tMax: 40,  tDefault: 15,  tStep: 0.5, fill: "#c19a5b", stroke: "#8a6a3a" },
+    placo:   { label: "Placo",       rho: 800,   E: 2e9,   nu: 0.24, eta: 0.01, tMin: 6,   tMax: 50,  tDefault: 12.5, tStep: 0.5, fill: "#ddd8ca", stroke: "#a49e8b" },
+    polystyrene: { label: "Polystyrène", rho: 25, E: 5e6,  nu: 0.30, eta: 0.05, tMin: 10,  tMax: 200, tDefault: 50,  tStep: 5,   fill: "#f2f0e6", stroke: "#b6b1a0" },
+    plomb:   { label: "Plomb",       rho: 11340, E: 16e9,  nu: 0.44, eta: 0.02, tMin: 0.5, tMax: 6,   tDefault: 2,   tStep: 0.1, fill: "#4d5257", stroke: "#2b2e32" },
+    plexiglass: { label: "Plexiglass", rho: 1180, E: 3.2e9, nu: 0.37, eta: 0.03, tMin: 2, tMax: 30,  tDefault: 8,   tStep: 0.5, fill: "#cfe8ea", stroke: "#7fb0b5" }
+  };
+  var MATERIAL_ORDER = ["bois", "placo", "polystyrene", "plomb", "plexiglass"];
+
+  var state = { freq: 1000, material: "bois", thickness: MATERIALS.bois.tDefault };
+
+  // ---------- physics ----------
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function surfaceMass(mat, tMm){ return mat.rho * (tMm / 1000); }
+
+  function criticalFreq(mat, tMm){
+    var t = tMm / 1000;
+    return (C0 * C0 / (2 * Math.PI * t)) * Math.sqrt(12 * mat.rho * (1 - mat.nu * mat.nu) / mat.E);
+  }
+
+  function massLawTL(f, m){ return 20 * Math.log10(m * f) - 47.4; }
+  function notchDepth(eta){ return clamp(-10 * Math.log10(eta) + 5, 6, 35); }
+  function notchWidthOct(eta){ return clamp(0.15 + 3 * eta, 0.15, 0.6); }
+
+  function computeTL(f, materialKey, tMm){
+    var mat = MATERIALS[materialKey];
+    var m = surfaceMass(mat, tMm);
+    var fc = criticalFreq(mat, tMm);
+    var base = massLawTL(f, m);
+    var u = Math.log2(f / fc);
+    var depth = notchDepth(mat.eta);
+    var width = notchWidthOct(mat.eta);
+    var notch = depth * Math.exp(-(u * u) / (2 * width * width));
+    var extra = f > fc ? EXTRA_SLOPE_DB * Math.log2(f / fc) : 0;
+    return Math.max(0, base + extra - notch);
+  }
+
+  // ---------- frequency <-> slider (log) ----------
+  function sliderToFreq(v){ return MIN_F * Math.pow(MAX_F / MIN_F, v / SLIDER_MAX); }
+  function freqToSlider(f){ return SLIDER_MAX * Math.log(f / MIN_F) / Math.log(MAX_F / MIN_F); }
+  function fmtFreq(f){
+    if (f >= 1000) return (f / 1000).toFixed(f >= 10000 ? 1 : 2).replace(/\.0+$/, "") + " kHz";
+    return Math.round(f) + " Hz";
+  }
+
+  // ---------- DOM refs ----------
+  var freqSlider = document.getElementById("freqSlider");
+  var freqNumber = document.getElementById("freqNumber");
+  var freqDisplay = document.getElementById("freqDisplay");
+  var freqTicks = document.getElementById("freqTicks");
+  var materialRow = document.getElementById("materialRow");
+  var thicknessSlider = document.getElementById("thicknessSlider");
+  var thicknessDisplay = document.getElementById("thicknessDisplay");
+  var gaugeValue = document.getElementById("gaugeValue");
+  var gaugeSvg = document.getElementById("gauge");
+
+  // decade ticks under slider
+  [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(function(f){
+    var pct = freqToSlider(f) / SLIDER_MAX * 100;
+    var el = document.createElement("span");
+    el.style.left = pct + "%";
+    el.textContent = f >= 1000 ? (f / 1000) + "k" : String(f);
+    freqTicks.appendChild(el);
+  });
+
+  // material buttons
+  MATERIAL_ORDER.forEach(function(key){
+    var mat = MATERIALS[key];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "material-btn";
+    btn.setAttribute("data-material", key);
+    btn.innerHTML = '<span class="swatch" style="background:' + mat.fill + ';border-color:' + mat.stroke + '"></span>' + mat.label;
+    btn.addEventListener("click", function(){ setMaterial(key); });
+    materialRow.appendChild(btn);
+  });
+
+  function setMaterialButtons(){
+    Array.prototype.forEach.call(materialRow.children, function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-material") === state.material);
+    });
+  }
+
+  function setMaterial(key){
+    state.material = key;
+    var mat = MATERIALS[key];
+    thicknessSlider.min = mat.tMin;
+    thicknessSlider.max = mat.tMax;
+    thicknessSlider.step = mat.tStep;
+    state.thickness = mat.tDefault;
+    thicknessSlider.value = state.thickness;
+    updateThicknessDisplay();
+    setMaterialButtons();
+    update();
+  }
+
+  function updateThicknessDisplay(){
+    thicknessDisplay.textContent = (state.thickness % 1 === 0 ? state.thickness : state.thickness.toFixed(1)) + " mm";
+  }
+
+  thicknessSlider.addEventListener("input", function(){
+    state.thickness = parseFloat(thicknessSlider.value);
+    updateThicknessDisplay();
+    update();
+  });
+
+  function setFreq(f){
+    state.freq = clamp(f, MIN_F, MAX_F);
+    freqSlider.value = freqToSlider(state.freq);
+    freqNumber.value = Math.round(state.freq * 10) / 10;
+    freqDisplay.textContent = fmtFreq(state.freq);
+    updateSliderFill();
+    update();
+  }
+  function updateSliderFill(){
+    var pct = (freqSlider.value / SLIDER_MAX) * 100;
+    freqSlider.style.background = "linear-gradient(90deg, var(--accent) 0%, var(--accent) " + pct + "%, var(--border-strong) " + pct + "%, var(--border-strong) 100%)";
+  }
+  freqSlider.addEventListener("input", function(){ setFreq(sliderToFreq(parseFloat(freqSlider.value))); });
+  freqNumber.addEventListener("input", function(){
+    var v = parseFloat(freqNumber.value);
+    if (!isNaN(v)) setFreq(v);
+  });
+  freqNumber.addEventListener("blur", function(){ setFreq(state.freq); });
+
+  // ---------- gauge (analog sonomètre, 0-120 dB, 180° sweep) ----------
+  var G_CX = 150, G_CY = 170, G_R = 128;
+  var G_MIN = 0, G_MAX = 120;
+  var gaugeBuilt = false;
+  var needleEl;
+
+  function polar(cx, cy, r, angleDeg){
+    var a = angleDeg * Math.PI / 180;
+    return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
+  }
+  function valueToAngle(v){ return 180 - (clamp(v, G_MIN, G_MAX) / (G_MAX - G_MIN)) * 180; }
+  function arcPath(r, a0, a1){
+    var p0 = polar(G_CX, G_CY, r, a0), p1 = polar(G_CX, G_CY, r, a1);
+    var large = Math.abs(a0 - a1) > 180 ? 1 : 0;
+    return "M " + p0.x.toFixed(1) + " " + p0.y.toFixed(1) + " A " + r + " " + r + " 0 " + large + " 1 " + p1.x.toFixed(1) + " " + p1.y.toFixed(1);
+  }
+
+  function buildGauge(){
+    var svgns = "http://www.w3.org/2000/svg";
+    function el(tag, attrs){
+      var e = document.createElementNS(svgns, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    // track + colored zones
+    gaugeSvg.appendChild(el("path", { d: arcPath(G_R, 180, 0), fill: "none", stroke: "var(--gauge-track)", "stroke-width": 20, "stroke-linecap": "round" }));
+    var zones = [[0, 70, "var(--gauge-green)"], [70, 90, "var(--gauge-amber)"], [90, 120, "var(--gauge-red)"]];
+    zones.forEach(function(z){
+      gaugeSvg.appendChild(el("path", {
+        d: arcPath(G_R, valueToAngle(z[0]), valueToAngle(z[1])),
+        fill: "none", stroke: z[2], "stroke-width": 8, "stroke-linecap": "butt", opacity: 0.55
+      }));
+    });
+
+    // ticks + labels
+    for (var v = G_MIN; v <= G_MAX; v += 10){
+      var a = valueToAngle(v);
+      var p0 = polar(G_CX, G_CY, G_R - 14, a);
+      var p1 = polar(G_CX, G_CY, G_R - 4, a);
+      gaugeSvg.appendChild(el("line", { x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, stroke: "var(--ink-muted)", "stroke-width": 1.4 }));
+      if (v % 20 === 0){
+        var pl = polar(G_CX, G_CY, G_R - 26, a);
+        var t = el("text", { x: pl.x, y: pl.y + 3, class: "gauge-tick", "text-anchor": "middle" });
+        t.textContent = v;
+        gaugeSvg.appendChild(t);
+      }
+    }
+
+    // needle
+    needleEl = el("line", { x1: G_CX, y1: G_CY, x2: G_CX, y2: G_CY - (G_R - 30), stroke: "var(--ink)", "stroke-width": 3, "stroke-linecap": "round" });
+    gaugeSvg.appendChild(needleEl);
+    gaugeSvg.appendChild(el("circle", { cx: G_CX, cy: G_CY, r: 7, fill: "var(--ink)" }));
+    gaugeSvg.appendChild(el("circle", { cx: G_CX, cy: G_CY, r: 3, fill: "var(--surface)" }));
+
+    gaugeBuilt = true;
+  }
+
+  function updateGauge(level){
+    if (!gaugeBuilt) buildGauge();
+    var angle = valueToAngle(level);
+    needleEl.setAttribute("transform", "rotate(" + (90 - angle) + " " + G_CX + " " + G_CY + ")");
+  }
+
+  // ---------- audio ----------
+  var ctx = null, osc = null, gainNode = null, isPlaying = false;
+  var volumeSlider = document.getElementById("volume");
+  var playBtn = document.getElementById("playBtn");
+  var playGlyph = document.getElementById("playGlyph");
+  var playLabel = document.getElementById("playLabel");
+
+  function computeGain(tl){
+    var vol = volumeSlider.value / 100;
+    var atten = Math.pow(10, -tl / 20);
+    return clamp(vol * 0.6 * atten, 0, 0.6);
+  }
+
+  function ensureAudio(){
+    if (!ctx){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      osc = ctx.createOscillator();
+      osc.type = "sine";
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0;
+      osc.connect(gainNode).connect(ctx.destination);
+      osc.frequency.value = state.freq;
+      osc.start();
+    }
+    if (ctx.state === "suspended") ctx.resume();
+  }
+
+  playBtn.addEventListener("click", function(){
+    if (!isPlaying){
+      ensureAudio();
+      isPlaying = true;
+      playBtn.classList.add("playing");
+      playGlyph.textContent = "■";
+      playLabel.textContent = "Arrêter";
+      var tl = computeTL(state.freq, state.material, state.thickness);
+      gainNode.gain.setTargetAtTime(computeGain(tl), ctx.currentTime, 0.03);
+    } else {
+      isPlaying = false;
+      playBtn.classList.remove("playing");
+      playGlyph.textContent = "▶";
+      playLabel.textContent = "Écouter";
+      if (gainNode) gainNode.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    }
+  });
+  volumeSlider.addEventListener("input", function(){
+    if (isPlaying){
+      var tl = computeTL(state.freq, state.material, state.thickness);
+      gainNode.gain.setTargetAtTime(computeGain(tl), ctx.currentTime, 0.03);
+    }
+  });
+
+  // ---------- main update ----------
+  function update(){
+    var tl = computeTL(state.freq, state.material, state.thickness);
+    var received = clamp(LS - tl, 0, LS);
+
+    gaugeValue.innerHTML = Math.round(received) + '<span class="unit">dB</span>';
+    updateGauge(received);
+
+    if (osc) osc.frequency.setTargetAtTime(state.freq, ctx.currentTime, 0.02);
+    if (isPlaying && gainNode) gainNode.gain.setTargetAtTime(computeGain(tl), ctx.currentTime, 0.03);
+  }
+
+  // ---------- init ----------
+  setMaterialButtons();
+  thicknessSlider.min = MATERIALS.bois.tMin;
+  thicknessSlider.max = MATERIALS.bois.tMax;
+  thicknessSlider.step = MATERIALS.bois.tStep;
+  thicknessSlider.value = state.thickness;
+  updateThicknessDisplay();
+  updateSliderFill();
+  buildGauge();
+  setFreq(1000);
+})();
+</script>

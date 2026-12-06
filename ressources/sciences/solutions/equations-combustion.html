@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Équilibrer les équations de combustion</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ok:#1f9d55;--ko:#d6393a;--re:#fff3e3;--pr:#e8f2ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}
+#score{font-size:15px;color:var(--mu)} #score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:108px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}
+.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+#intro h2{margin:0 0 4px;font-size:21px} #intro p{margin:0;color:var(--mu)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 4px;font-size:14px;color:var(--mu);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:1.5px solid #000}
+.dot.C{background:#1a1a1a}.dot.H{background:#fff;border-color:#8a94a8}.dot.O{background:#e53935;border-color:#9c1c1c}
+.eq{display:flex;align-items:flex-start;gap:8px;margin:14px 0 6px}
+.side{display:flex;flex:1 1 0;min-width:0;gap:4px;padding:12px 10px;border-radius:16px}
+.side.re{background:var(--re)}.side.pr{background:var(--pr)}
+.sidehd{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:0 0 6px 4px;font-weight:700}
+.col{flex:1 1 0;min-width:0}
+.term{flex:1 1 0;min-width:0}
+.op{font-size:36px;font-weight:500;color:var(--mu);padding-top:50px;align-self:flex-start;line-height:1}
+.arrow{font-size:46px;color:var(--ac);padding:60px 4px 0;line-height:1}
+.head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.cc{display:inline-flex;align-items:center;gap:4px}
+.cc button{width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:#fff;font:inherit;font-size:20px;line-height:1;cursor:pointer;color:var(--ac);padding:0}
+.cc button:hover{background:#eef3ff;border-color:var(--ac)}
+.cc input{width:58px;height:40px;text-align:center;font:inherit;font-size:22px;font-weight:700;border:2px solid var(--ln);border-radius:10px;color:var(--tx)}
+.cc input:focus{outline:none;border-color:var(--ac)}
+.fm{font-size:32px;font-weight:700;letter-spacing:.02em}
+.fm sub{font-size:.6em;vertical-align:-.25em}
+.nm{text-align:center;color:var(--mu);font-size:13.5px;margin-bottom:8px}
+.draw{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center;align-content:flex-start;min-height:170px;background:#fff;border:1px dashed #b8c3dc;border-radius:12px;padding:8px}
+.m{display:inline-block;animation:bob 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.m svg{display:block;animation:pop .35s ease-out}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.btn{font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--ln);background:#fff;padding:10px 18px;cursor:pointer;color:var(--tx)}
+.btn:hover{border-color:var(--ac)}
+.btn.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;padding:10px 28px}
+.btn.main:hover{background:#2358d0}
+#fb{margin-top:14px}
+.fbx{border-radius:14px;padding:14px 18px;font-size:16px;border:2px solid}
+.fbx h3{margin:0 0 4px;font-size:19px}.fbx ul{margin:6px 0 0 18px;padding:0}
+.fbx.ok{background:#eafaf0;border-color:var(--ok);color:#0f5f33}
+.fbx.ko{background:#fdeeee;border-color:var(--ko);color:#8e1f20}
+.fbx.in{background:#eef3ff;border-color:#9fb4e8;color:#233a78}
+.fbx.wa{background:#fff7e0;border-color:#e6b43a;color:#6b4d05}
+#bilan{margin-top:12px}
+table{border-collapse:collapse;font-size:15px}
+td,th{padding:5px 14px;border-bottom:1px solid var(--ln);text-align:center}
+th{color:var(--mu);font-weight:500;font-size:13px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--ko);font-weight:700}
+.tip{color:var(--mu);font-size:14px;margin-top:8px}
+@media(max-width:900px){.eq{flex-wrap:wrap}.side{flex:1 1 100%}.arrow{transform:rotate(90deg);padding:0;margin:0 auto}.op{padding-top:40px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<radialGradient id="gC" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".35" stop-color="#222"/><stop offset="1" stop-color="#000"/></radialGradient>
+<radialGradient id="gH" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f2f4f8"/><stop offset="1" stop-color="#c4cad6"/></radialGradient>
+<radialGradient id="gO" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#ff9a8f"/><stop offset=".4" stop-color="#e53935"/><stop offset="1" stop-color="#9c1414"/></radialGradient>
+</defs></svg>
+<header><h1>⚗️ Équilibrer une équation de combustion</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main>
+ <section class="card">
+  <div id="intro"></div>
+  <div class="legend"><span><i class="dot C"></i>carbone (noir)</span><span><i class="dot H"></i>hydrogène (blanc)</span><span><i class="dot O"></i>oxygène (rouge)</span><span>· Modifie les coefficients avec − / + ou en les tapant : les molécules dessinées suivent.</span></div>
+  <div class="eq" id="eq"></div>
+  <div class="bar"><button class="btn main" id="val">✔ Valider</button><button class="btn" id="aid">🔍 Aide : bilan des atomes</button><button class="btn" id="sol">💡 Voir la correction</button><button class="btn" id="rst">↺ Recommencer</button></div>
+  <div id="fb"></div><div id="bilan"></div>
+  <div class="tip">Méthode : équilibre d'abord les atomes de carbone (C), puis ceux d'hydrogène (H), et l'oxygène (O) en dernier. Les coefficients doivent être les plus petits entiers possibles.</div>
+ </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const RAD={C:11,H:7,O:10.5}, GR={C:'gC',H:'gH',O:'gO'}, STK={C:'#000',H:'#8a94a8',O:'#7a1010'};
+
+/* ===== géométries des molécules (x,y en px, bonds : [i,j,ordre]) ===== */
+function alkane(n){ const A=[],B=[],d=28, H=(x,y,c)=>{ A.push(['H',x,y]); B.push([c,A.length-1,1]); };
+  for(let i=0;i<n;i++){ A.push(['C',i*d,0]); if(i>0)B.push([i-1,i,1]); }
+  for(let i=0;i<n;i++){ const x=i*d; H(x,-24,i); H(x,24,i); if(n===1){ H(x-24,0,i); H(x+24,0,i); } else { if(i===0)H(x-24,0,i); if(i===n-1)H(x+24,0,i); } }
+  return {atoms:A,bonds:B}; }
+const MOL={
+ C:{atoms:[['C',0,0]],bonds:[]},
+ H2:{atoms:[['H',-11,0],['H',11,0]],bonds:[[0,1,1]]},
+ O2:{atoms:[['O',-13,0],['O',13,0]],bonds:[[0,1,2]]},
+ CO2:{atoms:[['O',-29,0],['C',0,0],['O',29,0]],bonds:[[0,1,2],[1,2,2]]},
+ CO:{atoms:[['C',-13,0],['O',13,0]],bonds:[[0,1,3]]},
+ H2O:{atoms:[['O',0,-5],['H',-20,12],['H',20,12]],bonds:[[0,1,1],[0,2,1]]},
+ C2H2:{atoms:[['H',-38,0],['C',-13,0],['C',13,0],['H',38,0]],bonds:[[0,1,1],[1,2,3],[2,3,1]]},
+ CH4:alkane(1), C3H8:alkane(3), C4H10:alkane(4), C8H18:alkane(8),
+ CH3OH:{atoms:[['C',0,0],['H',0,-24],['H',0,24],['H',-24,0],['O',28,0],['H',40,22]],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[4,5,1]]},
+ C2H5OH:{atoms:[['C',0,0],['C',28,0],['O',56,0],['H',0,-24],['H',0,24],['H',-24,0],['H',28,-24],['H',28,24],['H',68,22]],bonds:[[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1],[2,8,1]]}
+};
+const svgCache={};
+function molSVG(key,sc){ const k=key+'|'+sc; if(svgCache[k])return svgCache[k]; const m=MOL[key]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  m.atoms.forEach(a=>{ const r=RAD[a[0]]; x0=Math.min(x0,a[1]-r); x1=Math.max(x1,a[1]+r); y0=Math.min(y0,a[2]-r); y1=Math.max(y1,a[2]+r); }); x0-=3; y0-=3; x1+=3; y1+=3;
+  let s=`<svg width="${(x1-x0)*sc}" height="${(y1-y0)*sc}" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}">`;
+  m.bonds.forEach(b=>{ const A=m.atoms[b[0]],B=m.atoms[b[1]], dx=B[1]-A[1], dy=B[2]-A[2], L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L, offs=b[2]===1?[0]:b[2]===2?[-3,3]:[-4,0,4];
+    offs.forEach(o=>{ s+=`<line x1="${A[1]+nx*o}" y1="${A[2]+ny*o}" x2="${B[1]+nx*o}" y2="${B[2]+ny*o}" stroke="#7d879b" stroke-width="3.2" stroke-linecap="round"/>`; }); });
+  m.atoms.forEach(a=>{ s+=`<circle cx="${a[1]}" cy="${a[2]}" r="${RAD[a[0]]}" fill="url(#${GR[a[0]]})" stroke="${STK[a[0]]}" stroke-width="1.2"/>`; });
+  return svgCache[k]=s+'</svg>'; }
+
+/* ===== exercices ===== */
+const T=(f,nm,atoms,mol)=>({f,nm,atoms,mol});
+const O2=T('O2','dioxygène',{O:2},'O2'), CO2=T('CO2','dioxyde de carbone',{C:1,O:2},'CO2'), H2O=T('H2O','eau',{H:2,O:1},'H2O');
+const EX=[
+ {tab:'Carbone',lvl:1,title:'Combustion du carbone',txt:'Le charbon de bois est presque du carbone pur. Il brûle dans le dioxygène de l\'air en donnant du dioxyde de carbone.',re:[T('C','carbone',{C:1},'C'),O2],pr:[CO2],sol:[1,1,1],sc:1},
+ {tab:'Dihydrogène',lvl:1,title:'Combustion du dihydrogène',txt:'Le dihydrogène est utilisé comme carburant (fusées, piles à combustible). Sa combustion ne produit que de l\'eau.',re:[T('H2','dihydrogène',{H:2},'H2'),O2],pr:[H2O],sol:[2,1,2],sc:1},
+ {tab:'Méthane',lvl:1,title:'Combustion du méthane',txt:'Le méthane est le constituant principal du gaz naturel (cuisinière, chaudière).',re:[T('CH4','méthane',{C:1,H:4},'CH4'),O2],pr:[CO2,H2O],sol:[1,2,1,2],sc:1},
+ {tab:'Méthanol',lvl:2,title:'Combustion du méthanol',txt:'Le méthanol est un alcool utilisé comme carburant de compétition et comme solvant.',re:[T('CH3OH','méthanol',{C:1,H:4,O:1},'CH3OH'),O2],pr:[CO2,H2O],sol:[2,3,2,4],sc:1},
+ {tab:'Propane',lvl:2,title:'Combustion du propane',txt:'Le propane est le gaz des barbecues et des chalumeaux (GPL).',re:[T('C3H8','propane',{C:3,H:8},'C3H8'),O2],pr:[CO2,H2O],sol:[1,5,3,4],sc:1},
+ {tab:'Éthanol',lvl:2,title:'Combustion de l\'éthanol',txt:'L\'éthanol est l\'alcool des boissons, mais aussi un biocarburant (superéthanol E85).',re:[T('C2H5OH','éthanol',{C:2,H:6,O:1},'C2H5OH'),O2],pr:[CO2,H2O],sol:[1,3,2,3],sc:1},
+ {tab:'Butane',lvl:3,title:'Combustion du butane',txt:'Le butane alimente les briquets et les réchauds de camping. Attention : le coefficient du dioxygène est impair… pense à doubler.',re:[T('C4H10','butane',{C:4,H:10},'C4H10'),O2],pr:[CO2,H2O],sol:[2,13,8,10],sc:.9},
+ {tab:'Méthane (incomplète)',lvl:3,title:'Combustion incomplète du méthane',txt:'Quand le dioxygène manque (chaudière mal réglée), le carbone ne brûle qu\'en monoxyde de carbone CO, un gaz toxique et inodore.',re:[T('CH4','méthane',{C:1,H:4},'CH4'),O2],pr:[T('CO','monoxyde de carbone',{C:1,O:1},'CO'),H2O],sol:[2,3,2,4],sc:1},
+ {tab:'Octane',lvl:3,title:'Combustion de l\'octane',txt:'L\'octane est un constituant majeur de l\'essence. Les molécules sont grosses : prends ton temps !',re:[T('C8H18','octane',{C:8,H:18},'C8H18'),O2],pr:[CO2,H2O],sol:[2,25,16,18],sc:.85} ,
+ {tab:'Acétylène',lvl:2,title:'Combustion de l\'acétylène',txt:'L\'acétylène (éthyne) alimente les chalumeaux oxyacétyléniques de soudure : sa flamme dépasse 3000 °C. Ses deux atomes de carbone sont liés par une triple liaison.',re:[T('C2H2','acétylène',{C:2,H:2},'C2H2'),O2],pr:[CO2,H2O],sol:[2,5,4,2],sc:1}
+];
+const ST=EX.map(e=>({c:e.re.concat(e.pr).map(()=>1),done:false,tries:0,shown:false}));
+let cur=0, aidOn=false;
+const sub=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* ===== affichage ===== */
+function renderTabs(){ $('#tabs').innerHTML=EX.map((e,i)=>`<button class="tab${i===cur?' on':''}${ST[i].done?' done':''}" data-i="${i}"><b>${i+1}. ${e.tab}</b><small>${'★'.repeat(e.lvl)}${'☆'.repeat(3-e.lvl)}</small></button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ cur=+b.dataset.i; aidOn=false; build(); });
+  const d=ST.filter(s=>s.done).length; $('#score').innerHTML=`Exercices réussis : <b>${d} / ${EX.length}</b>`+(d===EX.length?' 🎉 Bravo, tout est réussi !':''); }
+function build(){ const e=EX[cur], st=ST[cur]; renderTabs();
+  $('#intro').innerHTML=`<h2>${cur+1}. ${e.title} <small style="font-weight:400;color:var(--mu);font-size:14px">· difficulté ${'★'.repeat(e.lvl)}</small></h2><p>${e.txt}</p>`;
+  const terms=e.re.concat(e.pr), nR=e.re.length; let h='';
+  const termH=(t,i)=>`<div class="term" data-i="${i}"><div class="head"><span class="cc"><button data-d="-1" aria-label="moins">−</button><input type="number" min="0" max="30" value="${st.c[i]}" aria-label="coefficient de ${t.nm}"><button data-d="1" aria-label="plus">+</button></span><span class="fm">${sub(t.f)}</span></div><div class="nm">${t.nm}</div><div class="draw"></div></div>`;
+  const side=(arr,off,cls,hd)=>`<div class="side ${cls}" style="flex-direction:column"><div class="sidehd">${hd}</div><div style="display:flex;gap:4px;align-items:flex-start">${arr.map((t,k)=>(k?'<div class="op">+</div>':'')+termH(t,off+k)).join('')}</div></div>`;
+  h=side(e.re,0,'re','Réactifs')+'<div class="arrow">→</div>'+side(e.pr,nR,'pr','Produits');
+  $('#eq').innerHTML=h;
+  $$('.term').forEach(el=>{ const i=+el.dataset.i, inp=el.querySelector('input'); el.querySelectorAll('button').forEach(b=>b.onclick=()=>setC(i,st.c[i]+(+b.dataset.d))); inp.oninput=()=>{ const v=inp.value===''?0:Math.round(+inp.value); setC(i,v,true); }; inp.onkeydown=ev=>{ if(ev.key==='Enter')validate(); }; inp.onblur=()=>{ inp.value=st.c[i]; };
+    el.querySelector('.draw').dataset.n=0; syncDraw(i); });
+  $('#fb').innerHTML=''; $('#bilan').innerHTML=''; if(aidOn)bilan(); }
+const $$=s=>[...document.querySelectorAll(s)];
+function syncDraw(i){ const e=EX[cur], t=e.re.concat(e.pr)[i], el=$$('.term')[i], dr=el.querySelector('.draw'), n=ST[cur].c[i];
+  while(dr.children.length>n)dr.lastChild.remove();
+  while(dr.children.length<n){ const m=document.createElement('div'); m.className='m'; m.style.setProperty('--d',(-Math.random()*3.4).toFixed(2)+'s'); m.innerHTML=molSVG(t.mol,e.sc); dr.appendChild(m); } }
+function setC(i,v,typing){ v=Math.max(0,Math.min(30,v)); ST[cur].c[i]=v; const el=$$('.term')[i], inp=el.querySelector('input'); if(!typing||+inp.value!==v)inp.value=v; syncDraw(i); $('#fb').innerHTML=''; ST[cur].done=ST[cur].done&&false; if(aidOn)bilan(); renderTabsKeep(); }
+function renderTabsKeep(){ $$('#tabs .tab').forEach((b,i)=>b.classList.toggle('done',ST[i].done)); const d=ST.filter(s=>s.done).length; $('#score').innerHTML=`Exercices réussis : <b>${d} / ${EX.length}</b>`+(d===EX.length?' 🎉 Bravo, tout est réussi !':''); }
+
+/* ===== calculs ===== */
+function counts(){ const e=EX[cur], c=ST[cur].c, nR=e.re.length, L={C:0,H:0,O:0}, R={C:0,H:0,O:0};
+  e.re.forEach((t,i)=>{ for(const k in t.atoms)L[k]+=c[i]*t.atoms[k]; }); e.pr.forEach((t,i)=>{ for(const k in t.atoms)R[k]+=c[nR+i]*t.atoms[k]; }); return {L,R}; }
+const NAME={C:'carbone (C)',H:'hydrogène (H)',O:'oxygène (O)'};
+function bilan(){ const {L,R}=counts(), e=EX[cur]; const els=['C','H','O'].filter(k=>L[k]||R[k]||e.re.concat(e.pr).some(t=>t.atoms[k]));
+  $('#bilan').innerHTML=`<div class="card" style="margin-top:6px;padding:12px 16px;background:#fafbff"><b>Bilan des atomes</b> <span style="color:var(--mu)">(coefficient × nombre d'atomes dans la formule)</span><table><tr><th>atome</th><th>réactifs</th><th>produits</th><th></th></tr>${els.map(k=>`<tr><td>${NAME[k]}</td><td>${L[k]}</td><td>${R[k]}</td><td class="${L[k]===R[k]?'good':'bad'}">${L[k]===R[k]?'✓':'✗'}</td></tr>`).join('')}</table></div>`; }
+function eqText(c){ const e=EX[cur], nR=e.re.length, f=(t,i)=>(c[i]!==1?c[i]+' ':'')+sub(t.f); return e.re.map((t,i)=>f(t,i)).join(' + ')+' → '+e.pr.map((t,i)=>f(t,nR+i)).join(' + '); }
+
+/* ===== validation ===== */
+function validate(){ const e=EX[cur], st=ST[cur], c=st.c, {L,R}=counts(); st.tries++; let html;
+  if(c.some(v=>v<1)){ html=`<div class="fbx wa"><h3>⚠️ Coefficient manquant</h3>Chaque espèce chimique doit avoir un coefficient d'au moins 1 : une molécule qui n'apparaît pas ne fait pas partie de la réaction.</div>`; }
+  else { const bad=['C','H','O'].filter(k=>L[k]!==R[k]);
+    if(bad.length){ html=`<div class="fbx ko"><h3>✗ Incorrect : l'équation n'est pas équilibrée</h3>Il ne doit y avoir ni création ni disparition d'atomes :<ul>${bad.map(k=>`<li>${NAME[k]} : <b>${L[k]}</b> à gauche, <b>${R[k]}</b> à droite ${L[k]<R[k]?'(trop peu dans les réactifs)':'(trop dans les réactifs)'}</li>`).join('')}</ul><div style="margin-top:6px">Pense à compter les atomes de chaque molécule dessinée. Les atomes d'oxygène se comptent à la fin.</div></div>`; }
+    else { const g=c.reduce(gcd);
+      if(g>1){ html=`<div class="fbx wa"><h3>⚠️ Équilibrée, mais pas simplifiée</h3>Les atomes sont bien conservés, mais tous les coefficients sont divisibles par ${g}. Utilise les <b>plus petits entiers</b> possibles.</div>`; }
+      else { st.done=true; html=`<div class="fbx ok"><h3>✓ Correct, bravo !</h3>L'équation est bien équilibrée avec les plus petits coefficients :<div style="font-size:24px;font-weight:700;margin-top:6px">${eqText(c)}</div>${st.tries===1?'<div style="margin-top:4px">Réussi du premier coup 👏</div>':''}</div>`; } } }
+  $('#fb').innerHTML=html; if(st.done&&!aidOn){ aidOn=true; } if(aidOn)bilan(); renderTabsKeep(); }
+$('#val').onclick=validate;
+$('#aid').onclick=()=>{ aidOn=!aidOn; if(aidOn)bilan(); else $('#bilan').innerHTML=''; };
+$('#sol').onclick=()=>{ const e=EX[cur], st=ST[cur]; st.shown=true; e.sol.forEach((v,i)=>{ st.c[i]=v; $$('.term')[i].querySelector('input').value=v; syncDraw(i); }); st.done=false; aidOn=true; bilan();
+  $('#fb').innerHTML=`<div class="fbx in"><h3>💡 Correction</h3><div style="font-size:24px;font-weight:700">${eqText(e.sol)}</div><div style="margin-top:4px">Vérifie dans le bilan que chaque atome apparaît autant de fois à gauche qu'à droite, puis recommence pour t'entraîner.</div></div>`; renderTabsKeep(); };
+$('#rst').onclick=()=>{ ST[cur].c=ST[cur].c.map(()=>1); ST[cur].tries=0; ST[cur].done=false; aidOn=false; build(); };
+build();
+</script>
+</body>
+</html>

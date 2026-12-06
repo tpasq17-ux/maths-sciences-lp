@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation 2 – Loi de la réfraction</title>
+<style>
+:root{
+  --ink:#1d2733; --muted:#5d6b7a; --line:#d9e0e7; --bg:#e9edf1; --card:#ffffff;
+  --accent:#c62f27; --blue:#0b64c0; --green:#14803c; --orange:#e07b00; --head:#243242;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.4}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1500px;margin:0 auto;align-items:start}
+.stagewrap{position:sticky;top:16px}
+.stage{width:min(100%,calc(100vh - 32px));margin:0 auto;background:#2b3743;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(20,30,40,.35)}
+svg#sim{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:none;user-select:none;-webkit-user-select:none}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel header{background:var(--head);color:#fff;border-radius:12px;padding:14px 16px}
+.panel h1{margin:0;font-size:20px;letter-spacing:.2px}
+.panel header p{margin:2px 0 0;color:#b9c7d6;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 4px;font-weight:600}
+.lbl b{font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}
+.slrow{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+input[type=checkbox]{accent-color:var(--head);width:17px;height:17px;margin:0}
+label.chk{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+.btn{font:inherit;font-weight:600;border:1px solid #b8c3ce;background:#f5f7f9;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{background:#e8edf2}
+.btn.sm{padding:5px 10px}
+.btn.primary{background:var(--head);color:#fff;border-color:var(--head)}
+.btn.primary:hover{background:#34475c}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.hint{margin:6px 0 0;color:var(--muted);font-size:13px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:10px;padding:8px 12px;border:1px solid var(--line);background:#f7f9fb}
+.tile span{display:block;font-size:12px;color:var(--muted)}
+.tile strong{font-size:26px;font-variant-numeric:tabular-nums}
+.tile.i strong{color:var(--blue)} .tile.r strong{color:var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+th{background:#f0f3f6;font-weight:600}
+td.ok{color:var(--green);font-weight:700}
+.msg{margin-top:10px;padding:9px 11px;border-radius:9px;background:#f2f5f8;font-size:14px}
+.msg.good{background:#e4f5e9;color:#0f5a28} .msg.bad{background:#fdeadb;color:#8a3d00}
+details summary{cursor:pointer;font-weight:600}
+details .law{margin-top:8px;padding:10px 12px;background:#eef5ff;border-left:4px solid var(--blue);border-radius:6px}
+.law .big{font-size:22px;font-weight:700;text-align:center;margin:6px 0}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .stagewrap{position:static}
+  .stage{width:100%}
+}
+
+select{font:inherit;width:100%;padding:8px 10px;border:1px solid #b8c3ce;border-radius:8px;background:#fff;color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;border:1px solid #b8c3ce;border-radius:9px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;border:0;background:#f5f7f9;padding:9px 6px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid #b8c3ce}
+.seg button[aria-pressed=true]{background:var(--head);color:#fff}
+.read3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.tile.sm strong{font-size:19px}
+.tile.l strong{color:var(--orange)}
+.calc{margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:#f4f6f8;border-radius:8px;padding:9px 11px;line-height:1.7}
+.calc b{color:var(--green)}
+input[type=number]{font:inherit;width:96px;padding:7px 9px;border:1px solid #b8c3ce;border-radius:8px}
+table td.m{text-align:left;font-size:12.5px;white-space:nowrap}
+table{font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stagewrap">
+    <div class="stage">
+<svg id="sim" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Table d'optique : laser, disque gradué et demi-cylindre transparent">
+  <defs>
+    <linearGradient id="tableGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36444f"/><stop offset="1" stop-color="#222c36"/></linearGradient>
+    <pattern id="holes" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="3" fill="#121920"/>
+      <circle cx="15" cy="15" r="3" fill="none" stroke="#56646f" stroke-width=".7"/>
+    </pattern>
+    <radialGradient id="diskGrad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e9e6"/></radialGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9e0e6"/><stop offset=".5" stop-color="#8c98a4"/><stop offset="1" stop-color="#c3ccd4"/></linearGradient>
+    <linearGradient id="steelH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6672"/><stop offset=".3" stop-color="#e3e9ee"/><stop offset=".55" stop-color="#9ba7b3"/><stop offset="1" stop-color="#4b5560"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+    <filter id="shadowS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter>
+    <filter id="shadowH" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+  </defs>
+
+  <!-- Table d'optique -->
+  <rect width="900" height="900" fill="url(#tableGrad)"/>
+  <rect width="900" height="900" fill="url(#holes)"/>
+  <rect x="3" y="3" width="894" height="894" fill="none" stroke="#7d8b97" stroke-width="3"/>
+
+  <!-- Disque gradué -->
+  <g filter="url(#shadow)">
+    <circle cx="450" cy="450" r="271" fill="url(#alu)"/>
+    <circle cx="450" cy="450" r="263" fill="#aab4be"/>
+    <circle cx="450" cy="450" r="262" fill="url(#diskGrad)"/>
+  </g>
+  <g id="disk"></g>
+
+  <!-- Demi-cylindre (verre, plexiglas…) ou cuve demi-cylindrique (liquides) -->
+  <g id="half" filter="url(#shadowH)">
+    <path id="hRim" fill="rgba(215,228,238,.35)" stroke="#9fb0bd" stroke-width="3"/>
+    <path id="hBody" stroke="none"/>
+    <path id="hGloss" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6" stroke-linejoin="round"/>
+    <path id="hEdge" fill="none" stroke="rgba(20,35,50,.55)" stroke-width="1.4" stroke-linejoin="round"/>
+    <path id="hSpec" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/>
+    <line id="hFace" stroke="rgba(15,25,35,.6)" stroke-width="1.6"/>
+  </g>
+  <!-- Normale, angle limite, angles -->
+  <line id="normal" x1="450" y1="170" x2="450" y2="730" stroke="#14191f" stroke-width="1.6" stroke-dasharray="9 6"/>
+  <g id="limitLayer" style="display:none">
+    <line id="limL" stroke="#1a9a46" stroke-width="2.4" stroke-dasharray="4 5"/>
+    <line id="limR" stroke="#1a9a46" stroke-width="2.4" stroke-dasharray="4 5"/>
+  </g>
+  <g id="angleLayer">
+    <path id="arcI" fill="none" stroke="#0b64c0" stroke-width="3.2" stroke-linecap="round"/>
+    <path id="arcT" fill="none" stroke="#14803c" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Rail circulaire -->
+  <g id="rail">
+    <path id="railPath" fill="none" stroke="#1a2028" stroke-width="20"/>
+    <path id="railPath2" fill="none" stroke="#6d7a87" stroke-width="15"/>
+    <path id="railPath3" fill="none" stroke="#a9b6c2" stroke-width="3" opacity=".8"/>
+  </g>
+
+  <g id="hLabel" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="700">
+    <rect id="hLabelBg" height="28" rx="14" fill="rgba(14,24,34,.62)"/>
+    <text id="hLabelTx" fill="#fff" font-size="15" text-anchor="middle" dominant-baseline="central"></text>
+  </g>
+
+  <!-- Faisceaux -->
+  <g id="beams" fill="none" stroke-linecap="round">
+    <g id="bRef"><line class="gl" stroke="#ff2a1d" stroke-opacity=".38" stroke-width="13" filter="url(#glow)"/><line class="md" stroke="#ff3b2f" stroke-width="3.6"/><line class="co" stroke="#ffd2cc" stroke-width="1.3"/></g>
+    <g id="bTra"><line class="gl" stroke="#ff2a1d" stroke-opacity=".38" stroke-width="13" filter="url(#glow)"/><line class="md" stroke="#ff3b2f" stroke-width="3.6"/><line class="co" stroke="#ffd2cc" stroke-width="1.3"/></g>
+    <g id="bInc"><line class="gl" stroke="#ff2a1d" stroke-opacity=".38" stroke-width="13" filter="url(#glow)"/><line class="md" stroke="#ff3b2f" stroke-width="3.6"/><line class="co" stroke="#ffd2cc" stroke-width="1.3"/></g>
+    <circle id="spot" cx="450" cy="450" r="6" fill="#fff" stroke="#ff3b2f" stroke-width="2.5"/>
+  </g>
+  <circle cx="450" cy="450" r="2" fill="#14191f"/>
+
+  <!-- Laser -->
+  <g id="laser" tabindex="0" role="slider" aria-label="Laser : angle d'incidence" aria-valuemin="-85" aria-valuemax="85" style="cursor:grab;outline:none">
+    <path d="M0,-406 C0,-440 34,-436 34,-480" fill="none" stroke="#0d1115" stroke-width="5" stroke-linecap="round"/>
+    <g filter="url(#shadowS)">
+      <rect x="-37" y="-353" width="74" height="42" rx="5" fill="#29313a" stroke="#0d1216" stroke-width="1.6"/>
+      <rect x="-31" y="-347" width="62" height="30" rx="3" fill="#3b4753"/>
+      <circle cx="-27" cy="-349" r="2.8" fill="#aab4be"/><circle cx="27" cy="-349" r="2.8" fill="#aab4be"/>
+      <circle cx="-27" cy="-315" r="2.8" fill="#aab4be"/><circle cx="27" cy="-315" r="2.8" fill="#aab4be"/>
+      <rect x="-18" y="-399" width="36" height="94" rx="5" fill="url(#steelH)" stroke="#262d34" stroke-width="1.3"/>
+      <rect x="-18" y="-345" width="36" height="12" fill="#c62f27" opacity=".92"/>
+      <rect x="-12" y="-306" width="24" height="10" rx="2" fill="#1f2831" stroke="#0d1216"/>
+      <rect x="-14" y="-408" width="28" height="9" rx="2" fill="#171c22"/>
+      <circle cx="0" cy="-296" r="3.6" fill="#ff6a5e"/>
+      <text transform="translate(0,-377) rotate(90)" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#222a31" font-family="system-ui,Arial,sans-serif" letter-spacing="1.2">LASER</text>
+    </g>
+    <rect x="-42" y="-412" width="84" height="120" fill="transparent"/>
+  </g>
+
+  <!-- Étiquettes -->
+  <g id="labels" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="700" style="paint-order:stroke;stroke-linejoin:round">
+    <text id="lblI" fill="#0b64c0" stroke="#fff" stroke-width="5" font-size="19" dominant-baseline="central"></text>
+    <text id="lblT" fill="#14803c" stroke="#fff" stroke-width="5" font-size="19" dominant-baseline="central"></text>
+    <text id="lblBI" fill="#a3201a" stroke="#fff" stroke-width="5" font-size="15"></text>
+    <text id="lblBR" fill="#a3201a" stroke="#fff" stroke-width="5" font-size="15"></text>
+    <text id="lblBT" fill="#a3201a" stroke="#fff" stroke-width="5" font-size="15"></text>
+    <text id="lblLim" fill="#0f7a35" stroke="#fff" stroke-width="5" font-size="16"></text>
+    <text x="462" y="748" fill="#14191f" stroke="#fff" stroke-width="5" font-size="15" id="lblN">Normale</text>
+  </g>
+
+  <!-- Bandeau réflexion totale -->
+  <g id="tirBanner" style="display:none" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif">
+    <rect x="215" y="768" width="470" height="42" rx="21" fill="#e07b00" stroke="#7a4000" stroke-width="2" filter="url(#shadowS)"/>
+    <text x="450" y="790" fill="#fff" font-size="18" font-weight="800" text-anchor="middle" dominant-baseline="central">Réflexion totale : pas de rayon réfracté</text>
+  </g>
+
+  <!-- Plaque des milieux -->
+  <g id="legend" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="16" font-weight="600">
+    <rect x="22" y="826" width="370" height="58" rx="10" fill="rgba(10,18,26,.62)" stroke="#7d8b97" stroke-width="1.2"/>
+    <circle cx="44" cy="846" r="7" fill="#fff" stroke="#aab4be"/>
+    <circle id="legDot" cx="44" cy="866" r="7" stroke="#e9eef3" stroke-width="1.5"/>
+    <text id="legT1" x="62" y="846" fill="#e9eef3" dominant-baseline="central"></text>
+    <text id="legT2" x="62" y="866" fill="#e9eef3" dominant-baseline="central"></text>
+  </g>
+</svg>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <header>
+      <h1>Simulation 2 · La réfraction</h1>
+      <p>Seconde bac pro – Lois de la lumière</p>
+    </header>
+
+    <section class="card">
+      <h2>Le matériau</h2>
+      <select id="mat" aria-label="Choix du matériau"></select>
+      <div id="customBox" hidden>
+        <div class="lbl"><span>Indice n du matériau fictif</span><b id="ncOut" style="color:var(--ink)">1,47</b></div>
+        <input type="range" id="nc" min="1" max="2.75" step="0.01" value="1.47" style="width:100%" aria-label="Indice de réfraction">
+      </div>
+      <div class="seg" role="group" aria-label="Sens de la lumière">
+        <button id="dirIn" aria-pressed="true">Air → matériau</button>
+        <button id="dirOut" aria-pressed="false">Matériau → air</button>
+      </div>
+      <p class="hint" id="speedLine"></p>
+    </section>
+
+    <section class="card">
+      <h2>Le laser</h2>
+      <label class="chk"><input type="checkbox" id="power" checked> Laser allumé</label>
+      <div class="lbl"><span>Angle d'incidence i₁</span><b id="angOut">40°</b></div>
+      <div class="slrow">
+        <button class="btn sm" id="m1" aria-label="Diminuer de 1 degré">−1°</button>
+        <input type="range" id="ang" min="0" max="85" step="1" value="40" aria-label="Angle d'incidence i1">
+        <button class="btn sm" id="p1" aria-label="Augmenter de 1 degré">+1°</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="flip">⇄ Changer de côté</button></div>
+      <p class="hint">Astuce : tu peux aussi faire glisser le laser sur son rail.</p>
+    </section>
+
+    <section class="card">
+      <h2>Affichage</h2>
+      <label class="chk"><input type="checkbox" id="optNormal" checked> La normale</label>
+      <label class="chk"><input type="checkbox" id="optAngles" checked> Les angles i₁ et i₂</label>
+      <label class="chk"><input type="checkbox" id="optRefl" checked> Le rayon réfléchi</label>
+      <label class="chk"><input type="checkbox" id="optLimit"> L'angle limite λ (si n₁ &gt; n₂)</label>
+      <label class="chk"><input type="checkbox" id="optValues" checked> Les valeurs des angles</label>
+      <p class="hint" style="margin:0 0 0 25px">Décoche pour mesurer toi-même avec le rapporteur.</p>
+    </section>
+
+    <section class="card">
+      <h2>Mesures</h2>
+      <div class="read">
+        <div class="tile i"><span>Angle d'incidence i₁</span><strong id="vI">40°</strong></div>
+        <div class="tile r"><span>Angle de réfraction i₂</span><strong id="vT">25,4°</strong></div>
+      </div>
+      <div class="read3">
+        <div class="tile sm"><span>Indice n₁</span><strong id="vN1">1,00</strong></div>
+        <div class="tile sm"><span>Indice n₂</span><strong id="vN2">1,50</strong></div>
+        <div class="tile sm l"><span>Angle limite λ</span><strong id="vL">—</strong></div>
+      </div>
+      <details style="margin-top:10px" id="calcDet">
+        <summary>Voir le calcul : n₁ × sin i₁ = n₂ × sin i₂</summary>
+        <div class="calc" id="calc"></div>
+      </details>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="save">＋ Enregistrer la mesure</button>
+        <button class="btn" id="clear">Effacer</button>
+      </div>
+      <table id="tab" hidden>
+        <thead><tr><th>Trajet</th><th>i₁</th><th>i₂</th><th>n₁·sin i₁</th><th>n₂·sin i₂</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="msg" id="tabMsg" hidden>Compare les deux dernières colonnes. Que remarques-tu ?</div>
+    </section>
+
+    <section class="card">
+      <h2>Mode défi</h2>
+      <label class="chk"><input type="checkbox" id="optChal"> Calculer i₂ avant de regarder</label>
+      <div id="chalBox" hidden>
+        <p class="hint" style="margin-top:4px">Avec n₁, n₂ et i₁, calcule l'angle de réfraction i₂ à la calculatrice, puis vérifie.</p>
+        <div class="row" style="margin-top:8px">
+          <label for="ans" style="font-weight:600">i₂ =</label>
+          <input type="number" id="ans" step="0.1" min="0" max="90" inputmode="decimal" placeholder="…"> <span>°</span>
+          <button class="btn primary" id="check">Vérifier</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="tirBtn">Il n'y a pas de rayon réfracté</button>
+          <button class="btn" id="newChal">Nouveau défi</button>
+        </div>
+        <div class="msg" id="chalMsg" hidden></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Rappel de cours : la loi de la réfraction</summary>
+        <div class="law">
+          Un milieu transparent est caractérisé par son <b>indice optique n</b>. Quand la lumière passe du milieu 1 au milieu 2, elle est <b>déviée</b> : c'est la réfraction.
+          <div class="big">n₁ × sin i₁ = n₂ × sin i₂</div>
+          <p style="margin:6px 0"><b>Réflexion totale :</b> si n₁ &gt; n₂, il existe un angle limite λ tel que sin λ = n₂ ÷ n₁. Si i₁ &gt; λ, il n'y a plus de rayon réfracté : toute la lumière est réfléchie.</p>
+          <p style="margin:6px 0">Vitesse de la lumière dans un milieu : v = c ÷ n (avec c = 3 × 10⁸ m/s dans le vide).</p>
+        </div>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const CX = 450, CY = 450, R = 262, RAIL = 330, LR = 300, RH = 205, AMAX = 85;
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const pt = (phi, r) => [CX + r * Math.sin(rad(phi)), CY - r * Math.cos(rad(phi))];   // phi : angle horaire depuis la verticale (haut)
+const fx = (x, d = 0) => (+x).toFixed(d).replace('.', ',');
+const mk = (name, attrs, parent) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const arcPath = (p0, p1, r) => { const [x0, y0] = pt(p0, r), [x1, y1] = pt(p1, r); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 ${p1 > p0 ? 1 : 0} ${x1.toFixed(2)},${y1.toFixed(2)}`; };
+const C_LIGHT = 3e8;
+
+/* Matériaux : indices du cours (table du chapitre) */
+const MATS = [
+  { id: 'glace',    name: 'Glace',        n: 1.31, col: '#cfeeff' },
+  { id: 'alcool',   name: 'Alcool pur',   n: 1.32, col: '#d3efe6', cuve: "Cuve d'alcool pur" },
+  { id: 'eau',      name: 'Eau',          n: 1.33, col: '#5eb4f0', cuve: "Cuve d'eau" },
+  { id: 'glycerine',name: 'Glycérine',    n: 1.47, col: '#f0cf75', cuve: 'Cuve de glycérine' },
+  { id: 'verre',    name: 'Verre',        n: 1.50, col: '#8fd3c4' },
+  { id: 'plexi',    name: 'Plexiglas',    n: 1.51, col: '#c3d8f7' },
+  { id: 'crown',    name: 'Verre crown',  n: 1.52, col: '#a6dcb8' },
+  { id: 'quartz',   name: 'Quartz',       n: 1.55, col: '#e1c7f4' },
+  { id: 'flint1',   name: 'Verre flint',  n: 1.56, col: '#aab6ee' },
+  { id: 'cristal',  name: 'Cristal',      n: 1.60, col: '#f0b4df' },
+  { id: 'flint2',   name: 'Verre flint',  n: 1.65, col: '#8f9be0' },
+  { id: 'flint3',   name: 'Verre flint',  n: 1.89, col: '#6c78d4' },
+  { id: 'diamant',  name: 'Diamant',      n: 2.42, col: '#7fe3f2' },
+  { id: 'custom',   name: 'Matériau fictif (n réglable)', n: 1.47, col: '#9ec4e8' }
+];
+const S = { mat: 'verre', nc: 1.47, dir: 'in', a: 40, laser: true, normal: true, angles: true, refl: true, limit: false, values: true, chal: false, checked: false, rows: [] };
+const matObj = () => MATS.find(m => m.id === S.mat);
+const curN = () => S.mat === 'custom' ? S.nc : matObj().n;
+const matName = () => { const m = matObj(); return S.mat === 'custom' ? 'Matériau fictif' : m.name; };
+const matCol = () => S.mat === 'custom' ? `hsl(${Math.round(205 - (S.nc - 1) * 45)},70%,72%)` : matObj().col;
+
+/* ---------- Disque gradué ---------- */
+(function buildDisk() {
+  const g = $('disk');
+  [60, 120, 180].forEach(r => mk('circle', { cx: CX, cy: CY, r, fill: 'none', stroke: '#b3bbc2', 'stroke-width': .8 }, g));
+  let d1 = '', d5 = '', d10 = '';
+  for (let d = 0; d < 360; d++) {
+    const len = d % 10 === 0 ? 20 : d % 5 === 0 ? 14 : 8;
+    const [x1, y1] = pt(d, R - 1), [x2, y2] = pt(d, R - 1 - len);
+    const seg = `M${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}`;
+    if (d % 10 === 0) d10 += seg; else if (d % 5 === 0) d5 += seg; else d1 += seg;
+  }
+  mk('path', { d: d1, stroke: '#2a3138', 'stroke-width': .7, fill: 'none' }, g);
+  mk('path', { d: d5, stroke: '#2a3138', 'stroke-width': 1.1, fill: 'none' }, g);
+  mk('path', { d: d10, stroke: '#14191f', 'stroke-width': 1.7, fill: 'none' }, g);
+  for (let d = 0; d < 360; d += 10) {
+    const v = d <= 90 ? d : d <= 180 ? 180 - d : d <= 270 ? d - 180 : 360 - d;
+    const [x, y] = pt(d, R - 36);
+    const flip = d > 90 && d < 270 ? 180 : 0;
+    const t = mk('text', { transform: `translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${d + flip})`, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 14, 'font-weight': 600, fill: '#14191f', 'font-family': 'system-ui,Arial,sans-serif' }, g);
+    t.textContent = v;
+  }
+  mk('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: '#14191f', 'stroke-width': 1.5 }, g);
+  const dR = arcPath(-88, 88, RAIL);
+  ['railPath', 'railPath2', 'railPath3'].forEach(id => $(id).setAttribute('d', dR));
+})();
+
+/* ---------- Demi-cylindre ---------- */
+function drawHalf() {
+  const top = S.dir === 'out';              // matériau → air : le demi-cylindre est en haut (le laser est dans le matériau)
+  const half = (r) => top
+    ? `M${CX - r},${CY} A${r},${r} 0 0 1 ${CX + r},${CY} Z`
+    : `M${CX + r},${CY} A${r},${r} 0 0 1 ${CX - r},${CY} Z`;
+  const liquid = !!matObj().cuve && S.mat !== 'custom';
+  $('hRim').setAttribute('d', half(RH + 9));
+  $('hRim').style.display = liquid ? '' : 'none';
+  const body = $('hBody');
+  body.setAttribute('d', half(RH)); body.setAttribute('fill', matCol()); body.setAttribute('fill-opacity', liquid ? .6 : .55);
+  $('hGloss').setAttribute('d', half(RH - 3));
+  $('hEdge').setAttribute('d', half(RH));
+  $('hSpec').setAttribute('d', top ? arcPath(-68, -34, RH - 14) : arcPath(212, 246, RH - 14));
+  $('hFace').setAttribute('x1', CX - RH); $('hFace').setAttribute('x2', CX + RH); $('hFace').setAttribute('y1', CY); $('hFace').setAttribute('y2', CY);
+  const label = (liquid ? matObj().cuve : matName()) + ' · n = ' + fx(curN(), 2);
+  const w = 14 + label.length * 8.6;
+  const ly = top ? CY - RH + 30 : CY + RH - 30;
+  $('hLabelTx').textContent = label; $('hLabelTx').setAttribute('x', CX); $('hLabelTx').setAttribute('y', ly);
+  $('hLabelBg').setAttribute('x', CX - w / 2); $('hLabelBg').setAttribute('y', ly - 14); $('hLabelBg').setAttribute('width', w);
+}
+
+/* ---------- Physique ---------- */
+function geom() {
+  const n = curN();
+  const n1 = S.dir === 'in' ? 1 : n, n2 = S.dir === 'in' ? n : 1;
+  const a = S.a, mag = Math.abs(a);
+  const s2 = n1 / n2 * Math.sin(rad(mag));          // sin i2 (valeur positive)
+  const tir = s2 > 1 + 1e-9;
+  const i2 = tir ? null : deg(Math.asin(Math.min(1, s2)));
+  const lim = n1 > n2 ? deg(Math.asin(n2 / n1)) : null;
+  let Rf = 1;
+  if (!tir) {
+    const c1 = Math.cos(rad(mag)), c2 = Math.cos(rad(i2));
+    const rs = ((n1 * c1 - n2 * c2) / (n1 * c1 + n2 * c2)) ** 2, rp = ((n1 * c2 - n2 * c1) / (n1 * c2 + n2 * c1)) ** 2;
+    Rf = (rs + rp) / 2;
+  }
+  return { n, n1, n2, mag, a, s2, tir, i2, lim, Rf, sgn: a < 0 ? -1 : 1 };
+}
+
+/* ---------- Faisceaux ---------- */
+const beam = id => { const g = $(id); return { g, parts: [...g.querySelectorAll('line')] }; };
+const B = { inc: beam('bInc'), ref: beam('bRef'), tra: beam('bTra') };
+function setBeam(b, x1, y1, x2, y2, on, op = 1) {
+  b.g.style.display = on ? '' : 'none';
+  b.g.style.opacity = op;
+  b.parts.forEach(l => { l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); });
+}
+function placeBeamLabel(el, text, phi, r) {
+  const [bx, by] = pt(phi, r);
+  const side = Math.sign(Math.sin(2 * rad(phi))) || 1;
+  const px = side * Math.cos(rad(phi)), py = side * Math.sin(rad(phi));
+  el.setAttribute('x', (bx + px * 14).toFixed(1));
+  el.setAttribute('y', (by + py * 14).toFixed(1));
+  el.setAttribute('text-anchor', px > .5 ? 'start' : px < -.5 ? 'end' : 'middle');
+  el.setAttribute('dominant-baseline', 'central');
+  el.textContent = text;
+}
+function placeAngleLabel(el, text, phiMid, r) {
+  const [x, y] = pt(phiMid, r);
+  const dx = Math.sin(rad(phiMid)) >= 0 ? 1 : -1;
+  el.setAttribute('x', x + dx * 8); el.setAttribute('y', y);
+  el.setAttribute('text-anchor', dx > 0 ? 'start' : 'end');
+  el.textContent = text;
+}
+
+/* ---------- Rendu ---------- */
+function render() {
+  const G = geom(), a = S.a, mag = G.mag;
+  const reveal = !S.chal || S.checked;
+  const showI1 = S.values || S.chal;
+  const showI2 = reveal && (S.values || (S.chal && S.checked));
+
+  $('laser').setAttribute('transform', `translate(${CX},${CY}) rotate(${a})`);
+  $('laser').setAttribute('aria-valuenow', a);
+
+  const t2 = G.tir ? null : G.sgn * G.i2;
+  const [lx, ly] = pt(a, LR), [rx, ry] = pt(-a, 720);
+  setBeam(B.inc, lx, ly, CX, CY, S.laser);
+  setBeam(B.ref, CX, CY, rx, ry, S.laser && S.refl && reveal, G.tir ? 1 : Math.min(1, .3 + .7 * Math.sqrt(G.Rf)));
+  if (!G.tir) { const [tx, ty] = pt(180 + t2, 720); setBeam(B.tra, CX, CY, tx, ty, S.laser && reveal, .55 + .45 * (1 - G.Rf)); }
+  else B.tra.g.style.display = 'none';
+  $('spot').style.display = S.laser ? '' : 'none';
+
+  $('normal').style.display = S.normal ? '' : 'none';
+  $('lblN').style.display = S.normal ? '' : 'none';
+
+  // angles
+  const showArcI = S.angles && mag >= 1;
+  const showArcT = showArcI && reveal && !G.tir && Math.abs(t2) >= 1;
+  $('arcI').style.display = showArcI ? '' : 'none'; $('lblI').style.display = showArcI ? '' : 'none';
+  $('arcT').style.display = showArcT ? '' : 'none'; $('lblT').style.display = showArcT ? '' : 'none';
+  if (showArcI) {
+    $('arcI').setAttribute('d', arcPath(0, a, 72));
+    placeAngleLabel($('lblI'), showI1 ? `i₁ = ${mag}°` : 'i₁', a / 2, mag < 25 ? 125 : 98);
+  }
+  if (showArcT) {
+    $('arcT').setAttribute('d', arcPath(180, 180 + t2, 72));
+    placeAngleLabel($('lblT'), showI2 ? `i₂ = ${fx(G.i2, 1)}°` : 'i₂', 180 + t2 / 2, Math.abs(t2) < 25 ? 125 : 98);
+  }
+
+  // étiquettes des rayons
+  const labBI = $('lblBI'), labBR = $('lblBR'), labBT = $('lblBT');
+  placeBeamLabel(labBI, 'Rayon incident', a, 150); labBI.style.display = S.laser ? '' : 'none';
+  placeBeamLabel(labBR, G.tir ? 'Rayon réfléchi' : 'Rayon réfléchi (partiel)', -a, 150); labBR.style.display = S.laser && S.refl && reveal ? '' : 'none';
+  if (!G.tir) placeBeamLabel(labBT, 'Rayon réfracté', 180 + t2, 150);
+  labBT.style.display = S.laser && reveal && !G.tir ? '' : 'none';
+  $('tirBanner').style.display = S.laser && reveal && G.tir ? '' : 'none';
+
+  // angle limite
+  const showLim = S.limit && G.lim !== null && reveal;
+  $('limitLayer').style.display = showLim ? '' : 'none';
+  $('lblLim').style.display = showLim ? '' : 'none';
+  if (showLim) {
+    [[-G.lim, 'limL'], [G.lim, 'limR']].forEach(([p, id]) => { const [x, y] = pt(p, R - 2); const l = $(id); l.setAttribute('x1', CX); l.setAttribute('y1', CY); l.setAttribute('x2', x); l.setAttribute('y2', y); });
+    const [x, y] = pt(G.lim, 150);
+    $('lblLim').setAttribute('x', x + 10); $('lblLim').setAttribute('y', y); $('lblLim').setAttribute('dominant-baseline', 'central');
+    $('lblLim').textContent = showI2 || S.values ? `λ = ${fx(G.lim, 1)}°` : 'λ';
+  }
+
+  // plaque des milieux
+  $('legT1').textContent = `Milieu 1 : ${S.dir === 'in' ? 'Air' : matName()}  ·  n₁ = ${fx(G.n1, 2)}`;
+  $('legT2').textContent = `Milieu 2 : ${S.dir === 'in' ? matName() : 'Air'}  ·  n₂ = ${fx(G.n2, 2)}`;
+  $('legDot').setAttribute('fill', matCol());
+  $('legDot').setAttribute('cy', S.dir === 'in' ? 866 : 846);
+  $('legDot').previousElementSibling.setAttribute('cy', S.dir === 'in' ? 846 : 866);
+
+  // panneau
+  $('ang').value = mag;
+  $('angOut').textContent = showI1 ? mag + '°' : '?';
+  $('vI').textContent = showI1 ? mag + '°' : '?';
+  $('vT').textContent = !reveal ? '?' : G.tir ? 'aucun' : (S.values || (S.chal && S.checked)) ? fx(G.i2, 1) + '°' : '?';
+  $('vT').style.fontSize = (reveal && G.tir) ? '20px' : '';
+  $('vN1').textContent = fx(G.n1, 2); $('vN2').textContent = fx(G.n2, 2);
+  $('vL').textContent = G.lim === null ? '—' : !reveal ? '?' : (S.values || S.chal) ? fx(G.lim, 1) + '°' : '?';
+  $('speedLine').textContent = `Dans ${S.mat === 'custom' ? 'ce matériau' : matName().toLowerCase()}, la lumière va moins vite que dans le vide : v = c ÷ n = ${fx(C_LIGHT / G.n / 1e8, 2)} × 10⁸ m/s.`;
+  $('ncOut').textContent = fx(S.nc, 2);
+  $('customBox').hidden = S.mat !== 'custom';
+  $('chalBox').hidden = !S.chal;
+  $('dirIn').setAttribute('aria-pressed', S.dir === 'in'); $('dirOut').setAttribute('aria-pressed', S.dir === 'out');
+  $('dirIn').textContent = S.mat === 'custom' ? 'Air → matériau' : `Air → ${matName().toLowerCase()}`;
+  $('dirOut').textContent = S.mat === 'custom' ? 'Matériau → air' : `${matName()} → air`;
+  renderCalc(G, reveal);
+  renderTable();
+}
+
+function renderCalc(G, reveal) {
+  const el = $('calc');
+  if (!reveal) { el.innerHTML = 'Le calcul sera disponible après ta vérification.'; return; }
+  const n1 = fx(G.n1, 2), n2 = fx(G.n2, 2), m = G.mag;
+  let h = `n₁ × sin i₁ = n₂ × sin i₂<br>${n1} × sin ${m}° = ${n2} × sin i₂<br>sin i₂ = ${n1} × ${fx(Math.sin(rad(m)), 4)} ÷ ${n2} = <b>${fx(G.s2, 4)}</b><br>`;
+  h += G.tir ? `sin i₂ &gt; 1 : impossible → <b>réflexion totale</b>` : `i₂ = <b>${fx(G.i2, 1)}°</b>`;
+  if (G.lim !== null) h += `<br>sin λ = ${n2} ÷ ${n1} → λ = ${fx(G.lim, 1)}°`;
+  el.innerHTML = h;
+}
+
+function renderTable() {
+  const t = $('tab');
+  t.hidden = S.rows.length === 0;
+  t.tBodies[0].innerHTML = S.rows.map(r => r.tir
+    ? `<tr><td class="m">${r.way}</td><td>${r.i1}</td><td colspan="3">réflexion totale</td></tr>`
+    : `<tr><td class="m">${r.way}</td><td>${r.i1}</td><td>${fx(r.i2, 1)}</td><td>${fx(r.a, 3)}</td><td>${fx(r.b, 3)}</td></tr>`).join('');
+  $('tabMsg').hidden = S.rows.filter(r => !r.tir).length < 3;
+}
+
+/* ---------- Interactions ---------- */
+const svg = $('sim');
+const toSvg = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+const clampA = a => Math.max(-AMAX, Math.min(AMAX, Math.round(a)));
+const angleOf = p => deg(Math.atan2(p.x - CX, -(p.y - CY)));
+function setA(a) { S.a = clampA(a); if (S.chal && !S.checked) hideChalMsg(); render(); }
+
+(function drag() {
+  const el = $('laser'); let on = false;
+  el.addEventListener('pointerdown', e => { on = true; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; e.preventDefault(); setA(angleOf(toSvg(e))); });
+  el.addEventListener('pointermove', e => { if (on) setA(angleOf(toSvg(e))); });
+  const end = () => { on = false; el.style.cursor = 'grab'; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setA(S.a + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setA(S.a - 1); e.preventDefault(); }
+  });
+})();
+
+$('ang').addEventListener('input', e => setA((S.a < 0 ? -1 : 1) * +e.target.value));
+$('m1').onclick = () => setA((S.a < 0 ? -1 : 1) * Math.max(0, Math.abs(S.a) - 1));
+$('p1').onclick = () => setA((S.a < 0 ? -1 : 1) * Math.min(AMAX, Math.abs(S.a) + 1));
+$('flip').onclick = () => setA(-S.a);
+$('power').onchange = e => { S.laser = e.target.checked; render(); };
+$('optNormal').onchange = e => { S.normal = e.target.checked; render(); };
+$('optAngles').onchange = e => { S.angles = e.target.checked; render(); };
+$('optRefl').onchange = e => { S.refl = e.target.checked; render(); };
+$('optLimit').onchange = e => { S.limit = e.target.checked; render(); };
+$('optValues').onchange = e => { S.values = e.target.checked; render(); };
+
+/* choix du matériau et du sens */
+MATS.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.id === 'custom' ? m.name : `${m.name} (n = ${fx(m.n, 2)})`; $('mat').appendChild(o); });
+$('mat').value = S.mat;
+function changedMedium() { if (S.chal && !S.checked) hideChalMsg(); drawHalf(); render(); }
+$('mat').onchange = e => { S.mat = e.target.value; changedMedium(); };
+$('nc').oninput = e => { S.nc = +e.target.value; changedMedium(); };
+$('dirIn').onclick = () => { S.dir = 'in'; changedMedium(); };
+$('dirOut').onclick = () => { S.dir = 'out'; changedMedium(); };
+
+/* mesures */
+$('save').onclick = () => {
+  const G = geom();
+  const way = S.dir === 'in' ? `Air → ${matName()}` : `${matName()} → air`;
+  const wayN = way + (S.mat === 'custom' ? ` (${fx(G.n, 2)})` : '');
+  S.rows.push(G.tir ? { way: wayN, i1: G.mag, tir: true }
+    : { way: wayN, i1: G.mag, i2: G.i2, a: G.n1 * Math.sin(rad(G.mag)), b: G.n2 * Math.sin(rad(G.i2)) });
+  if (S.rows.length > 12) S.rows.shift();
+  renderTable();
+};
+$('clear').onclick = () => { S.rows = []; renderTable(); };
+
+/* ---------- Défi ---------- */
+function hideChalMsg() { const m = $('chalMsg'); m.hidden = true; m.className = 'msg'; }
+function showMsg(cls, html) { const m = $('chalMsg'); m.hidden = false; m.className = 'msg ' + cls; m.innerHTML = html; }
+function newChallenge() {
+  const list = MATS.filter(m => m.id !== 'custom');
+  S.mat = list[Math.floor(Math.random() * list.length)].id;
+  S.dir = Math.random() < .5 ? 'in' : 'out';
+  S.a = (Math.random() < .5 ? -1 : 1) * (10 + 5 * Math.floor(Math.random() * 15));
+  S.checked = false; $('ans').value = ''; hideChalMsg();
+  $('mat').value = S.mat; drawHalf(); render();
+}
+function checkAnswer(kind) {
+  const G = geom();
+  let val = null;
+  if (kind === 'val') {
+    val = parseFloat($('ans').value.replace(',', '.'));
+    if (isNaN(val)) { showMsg('bad', 'Écris ta valeur de i₂ (en degrés) avant de vérifier.'); return; }
+  }
+  S.checked = true;
+  const s2 = fx(G.s2, 3);
+  if (G.tir) {
+    if (kind === 'tir') showMsg('good', `✅ Exactement ! sin i₂ = ${s2} est supérieur à 1 : c'est impossible, il y a réflexion totale (i₁ = ${G.mag}° &gt; λ = ${fx(G.lim, 1)}°).`);
+    else showMsg('bad', `Ici, sin i₂ = ${s2} est supérieur à 1 : aucun angle ne convient. Il n'y a pas de rayon réfracté, c'est une réflexion totale (λ = ${fx(G.lim, 1)}°).`);
+  } else if (kind === 'tir') {
+    showMsg('bad', `Non : ici sin i₂ = ${s2} est inférieur à 1, donc un rayon est réfracté, avec i₂ = ${fx(G.i2, 1)}°.`);
+  } else if (Math.abs(val - G.i2) <= 0.6) {
+    showMsg('good', `✅ Bravo ! i₂ = ${fx(G.i2, 1)}° (ta réponse : ${fx(val, 1)}°).`);
+  } else {
+    showMsg('bad', `Pas tout à fait : la bonne valeur est i₂ = ${fx(G.i2, 1)}°. Rappel : sin i₂ = n₁ × sin i₁ ÷ n₂ = ${s2}. Puis utilise sin⁻¹ sur ta calculatrice.`);
+  }
+  render();
+}
+$('optChal').onchange = e => { S.chal = e.target.checked; if (S.chal) newChallenge(); else { S.checked = false; hideChalMsg(); render(); } };
+$('newChal').onclick = newChallenge;
+$('check').onclick = () => checkAnswer('val');
+$('tirBtn').onclick = () => checkAnswer('tir');
+$('ans').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer('val'); });
+
+drawHalf();
+render();
+})();
+</script>
+</body>
+</html>

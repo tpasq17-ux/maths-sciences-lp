@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le réseau électrique français, de la centrale à la prise</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--pn:#0e1526;--ln:rgba(255,255,255,.1);--tx:#e8edf8;--mu:#93a0ba;
+ --prod:#b388ff;--c400:#ff5a5f;--c225:#ff9f43;--c90:#ffd166;--hta:#7bd88f;--bt:#4cc9f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+.tabs{display:flex;gap:6px}
+.tab{background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--mu);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+.tab.on{background:rgba(255,209,102,.15);border-color:rgba(255,209,102,.6);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 18px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px}
+#stage{padding:8px;overflow-x:auto}
+#stage svg{display:block;width:100%;min-width:1100px;height:auto}
+#scene{overflow-x:auto;padding:0;scroll-behavior:smooth}
+#scene svg{display:block;width:2400px;height:auto;transition:width .6s}
+#scene.fit svg{width:100%}
+#side{padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 28px;align-items:start}
+#side h2{margin:0 0 4px;font-size:20px;line-height:1.25}
+.badge{display:inline-block;font-size:12px;border-radius:12px;padding:2px 10px;margin:0 6px 6px 0;border:1px solid var(--ln);background:rgba(255,255,255,.06)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kpi{background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.kpi b{display:block;font-size:19px;font-weight:700;color:var(--c90)}
+.kpi span{font-size:11.5px;color:var(--mu);line-height:1.25;display:block}
+.note{font-size:12.5px;color:var(--mu);border-left:2px solid var(--ln);padding-left:10px;margin:10px 0}
+#ladder{display:flex;gap:4px;margin:10px 0}
+#ladder div{flex:1;text-align:center;font-size:10.5px;padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid transparent;color:var(--mu);opacity:.55}
+#ladder div.on{opacity:1;color:#fff;border-color:currentColor;background:rgba(255,255,255,.1)}
+#ctrl{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.btn{background:rgba(255,255,255,.07);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.on{background:rgba(76,201,240,.2);border-color:var(--bt)}
+#dots{display:flex;gap:6px;flex:1;min-width:260px;justify-content:center}
+.dot{flex:1;max-width:120px;height:34px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--mu);font:inherit;font-size:11.5px;cursor:pointer;padding:0 4px}
+.dot.on{background:rgba(255,209,102,.18);border-color:var(--c90);color:#fff}
+.sl{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu)}
+input[type=range]{accent-color:#ffd166}
+#mixbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px}
+#mixlg{font-size:11.5px;color:var(--mu);display:flex;flex-wrap:wrap;gap:2px 10px}
+#mixlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.hide{display:none!important}
+#src{padding:14px 18px;color:var(--mu);font-size:12.5px;margin:0 18px 20px}
+#src a{color:#9ec5ff}
+/* animation */
+.base{fill:none;stroke-width:3.2;stroke-linecap:round;opacity:.3}
+.flow{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:2 11;animation:fl calc(var(--spd,1s) / var(--load,1)) linear infinite}
+@keyframes fl{to{stroke-dashoffset:-13}}
+.dim{opacity:.13;transition:opacity .5s}
+.lit{opacity:1;transition:opacity .5s}
+svg text{font-family:'Space Grotesk',system-ui,sans-serif}
+.blade{transform-box:fill-box;transform-origin:50% 50%;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steam{animation:rise 3s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-16px);opacity:0}}
+.pulse{animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:.35}50%{opacity:1}}
+/* demo haute tension */
+#demo{grid-column:1/-1;padding:16px 18px}
+#demo h2{margin:0 0 6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:18px;align-items:start}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.meter{margin:10px 0}
+.meter .t{display:flex;justify-content:space-between;font-size:13px}
+.meter .bar{height:12px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;border-radius:6px;transition:width .35s}
+@media(max-width:1100px){#side{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1>⚡ Le réseau électrique français · de la centrale à la prise</h1>
+ <div class="tabs"><button class="tab on" data-v="net">Schéma du réseau</button><button class="tab" data-v="scene">Vue illustrée</button><button class="tab" data-v="demo">Pourquoi la haute tension ?</button></div>
+</header>
+<main id="vnet">
+ <section class="card" id="stage"></section>
+ <section class="card hide" id="scene"></section>
+ <div class="card" id="ctrl">
+  <button class="btn" id="prev">◀</button>
+  <div id="dots"></div>
+  <button class="btn" id="next">▶</button>
+  <button class="btn" id="tour">▶ Visite guidée</button>
+  <label class="sl">Consommation <input type="range" id="load" min="0.4" max="2.2" step="0.05" value="1"></label>
+ </div>
+ <aside class="card" id="side"></aside>
+</main>
+<main id="vdemo" class="hide">
+ <section class="card" id="demo"></section>
+</main>
+<div class="card" id="src"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const COL={prod:'#b388ff',c400:'#ff5a5f',c225:'#ff9f43',c90:'#ffd166',hta:'#7bd88f',bt:'#4cc9f0'};
+/* ---------- briques SVG ---------- */
+const G=(s,inner)=>`<g data-s="${s.join(' ')}">${inner}</g>`;
+const link=(d,col,s,spd)=>G(s,`<path class="base" d="${d}" stroke="${col}"/><path class="flow" d="${d}" stroke="${col}" style="--spd:${spd||1}s"/>`);
+const seg=(a,b)=>`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+const use=(id,x,y,w)=>`<use href="#${id}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"/>`;
+const txt=(x,y,t,o)=>{o=o||{};return `<text x="${x}" y="${y}" font-size="${o.fs||12}" fill="${o.c||'#e8edf8'}" text-anchor="${o.a||'middle'}" ${o.b?'font-weight="700"':''}>${t}</text>`;};
+const trafo=(x,y,col)=>`<g><circle cx="${x-7}" cy="${y}" r="11" fill="#0e1526" stroke="${col||'#fff'}" stroke-width="2"/><circle cx="${x+7}" cy="${y}" r="11" fill="#0e1526" stroke="${col||'#fff'}" stroke-width="2"/></g>`;
+const node=(p,col)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${col||COL.c400}" stroke="#0e1526" stroke-width="2"/>`;
+
+const defs=`<defs>
+<symbol id="nuc" viewBox="0 0 64 64"><path d="M10 58 Q22 34 17 12 H43 Q38 34 50 58Z" fill="#cdd6ea"/><path d="M10 58 Q22 34 17 12 H30 Q26 34 32 58Z" fill="#aab6d0"/><rect x="48" y="38" width="12" height="20" fill="#8e9bb8"/><g fill="#fff"><ellipse class="steam" cx="30" cy="10" rx="7" ry="4" opacity=".7"/><ellipse class="steam" style="animation-delay:1.4s" cx="34" cy="8" rx="6" ry="3.5" opacity=".6"/></g></symbol>
+<symbol id="hyd" viewBox="0 0 64 64"><path d="M6 14 H26 L34 58 H6Z" fill="#9fb0c8"/><path d="M34 44 q6 -5 12 0 t12 0 M34 52 q6 -5 12 0 t12 0" stroke="#4cc9f0" stroke-width="3" fill="none"/><path d="M6 14 q8 -6 16 0" stroke="#4cc9f0" stroke-width="3" fill="none"/></symbol>
+<symbol id="gaz" viewBox="0 0 64 64"><rect x="8" y="34" width="34" height="24" fill="#8e9bb8"/><rect x="44" y="12" width="9" height="46" fill="#aab6d0"/><rect x="14" y="26" width="14" height="8" fill="#aab6d0"/><circle class="steam" cx="48" cy="9" r="5" fill="#fff" opacity=".6"/><circle class="steam" style="animation-delay:1.5s" cx="52" cy="7" r="4" fill="#fff" opacity=".5"/><path d="M20 58 q-4 -8 1 -13 q1 5 5 4 q3 4 -1 9z" fill="#ff9f43"/></symbol>
+<symbol id="eol" viewBox="0 0 64 64"><path d="M30 26 H34 L36 62 H28Z" fill="#dfe6f5"/><g><animateTransform attributeName="transform" type="rotate" from="0 32 24" to="360 32 24" dur="4s" repeatCount="indefinite"/><path d="M32 24 L29 3 L35 3Z" fill="#fff"/><path d="M32 24 L50 36 L47 41Z" fill="#fff"/><path d="M32 24 L14 36 L17 41Z" fill="#fff"/></g><circle cx="32" cy="24" r="3.5" fill="#cdd6ea"/></symbol>
+<symbol id="sol" viewBox="0 0 64 64"><circle cx="14" cy="14" r="8" fill="#ffd166"/><path d="M10 52 H52 L60 30 H18Z" fill="#2c5aa8" stroke="#9ec5ff" stroke-width="1.5"/><path d="M24 30 L19 52 M38 30 L35 52 M14 41 H56" stroke="#9ec5ff" stroke-width="1.2"/></symbol>
+<symbol id="mai" viewBox="0 0 64 64"><path d="M6 32 L32 10 L58 32Z" fill="#c0603e"/><rect x="12" y="32" width="40" height="24" fill="#e8d6b8"/><rect x="18" y="38" width="10" height="10" fill="#ffd166"/><rect x="38" y="38" width="9" height="18" fill="#7a5a3a"/></symbol>
+<symbol id="imm" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" fill="#8fa0bd"/><g fill="#ffd166"><rect x="20" y="12" width="7" height="7"/><rect x="37" y="12" width="7" height="7"/><rect x="20" y="26" width="7" height="7"/><rect x="37" y="26" width="7" height="7" opacity=".4"/><rect x="20" y="40" width="7" height="7" opacity=".4"/><rect x="37" y="40" width="7" height="7"/></g></symbol>
+<symbol id="com" viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" fill="#d9c7a4"/><path d="M6 26 H58 L54 14 H10Z" fill="#e0524f"/><path d="M12 14 L10 26 M24 14 L22 26 M36 14 L34 26 M48 14 L46 26" stroke="#fff" stroke-width="3"/><rect x="14" y="34" width="22" height="14" fill="#ffd166"/><rect x="42" y="34" width="8" height="24" fill="#7a5a3a"/></symbol>
+<symbol id="usi" viewBox="0 0 64 64"><path d="M6 58 V30 L22 38 V28 L38 36 V26 L52 34 V58Z" fill="#8e9bb8"/><rect x="48" y="10" width="8" height="30" fill="#aab6d0"/><rect x="12" y="44" width="8" height="8" fill="#ffd166"/><rect x="28" y="44" width="8" height="8" fill="#ffd166"/></symbol>
+<symbol id="lam" viewBox="0 0 64 64"><path d="M30 60 V16 Q30 8 42 8 H50" stroke="#aab6d0" stroke-width="4" fill="none"/><circle cx="50" cy="12" r="5" fill="#ffd166"/><path d="M40 20 L60 52 H34Z" fill="#ffd166" opacity=".18"/></symbol>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#ff5a5f"/></marker>
+</defs>`;
+
+/* ---------- données géométriques ---------- */
+const SRC=[['nuc',150,'Nucléaire','373 TWh'],['hyd',255,'Hydraulique','62 TWh'],['gaz',360,'Gaz, bio, déchets','≈ 26 TWh'],['eol',470,'Éolien','50 TWh'],['sol',590,'Solaire','33 TWh']];
+const N={A:[330,150],B:[330,255],C:[330,360],D:[455,200],E:[455,320],F:[575,255],Gn:[575,140],H:[575,390],I:[470,450]};
+const E400=[['A','D'],['B','D'],['B','E'],['C','E'],['D','F'],['E','F'],['D','Gn'],['F','Gn'],['E','H'],['F','H'],['C','I'],['I','H']];
+const E225=[['A','B'],['B','C'],['D','E']];
+const R=[[735,200],[735,320],[735,440]], S=[[945,170],[945,280],[945,390],[945,500]];
+const PY=[130,225,320,415,510,600], PX=1100;
+const BTR=[['mai','mai','Particuliers'],['imm','imm','Immeubles'],['com','com','Commerces, artisans'],['mai','mai','Pavillons'],['lam','lam','Éclairage public']];
+
+function buildSVG(){
+  let o=`<svg viewBox="0 0 1500 740" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du réseau électrique français">${defs}`;
+  /* bandes */
+  const bands=[[10,250,'PRODUCTION','Centrales (EDF et autres)','5 – 25 kV',COL.prod,[1,2]],[250,690,'TRANSPORT','RTE','400 kV · 225 kV',COL.c400,[2,3]],[690,860,'RÉPARTITION','RTE','90 kV · 63 kV',COL.c90,[4]],[860,1190,'DISTRIBUTION','Enedis (95 %) et entreprises locales','20 kV (HTA)',COL.hta,[5,6]],[1190,1490,'BASSE TENSION · CLIENTS','Enedis et entreprises locales','230 / 400 V (BT)',COL.bt,[7]]];
+  bands.forEach(b=>{o+=`<g class="band" data-s="${b[6].join(' ')}"><rect x="${b[0]+4}" y="58" width="${b[1]-b[0]-8}" height="672" rx="14" fill="${b[5]}" opacity=".05"/>`+txt((b[0]+b[1])/2,24,b[2],{b:1,fs:13,c:b[5]})+txt((b[0]+b[1])/2,41,b[3],{fs:10.5,c:'#93a0ba'})+`<rect x="${(b[0]+b[1])/2-52}" y="48" width="104" height="19" rx="9.5" fill="${b[5]}" opacity=".18"/>`+txt((b[0]+b[1])/2,62,b[4],{fs:11.5,c:'#fff'})+`</g>`;});
+  /* frontière RTE | Enedis */
+  o+=G([5],`<path d="M860 74 V728" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 6" opacity=".6"/>`+txt(852,92,'RTE',{a:'end',fs:11,c:'#ffd166',b:1})+txt(868,92,'Enedis',{a:'start',fs:11,c:'#7bd88f',b:1}));
+  /* production */
+  SRC.forEach((s,i)=>{ const y=s[1];
+    o+=G([1],use(s[0],85,y,66)+txt(85,y+46,s[2],{fs:12,b:1})+txt(85,y+60,s[3]+' en 2025',{fs:10.5,c:'#93a0ba'}));
+    if(i<3){ o+=link(seg([122,y],[184,y]),COL.prod,[1],1.4)+G([2],trafo(205,y)); o+=link(seg([224,y],[N[['A','B','C'][i]][0],y]),COL.c400,[2,3],1.1); }
+  });
+  o+=G([2],txt(205,112,'Poste élévateur',{fs:11,c:'#fff',b:1})+txt(205,125,'→ 400 kV',{fs:10.5,c:'#ff8a8e'}));
+  /* maillage THT */
+  E400.forEach(e=>o+=link(seg(N[e[0]],N[e[1]]),COL.c400,[3],1.1));
+  E225.forEach(e=>o+=link(seg(N[e[0]],N[e[1]]),COL.c225,[3],1.3));
+  o+=G([3],Object.values(N).map(p=>node(p)).join(''));
+  /* conduite nationale + Europe */
+  o+=G([3],`<rect x="262" y="76" width="226" height="38" rx="10" fill="#14203a" stroke="#fff" stroke-opacity=".35"/>`+txt(375,91,'Conduite nationale RTE',{fs:11.5,b:1})+txt(375,106,'production = consommation, 50 Hz',{fs:10.5,c:'#93a0ba'})+`<path d="M375 114 L455 194 M420 114 L572 250" stroke="#fff" stroke-opacity=".4" stroke-dasharray="2 5" fill="none"/>`);
+  o+=G([3],`<path d="M575 134 L630 102" stroke="#ff5a5f" stroke-width="3" marker-end="url(#ar)" fill="none"/>`+txt(640,86,'Interconnexions',{a:'start',fs:11.5,b:1})+txt(640,99,'vers l\'Europe',{a:'start',fs:11,c:'#93a0ba'})+txt(640,112,'export net 2025 : 92 TWh',{a:'start',fs:10.5,c:'#ff8a8e'}));
+  /* répartition */
+  o+=link(seg(N.F,[R[0][0]-18,R[0][1]]),COL.c400,[3,4],1.1)+link(seg(N.F,[R[1][0]-18,R[1][1]]),COL.c400,[3,4],1.1)+link(seg(N.H,[R[2][0]-18,R[2][1]]),COL.c225,[3,4],1.2)+link(seg(N.H,[R[1][0]-18,R[1][1]+6]),COL.c225,[3,4],1.2);
+  R.forEach(r=>o+=G([4],trafo(r[0],r[1])));
+  o+=G([4],txt(735,168,'Postes de',{fs:11,b:1})+txt(735,181,'transformation',{fs:11,b:1})+txt(735,160-30,'',{}));
+  [[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]].forEach(([r,s])=>{ const a=[R[r][0]+22,R[r][1]], b=[S[s][0]-24,S[s][1]]; o+=link(`M${a[0]} ${a[1]} C${a[0]+90} ${a[1]} ${b[0]-80} ${b[1]} ${b[0]} ${b[1]}`,COL.c90,[4,5],1.3); });
+  /* grande industrie (HTB) */
+  o+=link('M735 458 C735 520 790 520 800 556',COL.c90,[4],1.3)+G([4],use('usi',800,590,62)+txt(800,640,'Grande industrie, SNCF',{fs:11.5,b:1})+txt(800,654,'raccordées en HTB',{fs:10.5,c:'#93a0ba'}));
+  /* production décentralisée */
+  o+=link('M122 470 H165 V672 H712 V440 H714',COL.c90,[1,4],2.2)+G([1,4],txt(190,662,'Parcs éoliens et grandes centrales solaires : surtout en 63/90 kV',{a:'start',fs:11,c:'#ffd166'}));
+  o+=link('M122 590 H140 V712 H1052 V506',COL.hta,[1,6],2.2)+G([1,6],txt(160,703,'Petites installations solaires : en HTA ou BT',{a:'start',fs:11,c:'#7bd88f'}));
+  /* postes sources */
+  S.forEach(s=>o+=G([5],trafo(s[0],s[1])));
+  o+=G([5],txt(945,120,'Postes sources HTB/HTA',{fs:11.5,b:1})+txt(945,134,'≈ 2 250 en France',{fs:10.5,c:'#93a0ba'})+txt(945,148,'63/90 kV → 20 kV',{fs:10.5,c:'#7bd88f'}));
+  /* HTA */
+  [[0,0],[0,1],[1,1],[1,2],[2,3],[2,2],[3,4],[3,5]].forEach(([s,p])=>{ const a=[S[s][0]+22,S[s][1]], b=[PX-16,PY[p]]; o+=link(`M${a[0]} ${a[1]} C${a[0]+70} ${a[1]} ${b[0]-60} ${b[1]} ${b[0]} ${b[1]}`,COL.hta,[6],1.3); });
+  PY.forEach(y=>o+=G([6],`<rect x="${PX-14}" y="${y-14}" width="28" height="28" rx="5" fill="#0e1526" stroke="#7bd88f" stroke-width="2"/><circle cx="${PX-4}" cy="${y}" r="6" fill="none" stroke="#7bd88f" stroke-width="1.8"/><circle cx="${PX+4}" cy="${y}" r="6" fill="none" stroke="#7bd88f" stroke-width="1.8"/>`));
+  o+=G([6],txt(PX,92,'Postes HTA/BT',{fs:11.5,b:1})+txt(PX,106,'≈ 819 000 en France',{fs:10.5,c:'#93a0ba'})+txt(PX,120-0,'',{}));
+  /* BT et clients */
+  BTR.forEach((r,i)=>{ const y=PY[i];
+    o+=link(`M${PX+16} ${y} H1440`,COL.bt,[7],1.5)+G([7],use(r[0],1350,y,58)+use(r[1],1420,y,58)+txt(1385,y-38,r[2],{fs:11.5,b:1}));
+    if(i<2||i===3) o+=G([7],`<rect x="1288" y="${y+8}" width="22" height="13" rx="3" fill="#ffd166"/>`+txt(1299,y+18,'Linky',{fs:7.5,c:'#222'}));
+  });
+  o+=link(`M${PX+16} ${PY[5]} H1305`,COL.hta,[6,7],1.5)+G([6,7],use('usi',1350,PY[5],58)+use('imm',1420,PY[5],58)+txt(1385,PY[5]-38,'Industrie, hôpital, collectivité',{fs:11.5,b:1})+txt(1385,PY[5]+44,'clients en HTA',{fs:10.5,c:'#7bd88f'}));
+  o+=G([7],txt(1340,704,'Plus de 38 millions de clients',{a:'middle',fs:12,b:1,c:'#4cc9f0'})+txt(1340,720,'compteur = point de livraison',{fs:10.5,c:'#93a0ba'}));
+  return o+'</svg>';
+}
+/* ================= PAYSAGE ILLUSTRÉ ================= */
+const GY=450, SW=2790, SH=570;
+const wire=(d,col,s,spd,w)=>G(s,`<path class="base" d="${d}" stroke="${col}" style="stroke-width:${w||2.6}px"/><path class="flow" d="${d}" stroke="${col}" style="--spd:${spd||1.1}s;stroke-width:${w||2.6}px"/>`);
+const cat=(a,b,sag)=>`M${a[0]} ${a[1]} Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+sag*2} ${b[0]} ${b[1]}`;
+const sdefs=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1330"/><stop offset="1" stop-color="#22386a"/></linearGradient>
+<linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a2f"/><stop offset=".12" stop-color="#1a2230"/><stop offset="1" stop-color="#0c1018"/></linearGradient>
+<linearGradient id="porc" x1="0" x2="1"><stop offset="0" stop-color="#a77a4f"/><stop offset=".5" stop-color="#e6c298"/><stop offset="1" stop-color="#946a42"/></linearGradient>
+<linearGradient id="tank" x1="0" x2="1"><stop offset="0" stop-color="#7d8fae"/><stop offset=".5" stop-color="#b3c1d8"/><stop offset="1" stop-color="#6f819f"/></linearGradient>
+<linearGradient id="twr" x1="0" x2="1"><stop offset="0" stop-color="#b9c4d8"/><stop offset=".5" stop-color="#e8edf6"/><stop offset="1" stop-color="#a5b1c8"/></linearGradient>
+<radialGradient id="glw"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+</defs>`;
+function pylon(x,o){ o=Object.assign({h:300,w:38,arms:[[40,62],[85,78],[130,62]],ins:22},o); const top=GY-o.h, n=9; let s='', L=[], Rr=[];
+  const wd=t=>o.w-(o.w-9)*t, yy=t=>GY-o.h*t;
+  s+=`<path d="M${x-o.w} ${GY} L${x-9} ${top} L${x+9} ${top} L${x+o.w} ${GY}Z" fill="#cfd8ea" opacity=".12"/>`;
+  s+=`<g stroke="#dfe6f4" stroke-width="2" fill="none"><path d="M${x-o.w} ${GY} L${x-9} ${top}M${x+o.w} ${GY} L${x+9} ${top}"/>`;
+  for(let i=0;i<n;i++){ const t0=i/n,t1=(i+1)/n; s+=`<path d="M${x-wd(t0)} ${yy(t0)} L${x+wd(t1)} ${yy(t1)} M${x+wd(t0)} ${yy(t0)} L${x-wd(t1)} ${yy(t1)} M${x-wd(t1)} ${yy(t1)} H${x+wd(t1)}" stroke-width="1.4"/>`; }
+  s+=`<path d="M${x-9} ${top} L${x} ${top-24} L${x+9} ${top}"/></g>`;
+  s+=`<rect x="${x-o.w-6}" y="${GY-8}" width="14" height="8" fill="#8e98ab"/><rect x="${x+o.w-8}" y="${GY-8}" width="14" height="8" fill="#8e98ab"/>`;
+  o.arms.forEach(a=>{ const y=top+a[0], l=a[1]; s+=`<path d="M${x-l} ${y} H${x+l}" stroke="#e8edf6" stroke-width="5"/><path d="M${x-l+4} ${y+2} L${x-9} ${y+22} M${x+l-4} ${y+2} L${x+9} ${y+22}" stroke="#dfe6f4" stroke-width="1.6"/>`;
+    [-l,l].forEach(dx=>{ s+=`<rect x="${x+dx-3}" y="${y+3}" width="6" height="${o.ins}" rx="2" fill="#bfe3f5"/>`; }); L.push([x-l,y+3+o.ins]); Rr.push([x+l,y+3+o.ins]); });
+  return {svg:s,L,R:Rr,top:[x,top-24]};
+}
+const bushing=(x,yb,h)=>`<g><rect x="${x-4}" y="${yb-h}" width="8" height="${h}" fill="url(#porc)"/>`+[0,1,2,3,4].map(k=>`<ellipse cx="${x}" cy="${yb-h+9+k*(h-12)/4.6}" rx="9" ry="3.4" fill="#e0b88c" stroke="#8d6238" stroke-width=".6"/>`).join('')+`<rect x="${x-3}" y="${yb-h-5}" width="6" height="6" fill="#9aa3b2"/></g>`;
+function trafo3d(x,s,hb){ hb=hb||62; let g=`<g transform="translate(${x},${GY}) scale(${s})">`;
+  g+=`<rect x="-76" y="-8" width="152" height="8" fill="#5d6677"/>`;
+  g+=`<rect x="62" y="-80" width="50" height="6" fill="#7886a2"/><rect x="62" y="-16" width="50" height="6" fill="#7886a2"/>`+[0,1,2,3,4,5,6].map(i=>`<rect x="${66+i*7}" y="-76" width="5" height="62" rx="1.5" fill="#8a99b5" stroke="#566178" stroke-width=".6"/>`).join('');
+  g+=`<rect x="-62" y="-90" width="124" height="82" rx="6" fill="url(#tank)" stroke="#556078" stroke-width="1.5"/><path d="M-62 -60 H62M-62 -34 H62" stroke="#556078" stroke-width="1" opacity=".5"/>`;
+  g+=`<rect x="-56" y="-116" width="76" height="20" rx="10" fill="#9fb0c8" stroke="#556078"/><path d="M-20 -96 V-90" stroke="#556078" stroke-width="4"/>`;
+  const bx=[-40,0,40]; bx.forEach(b=>g+=bushing(b,-90,hb)); g+=`<rect x="-14" y="-62" width="28" height="22" rx="3" fill="#ffd166"/><path d="M-4 -58 L2 -50 H-2 L4 -44" stroke="#222" stroke-width="2" fill="none"/>`;
+  g+='</g>'; return {svg:g,tops:bx.map(b=>[x+b*s,GY+s*(-90-hb-5)])};
+}
+function gantry(x1,x2,y,n){ let g=`<g fill="#c9d3e6">`+[x1,x2].map(x=>`<path d="M${x-9} ${GY} L${x-3} ${y} H${x+3} L${x+9} ${GY}Z" opacity=".9"/>`).join('')+`<rect x="${x1-14}" y="${y-5}" width="${x2-x1+28}" height="8" rx="3"/></g>`; const pts=[];
+  for(let i=0;i<n;i++){ const px=x1+(x2-x1)*(i+.5)/n; g+=`<rect x="${px-2.5}" y="${y+3}" width="5" height="16" rx="2" fill="#bfe3f5"/>`; pts.push([px,y+19]); } return {svg:g,pts};
+}
+function fence(x1,x2){ let g=`<g stroke="#9aa3b2" stroke-width="1.5" opacity=".8"><path d="M${x1} ${GY-26} H${x2}M${x1} ${GY-14} H${x2}"/>`; for(let x=x1;x<=x2;x+=24)g+=`<path d="M${x} ${GY} V${GY-34}"/>`; return g+'</g>'; }
+function poleHTA(x){ return {svg:`<rect x="${x-5}" y="${GY-170}" width="10" height="170" fill="#a4acbb"/><rect x="${x-36}" y="${GY-166}" width="72" height="6" fill="#7b8497"/>`+[-28,0,28].map(d=>`<rect x="${x+d-2.5}" y="${GY-178}" width="5" height="13" rx="2" fill="#d9ecff"/>`).join(''),pts:[-28,0,28].map(d=>[x+d,GY-178])}; }
+function poleBT(x,h){ h=h||120; return `<rect x="${x-4}" y="${GY-h}" width="8" height="${h}" fill="#8b6b4a"/><rect x="${x-14}" y="${GY-h+6}" width="28" height="4" fill="#6f553a"/>`; }
+function house(x){ return `<ellipse cx="${x+60}" cy="${GY-40}" rx="90" ry="70" fill="url(#glw)" opacity=".35"/><rect x="${x}" y="${GY-100}" width="120" height="100" fill="#e8d6b8"/><path d="M${x-12} ${GY-100} L${x+60} ${GY-160} L${x+132} ${GY-100}Z" fill="#c0603e"/><rect x="${x+14}" y="${GY-78}" width="26" height="28" fill="#ffd166"/><rect x="${x+78}" y="${GY-78}" width="26" height="28" fill="#ffd166"/><rect x="${x+48}" y="${GY-58}" width="24" height="58" fill="#7a5a3a"/><rect x="${x-14}" y="${GY-70}" width="22" height="30" rx="3" fill="#fff" stroke="#9aa3b2"/><rect x="${x-11}" y="${GY-66}" width="16" height="8" fill="#2fb36a"/><text x="${x-3}" y="${GY-50}" font-size="7" text-anchor="middle" fill="#222" font-weight="700">Linky</text>`; }
+function kiosk(x){ return `<path d="M${x-34} ${GY-62} L${x} ${GY-80} L${x+34} ${GY-62}Z" fill="#8a93a5"/><rect x="${x-30}" y="${GY-62}" width="60" height="62" fill="#b8bfcc"/><rect x="${x-12}" y="${GY-48}" width="24" height="48" fill="#7e8798"/><path d="M${x+18} ${GY-50} l9 -2 -3 11z" fill="#ffd166"/><path d="M${x-26} ${GY-56} l8 -14 8 14z" fill="#ffd166" stroke="#222"/><text x="${x-18}" y="${GY-58}" font-size="9" text-anchor="middle" fill="#222" font-weight="700">⚡</text>`; }
+function buildScene(){
+  let o=`<svg viewBox="0 0 ${SW} ${SH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration du réseau électrique">${defs}${sdefs}<rect width="${SW}" height="${SH}" fill="url(#sky)"/>`;
+  for(let i=0;i<70;i++)o+=`<circle cx="${(i*379)%SW}" cy="${20+(i*131)%200}" r="${i%5?.9:1.5}" fill="#fff" opacity="${.25+(i%4)*.15}"/>`;
+  o+=`<path d="M0 360 Q200 300 420 350 T860 340 T1300 330 T1750 350 T2200 330 T2700 345 V460 H0Z" fill="#131d3a"/><path d="M0 400 Q300 360 640 395 T1300 385 T1980 390 T2700 380 V460 H0Z" fill="#18264a"/><rect x="0" y="${GY}" width="${SW}" height="${SH-GY}" fill="url(#gnd)"/><path d="M0 ${GY} H${SW}" stroke="#3b4d3f" stroke-width="3"/>`;
+  const segs=[[0,380,'PRODUCTION','Centrale','5 – 25 kV',COL.prod,[1]],[380,640,'ÉLÉVATION','Poste élévateur','→ 400 kV',COL.c400,[2]],[640,1330,'TRANSPORT · RTE','Lignes très haute tension','400 kV · 225 kV',COL.c400,[3]],[1330,1650,'RÉPARTITION · RTE','Poste 400 → 90 kV','90 kV · 63 kV',COL.c90,[4]],[1650,1960,'POSTE SOURCE','Enedis','63/90 → 20 kV',COL.hta,[5]],[1960,2330,'DISTRIBUTION HTA','Enedis · ELD','20 kV',COL.hta,[6]],[2330,2790,'BASSE TENSION · CLIENT','Enedis · ELD','230 / 400 V',COL.bt,[7]]];
+  segs.forEach(b=>{ const cx=(b[0]+b[1])/2; o+=`<g class="band" data-s="${b[6].join(' ')}"><rect x="${b[0]+3}" y="0" width="${b[1]-b[0]-6}" height="${SH}" fill="${b[5]}" opacity=".05"/>`+txt(cx,24,b[2],{b:1,fs:15,c:b[5]})+txt(cx,43,b[3],{fs:12,c:'#a9b6d0'})+`<rect x="${cx-62}" y="52" width="124" height="22" rx="11" fill="${b[5]}" opacity=".2"/>`+txt(cx,67,b[4],{fs:13,c:'#fff'})+`</g>`; });
+  o+=G([4,5],`<path d="M1675 90 V${SH}" stroke="#fff" stroke-width="1.6" stroke-dasharray="7 7" opacity=".6"/>`+txt(1667,96,'RTE',{a:'end',fs:12,c:'#ffd166',b:1})+txt(1683,96,'Enedis',{a:'start',fs:12,c:'#7bd88f',b:1}));
+  /* 1 · centrale nucléaire */
+  const tw=x=>`<path d="M${x-48} ${GY} Q${x-20} ${GY-110} ${x-27} ${GY-200} H${x+27} Q${x+20} ${GY-110} ${x+48} ${GY}Z" fill="#d3dbea"/><path d="M${x-48} ${GY} Q${x-20} ${GY-110} ${x-27} ${GY-200} H${x-6} Q${x-12} ${GY-110} ${x-8} ${GY}Z" fill="#aab6d0"/><g fill="#fff"><ellipse class="steam" cx="${x}" cy="${GY-206}" rx="30" ry="14" opacity=".7"/><ellipse class="steam" style="animation-delay:1.3s" cx="${x+12}" cy="${GY-216}" rx="26" ry="12" opacity=".6"/><ellipse class="steam" style="animation-delay:2.2s" cx="${x-10}" cy="${GY-226}" rx="22" ry="10" opacity=".5"/></g>`;
+  o+=G([1],tw(110)+tw(235)+`<rect x="290" y="${GY-70}" width="90" height="70" fill="#8e9bb8"/><path d="M296 ${GY-70} Q335 ${GY-130} 374 ${GY-70}Z" fill="#c2ccdf"/><rect x="304" y="${GY-52}" width="14" height="20" fill="#ffd166"/><rect x="332" y="${GY-52}" width="14" height="20" fill="#ffd166"/>`);
+  o+=wire(`M378 ${GY-24} H440 L440 ${GY-30}`,COL.prod,[1,2],1.3);
+  /* 2 · transformateur élévateur */
+  const T1=trafo3d(520,1.1,64), G1=gantry(440,600,GY-210,3);
+  o+=G([2],T1.svg+G1.svg+fence(400,640));
+  T1.tops.forEach((p,i)=>o+=wire(`M${p[0]} ${p[1]} V${G1.pts[i][1]}`,COL.c400,[2],1.1));
+  /* 3 · pylônes THT */
+  const px=[800,1040,1280], P=px.map(x=>pylon(x)); o+=G([3],P.map(p=>p.svg).join(''));
+  G1.pts.forEach((g,i)=>o+=wire(cat(g,P[0].L[i],10),COL.c400,[2,3],1.1));
+  for(let i=0;i<2;i++)for(let k=0;k<3;k++){ o+=wire(cat(P[i].L[k],P[i+1].L[k],22),COL.c400,[3],1.1); o+=wire(cat(P[i].R[k],P[i+1].R[k],22),COL.c400,[3],1.1); }
+  o+=G([3],`<path d="M${P[0].top[0]} ${P[0].top[1]} Q${(px[0]+px[1])/2} ${P[0].top[1]+30} ${px[1]} ${P[1].top[1]} Q${(px[1]+px[2])/2} ${P[1].top[1]+30} ${px[2]} ${P[2].top[1]}" stroke="#9aa3b2" stroke-width="1.5" fill="none"/>`+txt(920,130,'câble de garde (foudre)',{fs:11,c:'#93a0ba'}));
+  o+=G([3],`<path d="M1318 150 L1380 120" stroke="#ff5a5f" stroke-width="3" marker-end="url(#ar)" fill="none"/>`+txt(1385,112,'vers l\'Europe',{a:'start',fs:12,c:'#ff8a8e'})+txt(1385,127,'(interconnexions)',{a:'start',fs:11,c:'#93a0ba'}));
+  /* 4 · poste de répartition + pylône 90 kV */
+  const T2=trafo3d(1470,.95,64), G2=gantry(1380,1560,GY-185,3);
+  o+=G([4],fence(1340,1640)+T2.svg+G2.svg);
+  P[2].R.slice(0,3).forEach((p,i)=>o+=wire(cat(p,[G2.pts[i][0],G2.pts[i][1]],10),COL.c400,[3,4],1.1));
+  T2.tops.forEach((p,i)=>o+=wire(`M${p[0]} ${p[1]} V${G2.pts[i][1]}`,COL.c90,[4],1.2));
+  const P90=pylon(1600,{h:200,w:24,arms:[[30,40],[70,46]],ins:16}); o+=G([4,5],P90.svg);
+  for(let i=0;i<3;i++)o+=wire(cat(G2.pts[i],P90.L[Math.min(i,1)],18),COL.c90,[4],1.3);
+  /* 5 · poste source */
+  const T3=trafo3d(1800,.8,52), G3=gantry(1710,1860,GY-150,3);
+  o+=G([5],fence(1690,1960)+T3.svg+G3.svg+`<rect x="1895" y="${GY-70}" width="56" height="70" fill="#9aa5b8"/><rect x="1904" y="${GY-56}" width="12" height="16" fill="#ffd166"/><rect x="1930" y="${GY-56}" width="12" height="16" fill="#ffd166"/>`+txt(1923,GY-76,'cellules HTA',{fs:10.5,c:'#a9b6d0'}));
+  for(let i=0;i<3;i++){ o+=wire(cat(P90.R[i%2],G3.pts[i],10),COL.c90,[4,5],1.3); }
+  T3.tops.forEach((p,i)=>o+=wire(`M${p[0]} ${p[1]} V${G3.pts[i][1]}`,COL.c90,[5],1.3));
+  o+=wire(`M${T3.tops[2][0]+4} ${GY-100} Q1870 ${GY-100} 1900 ${GY-60}`,COL.hta,[5],1.4);
+  /* 6 · HTA : câble enterré, poteaux, poste HTA/BT */
+  const H=[2050,2170,2290].map(poleHTA); o+=G([6],H.map(h=>h.svg).join(''));
+  o+=wire(`M1923 ${GY} V${GY+30} H2050 V${GY-176}`,COL.hta,[5,6],1.6,3)+G([6],txt(1986,GY+22,'câble souterrain',{fs:11,c:'#7bd88f'}));
+  for(let i=0;i<2;i++)for(let k=0;k<3;k++)o+=wire(cat(H[i].pts[k],H[i+1].pts[k],8),COL.hta,[6],1.3,2.2);
+  o+=wire(`M2290 ${GY-176} Q2318 ${GY-120} 2336 ${GY-70}`,COL.hta,[6],1.3,2.4)+G([6],kiosk(2350)+txt(2350,GY-92,'poste HTA/BT',{fs:11.5,c:'#fff',b:1}));
+  /* 7 · BT */
+  o+=G([7],poleBT(2440,125)+poleBT(2540,115)+house(2580)+`<rect x="2404" y="${GY-130}" width="3" height="8" fill="#aab"/><ellipse cx="2400" cy="${GY-120}" rx="9" ry="4" fill="#ffe9a8"/><ellipse cx="2400" cy="${GY-90}" rx="46" ry="50" fill="url(#glw)" opacity=".35"/>`);
+  o+=wire(`M2358 ${GY-30} Q2400 ${GY-20} 2440 ${GY-112}`,COL.bt,[6,7],1.4,2.6);
+  o+=wire(cat([2440,GY-112],[2540,GY-102],9),COL.bt,[7],1.4,3.4)+wire(cat([2540,GY-102],[2570,GY-52],8),COL.bt,[7],1.4,3.4)+wire(`M2570 ${GY-52} H2578 V${GY-56}`,COL.bt,[7],1.3,3);
+  o+=G([7],txt(2630,GY-176,'Compteur Linky',{fs:12,b:1,c:'#2fe08a'}).replace('2630','2575')+txt(2575,GY-162,'limite du réseau public',{fs:10.5,c:'#93a0ba'}));
+  /* légendes au sol */
+  const lab=(x,a,b,s,c)=>G(s,txt(x,GY+66,a,{fs:15,b:1,c:c||'#fff'})+txt(x,GY+86,b,{fs:12,c:'#93a0ba'}));
+  o+=lab(190,'Centrale nucléaire','alternateur · 5 à 25 kV',[1])+lab(510,'Transformateur élévateur','5–25 kV → 400 kV',[2])+lab(1040,'Pylônes très haute tension','lignes aériennes 400 et 225 kV',[3])+lab(1480,'Poste de transformation','400/225 kV → 90/63 kV',[4])+lab(1800,'Poste source','transformateur HTB/HTA',[5])+lab(2170,'Poteaux HTA 20 kV','lignes aériennes ou câbles enterrés',[6])+lab(2430,'Réseau BT 230/400 V','poteaux, câbles torsadés',[7])+lab(2640,'Client','branchement + compteur',[7]);
+  return o+'</svg>';
+}
+/* ---------- contenu pédagogique ---------- */
+const MIX=[['Nucléaire',373,'#b388ff'],['Hydraulique',62.4,'#4cc9f0'],['Éolien',49.6,'#7bd88f'],['Solaire',32.9,'#ffd166'],['Autres',26,'#93a0ba']];
+const STEPS=[
+{t:'De la centrale à la prise',lv:[],b:[['Vue d\'ensemble','#fff']],
+ p:['L\'électricité française suit une chaîne en cascade : <b>production</b>, <b>transport</b> à très haute tension (RTE), <b>répartition</b> régionale, puis <b>distribution</b> locale (Enedis) jusqu\'au compteur du client.','À chaque étage, la tension est abaissée par des <b>transformateurs</b> dans des postes électriques. Cliquez sur ▶ ou sur une étape pour détailler.'],
+ k:[['≈ 106 000 km','de lignes haute et très haute tension (RTE)'],['≈ 1,4 M km','de lignes moyenne et basse tension (Enedis)']],
+ n:'Le curseur « Consommation » accélère ou ralentit les flux animés : l\'animation est illustrative, elle ne représente pas des mesures en temps réel.'},
+{t:'1 · La production',lv:[0],b:[['5 – 25 kV','#b388ff'],['alternatif triphasé 50 Hz','#fff']],mix:1,
+ p:['Les alternateurs des centrales produisent un courant alternatif triphasé à <b>50 Hz</b>, à une tension modeste (quelques kV à environ 20 kV).','En 2025, le <b>nucléaire</b> fournit 68,1 % de la production, devant l\'hydraulique, l\'éolien et le solaire. La production d\'origine bas carbone atteint 95,2 %.','Les grosses centrales (nucléaire, hydraulique, gaz) injectent sur le réseau très haute tension ; l\'éolien et le solaire se raccordent le plus souvent à des niveaux plus bas (63/90 kV pour les grands parcs, HTA ou BT pour les petites installations).'],
+ k:[['373 TWh','production nucléaire 2025 (68,1 %)'],['95,2 %','de la production bas carbone']],n:'Source : RTE, Bilan électrique 2025. La part « Autres » (thermique fossile, bioénergies, déchets) est estimée par différence.'},
+{t:'2 · L\'élévation de tension',lv:[0,1],b:[['5–25 kV → 400 kV','#ff5a5f']],
+ p:['À la sortie de la centrale, un <b>poste élévateur</b> (transformateur) monte la tension à 225 ou 400 kV.','Pour une même puissance, multiplier la tension par 20 divise le courant par 20 et les pertes par 400 (elles croissent avec le carré du courant). C\'est ce qui rend possible le transport sur des centaines de kilomètres.'],
+ k:[['400 kV','tension maximale du réseau français'],['÷ 400','pertes pour une tension ×20 (même puissance)']],n:'Onglet « Pourquoi la haute tension ? » : une démonstration chiffrée et interactive.'},
+{t:'3 · Le grand transport (THT)',lv:[1],b:[['400 kV · 225 kV','#ff5a5f'],['RTE','#fff']],
+ p:['Les lignes <b>400 kV et 225 kV</b> forment un réseau <b>maillé</b> : si une ligne tombe, l\'électricité passe par d\'autres chemins. Elles relient les centrales aux grands bassins de consommation et aux pays voisins.','RTE, unique gestionnaire du réseau de transport, doit maintenir <b>à chaque seconde</b> l\'équilibre entre production et consommation, depuis son centre de conduite national.','Les <b>interconnexions</b> permettent d\'échanger avec l\'Europe : en 2025, la France a battu son record d\'exportations nettes (92 TWh).'],
+ k:[['≈ 106 000 km','de lignes RTE (400 à 63 kV), à ≈ 94 % aériennes'],['92 TWh','d\'exportations nettes en 2025 (record)']],n:'Les 400 et 225 kV représentent environ 46 % des lignes RTE, les niveaux 150 à 45 kV le reste.'},
+{t:'4 · La répartition régionale',lv:[2],b:[['90 kV · 63 kV','#ffd166'],['RTE','#fff']],
+ p:['Des <b>postes de transformation</b> abaissent la tension (de 400/225 kV vers 90 ou 63 kV) pour répartir l\'électricité à l\'échelle d\'une région.','Ce niveau alimente les <b>postes sources</b> des distributeurs, mais aussi directement de <b>grands consommateurs</b> : industrie lourde, sites ferroviaires. Il accueille aussi les grands parcs éoliens et solaires.','Près des habitations, ces liaisons sont souvent enterrées.'],
+ k:[['≈ 54 %','des lignes RTE sont à haute tension (150 à 45 kV)'],['63 à 90 kV','tensions de répartition courantes']],n:''},
+{t:'5 · Le poste source',lv:[2,3],b:[['63/90 kV → 20 kV','#7bd88f'],['Frontière RTE | Enedis','#fff']],
+ p:['Le <b>poste source</b> est l\'interface entre le réseau de transport (RTE) et celui de distribution : un transformateur HTB/HTA y ramène la tension à <b>20 kV</b>.','C\'est l\'origine de la distribution publique : de là partent les départs moyenne tension qui irriguent les communes.'],
+ k:[['≈ 2 250','postes sources HTB/HTA en France'],['20 kV','tension de sortie courante (HTA)']],n:'Source : Enedis, rapport RSE 2024 (2 252 postes sources).'},
+{t:'6 · La distribution moyenne tension',lv:[3],b:[['20 kV (HTA)','#7bd88f'],['Enedis · ELD','#fff']],
+ p:['Les lignes <b>HTA (20 kV)</b>, aériennes ou souterraines, desservent quartiers, villages, zones d\'activité. Elles alimentent des clients de taille moyenne (PME, hôpitaux, collectivités) et les <b>postes HTA/BT</b>.','Enedis gère environ 95 % du réseau de distribution ; le reste est exploité par des entreprises locales de distribution.'],
+ k:[['≈ 1,4 M km','de lignes HTA et BT, moitié aérien, moitié souterrain'],['≈ 819 000','postes de transformation HTA/BT']],n:'Source : Enedis, rapport RSE 2024.'},
+{t:'7 · La basse tension, jusqu\'au client',lv:[4],b:[['230 / 400 V','#4cc9f0'],['Enedis · ELD','#fff']],
+ p:['Dans le <b>poste HTA/BT</b> (cabine, poteau ou local en pied d\'immeuble), la tension passe de 20 kV à <b>230 V</b> entre phase et neutre (400 V entre phases).','Le réseau basse tension dessert particuliers, commerces et éclairage public. Chez le client, le <b>compteur Linky</b> marque la limite du réseau public : c\'est le point de livraison.'],
+ k:[['> 38 M','de clients finals desservis par Enedis'],['230 V','tension d\'un foyer (monophasé)']],n:'Source : Enedis, rapport RSE 2024.'}];
+const LV=[['5–25 kV',COL.prod],['400/225 kV',COL.c400],['90/63 kV',COL.c90],['20 kV',COL.hta],['230/400 V',COL.bt]];
+const SHORT=['Vue d\'ensemble','Production','Élévation','Transport THT','Répartition','Poste source','HTA 20 kV','BT · client'];
+let step=0, tourTimer=null;
+function render(){
+  const s=STEPS[step];
+  $$('#stage [data-s], #scene [data-s]').forEach(e=>{ const on=step===0||e.dataset.s.split(' ').includes(String(step)); const band=e.classList.contains('band'); e.style.opacity=on?1:(band?.5:.12); e.style.transition='opacity .5s'; });
+  $$('#dots .dot').forEach((d,i)=>d.classList.toggle('on',i===step));
+  let L=`<h2>${s.t}</h2><div>${s.b.map(b=>`<span class="badge" style="color:${b[1]};border-color:${b[1]}66">${b[0]}</span>`).join('')}</div>`;
+  L+=`<div id="ladder">${LV.map((l,i)=>`<div style="color:${l[1]}" class="${s.lv.includes(i)?'on':''}">${l[0]}</div>`).join('')}</div>`;
+  L+=s.p.map(p=>`<p style="margin:8px 0">${p}</p>`).join('');
+  let Rr='';
+  if(s.mix){ const tot=MIX.reduce((a,m)=>a+m[1],0); Rr+=`<div id="mixbar">${MIX.map(m=>`<i style="width:${m[1]/tot*100}%;background:${m[2]}" title="${m[0]}"></i>`).join('')}</div><div id="mixlg">${MIX.map(m=>`<span><i style="background:${m[2]}"></i>${m[0]} ${Math.round(m[1])}</span>`).join('')} <span>(TWh)</span></div>`; }
+  Rr+=`<div class="kpis">${s.k.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>`;
+  if(s.n)Rr+=`<div class="note">${s.n}</div>`;
+  const h=`<div>${L}</div><div>${Rr}</div>`;
+  $('#side').innerHTML=h; sceneScroll();
+}
+const SCX=[0,190,510,1040,1480,1800,2170,2500];
+function sceneScroll(){ const sc=$('#scene'); sc.classList.toggle('fit',step===0); if(step>0&&!sc.classList.contains('hide')){ const k=sc.querySelector('svg').getBoundingClientRect().width/SW||.89; sc.scrollTo({left:Math.max(0,SCX[step]*2400/SW-sc.clientWidth/2),behavior:'smooth'}); } }
+function go(i){ step=(i+STEPS.length)%STEPS.length; render(); }
+function stopTour(){ clearInterval(tourTimer); tourTimer=null; $('#tour').textContent='▶ Visite guidée'; $('#tour').classList.remove('on'); }
+$('#stage').innerHTML=buildSVG(); $('#scene').innerHTML=buildScene();
+$('#dots').innerHTML=SHORT.map((n,i)=>`<button class="dot" data-i="${i}">${i===0?'':i+' · '}${n}</button>`).join('');
+$('#dots').onclick=e=>{ const b=e.target.closest('.dot'); if(b){ stopTour(); go(+b.dataset.i); } };
+$('#prev').onclick=()=>{ stopTour(); go(step-1); }; $('#next').onclick=()=>{ stopTour(); go(step+1); };
+$('#tour').onclick=()=>{ if(tourTimer){ stopTour(); return; } $('#tour').textContent='⏸ Pause'; $('#tour').classList.add('on'); go(1); tourTimer=setInterval(()=>{ if(step>=7){ stopTour(); go(0); } else go(step+1); },7500); };
+$('#load').oninput=e=>{ $('#stage svg').style.setProperty('--load',e.target.value); };
+$$('.tab').forEach(t=>t.onclick=()=>{ $$('.tab').forEach(x=>x.classList.toggle('on',x===t)); const v=t.dataset.v; $('#vnet').classList.toggle('hide',v==='demo'); $('#vdemo').classList.toggle('hide',v!=='demo'); $('#stage').classList.toggle('hide',v!=='net'); $('#scene').classList.toggle('hide',v!=='scene'); if(v==='scene')setTimeout(sceneScroll,50); });
+
+/* ---------- démonstration : pourquoi la haute tension ---------- */
+const VOLTS=[[20,'20 kV (HTA)',COL.hta],[63,'63 kV',COL.c90],[90,'90 kV',COL.c90],[225,'225 kV',COL.c225],[400,'400 kV',COL.c400]];
+const D={u:400,p:100,km:100};
+const RKM=0.02; // Ω/km, valeur illustrative
+function demoCalc(){ const I=D.p*1e6/(Math.sqrt(3)*D.u*1e3), R=RKM*D.km, loss=3*R*I*I/1e6; return {I,R,loss,pct:loss/D.p*100}; }
+const fmtN=(x,d)=>x.toFixed(d).replace('.',',');
+function initDemo(){
+  $('#demo').innerHTML=`<h2>Pourquoi transporter l'électricité à très haute tension ?</h2>
+  <p>Une ligne a une résistance : le courant qui la traverse l'échauffe et fait perdre de l'énergie (<b>pertes = 3·R·I²</b>). Pour transporter la même puissance, il vaut mieux un courant faible, donc une tension élevée (<b>I = P / (√3·U)</b>). Essayez !</p>
+  <div class="dgrid"><div><div id="dsvg"></div><div id="dmet"></div></div><div>
+   <h3 style="margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)">Tension de la ligne</h3>
+   <div class="vbtns">${VOLTS.map(v=>`<button class="btn" data-u="${v[0]}">${v[1]}</button>`).join('')}</div>
+   <div class="sl" style="display:block;margin:12px 0">Puissance transportée : <b id="dpv" style="color:#fff"></b><br><input type="range" id="dp" min="10" max="1000" step="10" value="${D.p}" style="width:100%;height:28px"></div>
+   <div class="sl" style="display:block;margin:12px 0">Distance : <b id="dkv" style="color:#fff"></b><br><input type="range" id="dk" min="10" max="500" step="10" value="${D.km}" style="width:100%;height:28px"></div>
+   <p class="note">Modèle pédagogique simplifié (triphasé, facteur de puissance 1, résistance seule, 0,02 Ω/km). Dans la réalité, on choisit aussi la section des câbles, le nombre de circuits, etc. Le principe reste : plus la tension est haute, plus le courant et les pertes sont faibles.</p>
+   <p class="note">C'est pourquoi le réseau monte à 400 kV pour les longues distances, puis redescend par étapes jusqu'à 230 V chez vous, où la sécurité prime.</p>
+  </div></div>`;
+  $$('#demo [data-u]').forEach(b=>b.onclick=()=>{ D.u=+b.dataset.u; updateDemo(); });
+  $('#dp').addEventListener('input',e=>{ D.p=+e.target.value; updateDemo(); });
+  $('#dk').addEventListener('input',e=>{ D.km=+e.target.value; updateDemo(); });
+  updateDemo();
+}
+function updateDemo(){
+  const c=demoCalc(), imp=c.pct>=100, pct=Math.min(100,c.pct), fmt=fmtN;
+  const dur=Math.max(.12,Math.min(2,.8*(144/c.I))).toFixed(2), glow=Math.min(1,c.pct/25), sw=3+Math.min(10,c.I/300);
+  const col=VOLTS.find(v=>v[0]===D.u)[2];
+  $$('#demo [data-u]').forEach(b=>b.classList.toggle('on',+b.dataset.u===D.u));
+  $('#dpv').textContent=D.p+' MW'; $('#dkv').textContent=D.km+' km';
+  $('#dsvg').innerHTML=`<svg viewBox="0 0 760 210" style="width:100%"><rect x="8" y="60" width="90" height="90" rx="12" fill="#14203a" stroke="#b388ff"/><text x="53" y="112" text-anchor="middle" fill="#fff" font-size="13" font-family="Space Grotesk">Centrale</text><text x="53" y="130" text-anchor="middle" fill="#93a0ba" font-size="11" font-family="Space Grotesk">${D.p} MW</text>
+   <rect x="662" y="60" width="90" height="90" rx="12" fill="#14203a" stroke="#4cc9f0"/><text x="707" y="112" text-anchor="middle" fill="#fff" font-size="13" font-family="Space Grotesk">Ville</text><text x="707" y="130" text-anchor="middle" fill="#93a0ba" font-size="11" font-family="Space Grotesk">${imp?'—':fmt(D.p-c.loss,1)+' MW reçus'}</text>
+   <path d="M100 105 H660" stroke="#ff5a5f" stroke-width="${6+glow*10}" opacity="${.08+glow*.5}" stroke-linecap="round" style="filter:blur(${3+glow*6}px)"/>
+   <path d="M100 105 H660" stroke="${col}" stroke-width="${sw}" opacity=".45" stroke-linecap="round"/>
+   <path d="M100 105 H660" class="flow" stroke="#fff" style="--spd:${dur}s;stroke-width:${sw}px"/>
+   <text x="380" y="70" text-anchor="middle" fill="#fff" font-size="14" font-family="Space Grotesk" font-weight="700">Ligne de ${D.km} km à ${D.u} kV</text>
+   <text x="380" y="170" text-anchor="middle" fill="#93a0ba" font-size="12" font-family="Space Grotesk">courant ${fmt(c.I,0)} A · résistance totale ${fmt(c.R,1)} Ω (valeur illustrative)</text></svg>`;
+  $('#dmet').innerHTML=`<div class="meter"><div class="t"><span>Courant dans la ligne</span><b>${fmt(c.I,0)} A</b></div><div class="bar"><i style="width:${Math.min(100,c.I/2887*100)}%;background:#4cc9f0"></i></div></div>
+   <div class="meter"><div class="t"><span>Pertes en ligne</span><b>${imp?'> 100 % : impossible':fmt(c.loss,2)+' MW ('+fmt(c.pct,2)+' %)'}</b></div><div class="bar"><i style="width:${pct}%;background:#ff5a5f"></i></div></div>`;
+}
+initDemo();
+$('#src').innerHTML=`<b>Sources.</b> <a href="https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf">RTE, Bilan électrique 2025</a> · <a href="https://www.connaissancedesenergies.org/node/184271">Connaissance des énergies, 95,2 % d'électricité bas carbone en 2025</a> · <a href="https://opera-energie.com/media/bilan-2025-cre-le-nouveau-visage-du-marche-francais/">Opéra Énergie / CRE, bilan 2025</a> · <a href="https://www.les-energies-renouvelables.eu/article/actualites/energies/exportations-delectricite-la-france-bat-un-record-en-2025-92-twh-nets-226/">Exportations 2025 (92 TWh nets)</a> · <a href="https://www.carenews.com/sites/default/files/2025-08/enedis-rapport-rse-2024_1.pdf">Enedis, rapport RSE 2024</a> · <a href="https://www.connaissancedesenergies.org/node/143">RTE en bref (répartition THT/HT)</a> · <a href="https://www.connaissancedesenergies.org/questions-et-reponses-energies/electricite-quelle-est-la-difference-entre-reseaux-de-transport-et-de-distribution-en-france">Transport et distribution en France</a>.<br>Schéma simplifié et animation illustrative : la topologie réelle est bien plus dense. Longueurs et nombres de postes arrondis, selon les dernières publications citées.`;
+go(0);
+</script>
+</body>
+</html>

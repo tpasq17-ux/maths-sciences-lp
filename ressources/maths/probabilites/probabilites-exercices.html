@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercices de probabilités</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : sept séries d'exercices, valeurs tirées au hasard à chaque « Nouvelle série ». */
+:root{--bg:#F3F6F7;--surface:#FFFFFF;--ink:#14262B;--muted:#56686D;--line:#D2DCDF;--accent:#0F6E7C;--sin:#1F5FBF;--cos:#C8412B;--warm:#C98300;--soft:#E4F0F2;--warnbg:#FDEDEA;--tipbg:#FFF5DD;--qa:rgba(31,95,191,.10);--qb:rgba(200,65,43,.10);--qc:rgba(60,140,80,.10);--qd:rgba(201,131,0,.12);--font:'Source Sans 3',system-ui,sans-serif;--disp:'Source Serif 4',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A1D;--surface:#15262A;--ink:#E7F0F2;--muted:#9DB2B7;--line:#2B4046;--accent:#4FC0D0;--sin:#6FA3FF;--cos:#FF8A70;--warm:#F0B840;--soft:#1B3238;--warnbg:#3A2420;--tipbg:#392F18;--qa:rgba(111,163,255,.14);--qb:rgba(255,138,112,.14);--qc:rgba(110,200,130,.12);--qd:rgba(240,184,64,.14);color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font)}
+h1,h2{font-family:var(--disp);text-wrap:balance;line-height:1.2;margin:0}
+main{max-width:1020px;margin:0 auto;padding:0 16px 80px}
+p{margin:0}
+</style>
+<style>
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1020px;margin:0 auto;padding:28px 16px 20px;display:grid;gap:10px}
+.kick{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.hwrap h1{font-size:clamp(30px,5vw,44px)}.hwrap p{color:var(--muted);max-width:64ch}
+nav.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.barin{max-width:1020px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barin ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;flex:1;min-width:260px}
+.barin a{display:flex;gap:6px;align-items:center;padding:4px 11px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px;white-space:nowrap}
+.barin a.done{background:var(--soft);border-color:var(--accent)}
+.barin a:focus-visible{outline:2px solid var(--accent)}
+.score{display:flex;gap:10px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.meter{width:130px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.ex{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.ex h2{font-size:clamp(21px,3vw,27px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ex h2 .n{font:700 15px var(--font);color:var(--accent);border:1.5px solid var(--accent);border-radius:8px;padding:1px 9px}
+.ex h2 .badge{font:600 14px var(--font);margin-left:auto;color:var(--muted)}
+.intro{color:var(--muted);max-width:75ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:16px;padding:6px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.msg{font-weight:600;min-height:1.4em}.msg.good{color:var(--accent)}.msg.bad{color:var(--cos)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.card .q{font-size:17px}
+.row{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+svg text{font-family:var(--font);fill:var(--ink)}
+.gridM{stroke:var(--line);stroke-width:1.2}.gridm{stroke:var(--line);stroke-width:.5;opacity:.75}
+.axis{stroke:var(--ink);stroke-width:1.3}.circ{fill:none;stroke:var(--ink);stroke-width:2}
+.lbl{font-size:14px}.sm{font-size:12px;fill:var(--muted)}
+.sinl{stroke:var(--sin);fill:none}.cosl{stroke:var(--cos);fill:none}
+.in{width:104px;font:inherit;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:center}
+.in.ok{border-color:var(--accent);background:var(--soft)}.in.ko{border-color:var(--cos);background:var(--warnbg)}
+.sol{color:var(--accent);font-weight:700;font-size:16px}
+.m{font-family:var(--disp);font-style:italic;white-space:nowrap}
+.opt{display:flex;gap:6px;align-items:center;padding:3px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer}
+.opt.ok{border-color:var(--accent);background:var(--soft)}.opt.ko{border-color:var(--cos);background:var(--warnbg)}
+.opt input{accent-color:var(--accent)}
+.clickable{cursor:crosshair}
+table.tb{border-collapse:collapse;background:var(--surface)}table.tb th,table.tb td{border:1px solid var(--line);padding:6px 10px;text-align:center}table.tb th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hint{font-size:15px;color:var(--muted)}
+.tr{position:relative;max-width:640px;margin:0 auto;width:100%}.tr .in{position:absolute;width:11%;min-width:54px;transform:translate(-50%,-50%);padding:3px 2px;font-size:15px;box-shadow:0 0 0 3px var(--bg)}.tr svg{width:100%}
+.ex .scroll{margin-bottom:8px}.ex .grid3{margin-top:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--muted)}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+</style>
+</head>
+<body>
+<header class="top"><div class="hwrap"><div class="kick">Baccalauréat professionnel · Mathématiques</div><h1>Exercices de probabilités</h1>
+<p>Sept séries à valeurs tirées au hasard : tableaux croisés, arbres pondérés, probabilités totales, probabilités conditionnelles et indépendance. Répondez par une fraction (12/25), une décimale (0,48) ou un pourcentage (48 %), puis vérifiez. « Nouvelle série » change toutes les valeurs.</p></div></header>
+<nav class="bar" aria-label="Exercices"><div class="barin"><ul id="nav"></ul><div class="score" aria-live="polite"><span id="sc">0 / 0</span><div class="meter"><i id="mt"></i></div></div></div></nav>
+<main id="main"></main>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function T(txt,attrs,parent){const e=S('text',attrs,parent);e.textContent=txt;return e}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+function $(s,r){return (r||document).querySelector(s)}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t}return a}
+function rng(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function shuffle(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ri(r,a,b){return a+Math.floor(r()*(b-a+1))}
+/* nombre français : 0,48 ; arrondi à n décimales, zéros inutiles retirés */
+function fp(x,n){n=n===undefined?4:n;var s=(Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',').replace('-','−')}
+function pct(x){return fp(x*100,2)+' %'}
+/* lecture d'une probabilité saisie : 0,48 ; 48 % ; 12/25 ; 3/4 */
+function parseP(s){if(s==null)return NaN;s=String(s).toLowerCase().replace(/\s+/g,'').replace(/−|–/g,'-').replace(/,/g,'.');if(!s)return NaN;
+ var isPct=/%$/.test(s);s=s.replace(/%$/,'');if(!/^[0-9.+\-*\/()]+$/.test(s))return NaN;
+ try{var v=Function('"use strict";return ('+s+')')();if(typeof v!=='number'||!isFinite(v))return NaN;return isPct?v/100:v}catch(e){return NaN}}
+function close(a,b,tol){return Math.abs(a-b)<=(tol===undefined?0.006:tol)}
+function ov(t){return '<span style="text-decoration:overline">'+t+'</span>'}
+function PA(a,b){return 'P<sub>'+a+'</sub>('+b+')'}
+/* ---- arbre pondéré à deux niveaux ----
+ o = {w,h, root, l1:[{label,p,col}], l2:[[{label,p}],[{label,p}]], hl:function(i,j){return state}, pt:function(p)->string, hlnode:function(i)}
+ label peut contenir un contraire : préfixer par '~' pour surligner (barre) */
+function drawTree(svg,o){svg.innerHTML='';var w=o.w||600,h=o.h||300;svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ var rx=34,x1=w*.40,x2=w*.84,n1=o.l1.length,pt=o.pt||function(p){return fp(p)};
+ var y1=function(i){return h*(i+.5)/n1};
+ var nl=o.l2[0].length,y2=function(i,j){var bh=h/n1;return bh*i+bh*(j+.5)/nl};
+ var fmt=function(l){return l};
+ function node(x,y,l,col,on){var g=S('g',{},svg);var tw=Math.max(34,l.replace('~','').length*11+16);S('rect',{x:x-tw/2,y:y-15,width:tw,height:30,rx:15,fill:on?'var(--accent)':'var(--surface)',stroke:col||'var(--accent)','stroke-width':2},g);
+  var t=T(l.replace('~',''),{x:x,y:y+5,'text-anchor':'middle','font-size':16,'font-weight':700,style:'fill:'+(on?'var(--surface)':(col||'var(--ink)'))},g);if(l[0]==='~')t.setAttribute('text-decoration','overline');return g}
+ function branch(xa,ya,xb,yb,p,state,side,lab){var col=state==='on'?'var(--accent)':(state==='dim'?'var(--line)':'var(--muted)');
+  S('line',{x1:xa,y1:ya,x2:xb,y2:yb,stroke:col,'stroke-width':state==='on'?4:2},svg);
+  var mx=(xa+xb)/2,my=(ya+yb)/2,dy=(yb>ya?-1:1)*0,ang=Math.atan2(yb-ya,xb-xa),ox=-Math.sin(ang)*14*(yb>=ya?-1:1),oy=Math.cos(ang)*14*(yb>=ya?-1:1);
+  if(yb===ya){ox=0;oy=-12}
+  var tx=mx+(yb>=ya?1:-1)*Math.abs(ox)*0+ox*(yb>ya?-1:1)*-1,ty=my-14*(yb>ya?-1:(yb<ya?-1:1));
+  var lb=T(lab!==undefined?lab:pt(p),{x:mx+(yb<ya?-6:-6),y:my+(yb<ya?-9:(yb>ya?20:-9)),'text-anchor':'middle','font-size':15,'font-weight':700,style:'fill:'+(state==='dim'?'var(--muted)':'var(--warm)')},svg);lb.setAttribute('paint-order','stroke');lb.setAttribute('stroke','var(--surface)');lb.setAttribute('stroke-width','4')}
+ for(var i=0;i<n1;i++){var st=o.hl?o.hl(i,-1):'';var any=false;for(var j=0;j<nl;j++){if((o.hl?o.hl(i,j):'')==='on')any=true}
+  var s1=!o.hl?'':(any||st==='on'?'on':'dim');
+  branch(rx+14,h/2,x1-26,y1(i),o.l1[i].p,s1,0,o.l1[i].plab);
+  for(var j=0;j<nl;j++){var sj=!o.hl?'':o.hl(i,j);branch(x1+26,y1(i),x2-26,y2(i,j),o.l2[i][j].p,sj,0,o.l2[i][j].plab)}}
+ S('circle',{cx:rx,cy:h/2,r:14,fill:'var(--surface)',stroke:'var(--accent)','stroke-width':2},svg);T('Ω',{x:rx,y:h/2+5,'text-anchor':'middle','font-size':16,'font-weight':700},svg);
+ for(var i=0;i<n1;i++){node(x1,y1(i),o.l1[i].label,o.l1[i].col);for(var j=0;j<nl;j++){var sj=o.hl?o.hl(i,j):'';node(x2,y2(i,j),o.l2[i][j].label,o.l2[i][j].col,sj==='on')}}
+ return {x1:x1,x2:x2,y1:y1,y2:y2}}
+
+(function(){
+var res={},order=[],main=$('#main'),nav=$('#nav');
+function updScore(){var ok=0,n=0;order.forEach(function(id){var r=res[id]||[0,0];ok+=r[0];n+=r[1];var a=document.querySelector('#nav a[href="#'+id+'"]');if(a)a.classList.toggle('done',r[1]>0&&r[0]===r[1])});$('#sc').textContent=ok+' / '+n;$('#mt').style.width=(n?100*ok/n:0)+'%'}
+function make(id,num,short,title,intro,builder){
+ order.push(id);var sec=el('section','ex');sec.id=id;sec.appendChild(el('h2','','<span class="n">'+num+'</span>'+title+'<span class="badge" id="bd'+id+'"></span>'));sec.appendChild(el('p','intro',intro));
+ var body=el('div');sec.appendChild(body);var bt=el('div','btns'),bC=el('button','pri','Vérifier'),bS=el('button','','Voir la correction'),bN=el('button','','Nouvelle série');[bC,bS,bN].forEach(function(b){bt.appendChild(b)});var msg=el('div','msg');msg.setAttribute('aria-live','polite');sec.appendChild(bt);sec.appendChild(msg);main.appendChild(sec);
+ var a=el('a','',num+' '+short);a.href='#'+id;var li=el('li');li.appendChild(a);nav.appendChild(li);var inst;
+ function build(){body.innerHTML='';msg.textContent='';msg.className='msg';inst=builder(body,rng(Math.floor(Math.random()*4e9)+1));res[id]=[0,inst.n];$('#bd'+id).textContent='0 / '+inst.n;updScore()}
+ bC.addEventListener('click',function(){var r=inst.check();res[id]=r;$('#bd'+id).textContent=r[0]+' / '+r[1];msg.textContent=r[0]===r[1]?'Tout est juste.':(r[0]+' réponse'+(r[0]>1?'s justes':' juste')+' sur '+r[1]+'. Corrigez les champs en rouge ou regardez la correction.');msg.className='msg '+(r[0]===r[1]?'good':'bad');updScore()});
+ bS.addEventListener('click',function(){inst.reveal();msg.textContent='Correction affichée en vert.';msg.className='msg'});bN.addEventListener('click',build);build()}
+function inp(ph,w){var i=el('input','in');i.type='text';i.setAttribute('inputmode','text');i.placeholder=ph||'';i.autocomplete='off';i.setAttribute('aria-label',ph||'réponse');if(w)i.style.width=w+'px';return i}
+function mark(n,ok){n.classList.remove('ok','ko');n.classList.add(ok?'ok':'ko')}
+function numQ(label,val,tol,ph){var row=el('div','row'),lb=el('span','',label),i=inp(ph||'réponse',112),sol=el('span','sol');row.appendChild(lb);row.appendChild(i);row.appendChild(sol);
+ return {row:row,i:i,check:function(){var g=close(parseP(i.value),val,tol);mark(i,g);return g},reveal:function(show){i.value=fp(val,4);mark(i,true);sol.textContent=show||''}}}
+function radioQ(name,opts,good,label){var box=el('div','row');if(label)box.appendChild(el('span','',label));var rs=[];opts.forEach(function(o,k){var lb=el('label','opt'),rd=document.createElement('input');rd.type='radio';rd.name=name;lb.appendChild(rd);var sp=el('span','',o);lb.appendChild(sp);box.appendChild(lb);rs.push({rd:rd,lb:lb,k:k})});
+ return {box:box,check:function(){var sel=rs.filter(function(x){return x.rd.checked})[0];rs.forEach(function(x){x.lb.classList.remove('ok','ko')});if(!sel)return false;var g=sel.k===good;sel.lb.classList.add(g?'ok':'ko');return g},reveal:function(){rs.forEach(function(x){x.lb.classList.remove('ok','ko');if(x.k===good){x.lb.classList.add('ok');x.rd.checked=true}})}}}
+function pq(r){return pick(r,[.1,.15,.2,.25,.3,.35,.4,.45,.55,.6,.65,.7,.75,.8,.85,.9])}
+function sold(r){var a=pq(r),b;do{b=pq(r)}while(Math.abs(a-b)<.05);return [a,b]}
+var CTX=[
+ {t:function(p,r,s){return 'Une usine fabrique ses pièces sur deux machines. <b>'+pct(p)+'</b> des pièces sortent de la machine A, les autres de la machine B. <b>'+pct(r)+'</b> des pièces de A et <b>'+pct(s)+'</b> des pièces de B sont défectueuses. On prélève une pièce au hasard.'},l1:['A','B'],l2:['D','~D'],ev:'D : « la pièce est défectueuse »',obj:'défectueuse',col1:'la pièce vient de la machine A'},
+ {t:function(p,r,s){return 'Dans un lycée, <b>'+pct(p)+'</b> des élèves sont internes (I), les autres externes (E). <b>'+pct(r)+'</b> des internes et <b>'+pct(s)+'</b> des externes pratiquent un sport (S). On choisit un élève au hasard.'},l1:['I','E'],l2:['S','~S'],ev:'S : « l’élève pratique un sport »',obj:'sportif',col1:'l’élève est interne'},
+ {t:function(p,r,s){return 'Un site vend des abonnements. <b>'+pct(p)+'</b> des clients sont abonnés (A). <b>'+pct(r)+'</b> des clients abonnés et <b>'+pct(s)+'</b> des clients non abonnés utilisent la livraison express (X). On choisit un client au hasard.'},l1:['A','~A'],l2:['X','~X'],ev:'X : « le client utilise la livraison express »',obj:'express',col1:'le client est abonné'},
+ {t:function(p,r,s){return 'Un garage traite des véhicules électriques (E) ; les autres sont des véhicules thermiques (T). Les véhicules électriques représentent <b>'+pct(p)+'</b> des entrées. <b>'+pct(r)+'</b> des véhicules électriques et <b>'+pct(s)+'</b> des thermiques reviennent dans l’année (R). On choisit un véhicule au hasard.'},l1:['E','T'],l2:['R','~R'],ev:'R : « le véhicule revient dans l’année »',obj:'revenu',col1:'le véhicule est électrique'}];
+function treeBox(body,o){var box=el('div','tr'),svg=S('svg',{viewBox:'0 0 600 300',role:'img','aria-label':'Arbre pondéré'});box.appendChild(svg);body.appendChild(box);return {box:box,svg:svg}}
+var W=600,H=300,RX=34,X1=W*.40,X2=W*.84;
+function y1(i){return H*(i+.5)/2}function y2(i,j){return H/2*i+H/2*(j+.5)/2}
+function place(box,inp,x,y){inp.style.left=(100*x/W)+'%';inp.style.top=(100*y/H)+'%';box.appendChild(inp)}
+function mid1(i){return [(RX+14+X1-26)/2,(H/2+y1(i))/2]}function mid2(i,j){return [(X1+26+X2-26)/2,(y1(i)+y2(i,j))/2]}
+function lt(c,k){return c.l1[k]}
+function mkTree(c,p,r,s,plab,hl){var o={w:W,h:H,l1:[{label:c.l1[0],p:p,col:'var(--sin)',plab:plab&&plab.l1?plab.l1[0]:undefined},{label:c.l1[1],p:1-p,col:'var(--cos)',plab:plab&&plab.l1?plab.l1[1]:undefined}],
+ l2:[[{label:c.l2[0],p:r,plab:plab&&plab.l2?plab.l2[0][0]:undefined},{label:c.l2[1],p:1-r,plab:plab&&plab.l2?plab.l2[0][1]:undefined}],[{label:c.l2[0],p:s,plab:plab&&plab.l2?plab.l2[1][0]:undefined},{label:c.l2[1],p:1-s,plab:plab&&plab.l2?plab.l2[1][1]:undefined}]],hl:hl||null};return o}
+function ctxNames(c){var n1=c.l1.map(function(x){return x[0]==='~'?ov(x[1]):x}),n2=c.l2.map(function(x){return x[0]==='~'?ov(x[1]):x});return {a:n1[0],b:n1[1],d:n2[0],nd:n2[1]}}
+
+/* 1 Tableau croisé */
+var TC=[{A:'F',B:'L',a:'filles',na:'garçons',b:'cheveux longs',nb:'cheveux courts',s:'personnes interrogées'},{A:'E',B:'T',a:'employés',na:'cadres',b:'temps plein',nb:'temps partiel',s:'salariés'},{A:'I',B:'S',a:'internes',na:'externes',b:'sportifs',nb:'non sportifs',s:'élèves'}];
+make('e1',1,'Tableau croisé','Tableau croisé','Le tableau donne les effectifs. Calculez les probabilités demandées (fraction, décimale ou pourcentage ; arrondi au millième si besoin).',function(body,r){
+ var c=pick(r,TC),a=ri(r,2,30)*10,b=ri(r,2,30)*10,cc=ri(r,2,30)*10,d=ri(r,2,30)*10,N=a+b+cc+d,Aa=a+cc,Bb=a+b;
+ var tb=el('table','tb');tb.innerHTML='<tr><th></th><th>'+c.a+' ('+c.A+')</th><th>'+c.na+' ('+ov(c.A)+')</th><th>total</th></tr><tr><th>'+c.b+' ('+c.B+')</th><td>'+a+'</td><td>'+b+'</td><td>'+(a+b)+'</td></tr><tr><th>'+c.nb+' ('+ov(c.B)+')</th><td>'+cc+'</td><td>'+d+'</td><td>'+(cc+d)+'</td></tr><tr><th>total</th><td>'+Aa+'</td><td>'+(b+d)+'</td><td>'+N+'</td></tr>';
+ var sc=el('div','scroll');sc.appendChild(tb);body.appendChild(sc);
+ var qs=[[ 'P('+c.A+') = ',Aa/N,Aa+'/'+N],['P('+c.A+' ∩ '+c.B+') = ',a/N,a+'/'+N],[PA(c.A,c.B)+' = ',a/Aa,a+'/'+Aa],[PA(c.B,c.A)+' = ',a/(a+b),a+'/'+(a+b)]].map(function(q){var n=numQ('',q[1],.0011);n.row.firstChild.innerHTML=q[0];n.t=q[2];return n});
+ var g=el('div','grid3');qs.forEach(function(q){var cd=el('div','card');cd.appendChild(q.row);g.appendChild(cd)});body.appendChild(g);
+ return {n:4,check:function(){var ok=0;qs.forEach(function(q){ok+=q.check()});return [ok,4]},reveal:function(){qs.forEach(function(q){q.reveal('= '+q.t)})}}});
+
+/* 2 Compléter un arbre */
+make('e2',2,'Compléter l’arbre','Compléter un arbre','Traduisez l’énoncé en probabilités et complétez <b>les six branches</b> de l’arbre (règle : la somme des branches d’un même nœud vaut 1).',function(body,r){
+ var c=pick(r,CTX),pp=pick(r,[.2,.25,.3,.35,.4,.6,.65,.7,.75,.8]),sr=sold(r),rr=sr[0],ss=sr[1];
+ body.appendChild(el('p','',c.t(pp,rr,ss)+' <br><span class="hint">'+c.ev+'</span>'));
+ var t=treeBox(body),vals=[pp,1-pp,rr,1-rr,ss,1-ss],pos=[mid1(0),mid1(1),mid2(0,0),mid2(0,1),mid2(1,0),mid2(1,1)];
+ drawTree(t.svg,mkTree(c,pp,rr,ss,{l1:['',''],l2:[['',''],['','']]}));
+ var ins=vals.map(function(v,k){var i=inp('?');place(t.box,i,pos[k][0],pos[k][1]);return i});
+ return {n:6,check:function(){var ok=0;ins.forEach(function(i,k){var g=close(parseP(i.value),vals[k],.0006);ok+=g;mark(i,g)});return [ok,6]},reveal:function(){ins.forEach(function(i,k){i.value=fp(vals[k],4);mark(i,true)})}}});
+
+/* 3 Chemins et probabilités totales */
+make('e3',3,'Probabilités totales','Chemins et probabilités totales','L’arbre est complet. Multipliez le long des chemins, puis additionnez les chemins qui mènent à l’événement.',function(body,r){
+ var c=pick(r,CTX),pp=pick(r,[.2,.25,.3,.35,.4,.6,.65,.7,.75,.8]),sr=sold(r),rr=sr[0],ss=sr[1],N=ctxNames(c);
+ var t=treeBox(body);var tree=function(hl){drawTree(t.svg,mkTree(c,pp,rr,ss,null,hl))};tree();
+ body.appendChild(el('p','hint','Événement étudié : '+c.ev+'.'));
+ var q1=numQ('',pp*rr,.0006),q2=numQ('',(1-pp)*ss,.0006),q3=numQ('',pp*rr+(1-pp)*ss,.0006);
+ q1.row.firstChild.innerHTML='P('+N.a+' ∩ '+N.d+') = ';q2.row.firstChild.innerHTML='P('+N.b+' ∩ '+N.d+') = ';q3.row.firstChild.innerHTML='P('+N.d+') = ';
+ var g=el('div','grid3');[q1,q2,q3].forEach(function(q){var cd=el('div','card');cd.appendChild(q.row);g.appendChild(cd)});body.appendChild(g);
+ return {n:3,check:function(){return [q1.check()+q2.check()+q3.check(),3]},reveal:function(){q1.reveal('= '+fp(pp)+' × '+fp(rr));q2.reveal('= '+fp(1-pp)+' × '+fp(ss));q3.reveal('= '+fp(pp*rr,4)+' + '+fp((1-pp)*ss,4));tree(function(i,j){return (j===0||j===-1)?'on':'dim'})}}});
+
+/* 4 Remonter l'arbre */
+make('e4',4,'Remonter l’arbre','Probabilité conditionnelle « à l’envers »','On sait que l’événement final s’est réalisé ; calculez la probabilité de la cause. Pensez à P<sub>B</sub>(A) = P(A ∩ B) / P(B). Arrondi au millième.',function(body,r){
+ var c=pick(r,CTX),pp=pick(r,[.2,.25,.3,.35,.4,.6,.65,.7,.75,.8]),sr=sold(r),rr=sr[0],ss=sr[1],N=ctxNames(c);
+ body.appendChild(el('p','',c.t(pp,rr,ss)+'<br><span class="hint">'+c.ev+'</span>'));
+ var PD=pp*rr+(1-pp)*ss,q1=numQ('',PD,.0006),q2=numQ('',pp*rr/PD,.0011),q3=numQ('',(1-pp)*ss/PD,.0011);
+ q1.row.firstChild.innerHTML='P('+N.d+') = ';q2.row.firstChild.innerHTML=PA(N.d,N.a)+' = ';q3.row.firstChild.innerHTML=PA(N.d,N.b)+' = ';
+ var g=el('div','grid3');[q1,q2,q3].forEach(function(q){var cd=el('div','card');cd.appendChild(q.row);g.appendChild(cd)});body.appendChild(g);
+ body.appendChild(el('p','hint','Contrôle : les deux dernières probabilités ont pour somme 1.'));
+ return {n:3,check:function(){return [q1.check()+q2.check()+q3.check(),3]},reveal:function(){q1.reveal('= '+fp(pp*rr,4)+' + '+fp((1-pp)*ss,4));q2.reveal('= '+fp(pp*rr,4)+' / '+fp(PD,4));q3.reveal('= '+fp((1-pp)*ss,4)+' / '+fp(PD,4))}}});
+
+/* 5 Lire un arbre */
+make('e5',5,'Choisir la formule','Choisir la bonne écriture','L’arbre est donné : choisissez le calcul qui répond à la question.',function(body,r){
+ var c=pick(r,CTX),pp=pick(r,[.2,.3,.4,.6,.7,.8]),sr=sold(r),rr=sr[0],ss=sr[1],N=ctxNames(c);
+ var t=treeBox(body);drawTree(t.svg,mkTree(c,pp,rr,ss));
+ var a=fp(pp),b=fp(1-pp),x=fp(rr),y=fp(ss),A=fp(pp*rr,4),Bv=fp((1-pp)*ss,4);
+ var o1=[a+' × '+x+' + '+b+' × '+y,a+' × '+x,x+' + '+y,a+' + '+b],i1=shuffle(r,[0,1,2,3]);
+ var o2=[a+' × '+x+' ÷ ('+a+' × '+x+' + '+b+' × '+y+')',a+' × '+x,x+' ÷ ('+x+' + '+y+')',a+' × '+x+' + '+b+' × '+y],i2=shuffle(r,[0,1,2,3]);
+ var q1=radioQ('e5a',i1.map(function(k){return o1[k]}),i1.indexOf(0),'P('+N.d+') = '),q2=radioQ('e5b',i2.map(function(k){return o2[k]}),i2.indexOf(0),PA(N.d,N.a)+' = ');
+ var g=el('div','grid3');[q1,q2].forEach(function(q){var cd=el('div','card');cd.appendChild(q.box);g.appendChild(cd)});body.appendChild(g);
+ q1.box.firstChild.innerHTML='P('+N.d+') = ';q2.box.firstChild.innerHTML=PA(N.d,N.a)+' = ';
+ return {n:2,check:function(){return [q1.check()+q2.check(),2]},reveal:function(){q1.reveal();q2.reveal()}}});
+
+/* 6 Indépendance : tableau */
+make('e6',6,'Indépendance (tableau)','Indépendance sur un tableau','Calculez P(A), P(B) et P(A ∩ B) à partir du tableau, puis décidez si A et B sont indépendants.',function(body,r){
+ var c=pick(r,TC),N,nA,nB,nAB,found=[];
+ [100,120,150,200,240,300].forEach(function(n){for(var u=10;u<n;u+=10)for(var v=10;v<n;v+=10){if((u*v)%n===0){var w=u*v/n;if(w>0&&w<u&&w<v&&n-u-v+w>0)found.push([n,u,v,w])}}});
+ var f=pick(r,found);N=f[0];nA=f[1];nB=f[2];nAB=f[3];var indep=r()<.5;
+ if(!indep){var dd=pick(r,[-10,-5,5,10]);var cand=nAB+dd;if(cand>0&&cand<Math.min(nA,nB)&&N-nA-nB+cand>0)nAB=cand;else nAB+=(nAB>5?-5:5);if(nAB*N===nA*nB)nAB+=5}
+ indep=(nAB*N===nA*nB);
+ var tb=el('table','tb');tb.innerHTML='<tr><th></th><th>'+c.a+' ('+c.A+')</th><th>'+c.na+' ('+ov(c.A)+')</th><th>total</th></tr><tr><th>'+c.b+' ('+c.B+')</th><td>'+nAB+'</td><td>'+(nB-nAB)+'</td><td>'+nB+'</td></tr><tr><th>'+c.nb+' ('+ov(c.B)+')</th><td>'+(nA-nAB)+'</td><td>'+(N-nA-nB+nAB)+'</td><td>'+(N-nB)+'</td></tr><tr><th>total</th><td>'+nA+'</td><td>'+(N-nA)+'</td><td>'+N+'</td></tr>';
+ var sc=el('div','scroll');sc.appendChild(tb);body.appendChild(sc);
+ var q=[numQ('',nA/N,.0011),numQ('',nB/N,.0011),numQ('',nAB/N,.0011)];q[0].row.firstChild.innerHTML='P('+c.A+') = ';q[1].row.firstChild.innerHTML='P('+c.B+') = ';q[2].row.firstChild.innerHTML='P('+c.A+' ∩ '+c.B+') = ';
+ var g=el('div','grid3');q.forEach(function(x){var cd=el('div','card');cd.appendChild(x.row);g.appendChild(cd)});body.appendChild(g);
+ var rd=radioQ('e6',['oui, A et B sont indépendants','non, A et B ne sont pas indépendants'],indep?0:1);body.appendChild(rd.box);var sol=el('p','sol');body.appendChild(sol);
+ return {n:4,check:function(){var ok=0;q.forEach(function(x){ok+=x.check()});ok+=rd.check();return [ok,4]},reveal:function(){q.forEach(function(x,k){x.reveal('')});rd.reveal();sol.textContent='P(A) × P(B) = '+fp(nA/N*nB/N,4)+' et P(A ∩ B) = '+fp(nAB/N,4)+' : '+(indep?'égaux, donc indépendants.':'différents, donc non indépendants.')}}});
+
+/* 7 Indépendance : boules */
+make('e7',7,'Indépendance (urne)','Indépendance : une urne','Une urne contient des boules numérotées. On en tire une au hasard. A : « le numéro est un multiple de a » ; B : « le numéro est un multiple de b ». Comptez, puis décidez.',function(body,r){
+ var n=pick(r,[12,13,15,16,18,20,24,30,36]),a=pick(r,[2,3,4,5,6]),b;do{b=pick(r,[2,3,4,5,6])}while(b===a);
+ var cA=Math.floor(n/a),cB=Math.floor(n/b),l=a*b/gcd(a,b),cAB=Math.floor(n/l),indep=(cAB*n===cA*cB);
+ body.appendChild(el('p','','<b>n = '+n+'</b> boules numérotées de 1 à '+n+'. <span class="m" style="color:var(--sin)">A : multiple de '+a+'</span> · <span class="m" style="color:var(--cos)">B : multiple de '+b+'</span>.'));
+ var cols=Math.min(n,12),rows=Math.ceil(n/cols),sz=46,svg=S('svg',{viewBox:'0 0 '+(cols*sz+8)+' '+(rows*sz+8),role:'img','aria-label':'Les boules de l’urne'});svg.style.maxWidth='620px';
+ for(var k=1;k<=n;k++){var x=4+((k-1)%cols)*sz+sz/2,y=4+Math.floor((k-1)/cols)*sz+sz/2,inA=k%a===0,inB=k%b===0;
+  S('circle',{cx:x,cy:y,r:19,fill:inA?'var(--qa)':'var(--surface)',stroke:inB?'var(--cos)':'var(--line)','stroke-width':inB?4:1.5},svg);if(inA)S('circle',{cx:x,cy:y,r:14,fill:'none',stroke:'var(--sin)','stroke-width':2},svg);T(String(k),{x:x,y:y+5,'text-anchor':'middle','font-size':15,'font-weight':600},svg)}
+ body.appendChild(svg);body.appendChild(el('div','legend','<span><i style="background:var(--qa);border:2px solid var(--sin)"></i>multiple de '+a+' (A)</span><span><i style="border:3px solid var(--cos)"></i>multiple de '+b+' (B)</span><span>les deux : A ∩ B</span>'));
+ var q=[numQ('',cA/n,.0011),numQ('',cB/n,.0011),numQ('',cAB/n,.0011)];q[0].row.firstChild.innerHTML='P(A) = ';q[1].row.firstChild.innerHTML='P(B) = ';q[2].row.firstChild.innerHTML='P(A ∩ B) = ';
+ var g=el('div','grid3');q.forEach(function(x){var cd=el('div','card');cd.appendChild(x.row);g.appendChild(cd)});body.appendChild(g);
+ var rd=radioQ('e7',['oui, A et B sont indépendants','non, A et B ne sont pas indépendants'],indep?0:1);body.appendChild(rd.box);var sol=el('p','sol');body.appendChild(sol);
+ return {n:4,check:function(){var ok=0;q.forEach(function(x){ok+=x.check()});ok+=rd.check();return [ok,4]},reveal:function(){q.forEach(function(x,k){x.reveal('= '+[cA,cB,cAB][k]+'/'+n)});rd.reveal();sol.textContent='P(A) × P(B) = '+cA+'/'+n+' × '+cB+'/'+n+' = '+fp(cA*cB/n/n,4)+' ; P(A ∩ B) = '+cAB+'/'+n+' = '+fp(cAB/n,4)+' : '+(indep?'égaux, donc indépendants.':'différents, donc non indépendants.')}}});
+})();
+
+</script>
+</body>
+</html>

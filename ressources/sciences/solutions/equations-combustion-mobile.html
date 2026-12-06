@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Équilibrer les équations de combustion</title>
+<style>
+
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.sam svg { width: 56px; height: 56px; }
+.lv .au { font-size: .78rem; }
+h2 { font-size: 1.15rem; margin: 4px 0 2px; }
+.seg { display: flex; gap: 5px; margin: 0 0 10px; }
+.seg i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.seg i.d { background: var(--ok); } .seg i.c { background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--muted); margin: 0 0 8px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; border: 1.5px solid #000; }
+.dot.C { background: #1a1a1a; border-color: #666; } .dot.H { background: #fff; border-color: #8a94a8; } .dot.O { background: #e53935; border-color: #9c1c1c; }
+.side { border-radius: 16px; padding: 8px 10px 10px; margin-bottom: 4px; }
+.side.re { background: #3a2a1a; } .side.pr { background: #17304f; }
+.sidehd { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+.plus { text-align: center; color: var(--muted); font-size: 1.4rem; line-height: 1; margin: 2px 0; }
+.arrow { text-align: center; color: var(--accent); font-size: 1.8rem; line-height: 1; margin: 0 0 4px; }
+.term { background: #0e1630; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+.thead { display: flex; align-items: center; gap: 8px; }
+.fm { font-size: 1.5rem; font-weight: 800; flex: 1; letter-spacing: .02em; }
+.fm sub { font-size: .6em; vertical-align: -.25em; }
+.fm small { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.cc { display: inline-flex; align-items: center; gap: 6px; }
+.cc button { width: 46px; height: 46px; padding: 0; border-radius: 50%; font-size: 1.5rem; line-height: 1; color: var(--accent); }
+.cc input { width: 60px; height: 46px; text-align: center; font: inherit; font-size: 1.4rem; font-weight: 800; border-radius: 12px; border: 2px solid var(--line); background: #0a0f1e; color: var(--ink); padding: 0; }
+.cc input:focus { outline: none; border-color: var(--accent); }
+.draw { display: flex; flex-wrap: wrap; gap: 0 3px; justify-content: center; align-content: flex-start; min-height: 62px; background: #f4f6fb; border-radius: 10px; margin-top: 8px; padding: 5px; }
+.m { display: inline-block; animation: bob 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.m svg { display: block; animation: pop .3s ease-out; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.bilan { background: #121a33; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-top: 8px; font-size: .88rem; }
+.bilan table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.bilan td, .bilan th { padding: 4px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+.bilan th { color: var(--muted); font-weight: 600; font-size: .75rem; } .bilan td:first-child { text-align: left; }
+.g { color: var(--ok); font-weight: 800; } .b { color: var(--ko); font-weight: 800; }
+.row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .row button { flex: 1 1 auto; }
+.fbx { border-radius: 14px; padding: 10px 14px; margin-top: 10px; border: 2px solid; font-size: .95rem; }
+.fbx h3 { margin: 0 0 3px; font-size: 1.05rem; } .fbx ul { margin: 4px 0 0 18px; padding: 0; }
+.fbx.ok { background: #0f2a1d; border-color: var(--ok); } .fbx.ko { background: #2d1519; border-color: var(--ko); }
+.fbx.wa { background: #2c2610; border-color: #e6b43a; } .fbx.in { background: #14234a; border-color: #6f8bd8; }
+.eqt { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+.eqt sub { font-size: .6em; }
+.res { text-align: center; padding: 14px 6px; }
+.bigst { font-size: 2.6rem; letter-spacing: 6px; color: #4a5683; margin: 4px 0; } .bigst b { color: #ffd23c; font-weight: 400; }
+.tip { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<radialGradient id="gC" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".35" stop-color="#222"/><stop offset="1" stop-color="#000"/></radialGradient>
+<radialGradient id="gH" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f2f4f8"/><stop offset="1" stop-color="#c4cad6"/></radialGradient>
+<radialGradient id="gO" cx="35%" cy="32%" r="75%"><stop offset="0" stop-color="#ff9a8f"/><stop offset=".4" stop-color="#e53935"/><stop offset="1" stop-color="#9c1414"/></radialGradient>
+</defs></svg>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+var RAD = { C: 11, H: 7, O: 10.5 }, GR = { C: "gC", H: "gH", O: "gO" }, STK = { C: "#000", H: "#8a94a8", O: "#7a1010" };
+function alkane(n) { var A = [], B = [], d = 28, H = function (x, y, c) { A.push(["H", x, y]); B.push([c, A.length - 1, 1]); }, i;
+  for (i = 0; i < n; i++) { A.push(["C", i * d, 0]); if (i > 0) B.push([i - 1, i, 1]); }
+  for (i = 0; i < n; i++) { var x = i * d; H(x, -24, i); H(x, 24, i); if (n === 1) { H(x - 24, 0, i); H(x + 24, 0, i); } else { if (i === 0) H(x - 24, 0, i); if (i === n - 1) H(x + 24, 0, i); } }
+  return { atoms: A, bonds: B }; }
+var MOL = {
+  C: { atoms: [["C", 0, 0]], bonds: [] },
+  H2: { atoms: [["H", -11, 0], ["H", 11, 0]], bonds: [[0, 1, 1]] },
+  O2: { atoms: [["O", -13, 0], ["O", 13, 0]], bonds: [[0, 1, 2]] },
+  CO2: { atoms: [["O", -29, 0], ["C", 0, 0], ["O", 29, 0]], bonds: [[0, 1, 2], [1, 2, 2]] },
+  CO: { atoms: [["C", -13, 0], ["O", 13, 0]], bonds: [[0, 1, 3]] },
+  H2O: { atoms: [["O", 0, -5], ["H", -20, 12], ["H", 20, 12]], bonds: [[0, 1, 1], [0, 2, 1]] },
+  C2H2: { atoms: [["H", -38, 0], ["C", -13, 0], ["C", 13, 0], ["H", 38, 0]], bonds: [[0, 1, 1], [1, 2, 3], [2, 3, 1]] },
+  CH4: alkane(1), C3H8: alkane(3), C4H10: alkane(4), C8H18: alkane(8),
+  CH3OH: { atoms: [["C", 0, 0], ["H", 0, -24], ["H", 0, 24], ["H", -24, 0], ["O", 28, 0], ["H", 40, 22]], bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1], [4, 5, 1]] },
+  C2H5OH: { atoms: [["C", 0, 0], ["C", 28, 0], ["O", 56, 0], ["H", 0, -24], ["H", 0, 24], ["H", -24, 0], ["H", 28, -24], ["H", 28, 24], ["H", 68, 22]], bonds: [[0, 1, 1], [1, 2, 1], [0, 3, 1], [0, 4, 1], [0, 5, 1], [1, 6, 1], [1, 7, 1], [2, 8, 1]] }
+};
+var svgCache = {};
+function molSVG(key, sc) { var k = key + "|" + sc; if (svgCache[k]) return svgCache[k]; var m = MOL[key], x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  m.atoms.forEach(function (a) { var r = RAD[a[0]]; x0 = Math.min(x0, a[1] - r); x1 = Math.max(x1, a[1] + r); y0 = Math.min(y0, a[2] - r); y1 = Math.max(y1, a[2] + r); }); x0 -= 3; y0 -= 3; x1 += 3; y1 += 3;
+  var s = '<svg width="' + (x1 - x0) * sc + '" height="' + (y1 - y0) * sc + '" viewBox="' + x0 + " " + y0 + " " + (x1 - x0) + " " + (y1 - y0) + '">';
+  m.bonds.forEach(function (b) { var A = m.atoms[b[0]], B = m.atoms[b[1]], dx = B[1] - A[1], dy = B[2] - A[2], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, offs = b[2] === 1 ? [0] : b[2] === 2 ? [-3, 3] : [-4, 0, 4];
+    offs.forEach(function (o) { s += '<line x1="' + (A[1] + nx * o) + '" y1="' + (A[2] + ny * o) + '" x2="' + (B[1] + nx * o) + '" y2="' + (B[2] + ny * o) + '" stroke="#7d879b" stroke-width="3.2" stroke-linecap="round"/>'; }); });
+  m.atoms.forEach(function (a) { s += '<circle cx="' + a[1] + '" cy="' + a[2] + '" r="' + RAD[a[0]] + '" fill="url(#' + GR[a[0]] + ')" stroke="' + STK[a[0]] + '" stroke-width="1.2"/>'; });
+  return (svgCache[k] = s + "</svg>"); }
+
+/* ===== exercices (mêmes équations que la version ordinateur) ===== */
+function T(f, nm, atoms, mol) { return { f: f, nm: nm, atoms: atoms, mol: mol }; }
+var O2 = T("O2", "dioxygène", { O: 2 }, "O2"), CO2 = T("CO2", "dioxyde de carbone", { C: 1, O: 2 }, "CO2"), H2O = T("H2O", "eau", { H: 2, O: 1 }, "H2O");
+var EX = [
+  { title: "Combustion du carbone", txt: "Le charbon de bois est presque du carbone pur. Il brûle dans le dioxygène de l'air et donne du dioxyde de carbone.", re: [T("C", "carbone", { C: 1 }, "C"), O2], pr: [CO2], sol: [1, 1, 1], sc: 1.0 },
+  { title: "Combustion du dihydrogène", txt: "Le dihydrogène sert de carburant (fusées, piles à combustible). Sa combustion ne produit que de l'eau.", re: [T("H2", "dihydrogène", { H: 2 }, "H2"), O2], pr: [H2O], sol: [2, 1, 2], sc: 1.0 },
+  { title: "Combustion du méthane", txt: "Le méthane est le constituant principal du gaz naturel (cuisinière, chaudière).", re: [T("CH4", "méthane", { C: 1, H: 4 }, "CH4"), O2], pr: [CO2, H2O], sol: [1, 2, 1, 2], sc: 1.0 },
+  { title: "Combustion du méthanol", txt: "Le méthanol est un alcool utilisé comme carburant de compétition et comme solvant.", re: [T("CH3OH", "méthanol", { C: 1, H: 4, O: 1 }, "CH3OH"), O2], pr: [CO2, H2O], sol: [2, 3, 2, 4], sc: 1.0 },
+  { title: "Combustion du propane", txt: "Le propane est le gaz des barbecues et des chalumeaux (GPL).", re: [T("C3H8", "propane", { C: 3, H: 8 }, "C3H8"), O2], pr: [CO2, H2O], sol: [1, 5, 3, 4], sc: 0.95 },
+  { title: "Combustion de l'éthanol", txt: "L'éthanol est l'alcool des boissons, mais aussi un biocarburant (superéthanol E85).", re: [T("C2H5OH", "éthanol", { C: 2, H: 6, O: 1 }, "C2H5OH"), O2], pr: [CO2, H2O], sol: [1, 3, 2, 3], sc: 0.85 },
+  { title: "Combustion du butane", txt: "Le butane alimente les briquets et les réchauds de camping. Attention : le coefficient du dioxygène est impair… pense à doubler.", re: [T("C4H10", "butane", { C: 4, H: 10 }, "C4H10"), O2], pr: [CO2, H2O], sol: [2, 13, 8, 10], sc: 0.8 },
+  { title: "Combustion incomplète du méthane", txt: "Quand le dioxygène manque (chaudière mal réglée), le carbone ne brûle qu'en monoxyde de carbone CO, un gaz toxique et inodore.", re: [T("CH4", "méthane", { C: 1, H: 4 }, "CH4"), O2], pr: [T("CO", "monoxyde de carbone", { C: 1, O: 1 }, "CO"), H2O], sol: [2, 3, 2, 4], sc: 1.0 },
+  { title: "Combustion de l'octane", txt: "L'octane est un constituant majeur de l'essence. Les molécules sont grosses : prends ton temps !", re: [T("C8H18", "octane", { C: 8, H: 18 }, "C8H18"), O2], pr: [CO2, H2O], sol: [2, 25, 16, 18], sc: 0.7 },
+  { title: "Combustion de l'acétylène", txt: "L'acétylène (éthyne) alimente les chalumeaux de soudure : sa flamme dépasse 3000 °C. Ses deux carbones sont liés par une triple liaison.", re: [T("C2H2", "acétylène", { C: 2, H: 2 }, "C2H2"), O2], pr: [CO2, H2O], sol: [2, 5, 4, 2], sc: 1.0 }
+];
+var LV = [
+  { n: "Les bases", ico: "1", h: 28, ex: [0, 1, 2], au: "Carbone, dihydrogène, méthane", mode: "live", intro: "On commence en douceur. Je te montre le <b>bilan des atomes</b> en direct : tu n'as qu'à faire correspondre les deux colonnes. Équilibre C, puis H, puis O en dernier." },
+  { n: "Alcools et gaz", ico: "2", h: 200, ex: [3, 4, 5, 9], au: "Méthanol, propane, éthanol, acétylène", mode: "aid", intro: "Plus de bilan automatique. Tu peux le demander avec le bouton « Bilan » (ça coûte un point), ou compter toi-même les atomes." },
+  { n: "Les gros défis", ico: "3", h: 340, ex: [6, 7, 8], au: "Butane, combustion incomplète, octane", mode: "none", intro: "Ici, plus d'aide : compte les atomes de chaque molécule dessinée. Si le dioxygène est impair, double tout !" }
+];
+var KEY = "combustion-v1", mem = null;
+function load() { try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || { stars: [0, 0, 0] }; }
+function save() { mem = P; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+var P = load(); if (!P.stars || P.stars.length !== 3) P = { stars: [0, 0, 0] };
+function unlocked(i) { return i === 0 || P.stars[i - 1] >= 1 || P.all; }
+function stars(n) { var s = ""; for (var i = 0; i < 3; i++) s += i < n ? "<b>★</b>" : "★"; return s; }
+function sub(f) { return f.replace(/(\d+)/g, "<sub>$1</sub>"); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+var NAME = { C: "carbone (C)", H: "hydrogène (H)", O: "oxygène (O)" };
+var app = $("#app"), S = null;
+
+/* ===== accueil ===== */
+function home() {
+  S = null; var tot = P.stars.reduce(function (a, b) { return a + b; }, 0), h = '<div class="top"><h1>Équilibrer <em>la combustion</em></h1><span class="sp"></span><span class="tot">★ ' + tot + " / 9</span></div>";
+  h += pytSay("happy", "Salut, c'est <b>Pyt</b> ! On équilibre des <b>équations de combustion</b> : la matière ne disparaît pas, les atomes se réarrangent. Choisis un niveau !");
+  LV.forEach(function (L, i) { var u = unlocked(i); h += '<button class="lv' + (u ? "" : " lock") + '" data-lv="' + i + '" style="--h:' + L.h + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.au + '</span></span><span class="st">' + stars(P.stars[i]) + "</span></button>"; });
+  h += '<div class="foot"><button class="ghost" id="unl">Tout débloquer</button><button class="ghost" id="rst">Remise à zéro</button></div>';
+  app.innerHTML = h;
+  $$("[data-lv]").forEach(function (b) { b.onclick = function () { startLevel(+b.dataset.lv); }; });
+  $("#unl").onclick = function () { P.all = true; save(); home(); };
+  var r = $("#rst"); r.onclick = function () { if (r.dataset.s) { P = { stars: [0, 0, 0] }; save(); home(); } else { r.dataset.s = 1; r.textContent = "Sûr ? Appuie encore"; } };
+}
+
+/* ===== niveau / exercice ===== */
+function startLevel(li) { S = { li: li, k: 0, pts: [], c: null }; exo(); }
+function exo() {
+  var L = LV[S.li], e = EX[L.ex[S.k]], n = e.re.length + e.pr.length;
+  S.e = e; S.c = []; for (var i = 0; i < n; i++) S.c.push(1);
+  S.p = 3; S.tries = 0; S.aid = L.mode === "live"; S.shown = false; S.done = false; S.aided = false;
+  var h = '<div class="top" style="--h:' + L.h + '"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.k + 1) + " / " + L.ex.length + "</span></div>";
+  h += '<div class="seg" style="--h:' + L.h + '">' + L.ex.map(function (_, i) { return '<i class="' + (i < S.k ? "d" : i === S.k ? "c" : "") + '"></i>'; }).join("") + "</div>";
+  h += '<div style="--h:' + L.h + '">' + pytSay("think", (S.k === 0 ? L.intro + "<br><br>" : "") + "<b>" + e.title + "</b><br>" + e.txt) + "</div>";
+  h += '<div class="legend"><span><i class="dot C"></i>carbone</span><span><i class="dot H"></i>hydrogène</span><span><i class="dot O"></i>oxygène</span></div>';
+  var termH = function (t, i) { return '<div class="term" data-i="' + i + '"><div class="thead"><div class="fm">' + sub(t.f) + "<small>" + t.nm + '</small></div><span class="cc"><button data-d="-1" aria-label="moins">−</button><input type="number" inputmode="numeric" min="0" max="30" value="1" aria-label="coefficient de ' + t.nm + '"><button data-d="1" aria-label="plus">+</button></span></div><div class="draw"></div></div>'; };
+  var side = function (arr, off, cls, hd) { return '<div class="side ' + cls + '"><div class="sidehd">' + hd + "</div>" + arr.map(function (t, k) { return (k ? '<div class="plus">+</div>' : "") + termH(t, off + k); }).join("") + "</div>"; };
+  h += side(e.re, 0, "re", "Réactifs") + '<div class="arrow">↓</div>' + side(e.pr, e.re.length, "pr", "Produits");
+  h += '<div id="bilan"></div><div id="fb"></div><div class="row" style="--h:' + L.h + '"><button class="main" id="val">✔ Valider</button>' + (L.mode === "aid" ? '<button id="aid">🔍 Bilan (−1 pt)</button>' : "") + '<button id="sol" hidden>💡 Correction</button></div>';
+  h += '<div class="tip">Méthode : d\'abord C, puis H, et O en dernier. Les coefficients doivent être les plus petits entiers possibles.</div>';
+  app.innerHTML = h; app.dataset.mode = L.mode; window.scrollTo(0, 0);
+  $("#bk").onclick = home;
+  $$(".term").forEach(function (el) { var i = +el.dataset.i, inp = el.querySelector("input");
+    el.querySelectorAll("button").forEach(function (b) { b.onclick = function () { setC(i, S.c[i] + (+b.dataset.d)); }; });
+    inp.oninput = function () { setC(i, inp.value === "" ? 0 : Math.round(+inp.value), true); }; inp.onblur = function () { inp.value = S.c[i]; }; inp.onkeydown = function (ev) { if (ev.key === "Enter") validate(); };
+    syncDraw(i); });
+  $("#val").onclick = validate;
+  if ($("#aid")) $("#aid").onclick = function () { if (!S.aid) { S.aid = true; S.aided = true; S.p = Math.max(1, S.p - 1); } bilan(); };
+  $("#sol").onclick = showSol;
+  if (S.aid) bilan();
+}
+function syncDraw(i) { var e = S.e, t = e.re.concat(e.pr)[i], el = $$(".term")[i], dr = el.querySelector(".draw"), n = S.c[i];
+  while (dr.children.length > n) dr.lastChild.remove();
+  while (dr.children.length < n) { var m = document.createElement("div"); m.className = "m"; m.style.setProperty("--d", (-Math.random() * 3.4).toFixed(2) + "s"); m.innerHTML = molSVG(t.mol, e.sc); dr.appendChild(m); } }
+function setC(i, v, typing) { if (S.done) return; v = Math.max(0, Math.min(30, v)); S.c[i] = v; var inp = $$(".term")[i].querySelector("input"); if (!typing || +inp.value !== v) inp.value = v; syncDraw(i); $("#fb").innerHTML = ""; if (S.aid) bilan(); }
+function counts() { var e = S.e, nR = e.re.length, L = { C: 0, H: 0, O: 0 }, R = { C: 0, H: 0, O: 0 };
+  e.re.forEach(function (t, i) { for (var k in t.atoms) L[k] += S.c[i] * t.atoms[k]; }); e.pr.forEach(function (t, i) { for (var k in t.atoms) R[k] += S.c[nR + i] * t.atoms[k]; }); return { L: L, R: R }; }
+function bilan() { var c = counts(), e = S.e, all = e.re.concat(e.pr), els = ["C", "H", "O"].filter(function (k) { return all.some(function (t) { return t.atoms[k]; }); });
+  $("#bilan").innerHTML = '<div class="bilan"><b>Bilan des atomes</b> <span style="color:var(--muted)">(coefficient × atomes de la formule)</span><table><tr><th>atome</th><th>réactifs</th><th>produits</th><th></th></tr>' + els.map(function (k) { var ok = c.L[k] === c.R[k]; return "<tr><td>" + NAME[k] + "</td><td>" + c.L[k] + "</td><td>" + c.R[k] + '</td><td class="' + (ok ? "g" : "b") + '">' + (ok ? "✓" : "✗") + "</td></tr>"; }).join("") + "</table></div>"; }
+function eqText(c) { var e = S.e, nR = e.re.length, f = function (t, i) { return (c[i] !== 1 ? c[i] + " " : "") + sub(t.f); }; return e.re.map(function (t, i) { return f(t, i); }).join(" + ") + " → " + e.pr.map(function (t, i) { return f(t, nR + i); }).join(" + "); }
+function fb(cls, html) { $("#fb").innerHTML = '<div class="fbx ' + cls + '">' + html + "</div>"; }
+function nextBtn() { var L = LV[S.li], last = S.k === L.ex.length - 1; $(".row").innerHTML = '<button class="main" id="nx">' + (last ? "Voir mon résultat →" : "Exercice suivant →") + "</button>"; $("#nx").onclick = function () { S.pts.push(S.p); S.k++; if (S.k >= L.ex.length) result(); else exo(); }; }
+function validate() { if (S.done) return; var c = S.c, cn = counts(); S.tries++;
+  if (c.some(function (v) { return v < 1; })) { S.tries--; fb("wa", "<h3>⚠️ Coefficient manquant</h3>Chaque espèce doit avoir un coefficient d'au moins 1."); return; }
+  var bad = ["C", "H", "O"].filter(function (k) { return cn.L[k] !== cn.R[k]; });
+  if (bad.length) { S.p = Math.max(1, S.p - 1); fb("ko", "<h3>✗ Pas encore équilibrée</h3>Il ne doit y avoir ni création ni disparition d'atomes :<ul>" + bad.map(function (k) { return "<li>" + NAME[k] + " : <b>" + cn.L[k] + "</b> à gauche, <b>" + cn.R[k] + "</b> à droite</li>"; }).join("") + "</ul>"); if (S.tries >= 2) $("#sol").hidden = false; return; }
+  var g = c.reduce(gcd); if (g > 1) { S.tries--; fb("wa", "<h3>⚠️ Équilibrée, mais pas simplifiée</h3>Tous les coefficients sont divisibles par " + g + ". Utilise les <b>plus petits entiers</b>."); return; }
+  S.done = true; fb("ok", "<h3>✓ Bravo !</h3>L'équation est équilibrée avec les plus petits coefficients :<div class=\"eqt\">" + eqText(c) + "</div>" + (S.p === 3 ? "<div>Du premier coup 👏</div>" : "")); nextBtn(); }
+function showSol() { S.shown = true; S.p = 0; S.done = true; S.e.sol.forEach(function (v, i) { S.c[i] = v; $$(".term")[i].querySelector("input").value = v; syncDraw(i); }); S.aid = true; bilan();
+  fb("in", "<h3>💡 Correction</h3><div class=\"eqt\">" + eqText(S.e.sol) + "</div>Vérifie dans le bilan que chaque atome apparaît autant de fois des deux côtés. Cet exercice ne rapporte pas de point."); nextBtn(); }
+
+/* ===== résultat ===== */
+function result() { var L = LV[S.li], tot = S.pts.reduce(function (a, b) { return a + b; }, 0), max = 3 * L.ex.length, r = tot / max, st = r >= .8 ? 3 : r >= .5 ? 2 : 1;
+  if (st > P.stars[S.li]) P.stars[S.li] = st; save();
+  var last = S.li === LV.length - 1, h = '<div class="top"><button class="back ghost" id="bk">← Niveaux</button></div><div class="res" style="--h:' + L.h + '">' + pytSay(st === 3 ? "wow" : st === 2 ? "happy" : "oops", st === 3 ? "<b>Parfait !</b> Tu équilibres comme un pro." : st === 2 ? "<b>Très bien !</b> Encore un peu d'entraînement pour les 3 étoiles." : "<b>Niveau validé.</b> Refais-le pour décrocher plus d'étoiles !") + '<div class="bigst">' + stars(st) + "</div><div>" + tot + " / " + max + " points</div></div>";
+  h += '<div class="row"><button id="again">↺ Rejouer</button>' + (!last ? '<button class="main" id="next" style="--h:' + LV[S.li + 1].h + '">Niveau suivant →</button>' : "") + "</div>";
+  app.innerHTML = h; $("#bk").onclick = home; $("#again").onclick = function () { startLevel(S.li); }; if ($("#next")) $("#next").onclick = function () { startLevel(S.li + 1); }; window.scrollTo(0, 0); }
+window.__C = { EX: EX, LV: LV, S: function () { return S; } };
+home();
+})();
+</script>
+</body>
+</html>

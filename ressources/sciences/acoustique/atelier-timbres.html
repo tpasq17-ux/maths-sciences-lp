@@ -1,0 +1,760 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Atelier des Timbres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout concept: a "device" (oscilloscope panel) sits above a control rack (frequency / timbre / volume), echoing a real acoustics bench instrument. */
+  :root{
+    --bg:#f2f6f6;
+    --surface:#ffffff;
+    --surface-2:#eaf1f1;
+    --ink:#132226;
+    --ink-soft:#56696d;
+    --border:rgba(19,34,38,.12);
+    --teal:#1f6f78;
+    --teal-dark:#134a51;
+    --blue:#1a5276;
+    --warn:#b9770e;
+    --danger:#b0392b;
+    --sel-ink:#134a51;
+    --radius:16px;
+    --font-display:"Space Grotesk",Inter,system-ui,sans-serif;
+    --font-body:Inter,system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e1718; --surface:#162426; --surface-2:#1b2c2e;
+      --ink:#e9f3f2; --ink-soft:#9fb4b4; --border:rgba(233,243,242,.14);
+      --sel-ink:#9fe3dc;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e1718; --surface:#162426; --surface-2:#1b2c2e;
+    --ink:#e9f3f2; --ink-soft:#9fb4b4; --border:rgba(233,243,242,.14);
+    --sel-ink:#9fe3dc;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:28px 56px;
+  }
+  main, header, footer{ max-width:980px; margin:0 auto; }
+  h1,h2,h3{ font-family:var(--font-display); margin:0; text-wrap:balance; }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12.5px; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--teal); margin:0 0 8px;
+  }
+  header.hero{ padding-top:12px; padding-bottom:22px; }
+  header.hero h1{ font-size:clamp(28px,5vw,40px); font-weight:700; color:var(--ink); }
+  header.hero .lede{ margin:12px 0 0; max-width:62ch; color:var(--ink-soft); font-size:16px; line-height:1.55; }
+
+  main{ display:flex; flex-direction:column; gap:22px; }
+
+  /* ---------- Oscilloscope panel ---------- */
+  .scope-panel{
+    background:linear-gradient(180deg,var(--teal-dark),#0f3338 65%, #0a2327);
+    border-radius:calc(var(--radius) + 6px);
+    padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 18px 40px -22px rgba(0,0,0,.55);
+  }
+  .scope-readout{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;
+  }
+  .readout-item{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:10px; padding:9px 12px; min-width:0;
+  }
+  .r-label{ display:block; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:#9fd6cf; font-family:var(--font-mono); margin-bottom:3px;}
+  .r-value{ font-family:var(--font-mono); font-weight:600; font-size:19px; color:#eafff6; font-variant-numeric:tabular-nums; }
+  .r-unit{ font-family:var(--font-mono); font-size:12px; color:#9fd6cf; margin-left:3px; }
+
+  .scope-canvas{
+    display:block; width:100%; height:clamp(170px,30vw,250px);
+    border-radius:10px; border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+  }
+  .scope-foot{
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin-top:10px; font-family:var(--font-mono); font-size:11.5px; color:#8fc9c1; letter-spacing:.02em;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{ display:flex; flex-direction:column; gap:20px; }
+  .control-block{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 18px 20px;
+  }
+  .control-label{
+    display:block; font-family:var(--font-display); font-weight:600; font-size:15px;
+    margin-bottom:12px; color:var(--ink);
+  }
+  .control-label .hint{ font-family:var(--font-body); font-weight:400; font-size:13px; color:var(--ink-soft); margin-left:6px; }
+
+  .freq-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  input[type="range"]{
+    flex:1 1 220px; min-width:0; appearance:none; height:8px; border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),var(--blue)); outline:none; cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; width:20px; height:20px; border-radius:50%;
+    background:var(--surface); border:3px solid var(--teal); box-shadow:0 1px 4px rgba(0,0,0,.25); cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:var(--surface); border:3px solid var(--teal); cursor:pointer;
+  }
+  .freq-num{
+    display:flex; align-items:center; gap:6px; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:10px; padding:6px 10px; flex:0 0 auto;
+  }
+  .freq-num input{
+    width:88px; border:none; background:transparent; font-family:var(--font-mono); font-size:16px;
+    font-weight:600; color:var(--ink); outline:none; font-variant-numeric:tabular-nums;
+  }
+  .freq-num span{ font-family:var(--font-mono); font-size:13px; color:var(--ink-soft); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip{
+    font-family:var(--font-body); font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .chip:hover{ background:var(--teal); color:#fff; border-color:var(--teal); }
+  .chip:active{ transform:scale(.96); }
+
+  .timbre-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; }
+  .timbre-tile{
+    display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;
+    padding:14px 10px 12px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface-2);
+    cursor:pointer; color:var(--ink); font-family:var(--font-body);
+    transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .timbre-tile svg{ width:38px; height:38px; color:var(--ink-soft); transition:color .15s ease; }
+  .timbre-tile .t-name{ font-weight:700; font-size:13.5px; }
+  .timbre-tile .t-sub{ font-size:11.5px; color:var(--ink-soft); line-height:1.3; }
+  .timbre-tile[aria-pressed="true"]{
+    border-color:var(--teal); background:rgba(31,111,120,.1);
+    box-shadow:0 0 0 3px rgba(31,111,120,.12);
+  }
+  .timbre-tile[aria-pressed="true"] svg{ color:var(--teal); }
+  .timbre-tile[aria-pressed="true"] .t-name{ color:var(--sel-ink); }
+
+  .harm-wrap{ display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; }
+  .harm-bars{
+    display:flex; align-items:flex-end; gap:7px; height:92px; flex:1 1 220px; min-width:0;
+    padding:0 2px;
+  }
+  .harm-col{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:1 1 0; min-width:0; }
+  .harm-bar-track{ width:100%; height:78px; display:flex; align-items:flex-end; }
+  .harm-bar{
+    width:100%; min-height:3px; border-radius:4px 4px 2px 2px; background:var(--teal);
+    transition:height .25s ease;
+  }
+  .harm-rank{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); }
+  .harm-note{ flex:1 1 180px; font-size:13px; color:var(--ink-soft); line-height:1.5; min-width:200px; }
+
+  .volume-row{ display:flex; align-items:center; gap:14px; }
+  .volume-row input[type="range"]{ background:linear-gradient(90deg,var(--teal),var(--warn)); }
+  #volValue{ font-family:var(--font-mono); font-weight:600; min-width:46px; text-align:right; font-variant-numeric:tabular-nums; }
+
+  .transport{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  button.btn{
+    font-family:var(--font-display); font-weight:600; font-size:15px; border-radius:12px; border:none;
+    padding:13px 22px; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  button.btn:active{ transform:scale(.97); }
+  button.btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn-play{ background:var(--teal); color:#fff; }
+  .btn-play:hover:not(:disabled){ background:var(--teal-dark); }
+  .btn-stop{ background:var(--surface-2); color:var(--danger); border:1.5px solid var(--border); }
+  .btn-stop:hover:not(:disabled){ border-color:var(--danger); }
+
+  .safety-note{
+    margin:14px 0 0; font-size:12.5px; color:var(--ink-soft); display:flex; gap:8px; align-items:flex-start;
+    line-height:1.5;
+  }
+  .safety-note svg{ flex:0 0 auto; width:16px; height:16px; margin-top:2px; color:var(--warn); }
+
+  footer{ margin-top:30px; font-size:12.5px; color:var(--ink-soft); text-align:center; }
+
+  @media (prefers-reduced-motion: reduce){
+    .chip, button.btn, .timbre-tile, .harm-bar{ transition:none; }
+  }
+
+  @media (max-width:560px){
+    .scope-readout{ grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+
+<header class="hero">
+  <p class="eyebrow">Acoustique &middot; Banc d'essai sonore</p>
+  <h1>Atelier des Timbres</h1>
+  <p class="lede">Choisissez une fréquence et un timbre, écoutez le son généré par la carte audio, et observez en direct sa forme d'onde à l'écran — comme sur un véritable oscilloscope de laboratoire.</p>
+</header>
+
+<main>
+
+  <section class="scope-panel" aria-label="Oscilloscope">
+    <div class="scope-readout">
+      <div class="readout-item">
+        <span class="r-label">Fréquence</span>
+        <span><span class="r-value" id="roFreq">440</span><span class="r-unit">Hz</span></span>
+      </div>
+      <div class="readout-item">
+        <span class="r-label">Période (f = 1/T)</span>
+        <span class="r-value" id="roPeriod">2,27 ms</span>
+      </div>
+      <div class="readout-item">
+        <span class="r-label">Domaine</span>
+        <span class="r-value" id="roDomain">Médium</span>
+      </div>
+      <div class="readout-item">
+        <span class="r-label">Timbre</span>
+        <span class="r-value" id="roTimbre" style="font-size:15px;">Sinusoïdale</span>
+      </div>
+    </div>
+    <canvas id="scope" class="scope-canvas" width="900" height="260" role="img" aria-label="Oscillogramme du signal en temps réel"></canvas>
+    <div class="scope-foot">
+      <span>Balayage continu — amplitude normalisée</span>
+      <span id="scopeState">Écran allumé · aucun signal</span>
+    </div>
+  </section>
+
+  <section class="controls">
+
+    <div class="control-block">
+      <label class="control-label" for="freqSlider">Fréquence <span class="hint">10 Hz – 22 000 Hz, échelle logarithmique</span></label>
+      <div class="freq-row">
+        <input type="range" id="freqSlider" min="1" max="4.342423" step="0.0008" value="2.643453" aria-label="Fréquence (échelle logarithmique)">
+        <div class="freq-num">
+          <input type="number" id="freqNumber" min="10" max="22000" step="1" value="440" aria-label="Fréquence en hertz">
+          <span>Hz</span>
+        </div>
+      </div>
+      <div class="chips" id="presetChips"></div>
+    </div>
+
+    <div class="control-block">
+      <span class="control-label">Timbre <span class="hint">même fréquence, forme d'onde différente</span></span>
+      <div class="timbre-grid" id="timbreGrid" role="radiogroup" aria-label="Choix du timbre"></div>
+    </div>
+
+    <div class="control-block">
+      <span class="control-label">Contenu harmonique <span class="hint">amplitude relative des harmoniques du timbre choisi</span></span>
+      <div class="harm-wrap">
+        <div class="harm-bars" id="harmBars"></div>
+        <p class="harm-note" id="harmNote">Un son pur ne contient que le fondamental (harmonique 1) : c'est ce qui donne à la sinusoïde son oscillogramme parfaitement lisse.</p>
+      </div>
+    </div>
+
+    <div class="control-block">
+      <label class="control-label" for="volSlider">Volume</label>
+      <div class="volume-row">
+        <input type="range" id="volSlider" min="0" max="100" value="18" aria-label="Volume">
+        <span id="volValue">18 %</span>
+      </div>
+    </div>
+
+    <div class="control-block">
+      <div class="transport">
+        <button class="btn btn-play" id="playBtn" type="button">▶ Jouer le son</button>
+        <button class="btn btn-stop" id="stopBtn" type="button" disabled>■ Arrêter</button>
+      </div>
+      <p class="safety-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18.1A1.8 1.8 0 0 0 3.6 21h16.8a1.8 1.8 0 0 0 1.6-2.9L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+        Commencez à faible volume, surtout avec les timbres riches en harmoniques (guitare, trompette). À niveau affiché identique, un son grave et un son aigu ne paraissent pas aussi forts à l'oreille (voir les courbes de Fletcher et Munson du cours).
+      </p>
+    </div>
+
+  </section>
+</main>
+
+<footer>Atelier des Timbres — générateur de fréquences pour l'étude de l'acoustique</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Domaines de fréquence ----------
+  function domainOf(f){
+    if (f < 20) return "Infrason";
+    if (f < 300) return "Son grave";
+    if (f < 2000) return "Son médium";
+    if (f < 20000) return "Son aigu";
+    return "Ultrason";
+  }
+
+  // ---------- Formatage à la française ----------
+  function frnum(x, decimals){
+    return x.toFixed(decimals).replace(".", ",");
+  }
+  function frInt(x){
+    return Math.round(x).toLocaleString("fr-FR");
+  }
+  function fmtPeriod(freq){
+    const T = 1 / freq;
+    if (T >= 1) return frnum(T, 3) + " s";
+    if (T >= 1e-3) return frnum(T * 1e3, T * 1e3 < 10 ? 2 : 1) + " ms";
+    return frnum(T * 1e6, T * 1e6 < 10 ? 2 : 1) + " µs";
+  }
+
+  // ---------- Timbres ----------
+  // harmonics[i] = amplitude relative de l'harmonique (i+1), pour les 8 premières (affichage pédagogique).
+  // env = enveloppe d'amplitude (attaque / décroissance / maintien / extinction), en secondes (sustain = niveau relatif).
+  // pluck = bruit transitoire superposé à l'attaque (percussion / pincement), pour les instruments à corde.
+  // vibrato = modulation périodique de hauteur (en cents), pour les instruments soufflés tenus.
+  const TIMBRES = [
+    {
+      id: "sine", name: "Sinusoïdale", sub: "Signal pur", type: "sine",
+      harmonics: [1, 0, 0, 0, 0, 0, 0, 0],
+      env: { attack: 0.015, decay: 0, sustain: 1, release: 0.04 },
+      note: "Signal idéalisé : seul le fondamental est présent. Contrairement à un instrument réel, il n'a ni attaque ni extinction progressive — il reste à amplitude constante tant qu'il est maintenu.",
+      icon: '<path d="M2 13c2.5 0 2.5-9 5-9s2.5 9 5 9 2.5-9 5-9 2.5 9 5 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    {
+      id: "square", name: "Carrée", sub: "Signal électronique", type: "square",
+      harmonics: [1, 0, 0.33, 0, 0.2, 0, 0.14, 0],
+      env: { attack: 0.015, decay: 0, sustain: 1, release: 0.04 },
+      note: "Signal idéalisé, riche en harmoniques impaires (en 1/n) : le timbre « buzzer ». Comme la sinusoïde, il reste à amplitude constante tant qu'il est maintenu.",
+      icon: '<path d="M2 17V8h5V17h5V8h5v9h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    {
+      id: "piano", name: "Piano", sub: "Corde frappée", type: "custom",
+      harmonicsFull: [1, 0.55, 0.35, 0.28, 0.2, 0.15, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03],
+      harmonics: [1, 0.55, 0.35, 0.28, 0.2, 0.15, 0.1, 0.08],
+      env: { attack: 0.006, decay: 1.1, sustain: 0.22, release: 0.12 },
+      pluck: { filter: "highpass", freq: 1800, decay: 0.12, gain: 0.55 },
+      note: "Approximation d'un son de piano : le marteau frappe la corde (attaque très rapide, claquement percussif), puis la vibration s'amortit vers un niveau de maintien plus faible — la corde continue de résonner après le choc.",
+      icon: '<rect x="2" y="6" width="20" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="7.3" y1="6" x2="7.3" y2="20" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="6" x2="12" y2="20" stroke="currentColor" stroke-width="1.2"/><line x1="16.7" y1="6" x2="16.7" y2="20" stroke="currentColor" stroke-width="1.2"/><rect x="4.6" y="6" width="2.6" height="8" fill="currentColor"/><rect x="10.6" y="6" width="2.6" height="8" fill="currentColor"/><rect x="16" y="6" width="2.6" height="8" fill="currentColor"/>'
+    },
+    {
+      id: "guitare", name: "Guitare", sub: "Corde pincée", type: "custom",
+      harmonicsFull: [1, 0.4, 0.55, 0.2, 0.3, 0.15, 0.18, 0.08, 0.1, 0.06, 0.07, 0.04],
+      harmonics: [1, 0.4, 0.55, 0.2, 0.3, 0.15, 0.18, 0.08],
+      env: { attack: 0.006, decay: 0.9, sustain: 0.28, release: 0.1 },
+      pluck: { filter: "bandpass", freq: 3200, q: 0.7, decay: 0.09, gain: 0.5 },
+      note: "Approximation d'une corde pincée : attaque nette avec un bref bruit de pincement, puis décroissance progressive de l'amplitude pendant que la corde vibre librement.",
+      icon: '<circle cx="8.5" cy="15.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="15.5" r="2.1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M12.5 12 L20 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 2 l2.3 1.1-1 2.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    {
+      id: "triangle", name: "Triangulaire", sub: "Signal électronique", type: "triangle",
+      harmonics: [1, 0, 0.11, 0, 0.04, 0, 0.02, 0],
+      env: { attack: 0.015, decay: 0, sustain: 1, release: 0.04 },
+      note: "Signal idéalisé : harmoniques impaires uniquement, mais très atténuées (en 1/n²) — un spectre presque pur, à amplitude constante tant qu'il est maintenu.",
+      icon: '<path d="M2 15 7 5l5 10 5-10 5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    {
+      id: "brass", name: "Trompette", sub: "Cuivre soufflé", type: "custom",
+      harmonicsFull: [1, 0.8, 0.6, 0.5, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15, 0.12, 0.1],
+      harmonics: [1, 0.8, 0.6, 0.5, 0.4, 0.35, 0.3, 0.25],
+      env: { attack: 0.08, decay: 0.05, sustain: 0.85, release: 0.08 },
+      vibrato: { rate: 5.2, depthCents: 6 },
+      note: "Un cuivre est soufflé en continu : l'attaque est plus progressive (quelques dizaines de millisecondes) et le son peut être tenu indéfiniment, avec un léger vibrato — beaucoup d'harmoniques, qui décroissent lentement.",
+      icon: '<path d="M2 10h8v3H2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10 15 7v9l-5-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 7c4-1.5 6 .5 6 4.5s-2 6-6 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+    }
+  ];
+
+  const PRESETS = [
+    { label: "Infrason", sub: "15 Hz", freq: 15 },
+    { label: "Grave", sub: "100 Hz", freq: 100 },
+    { label: "La", sub: "440 Hz", freq: 440 },
+    { label: "Médium", sub: "800 Hz", freq: 800 },
+    { label: "Aigu", sub: "5 000 Hz", freq: 5000 },
+    { label: "Ultrason", sub: "21 000 Hz", freq: 21000 }
+  ];
+
+  // ---------- État ----------
+  const FREQ_MIN = 10, FREQ_MAX = 22000;
+  let currentFreq = 440;
+  let currentTimbre = TIMBRES[0];
+  let isPlaying = false;
+
+  // ---------- Audio ----------
+  let audioCtx = null, analyser = null, dataArray = null;
+  let masterGain = null, scopeTap = null, osc = null, voiceGain = null;
+  let lfo = null, lfoGain = null, noiseBuffer = null;
+  let audioAvailable = true;
+
+  function makeNoiseBuffer(){
+    const len = audioCtx.sampleRate; // 1 s de bruit blanc, rejoué sur une courte fenêtre à chaque attaque
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function initAudio(){
+    if (audioCtx) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = volumeToGain(getVolumePercent());
+      masterGain.connect(audioCtx.destination);
+
+      scopeTap = audioCtx.createGain();
+      scopeTap.gain.value = 1;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.15;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      scopeTap.connect(analyser);
+
+      noiseBuffer = makeNoiseBuffer();
+    } catch (e) {
+      audioAvailable = false;
+      document.getElementById("scopeState").textContent = "Audio non disponible sur ce navigateur";
+    }
+  }
+
+  function volumeToGain(pct){ return (pct / 100) * 0.5; }
+  function getVolumePercent(){ return Number(document.getElementById("volSlider").value); }
+
+  function makePeriodicWave(harmonicsFull){
+    const n = harmonicsFull.length + 1;
+    const real = new Float32Array(n);
+    const imag = new Float32Array(n);
+    harmonicsFull.forEach(function(amp, i){ imag[i + 1] = amp; });
+    return audioCtx.createPeriodicWave(real, imag);
+  }
+
+  function applyTimbre(oscNode, timbre){
+    if (timbre.type === "custom") {
+      oscNode.setPeriodicWave(makePeriodicWave(timbre.harmonicsFull));
+    } else {
+      oscNode.type = timbre.type;
+    }
+  }
+
+  // Déclenche un bref bruit filtré (percussion ou pincement) superposé à l'attaque,
+  // pour les timbres à corde (piano, guitare) : sans cela, l'attaque reste trop "propre"
+  // pour évoquer un instrument réel.
+  function triggerPluck(p, t){
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = p.filter;
+    filt.frequency.value = p.freq;
+    if (p.q) filt.Q.value = p.q;
+    const pg = audioCtx.createGain();
+    pg.gain.setValueAtTime(p.gain, t);
+    pg.gain.exponentialRampToValueAtTime(0.0001, t + p.decay);
+    src.connect(filt);
+    filt.connect(pg);
+    pg.connect(masterGain);
+    pg.connect(scopeTap);
+    src.start(t);
+    src.stop(t + p.decay + 0.05);
+  }
+
+  function startOsc(){
+    if (!audioAvailable) return;
+    const t = audioCtx.currentTime;
+    const env = currentTimbre.env;
+
+    osc = audioCtx.createOscillator();
+    applyTimbre(osc, currentTimbre);
+    osc.frequency.setValueAtTime(currentFreq, t);
+
+    voiceGain = audioCtx.createGain();
+    voiceGain.gain.setValueAtTime(0.0001, t);
+    voiceGain.gain.exponentialRampToValueAtTime(1, t + Math.max(env.attack, 0.001));
+    if (env.decay > 0) {
+      voiceGain.gain.exponentialRampToValueAtTime(Math.max(env.sustain, 0.0001), t + env.attack + env.decay);
+    }
+    osc.connect(voiceGain);
+    voiceGain.connect(masterGain);
+    voiceGain.connect(scopeTap);
+    osc.start();
+
+    if (currentTimbre.vibrato) {
+      lfo = audioCtx.createOscillator();
+      lfo.frequency.value = currentTimbre.vibrato.rate;
+      lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = currentTimbre.vibrato.depthCents;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.detune);
+      lfo.start();
+    }
+
+    if (currentTimbre.pluck) {
+      triggerPluck(currentTimbre.pluck, t);
+    }
+  }
+
+  // immediate = true coupe net (utilisé seulement en sécurité avant une nouvelle attaque) ;
+  // sinon, on applique l'extinction progressive (release) du timbre en cours avant d'arrêter l'oscillateur.
+  function stopOscOnly(immediate){
+    if (!osc) return;
+    const o = osc, vg = voiceGain, l = lfo, lg = lfoGain;
+    osc = null; voiceGain = null; lfo = null; lfoGain = null;
+    if (audioAvailable && !immediate) {
+      const t = audioCtx.currentTime;
+      const release = currentTimbre.env.release || 0.03;
+      try {
+        vg.gain.cancelScheduledValues(t);
+        vg.gain.setValueAtTime(Math.max(vg.gain.value, 0.0001), t);
+        vg.gain.exponentialRampToValueAtTime(0.0001, t + release);
+      } catch (e) {}
+      const stopAt = t + release + 0.02;
+      try { o.stop(stopAt); } catch (e) {}
+      if (l) { try { l.stop(stopAt); } catch (e) {} }
+      setTimeout(function(){
+        try { o.disconnect(); } catch (e) {}
+        try { vg.disconnect(); } catch (e) {}
+        if (l) { try { l.disconnect(); } catch (e) {} }
+        if (lg) { try { lg.disconnect(); } catch (e) {} }
+      }, (release + 0.08) * 1000);
+    } else {
+      try { o.stop(); } catch (e) {}
+      try { o.disconnect(); } catch (e) {}
+      if (vg) { try { vg.disconnect(); } catch (e) {} }
+      if (l) { try { l.stop(); } catch (e) {} try { l.disconnect(); } catch (e) {} }
+      if (lg) { try { lg.disconnect(); } catch (e) {} }
+    }
+  }
+
+  function play(){
+    if (!audioAvailable) return;
+    initAudio();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    stopOscOnly(true);
+    startOsc();
+    isPlaying = true;
+    updateTransportUI();
+  }
+
+  function stop(){
+    stopOscOnly();
+    isPlaying = false;
+    updateTransportUI();
+  }
+
+  function switchTimbre(timbre){
+    const wasPlaying = isPlaying && audioAvailable;
+    const oldRelease = currentTimbre.env.release || 0.03;
+    if (wasPlaying) stopOscOnly();
+    currentTimbre = timbre;
+    updateTimbreUI();
+    updateHarmonicsUI();
+    if (wasPlaying) {
+      setTimeout(function(){ if (isPlaying) startOsc(); }, oldRelease * 1000 + 40);
+    }
+  }
+
+  function setFrequency(f, opts){
+    opts = opts || {};
+    currentFreq = Math.min(FREQ_MAX, Math.max(FREQ_MIN, f));
+    if (!opts.skipSlider) {
+      document.getElementById("freqSlider").value = Math.log10(currentFreq);
+    }
+    if (!opts.skipNumber) {
+      document.getElementById("freqNumber").value = Math.round(currentFreq * 10) / 10;
+    }
+    if (osc && audioAvailable) {
+      osc.frequency.setTargetAtTime(currentFreq, audioCtx.currentTime, 0.01);
+    }
+    updateReadouts();
+  }
+
+  function updateReadouts(){
+    document.getElementById("roFreq").textContent = currentFreq < 100 ? frnum(currentFreq, 1) : frInt(currentFreq);
+    document.getElementById("roPeriod").textContent = fmtPeriod(currentFreq);
+    document.getElementById("roDomain").textContent = domainOf(currentFreq);
+    document.getElementById("roTimbre").textContent = currentTimbre.name;
+  }
+
+  function updateTransportUI(){
+    document.getElementById("playBtn").disabled = isPlaying;
+    document.getElementById("stopBtn").disabled = !isPlaying;
+    document.getElementById("scopeState").textContent = isPlaying
+      ? "Signal en cours — " + currentTimbre.name.toLowerCase()
+      : "Écran allumé · aucun signal";
+  }
+
+  function updateTimbreUI(){
+    document.querySelectorAll(".timbre-tile").forEach(function(tile){
+      tile.setAttribute("aria-pressed", tile.dataset.id === currentTimbre.id ? "true" : "false");
+    });
+    updateReadouts();
+    updateTransportUI();
+  }
+
+  function updateHarmonicsUI(){
+    const bars = document.getElementById("harmBars");
+    bars.innerHTML = "";
+    currentTimbre.harmonics.forEach(function(amp, i){
+      const col = document.createElement("div");
+      col.className = "harm-col";
+      const track = document.createElement("div");
+      track.className = "harm-bar-track";
+      const bar = document.createElement("div");
+      bar.className = "harm-bar";
+      bar.style.height = Math.max(amp, 0.02) * 100 + "%";
+      if (amp === 0) bar.style.opacity = "0.25";
+      track.appendChild(bar);
+      const rank = document.createElement("span");
+      rank.className = "harm-rank";
+      rank.textContent = "n=" + (i + 1);
+      col.appendChild(track);
+      col.appendChild(rank);
+      bars.appendChild(col);
+    });
+    document.getElementById("harmNote").textContent = currentTimbre.note;
+  }
+
+  // ---------- Construction de l'UI ----------
+  function buildPresets(){
+    const wrap = document.getElementById("presetChips");
+    PRESETS.forEach(function(p){
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.id = "preset-" + p.label.toLowerCase();
+      btn.textContent = p.label + " · " + p.sub;
+      btn.addEventListener("click", function(){ setFrequency(p.freq); });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildTimbres(){
+    const grid = document.getElementById("timbreGrid");
+    TIMBRES.forEach(function(t){
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "timbre-tile";
+      tile.id = "timbre-" + t.id;
+      tile.dataset.id = t.id;
+      tile.setAttribute("role", "radio");
+      tile.setAttribute("aria-pressed", "false");
+      tile.innerHTML =
+        '<svg viewBox="0 0 24 24">' + t.icon + "</svg>" +
+        '<span class="t-name">' + t.name + "</span>" +
+        '<span class="t-sub">' + t.sub + "</span>";
+      tile.addEventListener("click", function(){ switchTimbre(t); });
+      grid.appendChild(tile);
+    });
+  }
+
+  // ---------- Oscilloscope (canvas) ----------
+  const canvas = document.getElementById("scope");
+  const ctx2d = canvas.getContext("2d");
+  const SCOPE_BG = "#0b1511";
+  const SCOPE_GRID = "rgba(90,255,150,0.16)";
+  const SCOPE_AXIS = "rgba(90,255,150,0.3)";
+  const SCOPE_TRACE = "#39ff6a";
+
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, Math.round(rect.width * dpr));
+    canvas.height = Math.max(150, Math.round(rect.height * dpr));
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  function drawGrid(w, h){
+    ctx2d.strokeStyle = SCOPE_GRID;
+    ctx2d.lineWidth = 1;
+    const cols = 10, rows = 8;
+    for (let i = 1; i < cols; i++){
+      const x = (w / cols) * i;
+      ctx2d.beginPath(); ctx2d.moveTo(x, 0); ctx2d.lineTo(x, h); ctx2d.stroke();
+    }
+    for (let j = 1; j < rows; j++){
+      const y = (h / rows) * j;
+      ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y); ctx2d.stroke();
+    }
+    ctx2d.strokeStyle = SCOPE_AXIS;
+    ctx2d.lineWidth = 1.4;
+    ctx2d.beginPath(); ctx2d.moveTo(w / 2, 0); ctx2d.lineTo(w / 2, h); ctx2d.stroke();
+    ctx2d.beginPath(); ctx2d.moveTo(0, h / 2); ctx2d.lineTo(w, h / 2); ctx2d.stroke();
+  }
+
+  function drawTrace(w, h){
+    ctx2d.beginPath();
+    ctx2d.lineWidth = 2.2;
+    ctx2d.strokeStyle = SCOPE_TRACE;
+    ctx2d.shadowColor = SCOPE_TRACE;
+    ctx2d.shadowBlur = 7;
+    const n = dataArray.length;
+    const slice = w / n;
+    let x = 0;
+    for (let i = 0; i < n; i++){
+      const v = dataArray[i] / 128 - 1;
+      const y = h / 2 + v * (h * 0.42);
+      if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+      x += slice;
+    }
+    ctx2d.stroke();
+    ctx2d.shadowBlur = 0;
+  }
+
+  function drawFlatLine(w, h){
+    ctx2d.beginPath();
+    ctx2d.lineWidth = 2;
+    ctx2d.strokeStyle = SCOPE_TRACE;
+    ctx2d.globalAlpha = 0.55;
+    ctx2d.moveTo(0, h / 2);
+    ctx2d.lineTo(w, h / 2);
+    ctx2d.stroke();
+    ctx2d.globalAlpha = 1;
+  }
+
+  function loop(){
+    requestAnimationFrame(loop);
+    const w = canvas.width, h = canvas.height;
+    ctx2d.fillStyle = SCOPE_BG;
+    ctx2d.fillRect(0, 0, w, h);
+    drawGrid(w, h);
+    if (audioAvailable && analyser && isPlaying) {
+      analyser.getByteTimeDomainData(dataArray);
+      drawTrace(w, h);
+    } else {
+      drawFlatLine(w, h);
+    }
+  }
+
+  // ---------- Écouteurs ----------
+  document.getElementById("freqSlider").addEventListener("input", function(e){
+    const f = Math.pow(10, Number(e.target.value));
+    setFrequency(f, { skipSlider: true });
+  });
+  document.getElementById("freqNumber").addEventListener("input", function(e){
+    const f = Number(e.target.value);
+    if (!isNaN(f) && f > 0) setFrequency(f, { skipNumber: true });
+  });
+  document.getElementById("volSlider").addEventListener("input", function(e){
+    const pct = Number(e.target.value);
+    document.getElementById("volValue").textContent = pct + " %";
+    if (audioCtx) {
+      masterGain.gain.setTargetAtTime(volumeToGain(pct), audioCtx.currentTime, 0.01);
+    }
+  });
+  document.getElementById("playBtn").addEventListener("click", play);
+  document.getElementById("stopBtn").addEventListener("click", stop);
+
+  // ---------- Démarrage ----------
+  buildPresets();
+  buildTimbres();
+  switchTimbre(TIMBRES[0]);
+  setFrequency(currentFreq);
+  document.getElementById("volValue").textContent = getVolumePercent() + " %";
+  resizeCanvas();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

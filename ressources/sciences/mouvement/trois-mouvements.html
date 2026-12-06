@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois mouvements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : choix du mouvement, scène chronophotographiée, histogramme des distances, mesure, puis enregistrement mystère. */
+:root{
+  --paper:#f3f6fa; --card:#ffffff; --ink:#12263f; --muted:#52647c; --line:#d3dce8;
+  --observer:#0b7f86; --object:#e0560f; --ok:#1f8a4c; --ko:#c0332b;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+.page{max-width:1000px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--observer)}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.lead{margin:0;max-width:65ch;color:var(--muted)}
+h2{font-family:var(--font-display);font-size:22px;margin:0 0 6px;text-wrap:balance}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stage{padding:0;overflow:hidden}
+.group{display:flex;flex-direction:column;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.group legend{padding:0;font-weight:700;font-size:15px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:15px;line-height:1.25}
+.seg label:hover{border-color:var(--muted)}
+.seg input:checked + label{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible + label{outline:3px solid var(--observer);outline-offset:2px}
+.params{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.param{display:flex;flex-direction:column;gap:2px;min-width:200px}
+.param label{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.param output{font-variant-numeric:tabular-nums;color:var(--object);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--object)}
+button{font:inherit;font-size:15px;font-weight:600;padding:7px 14px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:#fff}
+button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--observer);outline-offset:2px}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#243f63}
+canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.verdict{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+.pill{flex:none;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px;color:#fff;background:var(--observer)}
+.verdict p{margin:0;flex:1 1 280px;max-width:65ch}
+.calc{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--object);background:#fdf1e9;font-variant-numeric:tabular-nums;max-width:65ch}
+.measure{margin:0;font-variant-numeric:tabular-nums}
+.measure strong{color:var(--object)}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0;max-width:65ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.quizq{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:12px}
+#qres{font-weight:700;margin-top:10px}
+#qres.ok{color:var(--ok)} #qres.ko{color:var(--ko)}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="kicker">Mécanique · Décrire le mouvement</div>
+    <h1>Les trois mouvements</h1>
+    <p class="lead">Rectiligne uniforme, rectiligne uniformément accéléré, circulaire uniforme. Un enregistrement note la position de l'objet à intervalles de temps égaux : c'est l'espacement des points qui révèle le mouvement.</p>
+  </header>
+
+  <section class="card" aria-label="Choix du mouvement">
+    <fieldset class="group">
+      <legend>Mouvement</legend>
+      <div class="seg" id="seg-mode">
+        <input type="radio" name="mode" id="m-mru" value="mru" checked><label for="m-mru">Rectiligne uniforme</label>
+        <input type="radio" name="mode" id="m-mrua" value="mrua"><label for="m-mrua">Rectiligne uniformément accéléré</label>
+        <input type="radio" name="mode" id="m-mcu" value="mcu"><label for="m-mcu">Circulaire uniforme</label>
+      </div>
+    </fieldset>
+    <div class="params" id="params">
+      <div class="param" id="p-v"><label for="r-v">Vitesse v <output id="o-v"></output></label><input type="range" id="r-v" min="0.5" max="2" step="0.1" value="1.5"></div>
+      <div class="param" id="p-a"><label for="r-a">Accélération a <output id="o-a"></output></label><input type="range" id="r-a" min="0.1" max="0.6" step="0.05" value="0.3"></div>
+      <div class="param" id="p-R"><label for="r-R">Rayon R <output id="o-R"></output></label><input type="range" id="r-R" min="1" max="3" step="0.1" value="2"></div>
+      <div class="param" id="p-n"><label for="r-n">Fréquence de rotation n <output id="o-n"></output></label><input type="range" id="r-n" min="0.1" max="0.8" step="0.05" value="0.25"></div>
+      <button type="button" id="b-play" class="primary">Pause</button>
+      <button type="button" id="b-restart">Recommencer</button>
+    </div>
+  </section>
+
+  <section class="card stage" aria-label="Enregistrement">
+    <canvas id="scene" role="img" aria-label="Enregistrement des positions successives de l'objet, une position à chaque intervalle de temps égal"></canvas>
+    <div class="legend"><span id="dtinfo"></span><span>Clique sur deux positions pour mesurer une vitesse moyenne.</span></div>
+  </section>
+
+  <div class="two">
+    <section class="card stage" aria-label="Distances">
+      <canvas id="bars" role="img" aria-label="Distance parcourue pendant chaque intervalle de temps"></canvas>
+      <div class="legend"><span>Distance parcourue pendant chaque intervalle de temps égal.</span></div>
+    </section>
+    <section class="card" aria-live="polite">
+      <h2>Mesure de la vitesse moyenne</h2>
+      <p class="measure" id="measure">Choisis deux positions sur l'enregistrement.</p>
+      <p class="note">v = d ÷ t, avec d en mètres et t en secondes. Pour passer de m/s à km/h, on multiplie par 3,6.</p>
+    </section>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <h2>Ce qu'il faut retenir</h2>
+    <div class="verdict"><span class="pill" id="pill"></span><p id="vtext"></p></div>
+    <p class="calc" id="calc"></p>
+  </section>
+
+  <section class="card">
+    <h2>Enregistrement mystère</h2>
+    <p class="note" style="margin-top:0">Deux points voisins sont séparés par la même durée. Observe leur disposition et qualifie le mouvement.</p>
+    <canvas id="quiz" role="img" aria-label="Enregistrement mystère : positions successives d'un objet"></canvas>
+    <div class="quizq">
+      <fieldset class="group"><legend>Trajectoire</legend>
+        <div class="seg"><input type="radio" name="q-traj" id="qt-r" value="rect"><label for="qt-r">Rectiligne</label><input type="radio" name="q-traj" id="qt-c" value="circ"><label for="qt-c">Circulaire</label></div>
+      </fieldset>
+      <fieldset class="group"><legend>Vitesse</legend>
+        <div class="seg"><input type="radio" name="q-vit" id="qv-u" value="unif"><label for="qv-u">Uniforme</label><input type="radio" name="q-vit" id="qv-v" value="var"><label for="qv-v">Variée</label></div>
+      </fieldset>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="q-check">Vérifier</button>
+      <button type="button" id="q-new">Autre enregistrement</button>
+    </div>
+    <p id="qres" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var INK = '#12263f', OBJ = '#e0560f', OBS = '#0b7f86', MUTED = '#52647c';
+  var FONT = '"Source Sans 3", system-ui, sans-serif';
+  var dpr = window.devicePixelRatio || 1;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+
+  /* ---------- modèle ---------- */
+  var spec = {mode:'mru', v:1.5, a:0.3, R:2, n:0.25};
+  function dtOf(sp){ return sp.mode === 'mcu' ? 0.5 : 1; }
+  function arc(sp, t){
+    if (sp.mode === 'mru') return sp.v * t;
+    if (sp.mode === 'mrua') return 0.5 * sp.a * t * t;
+    return 2 * Math.PI * sp.R * sp.n * t;
+  }
+  function tEnd(sp){
+    if (sp.mode === 'mru') return 17 / sp.v;
+    if (sp.mode === 'mrua') return Math.sqrt(34 / sp.a);
+    return 1 / sp.n;
+  }
+  function kMax(sp){ return Math.floor(tEnd(sp) / dtOf(sp) + 1e-9); }
+  function dist(sp, k){ var dt = dtOf(sp); return arc(sp, k * dt) - arc(sp, (k - 1) * dt); }
+
+  /* ---------- canevas ---------- */
+  function setup(c, h){
+    var w = c.parentElement.clientWidth || 600;
+    c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return {c:c, x:x, w:w, h:h};
+  }
+  var scene, bars, quiz;
+  function resize(){
+    scene = setup($('scene'), 300); bars = setup($('bars'), 230);
+    var qc = $('quiz'); qc.style.height = '260px';
+    var w = qc.parentElement.clientWidth - 32; qc.width = Math.round(w * dpr); qc.height = Math.round(260 * dpr);
+    var x = qc.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    quiz = {c:qc, x:x, w:w, h:260};
+    drawQuiz();
+  }
+
+  function text(x, s, px, py, color, size, weight, align){
+    x.font = (weight || 400) + ' ' + (size || 13) + 'px ' + FONT; x.fillStyle = color || INK;
+    x.textAlign = align || 'center'; x.textBaseline = 'alphabetic'; x.fillText(s, px, py);
+  }
+  function dot(x, px, py, r, fill, stroke, lw){
+    x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2);
+    if (fill){ x.fillStyle = fill; x.fill(); }
+    if (stroke){ x.lineWidth = lw || 2; x.strokeStyle = stroke; x.stroke(); }
+  }
+
+  /* Dessine l'enregistrement : stamps jusqu'à l'indice kLast, objet en position t (si t != null). Renvoie les positions cliquables. */
+  function drawRecord(g, sp, kLast, t, sel){
+    var x = g.x, w = g.w, h = g.h, hits = [], dt = dtOf(sp), k;
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    if (sp.mode !== 'mcu'){
+      var x0 = 30, sc = (w - 60) / 18, ty = 130, ry = 205;
+      x.strokeStyle = '#c4cfdd'; x.lineWidth = 2; x.beginPath(); x.moveTo(x0 - 10, ty); x.lineTo(w - 12, ty); x.stroke();
+      // axe gradué
+      x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(x0 - 10, ry); x.lineTo(w - 12, ry); x.stroke();
+      var step = sc >= 28 ? 1 : 2;
+      for (var m = 0; m <= 18; m++){
+        x.beginPath(); x.moveTo(x0 + m * sc, ry); x.lineTo(x0 + m * sc, ry + (m % 5 === 0 ? 10 : 6)); x.stroke();
+        if (m % step === 0) text(x, String(m), x0 + m * sc, ry + 24, INK, 12, m === 0 ? 700 : 400);
+      }
+      text(x, 'axe gradué x (m)', w - 14, ry + 44, MUTED, 12, 400, 'right');
+      for (k = 0; k <= kLast; k++){
+        var px = x0 + arc(sp, k * dt) * sc;
+        x.setLineDash([3, 4]); x.strokeStyle = '#b5c2d3'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, ty); x.lineTo(px, ry); x.stroke(); x.setLineDash([]);
+        dot(x, px, ty, 10, 'rgba(224,86,15,.28)', OBJ, 1.5);
+        text(x, String(k), px, ty - 18, MUTED, 12, 600);
+        hits.push({k:k, x:px, y:ty});
+      }
+      if (t != null){ dot(x, x0 + arc(sp, t) * sc, ty, 10, OBJ, '#fff', 2); }
+      text(x, 'numéro de la position', x0 - 10, 70, MUTED, 12, 400, 'left');
+    } else {
+      var cx = w / 2, cyy = h * 0.52, S = (h * 0.36) / 3, rp = sp.R * S;
+      x.setLineDash([5, 5]); x.strokeStyle = '#b5c2d3'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cyy, rp, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+      x.strokeStyle = INK; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(cx - 6, cyy); x.lineTo(cx + 6, cyy); x.moveTo(cx, cyy - 6); x.lineTo(cx, cyy + 6); x.stroke();
+      var ang = function(tt){ return Math.PI / 2 - 2 * Math.PI * sp.n * tt; };
+      for (k = 0; k <= kLast; k++){
+        var a = ang(k * dt), sx = cx + rp * Math.cos(a), sy = cyy - rp * Math.sin(a);
+        dot(x, sx, sy, 9, 'rgba(224,86,15,.28)', OBJ, 1.5);
+        text(x, String(k), cx + (rp + 22) * Math.cos(a), cyy - (rp + 22) * Math.sin(a) + 4, MUTED, 12, 600);
+        hits.push({k:k, x:sx, y:sy});
+      }
+      if (t != null){
+        var at = ang(t), ox = cx + rp * Math.cos(at), oy = cyy - rp * Math.sin(at);
+        x.strokeStyle = 'rgba(11,127,134,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cyy); x.lineTo(ox, oy); x.stroke();
+        dot(x, ox, oy, 10, OBJ, '#fff', 2);
+        text(x, 'R', cx + (rp / 2) * Math.cos(at) - 8 * Math.sin(at), cyy - (rp / 2) * Math.sin(at) - 8 * Math.cos(at), OBS, 13, 700);
+      }
+      x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(16, h - 24); x.lineTo(16 + S, h - 24); x.stroke();
+      text(x, '1 m', 16 + S / 2, h - 8, INK, 12, 600);
+    }
+    if (sel){
+      sel.forEach(function(k, i){
+        var hh = hits[k]; if (!hh) return;
+        dot(x, hh.x, hh.y, 15, null, OBS, 3);
+        text(x, i === 0 ? 'A' : 'B', hh.x, hh.y + 32, OBS, 13, 700);
+      });
+    }
+    return hits;
+  }
+
+  function drawBars(sp, kLast){
+    var g = bars, x = g.x, w = g.w, h = g.h, dt = dtOf(sp);
+    x.clearRect(0, 0, w, h); x.fillStyle = '#fbfdff'; x.fillRect(0, 0, w, h);
+    var N = kMax(sp), dmax = 0, k;
+    for (k = 1; k <= N; k++) dmax = Math.max(dmax, dist(sp, k));
+    var L = 44, R = 12, T = 18, B = 34, pw = w - L - R, ph = h - T - B, top = dmax * 1.15;
+    x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; x.fillStyle = MUTED;
+    var tick = top > 4 ? 1 : (top > 2 ? 0.5 : 0.25);
+    for (var v = 0; v <= top; v += tick){
+      var yy = T + ph - (v / top) * ph;
+      x.beginPath(); x.moveTo(L, yy); x.lineTo(w - R, yy); x.stroke();
+      text(x, fmt(v, tick < 1 ? (tick < .5 ? 2 : 1) : 0), L - 6, yy + 4, MUTED, 11, 400, 'right');
+    }
+    text(x, 'd (m)', L - 6, 11, MUTED, 11, 400, 'right');
+    var slot = pw / N, bw = Math.min(40, slot * 0.7);
+    for (k = 1; k <= kLast; k++){
+      var d = dist(sp, k), bh = (d / top) * ph, bx = L + (k - 0.5) * slot - bw / 2;
+      x.fillStyle = OBS; x.fillRect(bx, T + ph - bh, bw, bh);
+      if (bw >= 24) text(x, fmt(d, 2), bx + bw / 2, T + ph - bh - 5, INK, 11, 600);
+      text(x, (k - 1) + '→' + k, bx + bw / 2, h - 14, MUTED, 11, 400);
+    }
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L, T + ph); x.lineTo(w - R, T + ph); x.stroke();
+    text(x, 'intervalle (durée ' + fmt(dt, dt === 1 ? 0 : 1) + ' s chacun)', L + pw / 2, h - 1, MUTED, 11, 400);
+  }
+
+  /* ---------- état d'animation ---------- */
+  var t = 0, playing = !reduced, hold = 0, sel = [], hits = [];
+
+  function updateParamsUI(){
+    var m = spec.mode;
+    $('p-v').style.display = m === 'mru' ? '' : 'none';
+    $('p-a').style.display = m === 'mrua' ? '' : 'none';
+    $('p-R').style.display = m === 'mcu' ? '' : 'none';
+    $('p-n').style.display = m === 'mcu' ? '' : 'none';
+    $('o-v').textContent = fmt(spec.v, 1) + ' m/s';
+    $('o-a').textContent = fmt(spec.a, 2) + ' m/s²';
+    $('o-R').textContent = fmt(spec.R, 1) + ' m';
+    $('o-n').textContent = fmt(spec.n, 2) + ' tr/s';
+    $('dtinfo').textContent = 'Durée entre deux positions : Δt = ' + fmt(dtOf(spec), dtOf(spec) === 1 ? 0 : 1) + ' s';
+  }
+
+  function updateSummary(){
+    var m = spec.mode, v, kmh;
+    if (m === 'mru'){
+      $('pill').textContent = 'Rectiligne · uniforme';
+      $('vtext').textContent = "La trajectoire est une droite. L'objet parcourt des distances égales pendant des durées égales : sa vitesse ne change pas.";
+      v = spec.v; kmh = v * 3.6;
+      $('calc').textContent = 'v = d ÷ t = ' + fmt(spec.v * 1, 1) + ' m ÷ 1 s = ' + fmt(v, 1) + ' m/s  →  ' + fmt(v, 1) + ' × 3,6 = ' + fmt(kmh, 1) + ' km/h';
+    } else if (m === 'mrua'){
+      $('pill').textContent = 'Rectiligne · uniformément accéléré';
+      $('vtext').textContent = "La trajectoire est une droite. L'objet parcourt des distances de plus en plus grandes pendant des durées égales : sa vitesse augmente. Ici, chaque distance dépasse la précédente de la même quantité.";
+      $('calc').textContent = 'Écart entre deux distances successives : a × Δt² = ' + fmt(spec.a, 2) + ' × 1² = ' + fmt(spec.a, 2) + ' m. La vitesse moyenne dépend de l\'intervalle choisi : mesure-la sur plusieurs intervalles.';
+    } else {
+      $('pill').textContent = 'Circulaire · uniforme';
+      v = 2 * Math.PI * spec.R * spec.n; kmh = v * 3.6;
+      $('vtext').textContent = "La trajectoire est un cercle. L'objet parcourt des distances (des arcs) égales pendant des durées égales. La roue d'une voiture se décrit de la même façon.";
+      $('calc').textContent = 'n = ' + fmt(spec.n, 2) + ' tr/s  (un tour en ' + fmt(1 / spec.n, 1) + ' s).  v = 2 × π × R × n = 2 × π × ' + fmt(spec.R, 1) + ' × ' + fmt(spec.n, 2) + ' = ' + fmt(v, 2) + ' m/s  →  ' + fmt(kmh, 1) + ' km/h';
+    }
+  }
+
+  function clearMeasure(){ sel = []; $('measure').textContent = "Choisis deux positions sur l'enregistrement."; }
+  function restart(){ t = 0; hold = 0; clearMeasure(); }
+  function changed(){ updateParamsUI(); updateSummary(); restart(); }
+
+  $('seg-mode').addEventListener('change', function(){ spec.mode = document.querySelector('input[name=mode]:checked').value; changed(); });
+  [['r-v','v'],['r-a','a'],['r-R','R'],['r-n','n']].forEach(function(p){
+    $(p[0]).addEventListener('input', function(){ spec[p[1]] = parseFloat($(p[0]).value); changed(); });
+  });
+  $('b-play').addEventListener('click', function(){ playing = !playing; $('b-play').textContent = playing ? 'Pause' : 'Lecture'; });
+  $('b-restart').addEventListener('click', restart);
+
+  $('scene').addEventListener('click', function(e){
+    var r = this.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, best = -1, bd = 22;
+    hits.forEach(function(h){ var d = Math.hypot(h.x - mx, h.y - my); if (d < bd){ bd = d; best = h.k; } });
+    if (best < 0) return;
+    if (sel.length >= 2 || sel.indexOf(best) >= 0) sel = [];
+    sel.push(best);
+    if (sel.length < 2){ $('measure').textContent = 'Position A : ' + best + '. Choisis une deuxième position.'; return; }
+    var dt = dtOf(spec), a = Math.min(sel[0], sel[1]), b = Math.max(sel[0], sel[1]);
+    var d = arc(spec, b * dt) - arc(spec, a * dt), tt = (b - a) * dt, v = d / tt;
+    var where = spec.mode === 'mcu' ? ' (mesurée le long du cercle)' : '';
+    $('measure').innerHTML = 'Entre les positions <strong>' + a + '</strong> et <strong>' + b + '</strong> :<br>d = ' + fmt(d, 2) + ' m' + where + ', t = ' + fmt(tt, 1) + ' s<br>v = d ÷ t = ' + fmt(d, 2) + ' ÷ ' + fmt(tt, 1) + ' = <strong>' + fmt(v, 2) + ' m/s</strong> = ' + fmt(v, 2) + ' × 3,6 = <strong>' + fmt(v * 3.6, 1) + ' km/h</strong>';
+  });
+
+  /* ---------- enregistrement mystère ---------- */
+  var mystery = null;
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function newMystery(){
+    var modes = ['mru', 'mrua', 'mcu'], m = modes[Math.floor(Math.random() * 3)];
+    mystery = {mode:m, v:rnd(1, 2), a:rnd(0.2, 0.5), R:rnd(1.2, 2.4), n:rnd(0.15, 0.4)};
+    var ids = ['qt-r', 'qt-c', 'qv-u', 'qv-v'];
+    ids.forEach(function(i){ $(i).checked = false; });
+    $('qres').textContent = ''; $('qres').className = '';
+    drawQuiz();
+  }
+  function drawQuiz(){
+    if (!quiz) return;
+    if (!mystery) { newMystery(); return; }
+    var dtM = dtOf(mystery), kk = kMax(mystery);
+    drawRecord(quiz, mystery, kk, null, null);
+  }
+  $('q-new').addEventListener('click', newMystery);
+  $('q-check').addEventListener('click', function(){
+    var tr = document.querySelector('input[name=q-traj]:checked'), vi = document.querySelector('input[name=q-vit]:checked'), el = $('qres');
+    if (!tr || !vi){ el.textContent = 'Choisis une trajectoire et un type de vitesse.'; el.className = ''; return; }
+    var wantT = mystery.mode === 'mcu' ? 'circ' : 'rect', wantV = mystery.mode === 'mrua' ? 'var' : 'unif';
+    var names = {mru:'rectiligne uniforme', mrua:'rectiligne uniformément accéléré (vitesse variée)', mcu:'circulaire uniforme'};
+    if (tr.value === wantT && vi.value === wantV){ el.textContent = 'Correct : mouvement ' + names[mystery.mode] + '.'; el.className = 'ok'; }
+    else { el.textContent = 'Pas tout à fait. Regarde la trajectoire, puis compare les distances entre points voisins. C\'était un mouvement ' + names[mystery.mode] + '.'; el.className = 'ko'; }
+  });
+
+  /* ---------- boucle ---------- */
+  var last = performance.now();
+  function loop(now){
+    var dtr = Math.min(0.05, (now - last) / 1000); last = now;
+    var te = tEnd(spec), dt = dtOf(spec);
+    if (playing){
+      if (t < te) t = Math.min(te, t + dtr);
+      else { hold += dtr; if (hold > 2) restart(); }
+    }
+    var kLast = Math.min(kMax(spec), Math.floor(t / dt + 1e-9));
+    hits = drawRecord(scene, spec, kLast, t, sel);
+    drawBars(spec, kLast);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); updateParamsUI(); updateSummary();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

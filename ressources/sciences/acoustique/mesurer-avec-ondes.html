@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mesurer avec des ondes : écho, sonar, échographie, radar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}
+.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+#intro h2{margin:0 0 4px;font-size:21px}#intro p{margin:0 0 10px;color:var(--mu)}
+canvas{display:block;width:100%;border-radius:12px;border:1px solid var(--ln)}
+#scene{height:300px;background:#eef6ff}#scope{height:150px;margin-top:8px;background:#0e1a2b}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{font:inherit;font-size:15px;border-radius:12px;border:1px solid var(--ln);background:#fff;padding:9px 16px;cursor:pointer;color:var(--tx)}
+.btn:hover{border-color:var(--ac)}.btn.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}.btn.main:hover{background:#2358d0}
+.ctl input[type=range]{flex:1 1 220px;min-width:160px}
+.ctl select{font:inherit;padding:7px 8px;border-radius:10px;border:1px solid var(--ln)}
+#ro{font-variant-numeric:tabular-nums;color:var(--mu);min-width:150px}
+.two{display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:16px;margin-top:6px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}
+.box h3{margin:0 0 6px;font-size:16px}
+.box table{border-collapse:collapse;width:100%;font-size:15px}.box td{padding:4px 0;border-bottom:1px solid #e6ebf6;vertical-align:top}.box td:last-child{text-align:right;font-weight:700;padding-left:10px}
+.meas{color:#b4580a}
+.q{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #e6ebf6}
+.q:last-child{border:0}.q .t{font-size:15px}.q .in{display:flex;align-items:center;gap:6px}
+.q input{width:110px;height:38px;font:inherit;font-size:18px;font-weight:700;text-align:right;border:2px solid var(--ln);border-radius:10px;padding:0 8px}
+.q input:focus{outline:none;border-color:var(--ac)}.q input.ok{border-color:var(--ok);background:#eafaf0}.q input.ko{border-color:var(--ko);background:#fdeeee}
+.q .u{min-width:34px;color:var(--mu)}.q .h{grid-column:1/-1;font-size:14px;color:#8e1f20}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#fb{margin-top:12px}.fbx{border-radius:14px;padding:12px 16px;border:2px solid}.fbx h3{margin:0 0 4px;font-size:18px}
+.fbx.ok{background:#eafaf0;border-color:var(--ok);color:#0f5f33}.fbx.ko{background:#fdeeee;border-color:var(--ko);color:#8e1f20}
+.fbx.in{background:#eef3ff;border-color:#9fb4e8;color:#233a78}.fbx.wa{background:#fff7e0;border-color:#e6b43a;color:#6b4d05}
+.fbx ul{margin:6px 0 0 18px;padding:0}.fbx li{margin:3px 0}
+sub{font-size:.7em}
+</style>
+</head>
+<body>
+<header><h1>🔊 Mesurer avec des ondes : écho, sonar, échographie, radar</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<main><section class="card">
+ <div id="intro"></div>
+ <canvas id="scene"></canvas><canvas id="scope"></canvas>
+ <div class="ctl"><button class="btn main" id="go">▶ Émettre</button><input type="range" id="scr" min="0" max="1000" value="0" aria-label="temps"><span id="ro"></span><label>Vitesse <select id="spd"><option value="0.4">×0,4</option><option value="1" selected>×1</option><option value="2">×2</option></select></label><button class="btn" id="nw">🎲 Nouvel exercice</button></div>
+ <div class="two"><div class="box" id="data"></div><div class="box"><h3>Questions</h3><div id="qs"></div><div class="bar"><button class="btn main" id="val">✔ Valider</button><button class="btn" id="hint">💡 Principe</button><button class="btn" id="sol">📖 Voir la correction</button></div></div></div>
+ <div id="fb"></div>
+</section></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sig=(x,n)=>+(+x).toPrecision(n), fmt=(x,n=3)=>String(sig(x,n)).replace('.',',');
+const pick=(a,b,st)=>+(a+st*Math.floor(Math.random()*((b-a)/st+1+1e-9))).toFixed(6);
+const UN={s:{n:'s',f:1},ms:{n:'ms',f:1e-3},us:{n:'µs',f:1e-6},ns:{n:'ns',f:1e-9}};
+const SUBS=['₁','₂','₃'];
+const DPR=Math.min(2,window.devicePixelRatio||1);
+
+/* ---------- utilitaires de dessin ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pulse(c,x,y,ang,col,al,sz){c.save();c.translate(x,y);c.rotate(ang);c.lineCap='round';c.strokeStyle=col;
+  for(let k=0;k<3;k++){c.globalAlpha=al*(1-.28*k);c.lineWidth=4-k*.8;const R=sz*1.2;c.beginPath();c.arc(-R-k*sz*.42,0,R,-.5,.5);c.stroke();}c.restore();}
+function glow(c,x,y,r,col,al){c.save();c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore();}
+function arrow2(c,x0,y0,x1,y1,txt,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.6;c.setLineDash([]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  const a=Math.atan2(y1-y0,x1-x0);[[x0,y0,a+Math.PI],[x1,y1,a]].forEach(([x,y,t])=>{c.beginPath();c.moveTo(x,y);c.lineTo(x-9*Math.cos(t-.4),y-9*Math.sin(t-.4));c.lineTo(x-9*Math.cos(t+.4),y-9*Math.sin(t+.4));c.closePath();c.fill();});
+  c.font='700 16px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='bottom';const mx=(x0+x1)/2,my=(y0+y1)/2;c.fillStyle='rgba(255,255,255,.92)';const w=c.measureText(txt).width+10;c.fillRect(mx-w/2,my-22,w,22);c.fillStyle='#1b2438';c.fillText(txt,mx,my-3);c.restore();}
+function label(c,t,x,y,col='#1b2438',al='center'){c.save();c.font='600 13px Space Grotesk,sans-serif';c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y);c.restore();}
+function plane(c,x,y,ang,s,al,col){c.save();c.translate(x,y);c.rotate(ang);c.scale(s,s);c.globalAlpha=al;c.fillStyle=col;
+  c.beginPath();c.moveTo(22,0);c.lineTo(8,-3);c.lineTo(-4,-22);c.lineTo(-9,-22);c.lineTo(-4,-3);c.lineTo(-17,-2);c.lineTo(-22,-9);c.lineTo(-25,-9);c.lineTo(-22,0);c.lineTo(-25,9);c.lineTo(-22,9);c.lineTo(-17,2);c.lineTo(-4,3);c.lineTo(-9,22);c.lineTo(-4,22);c.lineTo(8,3);c.closePath();c.fill();c.restore();}
+
+/* ---------- scènes (fond) ---------- */
+const sky=(c,W,H,h,a='#bfe0ff',b='#eef8ff')=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,h);};
+const SCN={
+echo:{path:(W,H)=>[.12*W+18,.78*H-46,.86*W,.78*H-46],
+ bg(c,W,H,P,S){const gy=.78*H;sky(c,W,H,gy);c.fillStyle='#7bb26b';c.fillRect(0,gy,W,H-gy);c.fillStyle='#5f9a52';c.fillRect(0,gy,W,5);
+  const xc=S.x1;c.fillStyle='#8b8f98';c.beginPath();c.moveTo(xc,gy);c.lineTo(xc-5,.55*H);c.lineTo(xc+9,.34*H);c.lineTo(xc,.2*H);c.lineTo(W,.12*H);c.lineTo(W,gy);c.closePath();c.fill();
+  c.strokeStyle='#6d717a';c.lineWidth=2;for(let k=1;k<6;k++){c.beginPath();c.moveTo(xc+4,gy-k*.1*H);c.lineTo(W,gy-k*.1*H-8);c.stroke();}
+  const px=.12*W;c.fillStyle='#e8b894';c.beginPath();c.arc(px,gy-54,10,0,7);c.fill();c.fillStyle='#2f6df6';rr(c,px-9,gy-42,18,28,6);c.fill();c.strokeStyle='#2a3350';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(px-4,gy-14);c.lineTo(px-6,gy);c.moveTo(px+4,gy-14);c.lineTo(px+6,gy);c.moveTo(px+8,gy-36);c.lineTo(px+18,gy-46);c.stroke();
+  label(c,'falaise',xc+60,.28*H,'#fff');arrow2(c,S.x0,gy+.1*H,xc,gy+.1*H,'d = ?','#b4580a');}},
+son:{path:(W,H)=>[.5*W,.30*H,.5*W,.9*H],
+ bg(c,W,H,P,S){const y0=S.y0,y1=S.y1;sky(c,W,H,y0,'#cfe8ff','#f1f9ff');const g=c.createLinearGradient(0,y0,0,H);g.addColorStop(0,'#5aa8e6');g.addColorStop(1,'#14508c');c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
+  c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.moveTo(S.x0,y0+4);c.lineTo(S.x0-.17*W,y1);c.lineTo(S.x0+.17*W,y1);c.closePath();c.fill();
+  c.fillStyle='#d9c48f';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=10)c.lineTo(x,y1+6*Math.sin((x-S.x0)/40)+(Math.abs(x-S.x0)>.3*W?-10:0));c.lineTo(W,H);c.closePath();c.fill();
+  const bx=S.x0;c.fillStyle='#c9372c';c.beginPath();c.moveTo(bx-80,y0-18);c.lineTo(bx+80,y0-18);c.lineTo(bx+55,y0+3);c.lineTo(bx-55,y0+3);c.closePath();c.fill();c.fillStyle='#fff';rr(c,bx-30,y0-44,46,26,4);c.fill();c.fillStyle='#8cc8f2';c.fillRect(bx-24,y0-38,14,10);c.fillRect(bx-6,y0-38,14,10);c.fillStyle='#333';c.fillRect(bx+30,y0-60,3,42);
+  c.fillStyle='#222';rr(c,bx-9,y0+3,18,6,3);c.fill();
+  const fish=(x,y,s,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,16*s,7*s,0,0,7);c.fill();c.beginPath();c.moveTo(x+14*s,y);c.lineTo(x+25*s,y-8*s);c.lineTo(x+25*s,y+8*s);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-8*s,y-2*s,2*s,0,7);c.fill();};
+  const f=S.map(P.refl[0].d);[[-90,-12],[-60,14],[-30,-4],[0,0],[40,-14],[75,10],[105,-6]].forEach(([dx,dy],i)=>fish(f.x+dx-(i==3?0:0),f.y+dy,i==3?1.15:.8,i==3?'#ffd54a':'#f7d98b'));
+  arrow2(c,S.x0+.2*W,y0,S.x0+.2*W,y1,'p = ?','#fff');}},
+eco:{path:(W,H)=>[.5*W,.30*H,.5*W,.96*H],
+ bg(c,W,H,P,S){c.fillStyle='#fde9d6';c.fillRect(0,0,W,H);const bx0=.25*W,bw=.5*W;c.fillStyle='#f1c3a0';rr(c,bx0,.27*H,bw,H*.9,26);c.fill();c.fillStyle='#e8b189';c.fillRect(bx0,.27*H,bw,.03*H);
+  const a=S.map(P.refl[0].d),b=S.map(P.refl[1].d);c.fillStyle='rgba(176,64,64,.55)';c.strokeStyle='rgba(120,30,30,.8)';c.lineWidth=2;c.beginPath();c.ellipse(S.x0,(a.y+b.y)/2,.13*W,(b.y-a.y)/2,0,0,7);c.fill();c.stroke();
+  label(c,'organe',S.x0+.13*W+42,(a.y+b.y)/2,'#7a2323');
+  c.fillStyle='#7ed6df';c.fillRect(S.x0-40,S.y0-4,80,6);c.fillStyle='#4a5568';rr(c,S.x0-38,.1*H,76,.14*H,8);c.fill();c.fillStyle='#2d3748';rr(c,S.x0-24,.04*H,48,.07*H,6);c.fill();c.fillStyle='#cbd5e0';c.fillRect(S.x0-38,.22*H,76,4);
+  c.strokeStyle='#4a5568';c.lineWidth=4;c.beginPath();c.moveTo(S.x0,.04*H);c.quadraticCurveTo(S.x0+60,.0,S.x0+.18*W,.05*H);c.stroke();
+  label(c,'sonde',S.x0-60,.17*H,'#2d3748');label(c,'gel',S.x0+60,S.y0-6,'#0a6c78');}},
+par:{path:(W,H)=>[.38*W,.6*H,.86*W,.6*H],
+ bg(c,W,H,P,S){const ry=.78*H;sky(c,W,H,ry,'#d8ecff','#f3faff');c.fillStyle='#6b7280';c.fillRect(0,ry,W,H-ry);c.fillStyle='#e5e7eb';for(let x=10;x<W;x+=80)c.fillRect(x,ry+.1*H,40,5);
+  const wx=S.x1;c.fillStyle='#b4533c';c.fillRect(wx,.2*H,W-wx,ry-.2*H);c.strokeStyle='#8f3f2c';c.lineWidth=2;for(let y=.2*H;y<ry;y+=24){c.beginPath();c.moveTo(wx,y);c.lineTo(W,y);c.stroke();for(let x=wx+((y/24|0)%2?18:0);x<W;x+=36){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+24);c.stroke();}}
+  const cx=.08*W,cr=S.x0;c.fillStyle='#2f6df6';rr(c,cx,.5*H,cr-cx,.2*H,16);c.fill();c.fillStyle='#2552bd';rr(c,cx+.07*W,.36*H,(cr-cx)*.55,.16*H,14);c.fill();c.fillStyle='#bfe0ff';rr(c,cx+.08*W,.385*H,(cr-cx)*.5,.11*H,8);c.fill();
+  [cx+.06*W,cr-.07*W].forEach(x=>{c.fillStyle='#222';c.beginPath();c.arc(x,.7*H,.05*H,0,7);c.fill();c.fillStyle='#aaa';c.beginPath();c.arc(x,.7*H,.022*H,0,7);c.fill();});
+  c.fillStyle='#111';c.beginPath();c.arc(cr,S.y0,6,0,7);c.fill();label(c,'capteur',cr-30,.47*H,'#fff');label(c,'mur',wx+60,.3*H,'#fff');arrow2(c,cr,ry+.1*H,wx,ry+.1*H,'d = ?','#fff');}},
+cnd:{path:(W,H)=>[.5*W,.28*H,.5*W,.88*H],
+ bg(c,W,H,P,S){c.fillStyle='#eef2f8';c.fillRect(0,0,W,H);const g=c.createLinearGradient(0,S.y0,0,S.y1);g.addColorStop(0,'#cfd6e0');g.addColorStop(1,'#9aa5b5');c.fillStyle=g;c.fillRect(.1*W,S.y0,.8*W,S.y1-S.y0);c.strokeStyle='#6b7688';c.lineWidth=2;c.strokeRect(.1*W,S.y0,.8*W,S.y1-S.y0);
+  const d=S.map(P.refl[0].d);c.fillStyle='#2a2f3a';c.beginPath();c.ellipse(d.x+4,d.y,16,5,.25,0,7);c.fill();c.strokeStyle='#2a2f3a';c.lineWidth=2.5;c.beginPath();c.moveTo(d.x-12,d.y+3);c.lineTo(d.x-26,d.y+9);c.moveTo(d.x+20,d.y-2);c.lineTo(d.x+34,d.y-8);c.stroke();
+  c.fillStyle='#4a5568';rr(c,S.x0-34,.08*H,68,.17*H,8);c.fill();c.fillStyle='#2d3748';rr(c,S.x0-22,.02*H,44,.07*H,6);c.fill();c.fillStyle='#7ed6df';c.fillRect(S.x0-34,S.y0-4,68,5);
+  label(c,'sonde',S.x0-70,.17*H,'#2d3748');label(c,'pièce en acier',.2*W,(S.y0+S.y1)/2,'#3b4558');label(c,'face arrière',.8*W,S.y1-12,'#3b4558');
+  arrow2(c,.84*W,S.y0,.84*W,S.y1,'e = ?','#b4580a');}},
+rad:{path:(W,H)=>[.15*W,.6*H,.74*W,.6*H],
+ bg(c,W,H,P,S){const ry=.7*H;sky(c,W,H,ry,'#bcdcf7','#eef7ff');c.fillStyle='#9ccf86';c.fillRect(0,ry-.06*H,W,.06*H);c.fillStyle='#5d6470';c.fillRect(0,ry,W,H-ry);c.fillStyle='#f3f4f6';for(let x=10;x<W;x+=90)c.fillRect(x,ry+.13*H,46,5);c.fillStyle='#fff';c.fillRect(0,ry+.01*H,W,3);
+  /* radar sur trépied */
+  const rx=.07*W;c.strokeStyle='#444';c.lineWidth=3;c.beginPath();c.moveTo(rx,ry-.02*H);c.lineTo(rx-12,ry+.05*H);c.moveTo(rx,ry-.02*H);c.lineTo(rx+12,ry+.05*H);c.moveTo(rx,ry-.02*H);c.lineTo(rx,ry-.12*H);c.stroke();
+  c.fillStyle='#2d3748';rr(c,rx-4,ry-.2*H,.065*W,.1*H,6);c.fill();c.fillStyle='#e2e8f0';c.beginPath();c.arc(rx+.045*W,ry-.15*H,.026*H*2,0,7);c.fill();label(c,'radar',rx+12,ry-.24*H,'#1b2438');
+  /* panneau de limitation */
+  const sx=.3*W,sy=ry-.2*H;c.fillStyle='#777';c.fillRect(sx-2,sy,4,.2*H+.04*H);c.fillStyle='#fff';c.strokeStyle='#d62828';c.lineWidth=7;c.beginPath();c.arc(sx,sy-.1*H,.1*H,0,7);c.fill();c.stroke();
+  c.fillStyle='#111';c.font='700 '+Math.round(.11*H)+'px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(P.limit),sx,sy-.1*H+2);
+  /* voiture de face (vue de côté, roulant vers la gauche) */
+  const d=P.view.d,fx=S.map(d).x,L=.17*W,gy=ry+.07*H,h=.12*H;c.fillStyle='#d62828';rr(c,fx,gy-h,L,h,14);c.fill();c.fillStyle='#a31d1d';rr(c,fx+L*.3,gy-h-.07*H,L*.5,.09*H,12);c.fill();c.fillStyle='#bfe0ff';rr(c,fx+L*.33,gy-h-.055*H,L*.44,.065*H,8);c.fill();
+  [fx+L*.2,fx+L*.8].forEach(x=>{c.fillStyle='#111';c.beginPath();c.arc(x,gy,.04*H,0,7);c.fill();c.fillStyle='#aaa';c.beginPath();c.arc(x,gy,.017*H,0,7);c.fill();});
+  c.fillStyle='#ffe066';c.beginPath();c.arc(fx+4,gy-h*.55,4,0,7);c.fill();
+  const k=P.view.k;if(k>=0)arrow2(c,S.x0,ry+.28*H,fx,ry+.28*H,'d'+(P.shots.length>1?['₁','₂'][k]:'')+' = ?','#fff');
+  else label(c,'0,50 s plus tard…',(S.x0+fx)/2,ry+.22*H,'#fff');}}
+};
+/* ---------- exercices ---------- */
+const Q=(txt,u,ans,sol,o={})=>Object.assign({txt,u,ans,sol,tol:.02},o);
+const CL='3,00×10⁸';
+const SC=[
+{tab:'Écho',lvl:1,tU:'s',dig:3,col:['#2f6df6','#f08a1c'],scene:'echo',
+ title:'L\'écho d\'une falaise',intro:'Un randonneur crie face à une falaise et entend son écho. Le son fait un aller-retour : il va jusqu\'à la falaise, se réfléchit et revient. Lance l\'émission, lis la durée Δt entre le cri et l\'écho, puis calcule la distance.',
+ hint:'Pendant Δt, le son parcourt l\'aller et le retour, soit <b>2 d</b> : v = 2d / Δt, donc <b>d = v × Δt / 2</b>.',
+ gen(){const v=340,d0=pick(60,600,5),t=sig(2*d0/v,3);return {v,refl:[{t,label:'falaise'}],
+  giv:[['Célérité du son dans l\'air à 20 °C','v = 340 m/s'],['Durée minimale pour distinguer un écho','0,1 s']],
+  qs:[Q('Distance totale parcourue par le son entre le cri et le retour de l\'écho','m',v*t,`d<sub>tot</sub> = v × Δt = 340 × ${fmt(t)} = ${fmt(v*t)} m`,{total:1}),
+      Q('Distance entre le randonneur et la falaise','m',v*t/2,`d = v × Δt / 2 = 340 × ${fmt(t)} / 2 = ${fmt(v*t/2)} m`,{half:1}),
+      Q('Distance minimale à laquelle il faut se placer d\'une paroi pour distinguer l\'écho du son émis','m',17,'d<sub>min</sub> = v × Δt<sub>min</sub> / 2 = 340 × 0,1 / 2 = 17 m',{half:1})]};}},
+{tab:'Sondeur de bateau',lvl:1,tU:'ms',dig:3,col:['#ffffff','#ffd54a'],scene:'son',
+ title:'Le sondeur d\'un bateau de pêche',intro:'Un sondeur envoie une salve d\'ultrasons vers le fond. L\'écho d\'un banc de poissons revient en premier, puis celui du fond marin. Lis les deux durées sur l\'oscilloscope et déduis les profondeurs.',
+ hint:'Chaque écho correspond à un aller-retour : <b>p = v × Δt / 2</b>. La distance entre deux obstacles est la différence de leurs profondeurs.',
+ gen(){const v=1500,df=pick(10,120,5),db=df+pick(20,150,5),t1=sig(2*df/v/1e-3,3)*1e-3,t2=sig(2*db/v/1e-3,3)*1e-3;
+  return {v,refl:[{t:t1,label:'banc de poissons'},{t:t2,label:'fond marin'}],
+  giv:[['Célérité des ultrasons dans l\'eau de mer','v = 1500 m/s'],['Fréquence des ultrasons','f = 50 kHz']],
+  qs:[Q('Profondeur du banc de poissons','m',v*t1/2,`p<sub>1</sub> = v × Δt<sub>1</sub> / 2 = 1500 × ${fmt(t1/1e-3)}×10⁻³ / 2 = ${fmt(v*t1/2)} m`,{half:1}),
+      Q('Profondeur du fond marin','m',v*t2/2,`p<sub>2</sub> = v × Δt<sub>2</sub> / 2 = 1500 × ${fmt(t2/1e-3)}×10⁻³ / 2 = ${fmt(v*t2/2)} m`,{half:1}),
+      Q('Distance entre le banc de poissons et le fond','m',v*(t2-t1)/2,`p<sub>2</sub> − p<sub>1</sub> = ${fmt(v*t2/2)} − ${fmt(v*t1/2)} = ${fmt(v*(t2-t1)/2)} m`,{half:1})]};}},
+{tab:'Échographie',lvl:2,tU:'us',dig:3,col:['#1f7a8c','#e8590c'],scene:'eco',
+ title:'Échographie d\'un organe',intro:'Une sonde échographique envoie des ultrasons dans le corps. Une partie est réfléchie à chaque changement de milieu : on lit l\'écho de la paroi avant de l\'organe, puis celui de sa paroi arrière. Les durées sont en microsecondes (1 µs = 10⁻⁶ s).',
+ hint:'Même principe que le sondeur : <b>d = v × Δt / 2</b>. L\'épaisseur de l\'organe est la différence des deux profondeurs. La longueur d\'onde est <b>λ = v / f</b>.',
+ gen(){const v=1540,d1=pick(2,5,.5),e=pick(2,6,.5),t1=sig(2*d1*.01/v/1e-6,3)*1e-6,t2=sig(2*(d1+e)*.01/v/1e-6,3)*1e-6,a=v*t1/2*100,b=v*t2/2*100;
+  return {v,refl:[{t:t1,label:'paroi avant'},{t:t2,label:'paroi arrière'}],
+  giv:[['Célérité des ultrasons dans les tissus mous','v = 1540 m/s'],['Fréquence de la sonde','f = 3,5 MHz']],
+  qs:[Q('Profondeur de la paroi avant de l\'organe','cm',a,`d<sub>1</sub> = v × Δt<sub>1</sub> / 2 = 1540 × ${fmt(t1/1e-6)}×10⁻⁶ / 2 = ${fmt(a/100,3)} m = ${fmt(a)} cm`,{half:1}),
+      Q('Profondeur de la paroi arrière de l\'organe','cm',b,`d<sub>2</sub> = v × Δt<sub>2</sub> / 2 = ${fmt(b/100,3)} m = ${fmt(b)} cm`,{half:1}),
+      Q('Épaisseur de l\'organe','cm',b-a,`e = d<sub>2</sub> − d<sub>1</sub> = ${fmt(b)} − ${fmt(a)} = ${fmt(b-a)} cm`,{half:1}),
+      Q('Longueur d\'onde des ultrasons dans les tissus','mm',.44,'λ = v / f = 1540 / 3,5×10⁶ = 4,4×10⁻⁴ m = 0,44 mm')]};}},
+{tab:'Aide au stationnement',lvl:2,tU:'ms',dig:3,col:['#ffffff','#ffd54a'],scene:'par',
+ title:'Le capteur de recul d\'une voiture',intro:'Les capteurs de recul émettent des ultrasons de 40 kHz. La célérité du son dépend de la température : elle faut calculer v avant de trouver la distance à l\'obstacle.',
+ hint:'Calcule d\'abord <b>v = 331 + 0,6 θ</b>, puis <b>d = v × Δt / 2</b>. Pour la longueur d\'onde : <b>λ = v / f</b>.',
+ gen(){const th=pick(0,35,5),v=331+.6*th,d0=pick(.4,2.5,.05),t=sig(2*d0/v/1e-3,3)*1e-3;
+  return {v,refl:[{t,label:'mur'}],
+  giv:[['Célérité du son dans l\'air','v = 331 + 0,6 θ  (θ en °C)'],['Température de l\'air',`θ = ${th} °C`],['Fréquence du capteur','f = 40 kHz'],['Distance d\'alerte sonore','0,30 m']],
+  qs:[Q('Célérité du son à cette température','m/s',v,`v = 331 + 0,6 × ${th} = ${fmt(v,4)} m/s`),
+      Q('Distance entre le capteur et le mur','m',v*t/2,`d = v × Δt / 2 = ${fmt(v,4)} × ${fmt(t/1e-3)}×10⁻³ / 2 = ${fmt(v*t/2)} m`,{half:1}),
+      Q('Durée Δt à partir de laquelle l\'alerte se déclenche (obstacle à 0,30 m)','ms',2*.3/v*1e3,`Δt = 2d / v = 2 × 0,30 / ${fmt(v,4)} = ${fmt(2*.3/v*1e3)} ms`),
+      Q('Longueur d\'onde des ultrasons émis','mm',v/4e4*1e3,`λ = v / f = ${fmt(v,4)} / 40000 = ${fmt(v/4e4*1e3)} mm`)]};}},
+{tab:'Contrôle non destructif',lvl:2,tU:'us',dig:3,col:['#2f6df6','#e8590c'],scene:'cnd',
+ title:'Détecter un défaut dans une pièce d\'acier',intro:'Pour vérifier une pièce métallique (rail, soudure, pièce d\'avion) sans la casser, on la sonde avec des ultrasons. Une fissure interne renvoie un écho avant celui de la face arrière.',
+ hint:'Les ultrasons vont beaucoup plus vite dans l\'acier : <b>x = v × Δt / 2</b>. Compare le temps de l\'écho du défaut à celui de la face arrière.',
+ gen(){const v=5900,e=pick(20,80,5),x=pick(5,e-10,5),t1=sig(2*x*1e-3/v/1e-6,3)*1e-6,t2=sig(2*e*1e-3/v/1e-6,3)*1e-6,a=v*t1/2*1e3,b=v*t2/2*1e3;
+  return {v,refl:[{t:t1,label:'défaut'},{t:t2,label:'face arrière'}],
+  giv:[['Célérité des ultrasons dans l\'acier','v = 5900 m/s'],['Fréquence de la sonde','f = 5 MHz']],
+  qs:[Q('Profondeur du défaut sous la face d\'entrée','mm',a,`x = v × Δt<sub>1</sub> / 2 = 5900 × ${fmt(t1/1e-6)}×10⁻⁶ / 2 = ${fmt(a/1e3,3)} m = ${fmt(a)} mm`,{half:1}),
+      Q('Épaisseur de la pièce','mm',b,`e = v × Δt<sub>2</sub> / 2 = ${fmt(b/1e3,3)} m = ${fmt(b)} mm`,{half:1}),
+      Q('Distance entre le défaut et la face arrière','mm',b-a,`e − x = ${fmt(b)} − ${fmt(a)} = ${fmt(b-a)} mm`,{half:1})]};}},
+{tab:'Radar routier',lvl:3,tU:'ns',dig:4,col:['#8e44ad','#e67e22'],scene:'rad',
+ title:'Le radar routier : mesurer une vitesse',intro:'Un radar routier émet des ondes radio (non sonores) qui se propagent à la vitesse de la lumière. Il fait <b>deux mesures de distance</b> séparées de τ = 0,50 s : on en déduit la vitesse de la voiture, que l\'on compare à la limitation indiquée par le panneau. Lance l\'émission : les deux mesures se font l\'une après l\'autre.',
+ hint:'Pour chaque mesure : <b>d = c × Δt / 2</b>, avec c = 3,00×10⁸ m/s. La voiture a parcouru <b>d₁ − d₂</b> en τ = 0,50 s, donc <b>v = (d₁ − d₂) / τ</b>. Pour convertir : 1 m/s = 3,6 km/h.',
+ gen(){const c=3e8,lims=[50,80,90,110],L=lims[Math.floor(Math.random()*4)],off=[-20,-15,-10,10,15,20,25][Math.floor(Math.random()*7)],kmh=L+off,u=kmh/3.6,d1=pick(50,100,5),d2=d1-u*.5,
+  t1=sig(2*d1/c/1e-9,4)*1e-9,t2=sig(2*d2/c/1e-9,4)*1e-9,a=c*t1/2,b=c*t2/2,sp=(a-b)/.5;
+  return {v:c,limit:L,shots:[{refl:[{t:t1,label:'voiture, mesure 1'}]},{refl:[{t:t2,label:'voiture, mesure 2'}]}],
+  giv:[['Célérité des ondes radio','c = 3,00×10⁸ m/s'],['Durée entre les deux mesures','τ = 0,50 s'],['Limitation de vitesse','lue sur le panneau']],
+  qs:[Q('Distance de la voiture lors de la 1ʳᵉ mesure','m',a,`d<sub>1</sub> = c × Δt<sub>1</sub> / 2 = 3,00×10⁸ × ${fmt(t1/1e-9,4)}×10⁻⁹ / 2 = ${fmt(a)} m`,{half:1,tol:.015}),
+      Q('Distance de la voiture lors de la 2ᵉ mesure','m',b,`d<sub>2</sub> = c × Δt<sub>2</sub> / 2 = ${fmt(b)} m`,{half:1,tol:.015}),
+      Q('Distance parcourue par la voiture entre les deux mesures','m',a-b,`d<sub>1</sub> − d<sub>2</sub> = ${fmt(a)} − ${fmt(b)} = ${fmt(a-b)} m`,{tol:.04}),
+      Q('Vitesse de la voiture','m/s',sp,`v = (d<sub>1</sub> − d<sub>2</sub>) / τ = ${fmt(a-b)} / 0,50 = ${fmt(sp)} m/s`,{tol:.04}),
+      Q('La même vitesse en km/h','km/h',sp*3.6,`${fmt(sp)} × 3,6 = ${fmt(sp*3.6)} km/h`,{tol:.04}),
+      {txt:'La voiture est-elle en excès de vitesse (limitation du panneau) ?',u:'',type:'yn',ans:sp*3.6>L?1:0,tol:0,sol:`Vitesse ${fmt(sp*3.6)} km/h ${sp*3.6>L?'>':'<'} limite ${L} km/h : ${sp*3.6>L?'<b>oui</b>, excès de vitesse':'<b>non</b>, pas d\'excès'}.`}]};}}
+];
+SC[3].intro=SC[3].intro.replace('elle faut calculer','il faut donc calculer');
+/* ---------- état et moteur ---------- */
+const ST=SC.map(()=>({P:null,T:0,run:false,measured:false,spd:1,solved:false,tmax:1,ans:[],res:[]}));
+let cur=0;
+function fresh(i){const s=ST[i],P=SC[i].gen();if(!P.shots)P.shots=[{refl:P.refl}];
+  P.shots.forEach(sh=>{sh.refl.forEach(r=>r.d=P.v*r.t/2);sh.tlast=Math.max(...sh.refl.map(r=>r.t));});
+  P.dmax=Math.max(...P.shots.map(sh=>Math.max(...sh.refl.map(r=>r.d))));P.tlast=Math.max(...P.shots.map(sh=>sh.tlast));P.TT=P.shots.length>1?2.25:1;
+  P.view={d:P.shots[0].refl[0].d,k:0};P.refl=P.shots[0].refl;
+  s.P=P;s.T=0;s.run=false;s.measured=false;s.tmax=P.tlast*1.12;s.ans=P.qs.map(()=>'');s.res=[];}
+SC.forEach((_,i)=>fresh(i));
+/* état de la chronologie : k = numéro de mesure (-1 = déplacement), t = temps dans la mesure */
+function sstate(s){const P=s.P,T=s.T;if(P.shots.length<2)return {k:0,t:T*s.tmax,mv:0};
+  if(T<1)return {k:0,t:T*s.tmax,mv:0};if(T<1.25)return {k:-1,t:s.tmax,mv:(T-1)/.25};return {k:1,t:Math.min(1,T-1.25)*s.tmax,mv:1};}
+function mkS(W,H){const sc=SC[cur],P=ST[cur].P,[x0,y0,x1,y1]=SCN[sc.scene].path(W,H),L=P.dmax;
+  return {x0,y0,x1,y1,map:s=>({x:x0+(x1-x0)*s/L,y:y0+(y1-y0)*s/L}),ang:Math.atan2(y1-y0,x1-x0)};}
+function sizeCanvas(c){const w=c.clientWidth,h=c.clientHeight;if(c.width!==w*DPR||c.height!==h*DPR){c.width=w*DPR;c.height=h*DPR;}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);return [x,w,h];}
+function drawScene(){const [c,W,H]=sizeCanvas($('#scene')),sc=SC[cur],s=ST[cur],P=s.P,S=mkS(W,H),q=sstate(s);c.clearRect(0,0,W,H);
+  const k=Math.max(0,q.k);P.refl=P.shots[k].refl;const e=P.shots.length>1?(q.k<0?q.mv*q.mv*(3-2*q.mv):0):0;
+  P.view={k:q.k,d:P.shots.length>1?(q.k<0?P.shots[0].refl[0].d+(P.shots[1].refl[0].d-P.shots[0].refl[0].d)*e:P.shots[q.k].refl[0].d):P.refl[0].d};
+  SCN[sc.scene].bg(c,W,H,P,S);if(q.k<0)return;
+  const t=q.t,v=P.v,sz=Math.max(20,Math.min(30,W/40)),[co,ce]=sc.col,tm=s.tmax;
+  if(t<.06*tm)glow(c,S.x0,S.y0,10+t/tm*400,co,1-t/(.06*tm));
+  if(v*t<=P.view.d+1e-9||P.shots.length<2&&v*t<=P.dmax){const p=S.map(v*t);if(t<=P.tlast)pulse(c,p.x,p.y,S.ang,co,1,sz);}
+  P.refl.forEach(r=>{const u=t-r.t/2;if(u>=0){const qq=r.d-v*u;if(qq>0){const p=S.map(qq);pulse(c,p.x,p.y,S.ang+Math.PI,ce,.9,sz);}
+    if(u<.08*tm){const p=S.map(r.d);glow(c,p.x,p.y,8+u/tm*250,ce,1-u/(.08*tm));}
+    if(t>=r.t){const p=S.map(0),kk=t-r.t;if(kk<.06*tm)glow(c,p.x,p.y,6+kk/tm*300,ce,1-kk/(.06*tm));}}});}
+function nice(x){const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*e;}
+function drawScope(){const [c,W,H]=sizeCanvas($('#scope')),sc=SC[cur],s=ST[cur],P=s.P,q=sstate(s),k0=Math.max(0,q.k),un=UN[sc.tU],L=46,R=14,T=14,B=26,pw=W-L-R,ph=H-T-B,mid=T+ph/2;
+  c.fillStyle='#0e1a2b';c.fillRect(0,0,W,H);const tm=s.tmax,X=t=>L+pw*t/tm,step=nice(tm/un.f/9)*un.f;
+  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;c.font='12px Space Grotesk,sans-serif';c.fillStyle='#9fb0cc';c.textAlign='center';
+  for(let k=0;k*step<=tm*1.0001;k++){const x=X(k*step);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.fillText(fmt(k*step/un.f,3),x,H-10);}
+  c.beginPath();c.moveTo(L,mid);c.lineTo(W-R,mid);c.stroke();c.textAlign='right';c.fillText('0',L-6,mid+4);c.fillStyle='#cfe0ff';c.textAlign='left';c.fillText('t ('+un.n+')',W-R-52,H-26);
+  P.refl=P.shots[k0].refl;const wp=tm*.014,pk=[{t:0,a:1,col:'#6fe3a1'}].concat(P.refl.map((r,i)=>({t:r.t,a:.85-.2*i,col:'#ffb454',i})));
+  const y=u=>pk.reduce((a,p)=>{const z=u-p.t-wp*1.6;return a+p.a*Math.exp(-z*z/(2*(wp*.55)**2))*Math.sin(z*2*Math.PI/(wp/3.4));},0);
+  c.lineWidth=1.6;c.strokeStyle='#6fe3a1';c.beginPath();const lim=Math.min(q.t,tm);let first=true;
+  for(let px=0;px<=pw;px+=.5){const u=px/pw*tm;if(u>lim)break;const yy=mid-ph*.42*y(u);if(first){c.moveTo(L+px,yy);first=false;}else c.lineTo(L+px,yy);}c.stroke();
+  c.font='700 13px Space Grotesk,sans-serif';c.textAlign='center';label(c,'émission',X(wp*1.6),T+8,'#6fe3a1');
+  P.refl.forEach((r,i)=>{if(q.t>=r.t){const x=X(r.t);c.save();c.strokeStyle='#ffb454';c.setLineDash([4,4]);c.beginPath();c.moveTo(x,T+16);c.lineTo(x,T+ph);c.stroke();c.restore();
+    const sy=P.shots.length>1?SUBS[k0]:P.refl.length>1?SUBS[i]:'';label(c,'Δt'+sy+' = '+fmt(r.t/un.f,sc.dig)+' '+un.n,x+ (x>W-150?-6:6),T+10+ (i%2)*14,'#ffd9a0',x>W-150?'right':'left');}});
+  c.strokeStyle='#fff';c.globalAlpha=.55;c.beginPath();c.moveTo(X(q.t),T);c.lineTo(X(q.t),T+ph);c.stroke();c.globalAlpha=1;}
+function updateRO(){const s=ST[cur],un=UN[SC[cur].tU],q=sstate(s),P=s.P;$('#ro').textContent=(P.shots.length>1?(q.k<0?'déplacement':'mesure '+(q.k+1)+' · '):'')+(q.k<0?'':'t = '+fmt(q.t/un.f,3)+' '+un.n);$('#scr').value=Math.round(1000*s.T/P.TT);}
+let last=0;
+function chk(s){const q=sstate(s),P=s.P;if(q.k===P.shots.length-1&&q.t>=P.shots[q.k].tlast&&!s.measured){s.measured=true;buildData();}}
+function loop(ts){const s=ST[cur],dt=Math.min(.05,(ts-last)/1000);last=ts;
+  if(s.run){s.T+=dt/5.5*s.spd;chk(s);if(s.T>=s.P.TT){s.T=s.P.TT;s.run=false;setGo();}}
+  drawScene();drawScope();updateRO();requestAnimationFrame(loop);}
+function setGo(){const s=ST[cur];$('#go').textContent=s.run?'⏸ Pause':(s.T>0&&s.T<s.P.TT?'▶ Reprendre':'▶ Émettre');}
+$('#go').onclick=()=>{const s=ST[cur];if(s.run){s.run=false;}else{if(s.T>=s.P.TT)s.T=0;s.run=true;}setGo();};
+$('#scr').oninput=e=>{const s=ST[cur];s.run=false;s.T=e.target.value/1000*s.P.TT;chk(s);setGo();};
+$('#spd').onchange=e=>{ST[cur].spd=+e.target.value;};
+$('#nw').onclick=()=>{fresh(cur);buildAll();};
+
+/* ---------- interface ---------- */
+function score(){const d=ST.filter(s=>s.solved).length;$('#score').innerHTML=`Exercices réussis : <b>${d} / ${SC.length}</b>`+(d===SC.length?' 🎉 Bravo !':'');
+  $$('#tabs .tab').forEach((b,i)=>b.classList.toggle('done',ST[i].solved));}
+function buildTabs(){$('#tabs').innerHTML=SC.map((e,i)=>`<button class="tab${i===cur?' on':''}" data-i="${i}"><b>${i+1}. ${e.tab}</b><small>${'★'.repeat(e.lvl)}${'☆'.repeat(3-e.lvl)}</small></button>`).join('');
+  $$('#tabs .tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;buildTabs();buildAll();});score();}
+function buildData(){const sc=SC[cur],s=ST[cur],un=UN[sc.tU],P=s.P;let h='<h3>Données et mesures</h3><table>';
+  P.giv.forEach(g=>h+=`<tr><td>${g[0]}</td><td>${g[1]}</td></tr>`);
+  P.shots.forEach((sh,k)=>sh.refl.forEach((r,i)=>{const sy=P.shots.length>1?SUBS[k]:sh.refl.length>1?SUBS[i]:'';h+=`<tr><td>Durée mesurée Δt${sy} <span style="color:var(--mu)">(${r.label})</span></td><td class="meas">${s.measured?fmt(r.t/un.f,sc.dig)+' '+un.n:'à lire sur l\'oscilloscope'}</td></tr>`;}));
+  $('#data').innerHTML=h+'</table>'+(s.measured?'':'<div style="color:var(--mu);font-size:14px;margin-top:6px">▶ Lance l\'émission pour faire la mesure.</div>');}
+function buildQs(){const s=ST[cur];$('#qs').innerHTML=s.P.qs.map((q,i)=>`<div class="q"><div class="t">${i+1}. ${q.txt}</div><div class="in">${q.type==='yn'?`<select data-i="${i}" style="font:inherit;font-size:17px;height:38px;border-radius:10px;border:2px solid var(--ln);padding:0 8px"><option value="">—</option><option value="1"${s.ans[i]==='1'?' selected':''}>Oui</option><option value="0"${s.ans[i]==='0'?' selected':''}>Non</option></select>`:`<input type="text" inputmode="decimal" autocomplete="off" data-i="${i}" value="${s.ans[i]||''}" aria-label="réponse ${i+1}"><span class="u">${q.u}</span>`}</div><div class="h" style="display:none"></div></div>`).join('');
+  $$('#qs input,#qs select').forEach(inp=>{inp.oninput=inp.onchange=()=>{s.ans[+inp.dataset.i]=inp.value;inp.className='';inp.closest('.q').querySelector('.h').style.display='none';$('#fb').innerHTML='';};inp.onkeydown=e=>{if(e.key==='Enter')validate();};});}
+function buildAll(){const sc=SC[cur];$('#intro').innerHTML=`<h2>${cur+1}. ${sc.title} <small style="font-weight:400;color:var(--mu);font-size:14px">· difficulté ${'★'.repeat(sc.lvl)}</small></h2><p>${sc.intro}</p>`;
+  $('#spd').value=ST[cur].spd;buildData();buildQs();$('#fb').innerHTML='';setGo();score();}
+function validate(){const s=ST[cur];if(!s.measured){$('#fb').innerHTML='<div class="fbx wa"><h3>⚠️ Fais d\'abord la mesure</h3>Lance l\'émission (▶ Émettre) jusqu\'au retour de tous les échos pour lire les durées Δt.</div>';return;}
+  let ok=0,empty=0;const inps=$$('#qs input,#qs select');
+  s.P.qs.forEach((q,i)=>{const inp=inps[i],h=inp.closest('.q').querySelector('.h'),raw=inp.value.trim().replace(/\s/g,'').replace(',','.'),v=parseFloat(raw),a=q.ans;let msg='';
+    if(q.type==='yn'){if(raw==='')empty++,msg='Choisis une réponse.';else if(+raw===a){ok++;inp.className='ok';}else{inp.className='ko';msg='Compare ta vitesse en km/h à la limitation du panneau.';}}
+    else if(raw===''||isNaN(v)){empty++;inp.className='';msg=raw===''?'Réponse à saisir.':'Saisis un nombre (ex. 12,5).';}
+    else{const r=x=>Math.abs(v-x)/Math.abs(x);if(r(a)<=q.tol){ok++;inp.className='ok';}
+      else{inp.className='ko';if(q.half&&r(2*a)<.05)msg='Tu as oublié que l\'onde fait un aller-retour : il faut diviser par 2.';
+        else if(q.total&&r(a/2)<.05)msg='Ici on demande le trajet total (aller et retour) : ne divise pas par 2.';
+        else if([1e3,1e-3,100,.01,10,.1,1e6,1e-6].some(k=>r(a*k)<.04))msg='Vérifie les unités et les puissances de 10 (réponse attendue en '+q.u+').';
+        else msg='Résultat incorrect : revois la formule et les valeurs utilisées (réponse en '+q.u+').';}}
+    h.textContent=msg;h.style.display=msg&&inp.className!=='ok'?'block':'none';});
+  const n=s.P.qs.length;
+  if(ok===n){s.solved=true;$('#fb').innerHTML=`<div class="fbx ok"><h3>✓ Bravo, toutes les réponses sont justes !</h3>${s.P.qs.length} réponses sur ${n}. Tu peux demander un nouvel exercice avec d'autres valeurs.</div>`;}
+  else $('#fb').innerHTML=`<div class="fbx ko"><h3>✗ ${ok} réponse${ok>1?'s':''} juste${ok>1?'s':''} sur ${n}</h3>${empty?'Certaines réponses sont vides. ':''}Lis les indications sous les cases rouges, puis corrige.</div>`;
+  score();}
+$('#val').onclick=validate;
+$('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="fbx in"><h3>💡 Principe</h3>${SC[cur].hint}</div>`;};
+$('#sol').onclick=()=>{$('#fb').innerHTML=`<div class="fbx in"><h3>📖 Correction</h3><ul>${ST[cur].P.qs.map(q=>`<li>${q.sol}</li>`).join('')}</ul></div>`;};
+window.addEventListener('resize',()=>{});
+buildTabs();buildAll();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

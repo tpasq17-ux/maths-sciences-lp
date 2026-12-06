@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acoustique — Exercices interactifs</title>
+<style>
+  :root{
+    --teal:#1f6f78; --dark:#1a3b40; --blue:#1a5276; --orange:#b9770e;
+    --bg:#f6f8f9; --card:#ffffff; --ink:#213033; --muted:#5b6b6e;
+    --ok:#1e8449; --ko:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;}
+  header.hero{background:linear-gradient(135deg,var(--orange),#7e5109);color:#fff;padding:40px 24px 28px;text-align:center;}
+  header.hero h1{margin:0 0 6px;font-size:2rem;}
+  header.hero p{margin:0;opacity:.92;font-style:italic;}
+  .scoreboard{position:sticky;top:0;z-index:50;background:#fffffff2;backdrop-filter:blur(4px);border-bottom:1px solid #ddd;
+    padding:10px 16px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;align-items:center;font-weight:700;}
+  .scoreboard .chip{background:#eef6f6;color:var(--teal);padding:6px 14px;border-radius:999px;font-size:.9rem;}
+  .scoreboard button{background:#fff;border:1px solid var(--teal);color:var(--teal);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700;}
+  main{max-width:900px;margin:0 auto;padding:16px 16px 60px;}
+  .ex{background:var(--card);border-radius:14px;padding:24px;margin:22px 0;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .ex h2{color:var(--orange);margin-top:0;font-size:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .ex h2 .num{background:var(--orange);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;margin-right:8px;}
+  .statement{background:#f8fafb;border-left:4px solid var(--teal);border-radius:6px;padding:12px 16px;margin:12px 0;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+  input[type=text], input[type=number]{padding:8px 10px;border-radius:8px;border:1px solid #ccc;font-size:1rem;width:120px;}
+  button.action{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;}
+  button.action:hover{background:var(--dark);}
+  button.again{background:#fff;border:1px solid var(--orange);color:var(--orange);border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;}
+  .choices{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+  .choices button{background:#fff;border:2px solid #ccd6d7;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--ink);}
+  .choices button:hover{border-color:var(--teal);}
+  .feedback{margin-top:12px;font-weight:700;padding:10px 14px;border-radius:8px;display:none;}
+  .feedback.ok{background:#eafaf1;color:var(--ok);display:block;}
+  .feedback.ko{background:#fdecea;color:var(--ko);display:block;}
+  canvas{background:#aab4d4;border-radius:8px;max-width:100%;}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:6px;}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 0;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Exercices interactifs — Acoustique</h1>
+  <p>Des valeurs différentes à chaque essai : cliquez sur « Nouvel exercice » autant de fois que nécessaire !</p>
+</header>
+
+<div class="scoreboard">
+  <span class="chip">Score : <span id="scoreVal">0</span> / <span id="scoreTotal">0</span></span>
+  <button id="resetScore">Réinitialiser le score</button>
+</div>
+
+<main>
+
+<!-- EX 1 : classification -->
+<div class="ex" id="ex1">
+  <h2><span><span class="num">1</span>Grave, médium, aigu, infrason ou ultrason ?</span>
+      <button class="again" onclick="newEx1()">🔄 Nouvel exercice</button></h2>
+  <div class="statement">Un son a une fréquence de <strong id="ex1freq">—</strong> Hz. À quel domaine appartient-il ?</div>
+  <div class="choices">
+    <button onclick="answerEx1('Infrason')">Infrason</button>
+    <button onclick="answerEx1('Son grave')">Son grave</button>
+    <button onclick="answerEx1('Son médium')">Son médium</button>
+    <button onclick="answerEx1('Son aigu')">Son aigu</button>
+    <button onclick="answerEx1('Ultrason')">Ultrason</button>
+  </div>
+  <div class="hint">Rappel : infrason &lt; 20 Hz ; grave 20-300 Hz ; médium 300-2000 Hz ; aigu 2000-20000 Hz ; ultrason &gt; 20000 Hz.</div>
+  <div id="ex1fb" class="feedback"></div>
+</div>
+
+<!-- EX 2 : oscilloscope -->
+<div class="ex" id="ex2">
+  <h2><span><span class="num">2</span>Lecture d'un oscillogramme : calculez T puis f</span>
+      <button class="again" onclick="newEx2()">🔄 Nouvel exercice</button></h2>
+  <div class="statement">Balayage : <strong id="ex2balText">—</strong>. Lisez la période sur l'écran ci-dessous (en nombre de carreaux), puis calculez <strong>T</strong> (en s) et <strong>f</strong> (en Hz).</div>
+  <canvas id="ex2canvas" width="640" height="320"></canvas>
+  <div class="row">
+    <label>T = <input type="text" id="ex2T" placeholder="en s"></label>
+    <label>f = <input type="text" id="ex2f" placeholder="en Hz"></label>
+    <button class="action" onclick="checkEx2()">Vérifier</button>
+  </div>
+  <div class="hint">f = 1 / T. Tolérance acceptée : ± 5 %.</div>
+  <div id="ex2fb" class="feedback"></div>
+</div>
+
+<!-- EX 3 : echelle dB -->
+<div class="ex" id="ex3">
+  <h2><span><span class="num">3</span>Que représente ce niveau sonore ?</span>
+      <button class="again" onclick="newEx3()">🔄 Nouvel exercice</button></h2>
+  <div class="statement">Un sonomètre indique <strong id="ex3db">—</strong> dB. Parmi les propositions, laquelle correspond le mieux à ce niveau sonore ?</div>
+  <div class="choices" id="ex3choices"></div>
+  <div id="ex3fb" class="feedback"></div>
+</div>
+
+<!-- EX 4 : isolation / attenuation -->
+<div class="ex" id="ex4">
+  <h2><span><span class="num">4</span>Efficacité d'un isolant phonique</span>
+      <button class="again" onclick="newEx4()">🔄 Nouvel exercice</button></h2>
+  <div class="statement">
+    Sans isolant, le niveau sonore mesuré est de <strong id="ex4avant">—</strong> dB.
+    Avec l'isolant installé, il n'est plus que de <strong id="ex4apres">—</strong> dB.
+    Calculez l'atténuation apportée par l'isolant (en dB).
+  </div>
+  <div class="row">
+    <label>Atténuation = <input type="text" id="ex4rep" placeholder="en dB"></label>
+    <button class="action" onclick="checkEx4()">Vérifier</button>
+  </div>
+  <div class="hint">Atténuation = niveau avant − niveau après.</div>
+  <div id="ex4fb" class="feedback"></div>
+</div>
+
+<!-- EX 5 : attenuation distance -->
+<div class="ex" id="ex5">
+  <h2><span><span class="num">5</span>Norme de sécurité et distance</span>
+      <button class="again" onclick="newEx5()">🔄 Nouvel exercice</button></h2>
+  <div class="statement" id="ex5statement">—</div>
+  <div class="row">
+    <label>Distance minimale = <input type="text" id="ex5rep" placeholder="en m"></label>
+    <button class="action" onclick="checkEx5()">Vérifier</button>
+  </div>
+  <div class="hint">Chaque doublement de distance fait diminuer le niveau sonore de 6 dB.</div>
+  <div id="ex5fb" class="feedback"></div>
+</div>
+
+<!-- EX 6 : fletcher-munson -->
+<div class="ex" id="ex6">
+  <h2><span><span class="num">6</span>Sensation auditive (Fletcher et Munson)</span>
+      <button class="again" onclick="newEx6()">🔄 Nouvel exercice</button></h2>
+  <div class="statement" id="ex6statement">—</div>
+  <div class="row">
+    <label>Niveau sonore = <input type="text" id="ex6rep" placeholder="en dB"></label>
+    <button class="action" onclick="checkEx6()">Vérifier</button>
+  </div>
+  <div class="hint">À 1000 Hz, le niveau en dB et le nombre de phones sont égaux ; à une autre fréquence, on ajoute le décalage indiqué.</div>
+  <div id="ex6fb" class="feedback"></div>
+</div>
+
+</main>
+<footer>Exercices interactifs — Acoustique — sciences physiques et chimiques</footer>
+
+<script>
+let score = 0, total = 0;
+function record(ok){
+  total++; if(ok) score++;
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('scoreTotal').textContent = total;
+}
+document.getElementById('resetScore').addEventListener('click', ()=>{ score=0; total=0; document.getElementById('scoreVal').textContent=0; document.getElementById('scoreTotal').textContent=0; });
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function showFb(id, ok, msg){
+  const el = document.getElementById(id);
+  el.className = 'feedback ' + (ok?'ok':'ko');
+  el.textContent = msg;
+}
+
+// ================= EX1 : classification =================
+let ex1answer = "";
+function domainOf(f){
+  if(f<20) return "Infrason";
+  if(f<300) return "Son grave";
+  if(f<2000) return "Son médium";
+  if(f<20000) return "Son aigu";
+  return "Ultrason";
+}
+function newEx1(){
+  const pools = [
+    rnd(1,19), rnd(21,299), rnd(301,1999), rnd(2001,19999), rnd(20001,80000)
+  ];
+  const f = choice(pools);
+  document.getElementById('ex1freq').textContent = f.toLocaleString('fr-FR');
+  ex1answer = domainOf(f);
+  document.getElementById('ex1fb').className = 'feedback';
+}
+function answerEx1(choiceVal){
+  const ok = (choiceVal === ex1answer);
+  showFb('ex1fb', ok, ok ? "Bonne réponse !" : ("Raté : la bonne réponse était « " + ex1answer + " »."));
+  record(ok);
+  if(ok) setTimeout(newEx1, 900);
+}
+
+// ================= EX2 : oscilloscope =================
+let ex2T = 1, ex2bal=0.002, ex2n=4;
+const balList = [
+  [0.000005,"5 µs/div"],[0.00001,"10 µs/div"],[0.00002,"20 µs/div"],[0.00005,"50 µs/div"],
+  [0.0001,"0,1 ms/div"],[0.0002,"0,2 ms/div"],[0.0005,"0,5 ms/div"],
+  [0.001,"1 ms/div"],[0.002,"2 ms/div"],[0.005,"5 ms/div"],[0.01,"10 ms/div"]
+];
+function drawEx2(nCarreaux){
+  const c = document.getElementById('ex2canvas'); const ctx = c.getContext('2d');
+  const w=c.width,h=c.height,nx=8,ny=6,cw=w/nx,ch=h/ny;
+  ctx.fillStyle="#aab4d4"; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="#5560a0"; ctx.lineWidth=1;
+  for(let i=0;i<=nx;i++){ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,h);ctx.stroke();}
+  for(let j=0;j<=ny;j++){ctx.beginPath();ctx.moveTo(0,j*ch);ctx.lineTo(w,j*ch);ctx.stroke();}
+  ctx.strokeStyle="#2a2f66"; ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=2.1;
+  ctx.beginPath();
+  for(let x=0;x<=w;x++){
+    const y = h/2 - Math.sin((x/cw)/nCarreaux*2*Math.PI) * (h*0.32);
+    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+function newEx2(){
+  const bal = choice(balList);
+  ex2bal = bal[0];
+  ex2n = choice([2,3,4,5,6,8]);
+  document.getElementById('ex2balText').textContent = bal[1];
+  drawEx2(ex2n);
+  document.getElementById('ex2T').value='';
+  document.getElementById('ex2f').value='';
+  document.getElementById('ex2fb').className='feedback';
+}
+function checkEx2(){
+  const Tcorrect = ex2bal*ex2n;
+  const fcorrect = 1/Tcorrect;
+  const Tin = parseFloat((document.getElementById('ex2T').value||'').replace(',','.'));
+  const fin = parseFloat((document.getElementById('ex2f').value||'').replace(',','.'));
+  const okT = isFinite(Tin) && Math.abs(Tin-Tcorrect)/Tcorrect < 0.05;
+  const okF = isFinite(fin) && Math.abs(fin-fcorrect)/fcorrect < 0.05;
+  const ok = okT && okF;
+  record(ok);
+  showFb('ex2fb', ok, ok ? "Exact ! T = "+Tcorrect.toExponential(2)+" s et f = "+fcorrect.toFixed(fcorrect<10?2:1)+" Hz."
+    : "Pas tout à fait : T attendu ≈ "+Tcorrect.toExponential(2)+" s ("+ex2n+" carreaux), donc f = 1/T ≈ "+fcorrect.toFixed(fcorrect<10?2:1)+" Hz.");
+}
+
+// ================= EX3 : echelle dB =================
+const echelle = [
+  {db:0, label:"Seuil d'audibilité (silence quasi total)"},
+  {db:10, label:"Vent dans les arbres (très calme)"},
+  {db:20, label:"Conversation à voix basse"},
+  {db:30, label:"Chambre à coucher la nuit"},
+  {db:40, label:"Bureau tranquille"},
+  {db:50, label:"Machine à laver"},
+  {db:60, label:"Grand magasin"},
+  {db:70, label:"Aspirateur"},
+  {db:80, label:"Automobile"},
+  {db:90, label:"Moto"},
+  {db:100, label:"Baladeur à puissance maximum"},
+  {db:110, label:"Concert ou discothèque (risque de surdité)"},
+  {db:120, label:"Marteau-piqueur (douloureux)"},
+  {db:130, label:"Avion au décollage (douloureux)"},
+];
+let ex3correct = null;
+function newEx3(){
+  const target = choice(echelle);
+  const noise = rnd(-4,4);
+  document.getElementById('ex3db').textContent = Math.max(0, target.db+noise);
+  ex3correct = target.label;
+  const opts = [target.label];
+  while(opts.length<4){
+    const o = choice(echelle).label;
+    if(!opts.includes(o)) opts.push(o);
+  }
+  opts.sort(()=>Math.random()-0.5);
+  const box = document.getElementById('ex3choices');
+  box.innerHTML='';
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.textContent = o;
+    b.onclick = ()=>answerEx3(o);
+    box.appendChild(b);
+  });
+  document.getElementById('ex3fb').className='feedback';
+}
+function answerEx3(val){
+  const ok = (val===ex3correct);
+  record(ok);
+  showFb('ex3fb', ok, ok? "Bonne réponse !" : "Raté : la réponse attendue était « "+ex3correct+" ».");
+  if(ok) setTimeout(newEx3, 900);
+}
+
+// ================= EX4 : isolation =================
+let ex4correctAtt = 0;
+function newEx4(){
+  const avant = rnd(65,95);
+  const att = rnd(5,25);
+  const apres = avant-att;
+  document.getElementById('ex4avant').textContent = avant;
+  document.getElementById('ex4apres').textContent = apres;
+  ex4correctAtt = att;
+  document.getElementById('ex4rep').value='';
+  document.getElementById('ex4fb').className='feedback';
+}
+function checkEx4(){
+  const v = parseFloat((document.getElementById('ex4rep').value||'').replace(',','.'));
+  const ok = isFinite(v) && Math.abs(v-ex4correctAtt)<=0.5;
+  record(ok);
+  showFb('ex4fb', ok, ok? "Exact : l'isolant atténue le son de "+ex4correctAtt+" dB." : "Raté : l'atténuation attendue était de "+ex4correctAtt+" dB.");
+}
+
+// ================= EX5 : distance =================
+let ex5correctDist = 1, ex5target=80;
+function newEx5(){
+  const n = rnd(1,5);
+  ex5target = choice([75,80,85]);
+  const start = ex5target + 6*n;
+  ex5correctDist = Math.pow(2,n);
+  document.getElementById('ex5statement').innerHTML =
+    "Une machine émet un bruit dont le niveau sonore est de <strong>"+start+" dB à 1 m</strong>. "+
+    "La norme de sécurité impose de ne pas dépasser <strong>"+ex5target+" dB</strong>. "+
+    "À quelle distance minimale faut-il se placer pour respecter cette norme ?";
+  document.getElementById('ex5rep').value='';
+  document.getElementById('ex5fb').className='feedback';
+}
+function checkEx5(){
+  const v = parseFloat((document.getElementById('ex5rep').value||'').replace(',','.'));
+  const ok = isFinite(v) && Math.abs(v-ex5correctDist)<0.01;
+  record(ok);
+  showFb('ex5fb', ok, ok? "Exact : il faut se placer à "+ex5correctDist+" m." : "Raté : la distance minimale attendue était "+ex5correctDist+" m.");
+}
+
+// ================= EX6 : Fletcher-Munson =================
+const fmFreqs = [20,31.5,50,80,125,200,315,500,800,1000,1250,2000,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+const fmBase  = [75,55,38,25,15,9,5,3,1,0,-1,-2,-4,-3,-2,0,3,7,12,15,12];
+let ex6correct = 0;
+function newEx6(){
+  const idx = rnd(0, fmFreqs.length-1);
+  const f = fmFreqs[idx];
+  const phon = choice([10,20,30,40,50,60,70,80,90,100,110,120]);
+  ex6correct = phon + fmBase[idx];
+  const fLabel = f>=1000 ? (f/1000)+" kHz" : f+" Hz";
+  document.getElementById('ex6statement').innerHTML =
+    "D'après les courbes de Fletcher et Munson, quel niveau sonore (en dB) faut-il à <strong>"+fLabel+"</strong> "+
+    "pour ressentir la même sensation auditive qu'un son de <strong>"+phon+" phones</strong> à 1000 Hz ?"+
+    " <span style='color:#5b6b6e;font-size:.85rem;'>(décalage à "+fLabel+" : "+(fmBase[idx]>=0?"+":"")+fmBase[idx]+" dB)</span>";
+  document.getElementById('ex6rep').value='';
+  document.getElementById('ex6fb').className='feedback';
+}
+function checkEx6(){
+  const v = parseFloat((document.getElementById('ex6rep').value||'').replace(',','.'));
+  const ok = isFinite(v) && Math.abs(v-ex6correct)<=1;
+  record(ok);
+  showFb('ex6fb', ok, ok? "Exact : il faut environ "+ex6correct+" dB." : "Raté : la réponse attendue était environ "+ex6correct+" dB.");
+}
+
+// init
+newEx1(); newEx2(); newEx3(); newEx4(); newEx5(); newEx6();
+</script>
+</body>
+</html>

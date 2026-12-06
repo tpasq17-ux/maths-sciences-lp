@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternateur en mouvement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : une scène animée en haut, commandes et mesures dessous, courbes puis explications. */
+:root {
+  --bg: #eef1f3;
+  --panel: #ffffff;
+  --ink: #15202a;
+  --muted: #566672;
+  --line: #cdd6dc;
+  --copper: #b8571f;
+  --flux: #1f6f8b;
+  --north: #d8473d;
+  --south: #2e6bc4;
+  --iron: #98a5ae;
+  --lamp: #f2b807;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151a; --panel: #172028; --ink: #e6edf1; --muted: #93a4b0; --line: #2c3a45;
+    --copper: #f08a4b; --flux: #4cb6d6; --north: #ef6a5f; --south: #5b95e6; --iron: #5f6e78; --lamp: #ffd54a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151a; --panel: #172028; --ink: #e6edf1; --muted: #93a4b0; --line: #2c3a45;
+  --copper: #f08a4b; --flux: #4cb6d6; --north: #ef6a5f; --south: #5b95e6; --iron: #5f6e78; --lamp: #ffd54a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+.lead { margin: 8px 0 0; color: var(--muted); max-width: 62ch; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+canvas { display: block; width: 100%; }
+#scene { aspect-ratio: 720 / 420; }
+#graph { height: 230px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.field { display: grid; gap: 4px; min-width: 190px; flex: 1 1 190px; }
+.field label, .field .lab { font-size: .82rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--copper); margin: 4px 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; font-weight: 500; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--copper); }
+button.primary { background: var(--copper); border-color: var(--copper); color: #fff; min-width: 7.5em; }
+:root[data-theme="dark"] button.primary { color: #1a0d04; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #1a0d04; } }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--flux); outline-offset: 2px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: .92rem; }
+.check input { accent-color: var(--copper); width: 18px; height: 18px; }
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+.tile dt { font-size: .78rem; color: var(--muted); }
+.tile dd { margin: 2px 0 0; font-family: var(--mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.tile.e dd { color: var(--copper); }
+.tile.f dd { color: var(--flux); }
+.status { margin: 12px 0 0; min-height: 3em; font-weight: 500; }
+h2 { font-family: var(--display); font-size: 1.6rem; margin: 0 0 6px; letter-spacing: .01em; }
+.hint { font-size: .85rem; color: var(--muted); margin: 8px 2px 0; }
+ol.steps { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 10px; max-width: 70ch; }
+.formula { font-family: var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.note { margin: 14px 0 0; color: var(--muted); font-size: .92rem; max-width: 70ch; }
+@media (max-width: 520px) { .readouts { grid-template-columns: 1fr; } .tile { display: flex; justify-content: space-between; align-items: baseline; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Alternateur en mouvement</h1>
+    <p class="lead">Un aimant tourne devant deux bobines fixes. Le flux magnétique qui les traverse varie, et une tension alternative apparaît.</p>
+  </header>
+
+  <section class="card" aria-label="Animation de l'alternateur">
+    <canvas id="scene" role="img" aria-label="Schéma d'un alternateur : un aimant tournant entre deux bobines reliées à une lampe"></canvas>
+    <p class="hint">Les lignes bleu-gris sont les lignes de champ de l'aimant. Les flèches sous les bobines montrent le flux Φ qui les traverse. Les points orange sont le courant.</p>
+  </section>
+
+  <section class="card" aria-label="Commandes et mesures">
+    <div class="controls">
+      <div class="btns">
+        <button id="play" class="primary" type="button">Pause</button>
+        <button id="dir" type="button">Sens : anti-horaire</button>
+      </div>
+      <div class="field">
+        <label for="speed">Vitesse de rotation <output id="speedOut">0,60 tr/s</output></label>
+        <input id="speed" type="range" min="0.1" max="2" step="0.05" value="0.6">
+      </div>
+      <div class="field">
+        <label for="angle">Position du rotor <output id="angleOut">40°</output></label>
+        <input id="angle" type="range" min="0" max="359" step="1" value="40">
+      </div>
+      <label class="check"><input id="field" type="checkbox" checked> Lignes de champ</label>
+    </div>
+    <dl class="readouts" style="margin:16px 0 0">
+      <div class="tile"><dt>Angle de l'aimant θ</dt><dd id="rAngle">40°</dd></div>
+      <div class="tile f"><dt>Flux dans les bobines Φ</dt><dd id="rFlux">77 %</dd></div>
+      <div class="tile e"><dt>Tension e (valeurs illustratives)</dt><dd id="rE">0,0 V</dd></div>
+    </dl>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="card" aria-label="Courbes du flux et de la tension">
+    <h2>Flux et tension au fil de la rotation</h2>
+    <canvas id="graph" role="img" aria-label="Courbes sinusoïdales du flux et de la tension en fonction de l'angle du rotor"></canvas>
+    <p class="hint">Courbes normalisées sur les deux derniers tours. Le trait pointillé à droite marque l'instant présent. La tension est nulle quand le flux est maximal, et maximale quand le flux passe par zéro.</p>
+  </section>
+
+  <section class="card">
+    <h2>Comment ça marche</h2>
+    <ol class="steps">
+      <li><strong>Le rotor tourne.</strong> Un moteur ou une turbine entraîne un aimant. Dans l'alternateur d'une voiture, c'est un électroaimant alimenté par la batterie.</li>
+      <li><strong>Le flux change.</strong> Les bobines du stator ne bougent pas. Le flux de l'aimant qui les traverse vaut <span class="formula">Φ = Φmax · cos θ</span> : maximal quand l'aimant pointe vers les bobines, nul quand il est à angle droit.</li>
+      <li><strong>Une tension apparaît.</strong> D'après la loi de Faraday, <span class="formula">e = −dΦ/dt</span>. Plus le flux varie vite, plus la tension est grande. Elle vaut donc <span class="formula">e ∝ ω · sin θ</span>.</li>
+      <li><strong>Le courant alterne.</strong> La tension change de signe à chaque demi-tour, ce qui inverse le sens du courant dans la lampe. À 3 000 tr/min (50 tr/s) avec une paire de pôles, la fréquence est de 50 Hz.</li>
+    </ol>
+    <p class="note">Les tensions affichées sont illustratives : l'animation ralentit la rotation pour qu'on la suive à l'œil. Un vrai alternateur d'automobile utilise trois bobines décalées (triphasé) et un pont de diodes qui redresse le courant pour charger la batterie.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2;
+  var K = 0.8;          // V·s/rad, constante illustrative : e = K · ω · sin θ
+  var E_REF = 10;       // tension pour laquelle la lampe est à pleine luminosité
+  var SW = 720, SH = 420; // repère logique de la scène
+
+  var sc = document.getElementById("scene"), sx = sc.getContext("2d");
+  var gc = document.getElementById("graph"), gx = gc.getContext("2d");
+  var el = {
+    play: document.getElementById("play"), dir: document.getElementById("dir"),
+    speed: document.getElementById("speed"), speedOut: document.getElementById("speedOut"),
+    angle: document.getElementById("angle"), angleOut: document.getElementById("angleOut"),
+    field: document.getElementById("field"), rAngle: document.getElementById("rAngle"),
+    rFlux: document.getElementById("rFlux"), rE: document.getElementById("rE"),
+    status: document.getElementById("status")
+  };
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var st = {
+    theta: 40 * Math.PI / 180, speed: 0.6, dir: 1, playing: !reduce,
+    omega: 0, lastManual: 0, flow: 0, lastDir: 1
+  };
+
+  function fmt(n, d) { return n.toFixed(d).replace(".", ","); }
+  function mod(a, m) { return ((a % m) + m) % m; }
+  function shortest(d) { return mod(d + Math.PI, TAU) - Math.PI; }
+
+  var cs = {};
+  function readColors() {
+    var s = getComputedStyle(document.documentElement);
+    ["ink", "muted", "line", "copper", "flux", "north", "south", "iron", "lamp", "panel", "bg"].forEach(function (k) {
+      cs[k] = s.getPropertyValue("--" + k).trim();
+    });
+  }
+
+  /* ---------- Commandes ---------- */
+  function setPlaying(p) {
+    st.playing = p;
+    el.play.textContent = p ? "Pause" : "Lecture";
+    el.play.setAttribute("aria-pressed", String(p));
+  }
+  el.play.addEventListener("click", function () { setPlaying(!st.playing); });
+  el.dir.addEventListener("click", function () {
+    st.dir = -st.dir; st.lastDir = st.dir;
+    el.dir.textContent = "Sens : " + (st.dir > 0 ? "anti-horaire" : "horaire");
+  });
+  el.speed.addEventListener("input", function () {
+    st.speed = parseFloat(el.speed.value);
+    el.speedOut.textContent = fmt(st.speed, 2) + " tr/s";
+  });
+  el.angle.addEventListener("input", function () {
+    setPlaying(false);
+    var now = performance.now();
+    var target = parseFloat(el.angle.value) * Math.PI / 180;
+    var d = shortest(target - st.theta);
+    var dt = Math.max((now - (st.lastManual || now - 16)) / 1000, 0.008);
+    var w = d / dt;
+    st.omega = st.omega * 0.6 + w * 0.4;
+    if (Math.abs(d) > 1e-4) st.lastDir = d > 0 ? 1 : -1;
+    st.theta = mod(target, TAU);
+    st.lastManual = now;
+  });
+  el.field.addEventListener("change", function () {});
+  setPlaying(st.playing);
+
+  /* ---------- Circuit ---------- */
+  var path = [[338, 60], [60, 60], [60, 210], [265, 210], [265, 330], [455, 330], [455, 210], [660, 210], [660, 60], [382, 60]];
+  var segLen = [], pathLen = 0;
+  for (var i = 0; i < path.length - 1; i++) {
+    var l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
+    segLen.push(l); pathLen += l;
+  }
+  function pointAt(s) {
+    s = mod(s, pathLen);
+    for (var i = 0; i < segLen.length; i++) {
+      if (s <= segLen[i]) {
+        var t = s / segLen[i];
+        return [path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t];
+      }
+      s -= segLen[i];
+    }
+    return path[path.length - 1];
+  }
+
+  /* ---------- Dessin de la scène ---------- */
+  function fitScene() {
+    var w = sc.clientWidth, dpr = window.devicePixelRatio || 1;
+    var cw = Math.round(w * dpr), ch = Math.round(w * SH / SW * dpr);
+    if (sc.width !== cw || sc.height !== ch) { sc.width = cw; sc.height = ch; }
+    var scale = w / SW;
+    sx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    return scale;
+  }
+
+  function drawCoil(cx0, cx1, scale) {
+    // noyau de fer
+    sx.fillStyle = cs.iron;
+    sx.fillRect(cx0, 192, cx1 - cx0, 36);
+    // spires
+    sx.strokeStyle = cs.copper; sx.lineWidth = 4; sx.lineCap = "round";
+    var n = 8, step = (cx1 - cx0 - 40) / (n - 1);
+    for (var i = 0; i < n; i++) {
+      var x = cx0 + 20 + i * step;
+      sx.beginPath(); sx.ellipse(x, 210, 7, 42, 0, 0, TAU); sx.stroke();
+    }
+  }
+
+  function arrow(x, y, len, color) {
+    sx.strokeStyle = color; sx.fillStyle = color; sx.lineWidth = 4; sx.lineCap = "round";
+    if (Math.abs(len) < 4) { sx.beginPath(); sx.arc(x, y, 3.5, 0, TAU); sx.fill(); return; }
+    var a = x - len / 2, b = x + len / 2, s = Math.sign(len), h = 9;
+    sx.beginPath(); sx.moveTo(a, y); sx.lineTo(b - s * h, y); sx.stroke();
+    sx.beginPath(); sx.moveTo(b, y); sx.lineTo(b - s * h, y - 7); sx.lineTo(b - s * h, y + 7); sx.closePath(); sx.fill();
+  }
+
+  function drawScene(dt) {
+    var scale = fitScene();
+    var fs = function (px) { return px / scale; };
+    sx.clearRect(0, 0, SW, SH);
+    var th = st.theta, c = Math.cos(th), s = Math.sin(th);
+    var e = K * st.omega * s;
+    var bright = Math.min(1, Math.abs(e) / E_REF);
+
+    // lignes de champ
+    if (el.field.checked) {
+      sx.save();
+      sx.translate(360, 210); sx.rotate(-th);
+      sx.strokeStyle = cs.flux; sx.globalAlpha = 0.5; sx.lineWidth = 1.6; sx.setLineDash([7, 6]);
+      [[112, 46], [150, 78], [200, 108], [255, 138]].forEach(function (ab) {
+        sx.beginPath(); sx.ellipse(0, 0, ab[0], ab[1], 0, 0, TAU); sx.stroke();
+      });
+      sx.restore();
+    }
+
+    // fils
+    sx.strokeStyle = cs.muted; sx.lineWidth = 3; sx.lineJoin = "round"; sx.setLineDash([]);
+    sx.beginPath(); sx.moveTo(path[0][0], path[0][1]);
+    for (var i = 1; i < path.length; i++) sx.lineTo(path[i][0], path[i][1]);
+    sx.stroke();
+
+    // bobines
+    drawCoil(95, 265, scale);
+    drawCoil(455, 625, scale);
+
+    // aimant et arbre
+    sx.save();
+    sx.translate(360, 210); sx.rotate(-th);
+    sx.fillStyle = cs.north; sx.fillRect(0, -24, 66, 48);
+    sx.fillStyle = cs.south; sx.fillRect(-66, -24, 66, 48);
+    sx.strokeStyle = cs.ink; sx.lineWidth = 2; sx.strokeRect(-66, -24, 132, 48);
+    sx.fillStyle = cs.panel; sx.beginPath(); sx.arc(0, 0, 7, 0, TAU); sx.fill(); sx.stroke();
+    sx.fillStyle = "#fff"; sx.font = "700 " + fs(18) + "px IBM Plex Sans, sans-serif";
+    sx.textAlign = "center"; sx.textBaseline = "middle";
+    sx.save(); sx.translate(38, 0); sx.rotate(th); sx.fillText("N", 0, 1); sx.restore();
+    sx.save(); sx.translate(-38, 0); sx.rotate(th); sx.fillText("S", 0, 1); sx.restore();
+    sx.restore();
+
+    // flèches de flux
+    var fl = c * 56;
+    arrow(180, 276, fl, cs.flux);
+    arrow(540, 276, fl, cs.flux);
+    sx.fillStyle = cs.flux; sx.font = "600 " + fs(14) + "px IBM Plex Sans, sans-serif";
+    sx.textAlign = "center"; sx.textBaseline = "top";
+    sx.fillText("Φ dans la bobine", 180, 292);
+    sx.fillText("Φ dans la bobine", 540, 292);
+    sx.fillStyle = cs.muted;
+    sx.fillText("Stator (fixe)", 180, 152 - 0);
+    sx.fillText("Stator (fixe)", 540, 152 - 0);
+    sx.textBaseline = "alphabetic";
+    sx.fillText("Rotor (aimant)", 360, 322 + 0);
+
+    // lampe
+    var lx = 360, ly = 60;
+    if (bright > 0.02) {
+      var g = sx.createRadialGradient(lx, ly, 8, lx, ly, 30 + 70 * bright);
+      g.addColorStop(0, cs.lamp); g.addColorStop(1, "rgba(255,200,0,0)");
+      sx.globalAlpha = 0.25 + 0.6 * bright; sx.fillStyle = g;
+      sx.beginPath(); sx.arc(lx, ly, 30 + 70 * bright, 0, TAU); sx.fill(); sx.globalAlpha = 1;
+    }
+    sx.fillStyle = cs.panel; sx.beginPath(); sx.arc(lx, ly, 22, 0, TAU); sx.fill();
+    sx.globalAlpha = 0.15 + 0.85 * bright; sx.fillStyle = cs.lamp; sx.beginPath(); sx.arc(lx, ly, 22, 0, TAU); sx.fill(); sx.globalAlpha = 1;
+    sx.strokeStyle = cs.ink; sx.lineWidth = 2.5; sx.beginPath(); sx.arc(lx, ly, 22, 0, TAU); sx.stroke();
+    sx.beginPath(); sx.moveTo(lx - 14, ly + 12); sx.lineTo(lx - 7, ly - 8); sx.lineTo(lx, ly + 8); sx.lineTo(lx + 7, ly - 8); sx.lineTo(lx + 14, ly + 12); sx.stroke();
+    sx.fillStyle = cs.muted; sx.font = "500 " + fs(13) + "px IBM Plex Sans, sans-serif"; sx.textAlign = "center";
+    sx.fillText("Lampe", lx, ly + 44);
+
+    // courant : points qui avancent selon le signe de e
+    st.flow += (e / E_REF) * 260 * dt;
+    var cnt = 30, a = Math.min(1, 0.18 + Math.abs(e) / E_REF * 1.6);
+    sx.fillStyle = cs.copper; sx.globalAlpha = a;
+    for (var k = 0; k < cnt; k++) {
+      var p = pointAt(st.flow + k * pathLen / cnt);
+      sx.beginPath(); sx.arc(p[0], p[1], 4, 0, TAU); sx.fill();
+    }
+    sx.globalAlpha = 1;
+    return e;
+  }
+
+  /* ---------- Courbes ---------- */
+  function drawGraph() {
+    var W = gc.clientWidth, H = gc.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (gc.width !== Math.round(W * dpr) || gc.height !== Math.round(H * dpr)) {
+      gc.width = Math.round(W * dpr); gc.height = Math.round(H * dpr);
+    }
+    gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gx.clearRect(0, 0, W, H);
+    var L = 40, R = 18, T = 30, B = 28;
+    var x0 = L, x1 = W - R, y0 = T, y1 = H - B, ym = (y0 + y1) / 2, amp = (y1 - y0) / 2 - 2;
+    var span = TAU * (W < 520 ? 1.5 : 2);
+    var th = st.theta, d = st.lastDir;
+    var narrow = W < 520;
+
+    gx.font = "500 11px IBM Plex Sans, sans-serif";
+    // grille horizontale
+    gx.lineWidth = 1; gx.strokeStyle = cs.line; gx.fillStyle = cs.muted; gx.textAlign = "right"; gx.textBaseline = "middle";
+    [[1, "+1"], [0, "0"], [-1, "−1"]].forEach(function (g) {
+      var y = ym - g[0] * amp;
+      gx.beginPath(); gx.moveTo(x0, y); gx.lineTo(x1, y); gx.stroke();
+      gx.fillText(g[1], x0 - 8, y);
+    });
+    // grille verticale : angles multiples de 90°
+    var mLo = Math.floor((th - span) / (Math.PI / 2)) - 1, mHi = Math.ceil((th + span) / (Math.PI / 2)) + 1;
+    gx.textAlign = "center"; gx.textBaseline = "top";
+    for (var m = mLo; m <= mHi; m++) {
+      var phi = m * Math.PI / 2;
+      var x = x1 - d * (th - phi) / span * (x1 - x0);
+      if (x < x0 - 0.5 || x > x1 + 0.5) continue;
+      gx.strokeStyle = cs.line; gx.beginPath(); gx.moveTo(x, y0); gx.lineTo(x, y1); gx.stroke();
+      var deg = mod(m, 4) * 90;
+      if (!narrow || deg % 180 === 0) { gx.fillStyle = cs.muted; gx.fillText(deg + "°", x, y1 + 8); }
+    }
+    // courbes
+    function curve(fn, color, w) {
+      gx.strokeStyle = color; gx.lineWidth = w; gx.lineJoin = "round"; gx.beginPath();
+      for (var x = x0; x <= x1; x += 2) {
+        var phi = th - d * (x1 - x) / (x1 - x0) * span;
+        var y = ym - fn(phi) * amp;
+        if (x === x0) gx.moveTo(x, y); else gx.lineTo(x, y);
+      }
+      gx.stroke();
+    }
+    curve(function (p) { return Math.cos(p); }, cs.flux, 2.4);
+    curve(function (p) { return d * Math.sin(p); }, cs.copper, 2.8);
+    // curseur
+    gx.setLineDash([4, 4]); gx.strokeStyle = cs.ink; gx.lineWidth = 1.2;
+    gx.beginPath(); gx.moveTo(x1, y0 - 4); gx.lineTo(x1, y1); gx.stroke(); gx.setLineDash([]);
+    gx.fillStyle = cs.flux; gx.beginPath(); gx.arc(x1, ym - Math.cos(th) * amp, 5, 0, TAU); gx.fill();
+    gx.fillStyle = cs.copper; gx.beginPath(); gx.arc(x1, ym - d * Math.sin(th) * amp, 5, 0, TAU); gx.fill();
+    // légende
+    gx.textAlign = "left"; gx.textBaseline = "middle"; gx.font = "600 12px IBM Plex Sans, sans-serif";
+    gx.strokeStyle = cs.flux; gx.lineWidth = 3; gx.beginPath(); gx.moveTo(x0, 12); gx.lineTo(x0 + 22, 12); gx.stroke();
+    gx.fillStyle = cs.ink; gx.fillText("Flux Φ", x0 + 28, 12);
+    var lx = x0 + 28 + 58;
+    gx.strokeStyle = cs.copper; gx.beginPath(); gx.moveTo(lx, 12); gx.lineTo(lx + 22, 12); gx.stroke();
+    gx.fillText(narrow ? "Tension e" : "Tension e = −dΦ/dt", lx + 28, 12);
+  }
+
+  /* ---------- Texte et mesures ---------- */
+  var lastStatus = "";
+  function updateText(e) {
+    var th = st.theta, deg = Math.round(mod(th, TAU) * 180 / Math.PI) % 360;
+    el.rAngle.textContent = deg + "°";
+    el.rFlux.textContent = Math.round(Math.cos(th) * 100) + " %";
+    el.rE.textContent = fmt(Math.abs(e) < 0.05 ? 0 : e, 1) + " V";
+    if (st.playing || document.activeElement !== el.angle) el.angle.value = deg % 360;
+    el.angleOut.textContent = deg + "°";
+    var msg;
+    if (Math.abs(st.omega) < 0.3) msg = "Le rotor est à l'arrêt : le flux ne varie pas, donc aucune tension. Faites-le tourner avec Lecture ou le curseur de position.";
+    else if (Math.abs(Math.sin(th)) < 0.12) msg = "Flux maximal : à cet instant il ne varie plus, la tension est nulle et change de signe.";
+    else if (Math.abs(Math.cos(th)) < 0.12) msg = "Flux nul, mais c'est là qu'il change le plus vite : la tension est maximale.";
+    else msg = "Le flux varie : une tension apparaît dans les bobines et fait circuler un courant dans la lampe.";
+    if (msg !== lastStatus) { el.status.textContent = msg; lastStatus = msg; }
+  }
+
+  /* ---------- Boucle ---------- */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (st.playing) {
+      st.omega = st.dir * TAU * st.speed;
+      st.lastDir = st.dir;
+      st.theta = mod(st.theta + st.omega * dt, TAU);
+    } else if (now - st.lastManual > 120) {
+      st.omega = 0;
+    }
+    readColors();
+    var e = drawScene(dt);
+    drawGraph();
+    updateText(e);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

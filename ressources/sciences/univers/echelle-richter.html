@@ -1,0 +1,385 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Échelle de Richter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Concept : un sismographe en haut, une petite ville en dessous ; la même secousse met à terre les maisons anciennes d'abord, les parasismiques bien plus tard. Puis l'histoire réelle, séisme par séisme. */
+:root{
+  --bg:#eceff2; --surface:#ffffff; --fg:#17202a; --muted:#5b6672; --line:#d3d9df;
+  --sky:#e4eaf0; --ground:#59606e; --trace:#17202a; --accent:#d9731f; --danger:#c0392b; --safe:#2f7d63;
+  --stone:#b9a58a; --stone-d:#8d7a60; --concrete:#8fa5b8; --concrete-d:#5d7488; --rubble:#7c6d58;
+  --f-head:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1b232c; --fg:#e8edf2; --muted:#9aa7b4; --line:#2f3b47;
+  --sky:#202b36; --ground:#7b8494; --trace:#e8edf2; --accent:#f09040; --danger:#ef6a5b; --safe:#4fc3a1;
+  --stone:#a08b6f; --stone-d:#7a6a52; --concrete:#6f8aa0; --concrete-d:#9db3c6; --rubble:#6a5d4b; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1b232c; --fg:#e8edf2; --muted:#9aa7b4; --line:#2f3b47;
+  --sky:#202b36; --ground:#7b8494; --trace:#e8edf2; --accent:#f09040; --danger:#ef6a5b; --safe:#4fc3a1;
+  --stone:#a08b6f; --stone-d:#7a6a52; --concrete:#6f8aa0; --concrete-d:#9db3c6; --rubble:#6a5d4b; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--f-body);padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.05;text-wrap:balance;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(2.3rem,6vw,3.8rem)}
+h2{font-size:1.7rem}
+h3{font-size:1.15rem}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch;margin-top:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.note{font-size:.85rem;color:var(--muted)}
+.sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;border-radius:8px;background:var(--sky);border:1px solid var(--line)}
+.ctl{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600}
+.mag{font-family:var(--f-head);font-size:3.6rem;line-height:1;font-weight:700;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+button{font:600 .95rem var(--f-body);padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1b1004}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.level{display:flex;flex-direction:column;gap:8px}
+.level .name{font-family:var(--f-head);font-size:1.5rem;text-transform:uppercase;font-weight:700}
+.rows{display:flex;flex-direction:column;gap:6px;font-size:.95rem;margin-top:4px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.row span:first-child{color:var(--muted)}
+.row b{font-family:var(--f-mono);font-weight:500;text-align:right;overflow-wrap:anywhere}
+.law{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.law{grid-template-columns:minmax(0,1fr)}}
+.law>div{background:var(--bg);border-radius:8px;padding:12px}
+.law .x{font-family:var(--f-head);font-size:2.2rem;font-weight:700;color:var(--accent);line-height:1}
+.hist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+@media(max-width:860px){.hist{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-direction:column;gap:4px;max-height:540px;overflow-y:auto;padding-right:4px}
+.chip{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;width:100%}
+.chip .m{font-family:var(--f-head);font-size:1.5rem;font-weight:700;color:var(--accent);line-height:1}
+.chip .n{font-weight:600;line-height:1.2}
+.chip .d{font-size:.8rem;color:var(--muted);font-weight:400;display:block}
+.chip .dead{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:right}
+.chip[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent);background:var(--bg)}
+.detail{display:flex;flex-direction:column;gap:10px}
+.detail .big{font-family:var(--f-head);font-size:2.2rem;text-transform:uppercase;line-height:1.05;font-weight:700}
+.detail .tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--f-mono);font-size:.82rem;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.tag.m{border-color:var(--accent);color:var(--accent);font-weight:500}
+.tag.d{border-color:var(--danger);color:var(--danger)}
+.detail .lesson{background:var(--bg);border-left:4px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.95rem}
+svg{display:block;width:100%;height:auto}
+.scatter text{font-family:var(--f-mono);font-size:10.5px;fill:var(--muted)}
+.scatter .lab{fill:var(--fg)}
+.scatter .sel{fill:var(--accent)}
+.warn{border-left:5px solid var(--accent)}
+</style>
+
+<main>
+  <header>
+    <h1>L'échelle de Richter</h1>
+    <p class="lead">Une unité de magnitude en plus, c'est une secousse dix fois plus ample et environ 32 fois plus d'énergie. Réglez la magnitude, déclenchez le séisme sous une petite ville, puis comparez avec les grands séismes de l'histoire.</p>
+  </header>
+
+  <section class="card sim" aria-label="Simulateur">
+    <div>
+      <canvas id="cv" width="760" height="372" role="img" aria-label="Sismogramme et petite ville secouée par un séisme"></canvas>
+      <p class="note" style="margin-top:8px">Scène à environ 20 km de l'épicentre. L'amplitude du sismogramme est compressée : en réalité elle est multipliée par 10 à chaque unité de magnitude. Illustration simplifiée, pas une prévision pour un bâtiment réel.</p>
+      <div class="ctl">
+        <label for="mag">Magnitude <output id="magOut" class="mono">6,0</output></label>
+        <input id="mag" type="range" min="2" max="9.5" step="0.1" value="6">
+        <div class="btns">
+          <button id="go" class="primary" type="button">Déclencher le séisme</button>
+          <button id="rst" type="button">Remettre la ville</button>
+        </div>
+      </div>
+    </div>
+    <div class="level" aria-live="polite">
+      <div class="mag" id="magBig">6,0</div>
+      <div class="name" id="lvName">Fort</div>
+      <p id="lvText"></p>
+      <div class="rows">
+        <div class="row"><span>Énergie libérée</span><b id="eJ"></b></div>
+        <div class="row"><span>Équivalent en explosif (TNT)</span><b id="eT"></b></div>
+        <div class="row"><span>Comparé à la bombe d'Hiroshima</span><b id="eH"></b></div>
+        <div class="row"><span>Amplitude par rapport à M 5</span><b id="eA"></b></div>
+        <div class="row"><span>Énergie par rapport à M 5</span><b id="eE"></b></div>
+        <div class="row"><span>Longueur de faille rompue</span><b id="eL"></b></div>
+        <div class="row"><span>Séismes de cette classe par an</span><b id="eF"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Rappel de la loi">
+    <h2 style="margin-bottom:12px">Une échelle logarithmique</h2>
+    <div class="law">
+      <div><div class="x">× 10</div><p>d'amplitude du mouvement du sol à chaque unité de magnitude.</p></div>
+      <div><div class="x">× 32</div><p>d'énergie libérée à chaque unité, car E = 10<sup>1,5 M + 4,8</sup> joules.</p></div>
+      <div><div class="x">× 1 000</div><p>d'énergie entre M 5 et M 7 (deux unités : 32 × 32).</p></div>
+    </div>
+    <p class="note" style="margin-top:10px">Charles Richter a défini l'échelle en 1935 pour la Californie. Les sismologues utilisent aujourd'hui la magnitude de moment (Mw), qui prolonge l'échelle pour les très grands séismes ; dans le langage courant on dit toujours « Richter ».</p>
+  </section>
+
+  <section aria-label="Séismes historiques">
+    <h2 style="margin-bottom:12px">Séismes qui ont marqué l'histoire</h2>
+    <div class="hist">
+      <div class="card">
+        <div class="chips" id="chips" role="list"></div>
+      </div>
+      <div class="card detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="card warn" aria-label="Magnitude et bilan">
+    <h2>La magnitude ne dit pas tout</h2>
+    <p style="margin:8px 0 10px">Chaque point est un séisme : magnitude en abscisse, nombre de morts en ordonnée (échelle logarithmique). Un séisme de magnitude 5,8 a fait plus de victimes qu'un séisme de magnitude 9,5. Le bilan dépend de la profondeur, de la distance aux habitations, du sol, de la qualité des constructions, de l'heure, et des phénomènes qui suivent : tsunami, incendies.</p>
+    <svg id="scatter" class="scatter" viewBox="0 0 760 360" role="img" aria-label="Nombre de morts selon la magnitude pour quatorze séismes historiques"></svg>
+    <p class="note">Bilans humains arrondis, parfois très incertains (Haïti 2010 : de 46 000 à 316 000 selon les sources ; Lisbonne 1755 et Messine 1908 : estimations anciennes). Les magnitudes antérieures à 1900 sont reconstituées. Sources : USGS, listes de séismes (Wikipédia), IRSN pour Lambesc.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fr(x,d){return x.toFixed(d).replace('.',',')}
+  function nf(x){
+    if(x>=1e6||x<1e-2){var e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);return fr(m,1)+' × 10'+sup(e)}
+    var s=x>=100?Math.round(x):(x>=10?Math.round(x*10)/10:Math.round(x*100)/100);
+    return String(s).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  }
+  var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  function sup(n){return String(n).replace(/[0-9-]/g,function(c){return SUP[c]})}
+
+  /* ---------- niveaux ---------- */
+  var LEVELS=[
+    {min:2,  name:'Imperceptible', text:`Généralement pas ressenti, mais enregistré par les sismographes.`, freq:'≈ 1 300 000'},
+    {min:3,  name:'Léger', text:`Souvent ressenti à l'intérieur, comme le passage d'un camion. Dégâts très rares.`, freq:'≈ 130 000'},
+    {min:4,  name:'Modéré', text:`Objets qui bougent, vitres qui vibrent. Dégâts rares et légers.`, freq:'≈ 13 000'},
+    {min:5,  name:'Fort', text:`Fissures et chutes de cheminées, effondrements possibles pour les bâtiments fragiles proches de l'épicentre. Peut être meurtrier localement (Agadir, 1960).`, freq:'≈ 1 300'},
+    {min:6,  name:'Très fort', text:`Destructions dans un rayon d'une centaine de kilomètres : les maisons non renforcées s'effondrent, les constructions solides sont endommagées.`, freq:'≈ 130'},
+    {min:7,  name:'Majeur', text:`Dégâts graves sur de vastes zones, ruptures de faille de plusieurs dizaines à centaines de kilomètres, glissements de terrain. Tsunami possible en mer.`, freq:'≈ 15'},
+    {min:8,  name:'Gigantesque', text:`Destructions dévastatrices sur des centaines de kilomètres, même pour des bâtiments récents. Secousses de plusieurs minutes, tsunamis fréquents.`, freq:'≈ 1'},
+    {min:9,  name:'Colossal', text:`Faille rompue sur 500 à 1 000 km, secousses de plusieurs minutes, tsunamis qui traversent un océan.`, freq:'moins de 1 (environ 1 tous les 10 à 20 ans)'}
+  ];
+  function level(M){var l=LEVELS[0];LEVELS.forEach(function(x){if(M>=x.min-1e-9)l=x});return l}
+  function info(M){
+    var J=Math.pow(10,1.5*M+4.8), tnt=J/4.184e9, hiro=J/6.3e13, L=Math.pow(10,-2.44+0.59*M);
+    var lv=level(M);
+    $('magBig').textContent=fr(M,1); $('magOut').textContent=fr(M,1);
+    $('lvName').textContent=lv.name; $('lvText').textContent=lv.text;
+    $('eJ').textContent=nf(J)+' J';
+    $('eT').textContent=tnt<1e3?nf(tnt)+' t':(tnt<1e6?nf(tnt/1e3)+' kt':nf(tnt/1e6)+' Mt');
+    $('eH').textContent=hiro>=1?'× '+nf(hiro):'1/'+nf(1/hiro);
+    $('eA').textContent='× '+nf(Math.pow(10,M-5));
+    $('eE').textContent='× '+nf(Math.pow(10,1.5*(M-5)));
+    $('eL').textContent=L<1?'< 1 km':'≈ '+nf(L)+' km';
+    $('eF').textContent=lv.freq;
+  }
+
+  /* ---------- scène ---------- */
+  var cv=$('cv'),ctx=cv.getContext('2d'),W=760,H=360,dpr=1;
+  function fit(){
+    var w=cv.clientWidth||760;dpr=Math.min(2,window.devicePixelRatio||1);
+    W=760;H=372; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=(w*H/W)+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  var ancient=[{x:40,th:5.1},{x:110,th:5.5},{x:180,th:5.8},{x:250,th:6.2},{x:320,th:6.5},{x:390,th:6.9}];
+  var modern=[{x:480,th:7.4},{x:560,th:7.9},{x:640,th:8.4},{x:715,th:8.8}];
+  ancient.forEach(function(h,i){h.seed=[.35,.7,.5,.9,.2,.6][i]});
+  modern.forEach(function(h,i){h.seed=[.5,.3,.8,.6][i]});
+  var GY=290, sim={M:6,running:false,t:0,dur:6,trace:[],done:false,last:0,dust:[]};
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  function env(t,d){
+    var tp=0.08*d,ts=0.2*d,pk=0.5*d;
+    if(t<tp)return 0;
+    if(t<ts)return .12*((t-tp)/(ts-tp));
+    if(t<pk)return .12+.88*((t-ts)/(pk-ts));
+    if(t<d)return Math.pow(1-(t-pk)/(d-pk),1.6);
+    return 0;
+  }
+  function amp(M){return Math.max(0,Math.min(18,(M-2.6)*2.6))}
+  function reset(){sim.running=false;sim.t=0;sim.trace=[];sim.done=false;sim.dust=[];draw(0)}
+  function start(){
+    sim.M=parseFloat($('mag').value);sim.dur=3+(sim.M-2)*1.1;sim.t=0;sim.trace=[];sim.done=false;sim.dust=[];
+    if(reduce){sim.t=sim.dur+2;sim.done=true;sim.running=false;draw(sim.t);return}
+    sim.running=true;sim.last=performance.now();requestAnimationFrame(loop);
+  }
+  function loop(now){
+    if(!sim.running)return;
+    var dt=Math.min(.05,(now-sim.last)/1000);sim.last=now;sim.t+=dt;
+    if(sim.t>sim.dur+2.2){sim.running=false;sim.done=true}
+    draw(sim.t);
+    if(sim.running)requestAnimationFrame(loop);
+  }
+  function collapseP(h,M,t,d,kind){
+    if(M<h.th)return 0;
+    var t0=d*(.25+.35*h.seed);return Math.max(0,Math.min(1,(t-t0)/1.1));
+  }
+  function crackP(h,M){return M>=h.th-0.7&&M<h.th?1:0}
+  function drawHouse(h,kind,off,M,t,d){
+    var x=h.x+off,y=GY,w=48,hh=40,p=collapseP(h,M,t,d,kind),stone=css('--stone'),stoneD=css('--stone-d'),con=css('--concrete'),conD=css('--concrete-d');
+    ctx.save();ctx.translate(x,y);
+    if(p>0){
+      var sc=1-.7*p;ctx.translate(w/2,0);ctx.rotate(.18*p*(h.seed>.5?1:-1));ctx.scale(1,sc);ctx.translate(-w/2,0);
+      if(p>.05&&sim.dust.length<400&&p<1){for(var i=0;i<2;i++)sim.dust.push({x:x+Math.random()*w,y:y-hh*sc*Math.random(),vx:(Math.random()-.5)*30,vy:-10-Math.random()*20,a:1})}
+    }
+    ctx.fillStyle=kind==='a'?stone:con;ctx.strokeStyle=kind==='a'?stoneD:conD;ctx.lineWidth=2;
+    ctx.fillRect(0,-hh,w,hh);ctx.strokeRect(0,-hh,w,hh);
+    ctx.beginPath();ctx.moveTo(-4,-hh);ctx.lineTo(w/2,-hh-22);ctx.lineTo(w+4,-hh);ctx.closePath();
+    ctx.fillStyle=kind==='a'?'#9a5a3c':'#475a6b';ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(8,-hh+10,10,12);ctx.fillRect(w-18,-hh+10,10,12);
+    ctx.fillStyle=stoneD;ctx.fillRect(w/2-5,-16,10,16);
+    if(kind==='m'){ctx.strokeStyle=conD;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-hh);ctx.lineTo(w,0);ctx.moveTo(w,-hh);ctx.lineTo(0,0);ctx.stroke()}
+    if(t>d*.4&&(crackP(h,M)||p>0)){ctx.strokeStyle=css('--fg');ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(w*.3,-hh);ctx.lineTo(w*.4,-hh*.65);ctx.lineTo(w*.28,-hh*.4);ctx.lineTo(w*.45,-4);ctx.stroke()}
+    ctx.restore();
+    if(p>=1){ctx.fillStyle=css('--rubble');ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x+8,y-12);ctx.lineTo(x+20,y-7);ctx.lineTo(x+34,y-16);ctx.lineTo(x+54,y);ctx.closePath();ctx.fill()}
+  }
+  function draw(t){
+    var M=sim.running||sim.done?sim.M:parseFloat($('mag').value),d=sim.running||sim.done?sim.dur:3+(M-2)*1.1;
+    ctx.clearRect(0,0,W,H);
+    var fg=css('--fg'),muted=css('--muted'),trace=css('--trace'),ground=css('--ground'),acc=css('--accent');
+    /* sismogramme */
+    ctx.fillStyle='rgba(128,140,155,.12)';ctx.fillRect(0,0,W,120);
+    ctx.strokeStyle='rgba(128,140,155,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,60);ctx.lineTo(W,60);ctx.stroke();
+    ctx.fillStyle=muted;ctx.font='15px JetBrains Mono, monospace';ctx.fillText('sismogramme',10,20);
+    var A=4+26*Math.min(1,(M-2)/7.5), total=d+2.2, px0=0;
+    if(sim.running||sim.done){
+      var n=Math.floor(Math.min(t,total)/total*W);
+      ctx.strokeStyle=trace;ctx.lineWidth=1.4;ctx.beginPath();
+      for(var i=0;i<=n;i++){var tt=i/W*total,e=env(tt,d),y=60+Math.sin(tt*53)*Math.cos(tt*17+1)*e*A+Math.sin(tt*131)*e*A*.35+Math.sin(tt*9)*1;
+        i?ctx.lineTo(i,y):ctx.moveTo(i,y)}
+      ctx.stroke();
+      ctx.fillStyle=acc;ctx.fillRect(n,6,2,108);
+    }else{ctx.strokeStyle=trace;ctx.globalAlpha=.4;ctx.beginPath();ctx.moveTo(0,60);ctx.lineTo(W,60);ctx.stroke();ctx.globalAlpha=1}
+    /* secousse */
+    var e=sim.running||sim.done?env(t,d):0, a=amp(M)*e, off=a*Math.sin(t*38)*(sim.running?1:0);
+    ctx.save();
+    /* sol */
+    ctx.fillStyle=ground;ctx.fillRect(0,GY,W,H-GY);
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,GY,W,4);
+    ancient.forEach(function(h){drawHouse(h,'a',off,M,t,d)});
+    modern.forEach(function(h){drawHouse(h,'m',off,M,t,d)});
+    ctx.restore();
+    /* poussière */
+    sim.dust=sim.dust.filter(function(p){return p.a>0});
+    sim.dust.forEach(function(p){p.x+=p.vx*.016;p.y+=p.vy*.016;p.vy+=.3;p.a-=.01;ctx.fillStyle='rgba(150,140,125,'+Math.max(0,p.a*.5)+')';ctx.beginPath();ctx.arc(p.x,p.y,4+ (1-p.a)*6,0,6.3);ctx.fill()});
+    /* légendes */
+    ctx.fillStyle=fg;ctx.font='600 16px Barlow, sans-serif';
+    ctx.fillText('Constructions anciennes (maçonnerie)',24,GY+30);
+    ctx.fillText('Constructions parasismiques',476,GY+30);
+    ctx.strokeStyle=muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(24,GY+38);ctx.lineTo(430,GY+38);ctx.moveTo(476,GY+38);ctx.lineTo(742,GY+38);ctx.stroke();
+    /* verdict */
+    if(sim.done||(sim.running&&t>d)){
+      var na=ancient.filter(function(h){return M>=h.th}).length,nm=modern.filter(function(h){return M>=h.th}).length;
+      ctx.fillStyle=na?css('--danger'):css('--safe');ctx.font='700 17px Barlow, sans-serif';
+      ctx.fillText(na+' / '+ancient.length+' effondrées',24,GY+58);
+      ctx.fillStyle=nm?css('--danger'):css('--safe');ctx.fillText(nm+' / '+modern.length+' effondrées',476,GY+58);
+    }
+  }
+
+  /* ---------- séismes historiques ---------- */
+  var EV=[
+   {id:'lisbonne',nom:'Lisbonne',date:'1er novembre 1755',an:1755,m:8.7,mTxt:'≈ 8,5 à 9 (estimée)',dead:40000,deadTxt:'plusieurs dizaines de milliers',
+    desc:`Séisme au large du Portugal un jour de Toussaint, églises pleines. Il est suivi d'un tsunami qui remonte le Tage, puis d'incendies : la majeure partie de la ville est détruite.`,
+    lesson:`Un séisme en mer, c'est aussi un tsunami. Cette catastrophe a profondément marqué la pensée des Lumières (Voltaire).`},
+   {id:'sanfrancisco',nom:'San Francisco',date:'18 avril 1906',an:1906,m:7.9,mTxt:'≈ 7,9',dead:3000,deadTxt:'environ 3 000',
+    desc:`La faille de San Andreas se rompt sur environ 430 km. Les secousses endommagent la ville, mais ce sont les incendies, alimentés par des conduites d'eau brisées, qui détruisent l'essentiel des quartiers.`,
+    lesson:`Les dégâts secondaires (incendie) peuvent dépasser ceux de la secousse.`},
+   {id:'messine',nom:'Messine',date:'28 décembre 1908',an:1908,m:7.1,mTxt:'7,1',dead:75000,deadTxt:'plus de 70 000',
+    desc:`Séisme à 5 h 20 du matin dans le détroit de Sicile, suivi d'un tsunami de plusieurs mètres. Messine et Reggio de Calabre sont presque entièrement rasées.`,
+    lesson:`Un séisme « seulement » de magnitude 7,1 peut détruire une ville entière quand il frappe de plein fouet des bâtiments fragiles.`},
+   {id:'lambesc',nom:'Lambesc (Provence)',date:'11 juin 1909',an:1909,m:6.0,mTxt:'≈ 6,0 (estimée)',dead:46,deadTxt:'46',
+    desc:`Le plus fort séisme du XXe siècle en France métropolitaine. Les villages de Lambesc, Rognes, Saint-Cannat et Vernègues sont très touchés, des maisons en pierre s'effondrent.`,
+    lesson:`La France métropolitaine n'est pas à l'abri : la Provence est une zone sismique.`},
+   {id:'kanto',nom:'Grand Kantō (Tokyo)',date:'1er septembre 1923',an:1923,m:7.9,mTxt:'7,9',dead:105000,deadTxt:'environ 105 000',
+    desc:`Séisme à midi, quand les foyers cuisinaient. Des tempêtes de feu ravagent Tokyo et Yokohama, qui comptaient surtout des maisons en bois.`,
+    lesson:`L'heure et le type de construction décident de l'ampleur des incendies. La majorité des victimes est morte brûlée.`},
+   {id:'agadir',nom:'Agadir',date:'29 février 1960',an:1960,m:5.8,mTxt:'5,8',dead:12000,deadTxt:'12 000 à 15 000',
+    desc:`Magnitude modeste, mais foyer peu profond (environ 15 km) juste sous la ville, la nuit, et des bâtiments sans protection parasismique. Environ 70 % de la ville est réduite en ruines.`,
+    lesson:`Un séisme de magnitude 5,8 a tué plus de gens que bien des séismes de magnitude 9. Après 1960, le Maroc a adopté des règles parasismiques.`},
+   {id:'valdivia',nom:'Valdivia (Chili)',date:'22 mai 1960',an:1960.4,m:9.5,mTxt:'9,5 (record mondial)',dead:1655,deadTxt:`environ 1 650 (jusqu'à 5 700 selon les sources)`,
+    desc:`Le plus puissant séisme jamais enregistré : plus de 1 000 km de faille rompue. Il provoque un tsunami qui traverse le Pacifique et fait des victimes jusqu'à Hawaï et au Japon.`,
+    lesson:`L'énergie libérée est colossale, mais le Chili appliquait déjà des règles de construction adaptées à ses séismes.`},
+   {id:'alaska',nom:'Alaska (Anchorage)',date:'27 mars 1964',an:1964,m:9.2,mTxt:'9,2',dead:131,deadTxt:'131',
+    desc:`Deuxième plus fort séisme enregistré. Les secousses durent environ 4 minutes, le sol d'Anchorage glisse, un tsunami frappe les côtes.`,
+    lesson:`Une région peu peuplée : la magnitude 9,2 a fait 131 morts, contre 12 000 pour le séisme d'Agadir (magnitude 5,8), pourtant plus de 100 000 fois moins énergétique.`},
+   {id:'tangshan',nom:'Tangshan (Chine)',date:'28 juillet 1976',an:1976,m:7.6,mTxt:'7,6',dead:242000,deadTxt:'242 000 (bilan officiel)',
+    desc:`À 3 h 42 du matin, sous une ville d'un million d'habitants considérée comme peu exposée. La quasi-totalité des bâtiments s'effondre en quelques dizaines de secondes.`,
+    lesson:`Le séisme le plus meurtrier du XXe siècle : une magnitude « seulement » forte, mais un foyer sous une grande ville.`},
+   {id:'kobe',nom:'Kobe (Japon)',date:'17 janvier 1995',an:1995,m:6.9,mTxt:'6,9',dead:6434,deadTxt:'6 434',
+    desc:`À 5 h 46 du matin, sous une grande ville portuaire. Des immeubles anciens et une autoroute surélevée s'effondrent, des incendies se déclarent.`,
+    lesson:`Il a conduit à renforcer les normes japonaises : les bâtiments conçus après 1981 ont bien mieux résisté.`},
+   {id:'sumatra',nom:'Sumatra-Andaman',date:'26 décembre 2004',an:2004,m:9.2,mTxt:'9,1 à 9,3',dead:228000,deadTxt:'environ 228 000',
+    desc:`Rupture d'environ 1 300 km sous l'océan Indien. Le tsunami atteint 14 pays, jusqu'aux côtes d'Afrique de l'Est. Les victimes sont presque toutes dues aux vagues.`,
+    lesson:`Le danger vient ici de l'eau, pas des secousses. Depuis, un réseau d'alerte tsunami a été mis en place dans l'océan Indien.`},
+   {id:'haiti',nom:'Haïti',date:'12 janvier 2010',an:2010,m:7.0,mTxt:'7,0',dead:120000,deadTxt:'46 000 à 316 000 (très débattu)',
+    desc:`Foyer superficiel à une vingtaine de kilomètres de Port-au-Prince, capitale densément peuplée et bâtie sans normes parasismiques. Une grande partie de la ville est détruite.`,
+    lesson:`Presque la même magnitude que Messine un siècle plus tôt (7,1), et un bilan du même ordre : la fragilité des bâtiments n'avait pas changé.`},
+   {id:'tohoku',nom:'Tōhoku (Japon)',date:'11 mars 2011',an:2011.2,m:9.1,mTxt:'9,0 à 9,1',dead:18400,deadTxt:'environ 18 400 morts et disparus',
+    desc:`Le plus fort séisme de l'histoire du Japon. Les bâtiments parasismiques résistent largement aux secousses, mais le tsunami dévaste la côte et provoque l'accident nucléaire de Fukushima.`,
+    lesson:`La préparation fonctionne contre les secousses. La menace principale est devenue le tsunami.`},
+   {id:'turquie',nom:'Turquie-Syrie',date:'6 février 2023',an:2023,m:7.8,mTxt:'7,8 (puis 7,5 le même jour)',dead:59500,deadTxt:'plus de 59 000',
+    desc:`Une rupture d'environ 350 km à travers le sud-est de la Turquie et le nord de la Syrie, en plein hiver et de nuit. Des dizaines de milliers d'immeubles s'effondrent.`,
+    lesson:`Les règles existaient, mais n'étaient pas toujours appliquées : le respect des normes de construction sauve des vies.`}
+  ];
+  var cur=null;
+  function chip(e){
+    var d=String(e.dead).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+    return '<button type="button" class="chip" role="listitem" data-id="'+e.id+'" aria-pressed="false">'+
+      '<span class="m">'+fr(e.m,1)+'</span><span class="n">'+e.nom+'<span class="d">'+e.date+'</span></span>'+
+      '<span class="dead">≈ '+d+'</span></button>';
+  }
+  function buildChips(){
+    var list=EV.slice().sort(function(a,b){return a.an-b.an});
+    $('chips').innerHTML=list.map(chip).join('');
+    $('chips').addEventListener('click',function(ev){
+      var b=ev.target.closest('.chip');if(!b)return;select(b.getAttribute('data-id'),true);
+    });
+  }
+  function select(id,play){
+    cur=EV.filter(function(e){return e.id===id})[0];
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-id')===id?'true':'false')});
+    var M=Math.round(cur.m*10)/10;
+    $('mag').value=M;info(M);reset();
+    $('detail').innerHTML=
+      '<div class="big">'+cur.nom+'</div>'+
+      '<div class="tags"><span class="tag">'+cur.date+'</span><span class="tag m">Magnitude '+cur.mTxt+'</span><span class="tag d">Morts : '+cur.deadTxt+'</span></div>'+
+      '<p>'+cur.desc+'</p><div class="lesson">'+cur.lesson+'</div>'+
+      '<p class="note">La scène ci-dessus rejoue cette magnitude sous une petite ville. Les dégâts réels dépendent du lieu et des constructions.</p>'+
+      '<div class="btns"><button type="button" class="primary" id="replay">Rejouer ce séisme</button></div>';
+    $('replay').addEventListener('click',start);
+    drawScatter();
+    if(play)start();
+  }
+
+  /* ---------- nuage de points ---------- */
+  function drawScatter(){
+    var Wd=760,Hd=360,m={l:84,r:16,t:16,b:44},x0=5.4,x1=9.8,yl0=1,yl1=6;
+    var X=function(v){return m.l+(v-x0)/(x1-x0)*(Wd-m.l-m.r)},Y=function(v){return Hd-m.b-(Math.log10(v)-yl0)/(yl1-yl0)*(Hd-m.t-m.b)};
+    var h='',i;
+    for(i=1;i<=6;i++){var yy=Y(Math.pow(10,i));h+='<line x1="'+m.l+'" x2="'+(Wd-m.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(m.l-8)+'" y="'+(yy+4)+'" text-anchor="end">'+(i===1?'10':i===2?'100':i===3?'1 000':i===4?'10 000':i===5?'100 000':'1 000 000')+'</text>'}
+    for(i=6;i<=9;i++){h+='<text x="'+X(i)+'" y="'+(Hd-m.b+18)+'" text-anchor="middle">'+i+'</text><line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+(Hd-m.b)+'" y2="'+(Hd-m.b+4)+'" stroke="var(--muted)"/>'}
+    h+='<text x="'+((m.l+Wd-m.r)/2)+'" y="'+(Hd-6)+'" text-anchor="middle">magnitude</text><text x="4" y="12">morts</text>';
+    var placed=[];
+    EV.slice().sort(function(a,b){return b.dead-a.dead}).forEach(function(e){
+      var cx=X(e.m),cy=Y(e.dead),sel=cur&&cur.id===e.id,lx=cx+9,ly=cy+4,tw=e.nom.length*6.1;
+      if(lx+tw>Wd-4)lx=cx-9-tw;
+      var tries=0;while(tries<12&&placed.some(function(p){return Math.abs(p.y-ly)<12&&lx<p.x+p.w&&lx+tw>p.x})){ly+=12;tries++}
+      placed.push({x:lx,y:ly,w:tw});
+      h+='<g class="pt" data-id="'+e.id+'" style="cursor:pointer"><circle cx="'+cx+'" cy="'+cy+'" r="'+(sel?9:6)+'" style="fill:'+(sel?'var(--accent)':'var(--danger)')+';fill-opacity:'+(sel?1:.7)+';stroke:var(--surface)" stroke-width="2"/>'+
+        '<text class="'+(sel?'sel':'lab')+'" x="'+(lx<cx?lx+tw:lx)+'" y="'+ly+'" text-anchor="'+(lx<cx?'end':'start')+'" style="'+(sel?'font-weight:500':'')+'">'+e.nom+'</text></g>';
+    });
+    $('scatter').innerHTML=h;
+  }
+  $('scatter').addEventListener('click',function(ev){var g=ev.target.closest('.pt');if(g)select(g.getAttribute('data-id'),true)});
+
+  /* ---------- événements ---------- */
+  $('mag').addEventListener('input',function(){var M=parseFloat(this.value);info(M);reset();cur=null;Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(b){b.setAttribute('aria-pressed','false')});drawScatter();$('detail').innerHTML='<div class="big">Choisissez un séisme</div><p>Cliquez sur un séisme de la liste, ou sur un point du graphique plus bas, pour lire son histoire et rejouer sa magnitude sous la petite ville.</p>'});
+  $('go').addEventListener('click',start);
+  $('rst').addEventListener('click',reset);
+  window.addEventListener('resize',function(){fit();draw(sim.t)});
+  buildChips();fit();info(6);reset();select('agadir',false);
+})();
+</script>
+
+</body></html>

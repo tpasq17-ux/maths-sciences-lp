@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dynamique des fluides : débit, conservation, Bernoulli</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--pn:#0e1526;--ln:rgba(255,255,255,.11);--tx:#e8edf8;--mu:#93a0ba;--w:#4aa8ff;--ac:#ffb54a;--gr:#7bd88f;--rd:#ff6b6b;--vi:#b388ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--mu);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+.tab.on{background:rgba(74,168,255,.17);border-color:rgba(74,168,255,.7);color:#fff}
+main{padding:14px 18px}
+.view{display:flex;flex-direction:column;gap:14px}
+.view.hide{display:none}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+canvas{display:block;width:100%;border-radius:16px;margin:0 auto}
+#c2{max-width:calc((100vh - 120px)*1000/560)}
+#c1{max-width:calc((100vh - 120px)*1000/505)}
+#c3{max-width:calc((100vh - 120px)*1000/480)}
+.side{column-count:3;column-gap:28px}
+.side>*{break-inside:avoid}
+.side h3{break-after:avoid}
+#s3{column-count:1}
+.side>h2:first-child{margin-top:0}
+.side{padding:16px 18px}
+.side h2{margin:0 0 6px;font-size:19px;line-height:1.25}
+.side h3{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.side p{margin:7px 0;color:#cfd8ea}
+.eq{background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.eq small{display:block;color:var(--mu);font-size:11.5px}
+.note{font-size:12.5px;color:var(--mu);border-left:2px solid var(--ln);padding-left:10px;margin:10px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.kv span:nth-child(odd){color:var(--mu)}
+.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.ctl{margin:10px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}
+.ctl b{color:#fff;font-weight:500}
+input[type=range]{width:100%;height:30px;accent-color:#4aa8ff;cursor:pointer;margin:0}
+select,.btn{background:#10182b;color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.on{background:rgba(74,168,255,.2);border-color:var(--w)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+label.ck{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:13px;cursor:pointer}
+.strip{padding:10px 16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 18px}
+.stepper{padding:10px 12px;display:flex;gap:6px;align-items:center}
+.stepper .dots{display:flex;gap:5px;flex:1}
+.dot{flex:1;height:36px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--mu);font:inherit;font-size:11.5px;cursor:pointer;padding:0 3px;line-height:1.15}
+.dot.on{background:rgba(255,181,74,.18);border-color:var(--ac);color:#fff}
+.hide{display:none!important}
+#src{margin:6px 18px 24px;padding:12px 18px;color:var(--mu);font-size:12.5px}
+sub,sup{line-height:0}
+@media(max-width:1000px){.side{column-count:1}.strip{grid-template-columns:1fr 1fr}.dot{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>💧 Dynamique des fluides · trois animations</h1>
+ <div class="tabs">
+  <button class="tab on" data-v="v1">1 · Débit volumique et massique</button>
+  <button class="tab" data-v="v2">2 · Conservation du débit</button>
+  <button class="tab" data-v="v3">3 · Établir la relation de Bernoulli</button>
+ </div>
+</header>
+<main>
+ <section class="view" id="v1"><div class="left"><div class="card"><canvas id="c1" style="aspect-ratio:1000/505"></canvas></div></div><aside class="card side" id="s1"></aside></section>
+ <section class="view hide" id="v2"><div class="left"><div class="card"><canvas id="c2" style="aspect-ratio:1000/560"></canvas></div></div><aside class="card side" id="s2"></aside></section>
+ <section class="view hide" id="v3">
+  <div class="left">
+   <div class="card"><canvas id="c3" style="aspect-ratio:1000/480"></canvas></div>
+   <div class="card stepper"><button class="btn" id="b3p">◀</button><div class="dots" id="b3d"></div><button class="btn" id="b3n">▶</button></div>
+   <div class="card strip" id="b3s"></div>
+  </div>
+  <aside class="card side" id="s3"></aside>
+ </section>
+</main>
+<div class="card" id="src">Animations pédagogiques : écoulement 1D, fluide parfait. Les schémas ne sont pas à l'échelle ; les valeurs numériques affichées sont calculées en temps réel avec ρ, g = 9,81 m/s² et les paramètres choisis.</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t, sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const fmt=(x,d)=>(d==null?2:d)==0?String(Math.round(x)):x.toFixed(d==null?2:d).replace('.',',');
+const G=9.81, RHO_W=1000;
+function mkCanvas(id,vh){ const cv=$(id), ctx=cv.getContext('2d'); const fit=()=>{ const r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); ctx.setTransform(cv.width/1000,0,0,cv.height/vh,0,0); }; new ResizeObserver(fit).observe(cv); fit(); return ctx; }
+function T(c,s,x,y,o){ o=o||{}; c.font=(o.w||'500')+' '+(o.s||13)+'px "Space Grotesk",system-ui,sans-serif'; c.fillStyle=o.c||'#e8edf8'; c.textAlign=o.a||'left'; c.textBaseline=o.b||'alphabetic'; c.fillText(s,x,y); }
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function arrow(c,x1,y1,x2,y2,col,w){ const a=Math.atan2(y2-y1,x2-x1), h=Math.max(6,w*2.6); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w||2; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6); c.stroke(); c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-Math.cos(a-.4)*h,y2-Math.sin(a-.4)*h); c.lineTo(x2-Math.cos(a+.4)*h,y2-Math.sin(a+.4)*h); c.closePath(); c.fill(); }
+function ctl(id,label,min,max,step,val,unit){ return `<div class="ctl"><label><span>${label}</span><b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`; }
+function bindRange(id,obj,key,unit,d,after){ const el=$('#'+id), out=$('#'+id+'v'); const f=()=>{ obj[key]=+el.value; out.textContent=fmt(obj[key],d)+' '+unit; after&&after(); }; el.addEventListener('input',f); f(); }
+const SIM={};
+
+/* ================= 1 · DÉBIT VOLUMIQUE ET MASSIQUE ================= */
+const FL={eau:['Eau',1000,'#4aa8ff'],huile:['Huile',900,'#d9a441'],miel:['Miel',1400,'#e0a02a'],merc:['Mercure',13600,'#c9d1dc']};
+const S1={D:5,v:2,fl:'eau',ts:1,t:0,V:0,parts:[],acc:0,full:0,drain:false,clock:0};
+const c1=mkCanvas('#c1',505);
+const A1=()=>Math.PI*(S1.D/100)**2/4;
+$('#s1').innerHTML=`<h2>Débit volumique et débit massique</h2>
+<p>Le <b>débit volumique</b> Q<sub>v</sub> est le volume de fluide qui traverse une section par unité de temps. La tranche ambrée est le volume qui franchit la section S en 1 s : sa longueur vaut <b>v·Δt</b>, son volume <b>A·v·Δt</b>.</p>
+<div class="eq">Q<sub>v</sub> = V / Δt = A · v <small>en m³/s (1 L/s = 10⁻³ m³/s)</small></div>
+<p>Le <b>débit massique</b> Q<sub>m</sub> est la masse qui traverse la section par unité de temps : il dépend aussi de la masse volumique ρ du fluide.</p>
+<div class="eq">Q<sub>m</sub> = m / Δt = ρ · Q<sub>v</sub> <small>en kg/s</small></div>
+${ctl('d1','Diamètre de la conduite D',2,10,0.5,S1.D)}${ctl('sv1','Vitesse moyenne v',0.2,4,0.1,S1.v)}
+<div class="row"><select id="f1">${Object.entries(FL).map(([k,v])=>`<option value="${k}">${v[0]} (ρ = ${v[1]} kg/m³)</option>`).join('')}</select>
+<select id="t1"><option value="1">Temps ×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select><button class="btn" id="r1b">↺ Vider la cuve</button></div>
+<h3>Calcul en direct</h3>
+<div class="eq" id="e1a" style="font-size:14px"></div><div class="eq" id="e1b" style="font-size:14px"></div>
+<div class="kv"><span>Aire de la section A</span><span id="o1a"></span><span>Q<sub>v</sub></span><span id="o1b"></span><span>Q<sub>m</sub></span><span id="o1c"></span><span>Durée écoulée t</span><span id="o1d"></span><span>Volume recueilli</span><span id="o1e"></span><span>Masse recueillie</span><span id="o1f"></span></div>
+<p class="note">Essayez de doubler le diamètre à vitesse constante : le débit est multiplié par 4 (l'aire croît comme D²). Changez de fluide : Q<sub>v</sub> ne bouge pas, mais Q<sub>m</sub> (et la masse lue sur la balance) change.</p>`;
+bindRange('d1',S1,'D','cm',1); bindRange('sv1',S1,'v','m/s',1);
+$('#f1').onchange=e=>{ S1.fl=e.target.value; }; $('#t1').onchange=e=>{ S1.ts=+e.target.value; };
+$('#r1b').onclick=()=>{ S1.V=0; S1.t=0; S1.full=0; S1.drain=false; };
+SIM.v1={
+ update(dt){ const Q=A1()*S1.v*1000, ds=dt*S1.ts, vv=S1.v*80, r=10+S1.D*3.6; S1.clock+=dt;
+  if(S1.drain){ S1.V-=20*dt/0.9; if(S1.V<=0){ S1.V=0; S1.t=0; S1.drain=false; S1.full=0; } }
+  else if(S1.V>=20){ S1.V=20; S1.full+=dt; if(S1.full>1.2)S1.drain=true; }
+  else { S1.V=Math.min(20,S1.V+Q*ds); S1.t+=ds; }
+  S1.acc+=vv*dt; while(S1.acc>=10){ S1.acc-=10; const n=Math.max(2,Math.round(r/7)); for(let k=0;k<n;k++) S1.parts.push({x:40+S1.acc,s:((k+Math.random()*.8+.1)/n)*1.8-.9}); }
+  S1.parts.forEach(p=>p.x+=vv*dt); S1.parts=S1.parts.filter(p=>p.x<560); },
+ draw(){ const c=c1, f=FL[S1.fl], r=10+S1.D*3.6, yc=170, x0=40, x1=560, Sx=360, A=A1(), Q=A*S1.v, vv=S1.v*80;
+  c.clearRect(0,0,1000,505); c.fillStyle='#0b1222'; c.fillRect(0,0,1000,505); c.save(); c.translate(0,-60);
+  /* conduite */
+  c.fillStyle=f[2]+'33'; c.fillRect(x0,yc-r,x1-x0,2*r); c.strokeStyle='#9aa7bf'; c.lineWidth=5; c.beginPath(); c.moveTo(x0,yc-r-2); c.lineTo(x1,yc-r-2); c.moveTo(x0,yc+r+2); c.lineTo(x1,yc+r+2); c.stroke();
+  /* tranche d'1 s */
+  const L=vv; c.fillStyle='rgba(255,181,74,.27)'; c.fillRect(Sx-L,yc-r,L,2*r); c.strokeStyle='#ffb54a'; c.lineWidth=1.5; c.setLineDash([6,5]); c.strokeRect(Sx-L,yc-r,L,2*r); c.setLineDash([]);
+  arrow(c,Sx-L,yc+r+26,Sx,yc+r+26,'#ffb54a',2); arrow(c,Sx,yc+r+26,Sx-L,yc+r+26,'#ffb54a',2);
+  T(c,'v·Δt = '+fmt(S1.v*1)+' m  (Δt = 1 s)',Sx-L/2,yc+r+46,{a:'center',c:'#ffb54a',s:13});
+  T(c,'Volume V = A·v·Δt = '+fmt(Q*1000)+' L',Sx-L/2,yc-r-14,{a:'center',c:'#ffb54a',s:14,w:'700'});
+  /* particules */
+  c.fillStyle=f[2]; S1.parts.forEach(p=>{ c.globalAlpha=.9; c.beginPath(); c.arc(p.x,yc+p.s*r*.9,2.4,0,7); c.fill(); }); c.globalAlpha=1;
+  /* section S */
+  c.strokeStyle='#fff'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.ellipse(Sx,yc,r*.3,r,0,0,7); c.stroke(); c.setLineDash([]); T(c,'section S',Sx+r*.3+8,yc+4,{c:'#fff',s:13,w:'700'});
+  arrow(c,90,yc-r,90,yc+r,'#cfd8ea',1.5); arrow(c,90,yc+r,90,yc-r,'#cfd8ea',1.5); T(c,'D',74,yc+5,{c:'#cfd8ea',s:13,a:'right'});
+  arrow(c,60,yc+r+60,150,yc+r+60,'#fff',3); T(c,'sens de l\'écoulement',160,yc+r+65,{c:'#93a0ba',s:12.5});
+  /* cuve graduée */
+  const tx=700,tw=200,ty=230,th=240, ys=ty+th-S1.V*12;
+  const wl=S1.V>0.05;
+  /* jet */
+  c.strokeStyle=f[2]; c.globalAlpha=.85; c.lineWidth=Math.max(3,r*.4); c.setLineDash([14,6]); c.lineDashOffset=-S1.clock*vv*.8; c.beginPath(); c.moveTo(x1,yc); c.quadraticCurveTo(x1+150,yc,tx+tw/2,wl?ys:ty+th); c.stroke(); c.setLineDash([]); c.globalAlpha=1;
+  c.fillStyle=f[2]+'cc'; c.fillRect(tx,ys,tw,ty+th-ys);
+  c.strokeStyle='#cfd8ea'; c.lineWidth=3; c.beginPath(); c.moveTo(tx,ty); c.lineTo(tx,ty+th); c.lineTo(tx+tw,ty+th); c.lineTo(tx+tw,ty); c.stroke();
+  for(let i=0;i<=20;i+=5){ const y=ty+th-i*12; c.strokeStyle='#cfd8ea'; c.lineWidth=2; c.beginPath(); c.moveTo(tx+tw,y); c.lineTo(tx+tw-16,y); c.stroke(); T(c,i+' L',tx+tw+8,y+4,{c:'#93a0ba',s:12}); }
+  for(let i=1;i<20;i++){ if(i%5){ const y=ty+th-i*12; c.strokeStyle='#8b97b0'; c.lineWidth=1; c.beginPath(); c.moveTo(tx+tw,y); c.lineTo(tx+tw-8,y); c.stroke(); } }
+  /* balance */
+  c.fillStyle='#39465f'; rr(c,tx-30,ty+th+6,tw+60,16,6); c.fill(); c.fillStyle='#10182b'; rr(c,tx+10,ty+th+30,tw-20,44,8); c.fill(); c.strokeStyle='#4a5878'; c.lineWidth=1.5; c.stroke();
+  const m=f[1]*S1.V/1000; T(c,fmt(m,2)+' kg',tx+tw/2,ty+th+60,{a:'center',c:'#7bd88f',s:24,w:'700'}); T(c,'balance : m = ρ·V',tx+tw/2,ty+th+92,{a:'center',c:'#93a0ba',s:12});
+  /* chrono + débit */
+  c.fillStyle='#10182b'; rr(c,700,72,200,50,12); c.fill(); T(c,'⏱ '+fmt(S1.t,1)+' s',800,106,{a:'center',s:24,w:'700',c:'#fff'});
+  if(S1.full>0&&!S1.drain) T(c,'cuve pleine',800,214,{a:'center',c:'#ffb54a',s:14,w:'700'});
+  T(c,'Q',60,330,{s:13,c:'#93a0ba'}); T(c,'Qv = '+fmt(Q*1000)+' L/s',60,350,{s:20,w:'700',c:'#ffb54a'}); T(c,'Qm = '+fmt(f[1]*Q)+' kg/s  ('+f[0]+')',60,380,{s:20,w:'700',c:'#7bd88f'});
+  T(c,'La cuve de 20 L se remplit en '+fmt(20/(Q*1000),1)+' s',60,410,{s:13.5,c:'#93a0ba'});
+  c.restore();
+  /* panneau */
+  const rho=f[1], Qv=Q*1000;
+  $('#e1a').innerHTML=`Q<sub>v</sub> = A·v = ${fmt(A*1e4,1)} cm² × ${fmt(S1.v,1)} m/s = <b>${fmt(Qv,2)} L/s</b>`;
+  $('#e1b').innerHTML=`Q<sub>m</sub> = ρ·Q<sub>v</sub> = ${rho} × ${fmt(Q*1e3,2)}·10⁻³ = <b>${fmt(rho*Q,2)} kg/s</b>`;
+  $('#o1a').textContent=fmt(A*1e4,1)+' cm²  ('+fmt(A*1e4*1e-4,5)+' m²)'; $('#o1b').textContent=fmt(Qv,2)+' L/s = '+fmt(Q,5)+' m³/s'; $('#o1c').textContent=fmt(rho*Q,2)+' kg/s'; $('#o1d').textContent=fmt(S1.t,1)+' s'; $('#o1e').textContent=fmt(S1.V,2)+' L'; $('#o1f').textContent=fmt(m,2)+' kg'; }
+};
+/* ================= 2 · CONSERVATION DU DÉBIT ================= */
+const S2={Q:0.6,D1:8,D2:4,D3:6,ts:0.6,slabs:true,dots:true,vec:true,planes:[],parts:[],pacc:0,vacc:0,pid:0};
+const c2=mkCanvas('#c2',560), DV=0.5, KV=200, XA=40, XB=960, YC=205;
+$('#s2').innerHTML=`<h2>Conservation du débit</h2>
+<p>En régime permanent, la masse de fluide ne s'accumule nulle part dans la conduite : tout ce qui entre par une section sort par l'autre. Le <b>débit massique</b> est donc le même partout :</p>
+<div class="eq">ρ₁·A₁·v₁ = ρ₂·A₂·v₂ <small>conservation de la masse</small></div>
+<p>Pour un liquide (incompressible, ρ constant), le <b>débit volumique</b> se conserve aussi. Là où la section diminue, la vitesse augmente.</p>
+<div class="eq">A₁·v₁ = A₂·v₂ = … = Q<sub>v</sub></div>
+${ctl('q2','Débit volumique Q',0.1,1.5,0.05,S2.Q)}${ctl('a2','Diamètre D₁',3,10,0.5,S2.D1)}${ctl('b2','Diamètre D₂ (étranglement)',3,10,0.5,S2.D2)}${ctl('g2','Diamètre D₃',3,10,0.5,S2.D3)}${ctl('s2c','Vitesse de l\'animation',0.2,1,0.05,S2.ts)}
+<label class="ck"><input type="checkbox" id="k2a" checked> Tranches de volume égal</label><label class="ck"><input type="checkbox" id="k2b" checked> Particules</label><label class="ck"><input type="checkbox" id="k2c" checked> Vecteurs vitesse</label>
+<h3>Résultats</h3><div class="kv"><span>v₁ = Q/A₁</span><span id="o2a"></span><span>v₂ = Q/A₂</span><span id="o2b"></span><span>v₃ = Q/A₃</span><span id="o2c"></span><span>v₂ / v₁</span><span id="o2d"></span></div>
+<p class="note">Comme A = πD²/4, diviser le diamètre par 2 divise l'aire par 4 : la vitesse est multipliée par 4. Les tranches colorées ont toutes le même volume ΔV : plus la conduite est étroite, plus elles s'allongent, donc plus elles vont vite.</p>
+<p class="note">Pour un gaz, la masse volumique ρ peut changer d'une section à l'autre : seul Q<sub>m</sub> = ρAv se conserve, plus Q<sub>v</sub>.</p>`;
+bindRange('q2',S2,'Q','L/s',2); bindRange('a2',S2,'D1','cm',1); bindRange('b2',S2,'D2','cm',1); bindRange('g2',S2,'D3','cm',1); bindRange('s2c',S2,'ts','×',2);
+$('#k2a').onchange=e=>S2.slabs=e.target.checked; $('#k2b').onchange=e=>S2.dots=e.target.checked; $('#k2c').onchange=e=>S2.vec=e.target.checked;
+const Dx=x=>x<260?S2.D1:x<400?lerp(S2.D1,S2.D2,sm((x-260)/140)):x<600?S2.D2:x<740?lerp(S2.D2,S2.D3,sm((x-600)/140)):S2.D3;
+const Rx=x=>6+3.6*Dx(x), Ax=x=>Math.PI*(Dx(x)/100)**2/4, Vx=x=>S2.Q/1000/Ax(x);
+SIM.v2={
+ update(dt){ const ts=S2.ts, Q=S2.Q;
+  S2.pacc+=Q*90*ts*dt; while(S2.pacc>=1){ S2.pacc--; S2.parts.push({x:XA,s:Math.random()*1.7-.85}); }
+  S2.vacc+=Q*ts*dt; while(S2.vacc>=DV){ S2.vacc-=DV; S2.planes.push({x:XA+S2.vacc/Q*Vx(XA)*KV*ts*0,id:S2.pid++}); }
+  S2.parts.forEach(p=>p.x+=Vx(p.x)*KV*ts*dt); S2.planes.forEach(p=>p.x+=Vx(p.x)*KV*ts*dt);
+  S2.parts=S2.parts.filter(p=>p.x<XB); S2.planes=S2.planes.filter(p=>p.x<XB+5); },
+ draw(){ const c=c2, Xs=[150,500,850], Ds=[S2.D1,S2.D2,S2.D3];
+  c.clearRect(0,0,1000,560); c.fillStyle='#0b1222'; c.fillRect(0,0,1000,560);
+  /* intérieur */
+  c.beginPath(); for(let x=XA;x<=XB;x+=6)c.lineTo(x,YC-Rx(x)); for(let x=XB;x>=XA;x-=6)c.lineTo(x,YC+Rx(x)); c.closePath(); c.fillStyle='#0f1c36'; c.fill();
+  /* tranches */
+  if(S2.slabs){ const pl=S2.planes.slice().sort((a,b)=>b.x-a.x); const col=['rgba(74,168,255,.42)','rgba(255,181,74,.42)'];
+   const xs=[...pl.map(p=>p.x)]; const ids=pl.map(p=>p.id);
+   for(let i=-1;i<xs.length;i++){ const xa=i<0?XB:xs[i], xb=i+1<xs.length?xs[i+1]:XA, idUp=i+1<xs.length?ids[i+1]:ids.length?ids[ids.length-1]-1:0;
+     /* tranche entre plan i (aval) et plan i+1 (amont) : couleur selon l'amont */
+     const up=i+1<xs.length?ids[i+1]:(ids[ids.length-1]||0)-1; if(xa<=xb)continue;
+     c.beginPath(); for(let x=xb;x<=xa;x+=4)c.lineTo(x,YC-Rx(x)); c.lineTo(xa,YC-Rx(xa)); for(let x=xa;x>=xb;x-=4)c.lineTo(x,YC+Rx(x)); c.lineTo(xb,YC+Rx(xb)); c.closePath(); c.fillStyle=col[((up%2)+2)%2]; c.fill(); }
+   c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1.5; pl.forEach(p=>{ c.beginPath(); c.moveTo(p.x,YC-Rx(p.x)); c.lineTo(p.x,YC+Rx(p.x)); c.stroke(); }); }
+  /* particules */
+  if(S2.dots){ c.fillStyle='#e8f3ff'; S2.parts.forEach(p=>{ const v=Vx(p.x)*KV*S2.ts; c.globalAlpha=.85; c.beginPath(); c.arc(p.x,YC+p.s*Rx(p.x)*.92,2,0,7); c.fill(); }); c.globalAlpha=1; }
+  /* parois */
+  c.strokeStyle='#9aa7bf'; c.lineWidth=5; c.beginPath(); for(let x=XA;x<=XB;x+=6)c[x==XA?'moveTo':'lineTo'](x,YC-Rx(x)-2); c.stroke(); c.beginPath(); for(let x=XA;x<=XB;x+=6)c[x==XA?'moveTo':'lineTo'](x,YC+Rx(x)+2); c.stroke();
+  /* sections + vecteurs */
+  const cols=['#4aa8ff','#ffb54a','#7bd88f'];
+  Xs.forEach((X,i)=>{ const r=Rx(X), v=Vx(X); c.strokeStyle=cols[i]; c.lineWidth=2.5; c.setLineDash([6,5]); c.beginPath(); c.ellipse(X,YC,r*.28,r,0,0,7); c.stroke(); c.setLineDash([]);
+   T(c,'S'+['₁','₂','₃'][i],X,YC-r-14,{a:'center',c:cols[i],s:17,w:'700'});
+   if(S2.vec) arrow(c,X-Math.max(6,v*70)/2,YC,X+Math.max(6,v*70)/2,YC,cols[i],3.5);
+   /* carte */
+   const A=Math.PI*(Ds[i]/100)**2/4, x0=X-140; c.fillStyle='#10182b'; rr(c,x0,350,280,170,12); c.fill(); c.strokeStyle=cols[i]; c.lineWidth=2; c.stroke();
+   T(c,'Section S'+['₁','₂','₃'][i],x0+14,376,{c:cols[i],s:15,w:'700'}); T(c,'D = '+fmt(Ds[i],1)+' cm   ·   A = '+fmt(A*1e4,1)+' cm²',x0+14,400,{s:13.5});
+   T(c,'v = Q/A = '+fmt(v,2)+' m/s',x0+14,428,{s:17,w:'700'}); T(c,'Q = A·v = '+fmt(A*v*1000,2)+' L/s',x0+14,454,{s:15,c:'#ffb54a',w:'700'});
+   T(c,'longueur d\'une tranche ΔV : ℓ = ΔV/A = '+fmt(DV*1000/(A*1e4),1)+' cm',x0+14,484,{s:11.5,c:'#93a0ba'}); });
+  T(c,'A₁·v₁ = A₂·v₂ = A₃·v₃ = Q = '+fmt(S2.Q,2)+' L/s',500,40,{a:'center',s:21,w:'700',c:'#fff'});
+  T(c,'Chaque tranche colorée a le même volume ΔV = '+fmt(DV,1)+' L',500,64,{a:'center',s:13,c:'#93a0ba'});
+  arrow(c,60,300,150,300,'#fff',3); T(c,'écoulement',160,305,{s:12.5,c:'#93a0ba'});
+  const v1=Vx(150),v2=Vx(500),v3=Vx(850); $('#o2a').textContent=fmt(v1,3)+' m/s'; $('#o2b').textContent=fmt(v2,3)+' m/s'; $('#o2c').textContent=fmt(v3,3)+' m/s'; $('#o2d').textContent=fmt(v2/v1,2)+'  = (D₁/D₂)² = '+fmt((S2.D1/S2.D2)**2,2); }
+};
+/* ================= 3 · RELATION DE BERNOULLI ================= */
+const S3={step:0,Q:1.2,D1:6,D2:2,z2:0.7,p1:14,pitot:true,parts:[],acc:0,clk:0,last:-1};
+const Z1=0.4, DAT=400, SC=110, X1=190, X2=600, XA3=40, XB3=740, KX=60;
+const c3=mkCanvas('#c3',480);
+const D3x=x=>x<260?S3.D1:x<420?lerp(S3.D1,S3.D2,sm((x-260)/160)):S3.D2;
+const Z3x=x=>x<420?Z1:x<560?lerp(Z1,S3.z2,sm((x-420)/140)):S3.z2;
+const R3x=x=>5+3.4*D3x(x), Yc=x=>DAT-Z3x(x)*SC, A3x=x=>Math.PI*(D3x(x)/100)**2/4, V3x=x=>S3.Q/1000/A3x(x);
+function ph(){ const A1=A3x(X1),A2=A3x(X2),v1=V3x(X1),v2=V3x(X2), hp1=S3.p1*1000/(RHO_W*G), hv1=v1*v1/2/G, hv2=v2*v2/2/G, H=Z1+hp1+hv1, hp2=H-S3.z2-hv2, p2=hp2*RHO_W*G/1000;
+  const dt=Math.min(0.5,120/(v2*KX)), dV=S3.Q/1000*dt, m=RHO_W*dV, W1=S3.p1*1000*dV, W2=p2*1000*dV;
+  return {A1,A2,v1,v2,hp1,hp2,hv1,hv2,H,p2,dt,dV,m,W1,W2,W:W1-W2,dEc:.5*m*(v2*v2-v1*v1),dEp:m*G*(S3.z2-Z1),cav:101.3+p2<2.3}; }
+const STEPS3=['Hypothèses','Les deux tranches','Travail de la pression','Énergie cinétique','Énergie potentielle','Bilan : Bernoulli','Vérification'];
+const J=x=>Math.abs(x)<1?fmt(x*1000,1)+' mJ':fmt(x,2)+' J';
+const TXT3=[
+ P=>`<p>On étudie le fluide qui s'écoule dans une conduite entre deux sections <b>①</b> et <b>②</b>, à des altitudes <b>z₁</b> et <b>z₂</b> différentes. Hypothèses :</p><ul><li>fluide <b>parfait</b> (pas de frottement visqueux),</li><li><b>incompressible</b> (ρ constante),</li><li>écoulement <b>permanent</b> (rien ne dépend du temps),</li><li>le long d'une <b>ligne de courant</b>, sans pompe, turbine ni échange de chaleur.</li></ul><p>On applique le <b>théorème de l'énergie mécanique</b> au fluide compris entre ① et ② (zone verte). Utilisez les curseurs : le débit, les diamètres, l'altitude z₂ et la pression p₁ sont réglables.</p><div class="kv"><span>v₁ , v₂</span><span>${fmt(P.v1,2)} , ${fmt(P.v2,2)} m/s</span><span>p₁ (relative)</span><span>${fmt(S3.p1,1)} kPa</span><span>z₁ , z₂</span><span>${fmt(Z1,2)} , ${fmt(S3.z2,2)} m</span></div>`,
+ P=>`<p>Pendant un court instant Δt = ${fmt(P.dt,2)} s, le système (vert) se décale vers l'aval. La partie commune est identique avant et après (régime permanent). Seules comptent :</p><ul><li>la <b style="color:#4aa8ff">tranche 1</b>, qui disparaît à l'entrée (longueur dx₁ = v₁Δt = ${fmt(P.v1*P.dt*100,1)} cm),</li><li>la <b style="color:#ffb54a">tranche 2</b>, qui apparaît à la sortie (dx₂ = v₂Δt = ${fmt(P.v2*P.dt*100,1)} cm).</li></ul><p>Par conservation du débit, les deux tranches ont le <b>même volume</b> et la même masse :</p><div class="eq">ΔV = A₁·dx₁ = A₂·dx₂ = Q<sub>v</sub>·Δt<small>= ${fmt(P.dV*1000,3)} L, soit m = ρΔV = ${fmt(P.m,3)} kg</small></div>`,
+ P=>`<p>Les pressions poussent le système : en amont, la force <b>p₁A₁</b> agit dans le sens du déplacement (travail moteur) ; en aval, la force <b>p₂A₂</b> s'oppose au déplacement (travail résistant). La pression sur les parois est perpendiculaire au mouvement : elle ne travaille pas.</p><div class="eq">W = p₁A₁dx₁ − p₂A₂dx₂ = (p₁ − p₂)·ΔV</div><div class="kv"><span>p₁A₁ , p₂A₂</span><span>${fmt(S3.p1*1000*P.A1,1)} N , ${fmt(P.p2*1000*P.A2,1)} N</span><span>W₁ = p₁ΔV</span><span>${J(P.W1)}</span><span>W₂ = p₂ΔV</span><span>${J(P.W2)}</span><span><b>W = W₁ − W₂</b></span><span><b>${J(P.W)}</b></span></div>`,
+ P=>`<p>Entre l'instant t et t + Δt, l'énergie cinétique du système change seulement par les deux tranches : celle de l'entrée (vitesse v₁) est perdue, celle de la sortie (vitesse v₂) est gagnée.</p><div class="eq">ΔE<sub>c</sub> = ½·m·v₂² − ½·m·v₁² = ½·ρ·ΔV·(v₂² − v₁²)</div><div class="kv"><span>½ m v₁²</span><span>${J(.5*P.m*P.v1**2)}</span><span>½ m v₂²</span><span>${J(.5*P.m*P.v2**2)}</span><span><b>ΔE<sub>c</sub></b></span><span><b>${J(P.dEc)}</b></span></div>`,
+ P=>`<p>De même, l'énergie potentielle de pesanteur ne change que par les deux tranches, situées aux altitudes z₁ et z₂.</p><div class="eq">ΔE<sub>p</sub> = m·g·z₂ − m·g·z₁ = ρ·g·ΔV·(z₂ − z₁)</div><div class="kv"><span>m g z₁</span><span>${J(P.m*G*Z1)}</span><span>m g z₂</span><span>${J(P.m*G*S3.z2)}</span><span><b>ΔE<sub>p</sub></b></span><span><b>${J(P.dEp)}</b></span></div>`,
+ P=>`<p><b>Théorème de l'énergie mécanique</b> : le travail des forces de pression est égal à la variation d'énergie mécanique du système.</p><div class="eq">W = ΔE<sub>c</sub> + ΔE<sub>p</sub></div><div class="eq" style="font-size:14px">(p₁ − p₂)ΔV = ½ρΔV(v₂² − v₁²) + ρgΔV(z₂ − z₁)</div><p>On divise par ΔV et on regroupe les termes de chaque section :</p><div class="eq" style="border-color:#ffb54a;font-size:18px">p + ½ρv² + ρgz = constante<small>relation de Bernoulli le long d'une ligne de courant</small></div><div class="kv"><span>W (barre bleue)</span><span>${J(P.W)}</span><span>ΔE<sub>c</sub> + ΔE<sub>p</sub></span><span>${J(P.dEc+P.dEp)}</span></div>`,
+ P=>`<p>Divisée par ρg, la relation s'écrit en <b>hauteurs (mètres de fluide)</b> : chaque terme est une hauteur, et leur somme, la <b>charge H</b>, est la même en ① et en ②.</p><div class="eq">z + p/ρg + v²/2g = H</div><div class="kv"><span>① z + p/ρg + v²/2g</span><span>${fmt(Z1,2)} + ${fmt(P.hp1,2)} + ${fmt(P.hv1,2)} = ${fmt(P.H,2)} m</span><span>② z + p/ρg + v²/2g</span><span>${fmt(S3.z2,2)} + ${fmt(P.hp2,2)} + ${fmt(P.hv2,2)} = ${fmt(P.H,2)} m</span></div><p>Au col (②), la vitesse est plus grande : l'énergie cinétique augmente, donc la <b>pression baisse</b> (effet Venturi). Les tubes piézométriques le montrent : le niveau d'eau mesure p/ρg + z ; les tubes de Pitot mesurent la charge totale H.</p>${P.cav?'<p style="color:#ff6b6b"><b>Cavitation !</b> la pression absolue en ② tombe sous la pression de vapeur de l\'eau : le modèle n\'est plus valable.</p>':''}${P.hp2<0?'<p class="note">p₂ est inférieure à la pression atmosphérique (dépression) : le niveau piézométrique descend sous l\'axe du tube.</p>':''}`];
+$('#s3').innerHTML='<h2 id="h3t"></h2><div id="h3b"></div>';
+$('#b3d').innerHTML=STEPS3.map((n,i)=>`<button class="dot" data-i="${i}">${i}·${n}</button>`).join('');
+$('#b3s').innerHTML=ctl('q3','Débit Q (L/s)',0.2,2.5,0.05,S3.Q)+ctl('a3','Diamètre D₁ (cm)',4,10,0.5,S3.D1)+ctl('b3','Diamètre D₂ (cm)',1,6,0.5,S3.D2)+ctl('z3','Altitude z₂ (m)',-0.3,0.9,0.05,S3.z2)+ctl('p3','Pression p₁ relative (kPa)',0,25,1,S3.p1);
+bindRange('q3',S3,'Q','L/s',2); bindRange('a3',S3,'D1','cm',1); bindRange('b3',S3,'D2','cm',1); bindRange('z3',S3,'z2','m',2); bindRange('p3',S3,'p1','kPa',0);
+function go3(i){ S3.step=clamp(i,0,STEPS3.length-1); S3.last=-1; $$('#b3d .dot').forEach((d,k)=>d.classList.toggle('on',k===S3.step)); $('#h3t').textContent=S3.step+' · '+['Hypothèses et système','Deux tranches de même volume','Travail des forces de pression','Variation d\'énergie cinétique','Variation d\'énergie potentielle','Bilan énergétique : relation de Bernoulli','Vérification : charge et effet Venturi'][S3.step]; }
+$('#b3d').onclick=e=>{ const b=e.target.closest('.dot'); if(b)go3(+b.dataset.i); }; $('#b3p').onclick=()=>go3(S3.step-1); $('#b3n').onclick=()=>go3(S3.step+1); go3(0);
+
+function poly(c,xa,xb,fill,stroke,dash){ c.beginPath(); for(let x=xa;x<=xb;x+=3)c.lineTo(x,Yc(x)-R3x(x)); c.lineTo(xb,Yc(xb)-R3x(xb)); for(let x=xb;x>=xa;x-=3)c.lineTo(x,Yc(x)+R3x(x)); c.lineTo(xa,Yc(xa)+R3x(xa)); c.closePath(); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.setLineDash(dash||[]);c.stroke();c.setLineDash([]);} }
+function glass(c,x,top,level,col,w){ w=w||7; c.fillStyle='rgba(255,255,255,.06)'; c.fillRect(x-w,60,2*w,top-60); if(level<top){ c.fillStyle=col; c.fillRect(x-w+1,level,2*w-2,top-level); } c.strokeStyle='#cfd8ea'; c.lineWidth=2; c.beginPath(); c.moveTo(x-w,60); c.lineTo(x-w,top); c.moveTo(x+w,60); c.lineTo(x+w,top); c.stroke(); }
+SIM.v3={
+ update(dt){ S3.clk+=dt; S3.acc+=V3x(XA3)*KX*dt; while(S3.acc>=12){ S3.acc-=12; const n=Math.max(2,Math.round(R3x(XA3)/8)); for(let k=0;k<n;k++)S3.parts.push({x:XA3+S3.acc,s:((k+Math.random()*.8+.1)/n)*1.8-.9}); }
+  S3.parts.forEach(p=>p.x+=V3x(p.x)*KX*dt); S3.parts=S3.parts.filter(p=>p.x<XB3); },
+ draw(){ const c=c3, P=ph(), st=S3.step, y1=Yc(X1), y2=Yc(X2), r1=R3x(X1), r2=R3x(X2), tau=(S3.clk/3.2)%1;
+  c.clearRect(0,0,1000,480); c.fillStyle='#0b1222'; c.fillRect(0,0,1000,480);
+  /* référence */
+  c.strokeStyle='#4a5878'; c.lineWidth=1.5; c.setLineDash([8,6]); c.beginPath(); c.moveTo(20,DAT); c.lineTo(780,DAT); c.stroke(); c.setLineDash([]); T(c,'z = 0 (référence)',24,DAT+18,{s:12,c:'#93a0ba'});
+  /* conduite */
+  poly(c,XA3,XB3,'#102340'); const dx1=P.v1*P.dt*KX, dx2=P.v2*P.dt*KX;
+  if(st>=1&&st<=5){ poly(c,X1+tau*dx1,X2+tau*dx2,'rgba(123,216,143,.2)','rgba(123,216,143,.9)',[6,5]); poly(c,X1,X1+dx1,'rgba(74,168,255,.6)'); poly(c,X2,X2+dx2,'rgba(255,181,74,.6)'); }
+  else if(st===0) poly(c,X1,X2,'rgba(123,216,143,.2)','rgba(123,216,143,.9)',[6,5]);
+  c.fillStyle='#e8f3ff'; S3.parts.forEach(p=>{ c.globalAlpha=.8; c.beginPath(); c.arc(p.x,Yc(p.x)+p.s*R3x(p.x)*.9,1.9,0,7); c.fill(); }); c.globalAlpha=1;
+  c.strokeStyle='#9aa7bf'; c.lineWidth=5; for(const sg of [-1,1]){ c.beginPath(); for(let x=XA3;x<=XB3;x+=4)c[x===XA3?'moveTo':'lineTo'](x,Yc(x)+sg*(R3x(x)+2)); c.stroke(); }
+  /* sections */
+  [[X1,y1,r1,'①','#4aa8ff'],[X2,y2,r2,'②','#ffb54a']].forEach(([x,y,r,l,col])=>{ c.strokeStyle=col; c.lineWidth=2.5; c.setLineDash([5,4]); c.beginPath(); c.ellipse(x,y,r*.28,r,0,0,7); c.stroke(); c.setLineDash([]); T(c,l,x-r*.28-22,y+7,{c:col,s:22,w:'700',a:'center'}); });
+  T(c,'v₁ = '+fmt(P.v1,2)+' m/s · z₁ = '+fmt(Z1,2)+' m',X1,22,{a:'center',c:'#4aa8ff',s:13,w:'700'}); T(c,'v₂ = '+fmt(P.v2,2)+' m/s · z₂ = '+fmt(S3.z2,2)+' m',X2,22,{a:'center',c:'#ffb54a',s:13,w:'700'});
+  T(c,'écoulement →',770,DAT+18,{s:12.5,c:'#93a0ba',a:'right'});
+  /* étapes */
+  if(st>=1&&st<=4){ T(c,'tranche 1',X1+dx1/2,y1-r1-30,{a:'center',c:'#4aa8ff',s:14,w:'700'}); T(c,'tranche 2',X2+dx2/2,y2-r2-30,{a:'center',c:'#ffb54a',s:14,w:'700'});
+   T(c,'ΔV = '+fmt(P.dV*1000,2)+' L · m = '+fmt(P.m,2)+' kg',X1+dx1/2,y1-r1-14,{a:'center',c:'#cfd8ea',s:12}); T(c,'ΔV = '+fmt(P.dV*1000,2)+' L · m = '+fmt(P.m,2)+' kg',X2+dx2/2,y2-r2-14,{a:'center',c:'#cfd8ea',s:12});
+   arrow(c,X1,y1+r1+24,X1+dx1,y1+r1+24,'#4aa8ff',3); T(c,'dx₁ = '+fmt(P.v1*P.dt*100,1)+' cm',X1+dx1/2,y1+r1+44,{a:'center',c:'#4aa8ff',s:12.5});
+   arrow(c,X2,y2+r2+24,X2+dx2,y2+r2+24,'#ffb54a',3); T(c,'dx₂ = '+fmt(P.v2*P.dt*100,1)+' cm',X2+dx2/2,y2+r2+44,{a:'center',c:'#ffb54a',s:12.5}); }
+  if(st===2){ const f1=S3.p1*1000*P.A1, f2=P.p2*1000*P.A2, L=f=>18+10*Math.sqrt(Math.abs(f));
+   arrow(c,X1-L(f1)-4,y1,X1-4,y1,'#4aa8ff',6); T(c,'p₁A₁ = '+fmt(f1,1)+' N',X1-L(f1)-4,y1+r1+28+40,{c:'#4aa8ff',s:13,w:'700',a:'left'});
+   const dir=f2>=0?-1:1; arrow(c,X2+L(f2)+4+dx2,y2,X2+4+dx2,y2,'#ff6b6b',6); T(c,'p₂A₂ = '+fmt(f2,1)+' N',X2+dx2+L(f2),y2+r2+28+40,{c:'#ff6b6b',s:13,w:'700',a:'right'}); T(c,'W = (p₁ − p₂)ΔV = '+J(P.W),500,DAT+60,{a:'center',s:17,w:'700',c:'#fff'}); }
+  if(st===3){ arrow(c,X1+dx1/2-Math.min(60,P.v1*40),y1,X1+dx1/2+Math.min(60,P.v1*40),y1,'#fff',3); arrow(c,X2+dx2/2-P.v2*14,y2,X2+dx2/2+P.v2*14,y2,'#fff',3);
+   T(c,'½mv₁² = '+J(.5*P.m*P.v1**2),X1+dx1/2,y1+r1+70,{a:'center',c:'#4aa8ff',s:13,w:'700'}); T(c,'½mv₂² = '+J(.5*P.m*P.v2**2),X2+dx2/2,y2+r2+70,{a:'center',c:'#ffb54a',s:13,w:'700'}); T(c,'ΔEc = '+J(P.dEc),500,DAT+60,{a:'center',s:17,w:'700',c:'#fff'}); }
+  if(st===4){ [[X1+dx1/2,y1,Z1,'z₁','#4aa8ff'],[X2+dx2/2,y2,S3.z2,'z₂','#ffb54a']].forEach(([x,y,z,l,col])=>{ arrow(c,x,DAT,x,y,col,2); T(c,l+' = '+fmt(z,2)+' m',x+8,(DAT+y)/2+(z<0?-6:20),{c:col,s:13,w:'700'}); });
+   T(c,'mgz₁ = '+J(P.m*G*Z1),X1+dx1/2,y1+r1+70,{a:'center',c:'#4aa8ff',s:13,w:'700'}); T(c,'mgz₂ = '+J(P.m*G*S3.z2),X2+dx2/2,y2+r2+70,{a:'center',c:'#ffb54a',s:13,w:'700'}); T(c,'ΔEp = '+J(P.dEp),500,DAT+60,{a:'center',s:17,w:'700',c:'#fff'}); }
+  /* barres de bilan (étape 5) */
+  if(st===5){ const k=200/Math.max(Math.abs(P.W),Math.abs(P.dEc)+Math.abs(P.dEp),1e-9), bx=[820,900], base=DAT, hW=P.W*k, hc=P.dEc*k, hp=P.dEp*k;
+   c.fillStyle='#4aa8ff'; c.fillRect(bx[0]-22,base-hW,44,hW); c.fillStyle='#ffb54a'; c.fillRect(bx[1]-22,base-hc,44,hc); c.fillStyle='#b98a5e'; c.fillRect(bx[1]-22,base-hc-hp,44,hp);
+   c.strokeStyle='#fff'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(790,base-hW); c.lineTo(960,base-hW); c.stroke(); c.setLineDash([]);
+   T(c,'W',bx[0],base+20,{a:'center',c:'#4aa8ff',s:15,w:'700'}); T(c,'ΔEc+ΔEp',bx[1],base+20,{a:'center',c:'#fff',s:13,w:'700'}); T(c,'ΔEc',bx[1]-26,base-hc/2+4,{a:'right',c:'#ffb54a',s:12}); T(c,'ΔEp',bx[1]-26,base-hc-hp/2+4,{a:'right',c:'#b98a5e',s:12}); T(c,'W = ΔEc + ΔEp',875,base+44,{a:'center',c:'#7bd88f',s:14,w:'700'}); }
+  /* charge (étape 6) */
+  if(st===6){ const yH=DAT-P.H*SC; c.strokeStyle='#ffb54a'; c.lineWidth=2; c.setLineDash([9,6]); c.beginPath(); c.moveTo(30,yH); c.lineTo(960,yH); c.stroke(); c.setLineDash([]); T(c,'charge totale H = '+fmt(P.H,2)+' m',34,yH-8,{c:'#ffb54a',s:13,w:'700'});
+   c.strokeStyle='#4aa8ff'; c.lineWidth=3; c.beginPath(); for(let x=XA3;x<=XB3;x+=4){ const y=DAT-(P.H-V3x(x)**2/2/G)*SC; c[x===XA3?'moveTo':'lineTo'](x,y); } c.stroke(); T(c,'ligne piézométrique (z + p/ρg)',270,yH+26,{c:'#4aa8ff',s:12});
+   [[X1,y1,r1,Z1,P.hp1,P.hv1,'#4aa8ff'],[X2,y2,r2,S3.z2,P.hp2,P.hv2,'#4aa8ff']].forEach(([x,y,r,z,hp,hv,col])=>{ const top=y-r, lev=clamp(DAT-(z+hp)*SC,12,590); glass(c,x,top,lev,'rgba(74,168,255,.85)');
+     c.strokeStyle='#4aa8ff'; c.lineWidth=2; c.beginPath(); c.moveTo(x-12,lev); c.lineTo(x+12,lev); c.stroke(); T(c,'p/ρg = '+fmt(hp,2)+' m',x-14,lev+(lev<top?16:-4),{a:'right',c:'#4aa8ff',s:12,w:'700'});
+     if(S3.pitot){ const px=x+34, pt=clamp(DAT-P.H*SC,12,590); glass(c,px,top+4,pt,'rgba(255,181,74,.85)',5); c.strokeStyle='#ffb54a'; c.lineWidth=5; c.beginPath(); c.moveTo(px,top+4); c.lineTo(px,y); c.lineTo(x+r*.1,y); c.stroke(); arrow(c,px+16,lev,px+16,pt,'#fff',1.5); arrow(c,px+16,pt,px+16,lev,'#fff',1.5); if(hv>0.05){ T(c,'v²/2g = '+fmt(hv,2)+' m',px+22,(lev+pt)/2+4,{c:'#fff',s:12,w:'700'}); } } });
+   /* barres */
+   [[820,Z1,P.hp1,P.hv1,'①'],[900,S3.z2,P.hp2,P.hv2,'②']].forEach(([bx,z,hp,hv,l])=>{ let y=DAT; [[z,'#b98a5e'],[hp,'#4aa8ff'],[hv,'#ffb54a']].forEach(([h,col])=>{ c.fillStyle=col; c.fillRect(bx-22,Math.min(y,y-h*SC),44,Math.abs(h*SC)); y-=h*SC; }); T(c,l,bx,DAT+24,{a:'center',c:'#fff',s:17,w:'700'}); });
+   c.fillStyle='#b98a5e'; c.fillRect(775,DAT+50,10,10); T(c,'z',790,DAT+59,{s:12}); c.fillStyle='#4aa8ff'; c.fillRect(815,DAT+50,10,10); T(c,'p/ρg',830,DAT+59,{s:12}); c.fillStyle='#ffb54a'; c.fillRect(885,DAT+50,10,10); T(c,'v²/2g',900,DAT+59,{s:12});
+   if(P.cav){ T(c,'CAVITATION',X2,y2+r2+66,{a:'center',c:'#ff6b6b',s:18,w:'700'}); for(let i=0;i<7;i++){ c.strokeStyle='#fff'; c.beginPath(); c.arc(X2-20+((S3.clk*40+i*37)%70),y2+Math.sin(S3.clk*4+i)*r2*.6,2+i%3,0,7); c.stroke(); } } }
+  /* texte du panneau (5 fois / s) */
+  if(Math.floor(S3.clk*5)!==S3.last){ S3.last=Math.floor(S3.clk*5); $('#h3b').innerHTML=TXT3[st](P); } }
+};
+/* ================= ONGLETS + BOUCLE ================= */
+let cur='v1', lastT=performance.now();
+$$('.tab').forEach(t=>t.onclick=()=>{ cur=t.dataset.v; $$('.tab').forEach(x=>x.classList.toggle('on',x===t)); ['v1','v2','v3'].forEach(v=>$('#'+v).classList.toggle('hide',v!==cur)); });
+function loop(now){ const dt=Math.min(.05,(now-lastT)/1000); lastT=now; const s=SIM[cur]; s.update(dt); s.draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

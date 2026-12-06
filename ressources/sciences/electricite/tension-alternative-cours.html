@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>La tension alternative — cours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--surface:#fff;--surface-2:#faf8f4;--ink:#1a1a1a;--ink-dim:#68645c;--line:#ddd8cc;--accent:#2f6f6b;--accent-ink:#17403d;--accent-soft:#e4efed;--good:#3f8a52;--good-soft:#e6f3ea;--bad:#b5432f;--bad-soft:#fbe9e5;--grid:#1a6b8a;--trace:#9b1c1c;--trace2:#1f4e9a;--scr:#fff;
+--font-display:'Fraunces',Georgia,serif;--font-body:'IBM Plex Sans',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1210;--surface:#171b19;--surface-2:#1c201e;--ink:#eceae4;--ink-dim:#9a978e;--line:#2d322f;--accent:#5fcfc4;--accent-ink:#bfe9e3;--accent-soft:#1c2e2b;--good:#6fcf85;--good-soft:#1c3024;--bad:#ff8b70;--bad-soft:#33221d;--grid:#4fb3d4;--trace:#ff7b7b;--trace2:#7aa7ff;--scr:#0c1412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1210;--surface:#171b19;--surface-2:#1c201e;--ink:#eceae4;--ink-dim:#9a978e;--line:#2d322f;--accent:#5fcfc4;--accent-ink:#bfe9e3;--accent-soft:#1c2e2b;--good:#6fcf85;--good-soft:#1c3024;--bad:#ff8b70;--bad-soft:#33221d;--grid:#4fb3d4;--trace:#ff7b7b;--trace2:#7aa7ff;--scr:#0c1412;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-block:26px 70px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
+h1{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,5vw,42px);margin:6px 0 8px;text-wrap:balance;line-height:1.15}
+h2{font-family:var(--font-display);font-weight:600;font-size:24px;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--ink-dim);max-width:60ch}
+section{border-top:2px solid var(--accent);padding-top:18px;margin-top:34px}
+.num{font-family:var(--font-mono);color:var(--accent);font-size:13px;letter-spacing:.1em}
+p{max-width:68ch}
+b.k{color:var(--accent-ink)}
+.retenir,.example{border-radius:10px;padding:14px 18px;margin:18px 0}
+.retenir{background:var(--accent-soft);border:1.5px solid var(--accent)}
+.retenir h3,.example h3{margin:0 0 6px;font-size:13px;font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.retenir ul{margin:0;padding-left:20px}.retenir li{margin:4px 0}
+.example{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
+.formula{font-family:var(--font-display);font-size:22px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;font-size:.85em}
+.frac>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:16px 0;text-align:center}
+.figure figcaption{font-size:13px;color:var(--ink-dim);margin-top:6px}
+canvas{max-width:100%;height:auto;background:var(--scr);border-radius:6px;display:block;margin:0 auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}
+th{background:var(--accent);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.table-wrap{overflow-x:auto;border-radius:8px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;margin-top:12px;text-align:left}
+.controls label{font-size:13px;color:var(--ink-dim);display:flex;flex-direction:column;gap:2px}
+.controls output{font-family:var(--font-mono);color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=text]{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.readout{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-family:var(--font-mono);font-size:14px;justify-content:center}
+.readout span{background:var(--accent-soft);color:var(--accent-ink);padding:4px 10px;border-radius:6px}
+.themebtn{float:right;font:inherit;font-size:13px;background:var(--surface);color:var(--ink-dim);border:1px solid var(--line);border-radius:20px;padding:4px 12px;cursor:pointer}
+/* exercices */
+.scorebar{position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:5;margin:18px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.scorebar .sc{font-family:var(--font-mono);font-weight:600;color:var(--accent-ink)}
+.bar{flex:1;min-width:80px;height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+.card header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.card header .n{font-family:var(--font-mono);background:var(--accent);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px}
+.card header h2{font-size:19px;margin:0;flex:1}
+.item{margin:14px 0}.item .q{margin-bottom:6px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 14px}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.numeric-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.numeric-row input{width:130px;font-family:var(--font-mono)}
+.unit{color:var(--ink-dim);font-family:var(--font-mono)}
+.ok{border-color:var(--good)!important;background:var(--good-soft)!important}
+.ko{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+.fb{font-size:14px;margin-top:5px;max-width:70ch}.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.res{font-family:var(--font-mono);font-size:14px}
+</style></head><body><div class="wrap">
+<button class="themebtn" id="tb">Thème clair / sombre</button>
+<div class="eyebrow">Électricité · Seconde Bac Pro Électricien</div>
+<h1>La tension alternative</h1>
+<p class="sub">Distinguer tension continue et alternative, lire une tension sinusoïdale à l'oscilloscope et connaître le secteur.</p>
+
+<section><div class="num">01</div><h2>Tension continue et tension alternative</h2>
+<p>Une tension est <b class="k">continue</b> quand sa valeur reste constante au cours du temps : piles, batteries, adaptateurs (chargeurs). À l'oscilloscope, on observe une droite horizontale. Le voltmètre en position <b>DC</b> indique la valeur de la tension ; en position <b>AC</b> il indique 0 V.</p>
+<figure class="figure"><canvas id="cDC"></canvas><figcaption>Tension continue de 4,5 V (pile plate) — 2 V/DIV ; 5 ms/DIV</figcaption></figure>
+<p>Une tension est <b class="k">alternative</b> quand elle change de signe et se répète à l'identique : elle est <b class="k">périodique</b>. La plus courante est la tension <b class="k">sinusoïdale</b> (secteur, alternateur). Le voltmètre en position <b>AC</b> indique alors la <b>valeur efficace</b> ; en position DC il indique 0 V.</p>
+<figure class="figure"><canvas id="cAC"></canvas><figcaption>Tension alternative sinusoïdale de 12 V efficace — 5 V/DIV ; 5 ms/DIV</figcaption></figure>
+</section>
+
+<section><div class="num">02</div><h2>Caractéristiques d'une tension sinusoïdale</h2>
+<div class="table-wrap"><table><tr><th>Grandeur</th><th>Symbole</th><th>Unité</th><th>Comment la déterminer ?</th></tr>
+<tr><td>Valeur maximale (amplitude)</td><td>U<sub>m</sub></td><td>volt (V)</td><td>U<sub>m</sub> = nb de divisions verticales × sensibilité verticale (V/DIV)</td></tr>
+<tr><td>Valeur efficace</td><td>U</td><td>volt (V)</td><td>Voltmètre en position AC, ou U = U<sub>m</sub> / √2</td></tr>
+<tr><td>Période</td><td>T</td><td>seconde (s)</td><td>T = nb de divisions horizontales × base de temps (s/DIV)</td></tr>
+<tr><td>Fréquence</td><td>f</td><td>hertz (Hz)</td><td>f = 1 / T</td></tr></table></div>
+<div class="formula">U = <span class="frac"><span>U<sub>m</sub></span><span>√2</span></span> &nbsp;&nbsp;·&nbsp;&nbsp; f = <span class="frac"><span>1</span><span>T</span></span> &nbsp;&nbsp;·&nbsp;&nbsp; T = <span class="frac"><span>1</span><span>f</span></span></div>
+<p>La période <b>T</b> est la durée d'un motif complet. Plus la fréquence est grande, plus la période est courte. Rappel : 1 ms = 10<sup>−3</sup> s ; 1 kHz = 1 000 Hz.</p>
+<h2 style="margin-top:22px">Manipule : lis le signal</h2>
+<figure class="figure"><canvas id="cSim"></canvas>
+<div class="controls">
+<label>Amplitude U<sub>m</sub> <output id="oUm"></output><input type="range" id="sUm" min="1" max="30" step="0.5" value="17"></label>
+<label>Fréquence f <output id="oF"></output><input type="range" id="sF" min="10" max="500" step="5" value="50"></label>
+<label>Sensibilité verticale <select id="sVc"><option>1</option><option>2</option><option>5</option><option selected>5</option><option>10</option><option>20</option></select></label>
+<label>Base de temps (ms/DIV) <select id="sTb"><option>0,5</option><option>1</option><option>2</option><option selected>5</option><option>10</option></select></label></div>
+<div class="readout" id="ro"></div>
+<figcaption>Modifie les réglages et vérifie : U<sub>m</sub> = divisions × V/DIV ; T = divisions × ms/DIV.</figcaption></figure>
+<div class="example"><h3>Exemple</h3>Sur l'oscillogramme du 1 (5 V/DIV ; 5 ms/DIV) : le maximum est à 3,4 divisions donc U<sub>m</sub> = 3,4 × 5 = <b>17 V</b>. Un motif occupe 4 divisions donc T = 4 × 5 = <b>20 ms</b> = 0,020 s et f = 1 / 0,020 = <b>50 Hz</b>. La valeur efficace est U = 17 / √2 ≈ <b>12 V</b>.</div>
+</section>
+
+<section><div class="num">03</div><h2>Le secteur</h2>
+<p>La prise de courant domestique fournit une tension alternative sinusoïdale de valeur efficace <b>230 V</b> et de fréquence <b>50 Hz</b> (période 20 ms). Sa valeur maximale est U<sub>m</sub> = 230 × √2 ≈ <b>325 V</b>.</p>
+<figure class="figure"><canvas id="cSec"></canvas><figcaption>Secteur : 100 V/DIV ; 5 ms/DIV</figcaption></figure>
+<p>Sur la plaque d'un appareil, <b>« 230 V ~ 50 Hz »</b> indique qu'il doit être alimenté par une tension alternative (symbole ~) de valeur efficace 230 V et de fréquence 50 Hz.</p>
+<div class="retenir"><h3>À retenir</h3><ul>
+<li>Continue : constante. Alternative : change de signe, périodique.</li>
+<li>U<sub>m</sub> = nb de divisions × sensibilité verticale (V/DIV).</li>
+<li>U (voltmètre AC) = U<sub>m</sub> / √2.</li>
+<li>T = nb de divisions × base de temps ; f = 1 / T.</li>
+<li>Secteur : 230 V efficace, 50 Hz, sinusoïdal.</li></ul></div>
+</section>
+</div><script>
+const nf=(x,d=2)=>{let s=(+x).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',')};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawScope(cv,traces,tb,vc,opt={}){
+  const W=640,H=512,d=2;cv.width=W*d;cv.height=H*d;cv.style.width='min(100%,'+W+'px)';
+  const g=cv.getContext('2d');g.scale(d,d);g.fillStyle=css('--scr');g.fillRect(0,0,W,H);
+  const gc=css('--grid'),dx=W/10,dy=H/8;
+  g.strokeStyle=gc;g.lineWidth=1;g.setLineDash([4,4]);
+  for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*dx,0);g.lineTo(i*dx,H);g.stroke()}
+  for(let j=1;j<8;j++){g.beginPath();g.moveTo(0,j*dy);g.lineTo(W,j*dy);g.stroke()}
+  g.setLineDash([]);g.lineWidth=2;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+  g.lineWidth=1;g.beginPath();
+  for(let i=0;i<=50;i++){const x=i*W/50;g.moveTo(x,H/2-4);g.lineTo(x,H/2+4)}
+  for(let j=0;j<=40;j++){const y=j*H/40;g.moveTo(W/2-4,y);g.lineTo(W/2+4,y)}
+  g.stroke();g.lineWidth=2.5;g.strokeRect(1,1,W-2,H-2);
+  traces.forEach(t=>{g.strokeStyle=t.col||css('--trace');g.lineWidth=3;g.beginPath();
+    for(let px=0;px<=W;px+=.5){const ms=px/dx*tb;const v=t.Um*Math.sin(2*Math.PI*t.f*ms/1000);const y=H/2-v/vc*dy;px?g.lineTo(px,y):g.moveTo(px,y)}g.stroke();
+    if(t.name){g.fillStyle=t.col;g.font='bold 18px sans-serif';g.fillText(t.name,t.lx||12,t.ly||26)}});
+  if(opt.dc!==undefined){g.strokeStyle=css('--trace');g.lineWidth=3;const y=H/2-opt.dc/vc*dy;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+}
+function theme(){const b=document.getElementById('tb');if(!b)return;b.onclick=()=>{const dk=matchMedia('(prefers-color-scheme:dark)').matches;const cur=document.documentElement.dataset.theme||(dk?'dark':'light');document.documentElement.dataset.theme=cur==='dark'?'light':'dark';window.dispatchEvent(new Event('themechg'))}}
+function render(){
+  drawScope(document.getElementById('cDC'),[],5,2,{dc:4.5});
+  drawScope(document.getElementById('cAC'),[{Um:17,f:50,col:css('--trace')}],5,5);
+  drawScope(document.getElementById('cSec'),[{Um:325,f:50,col:css('--trace')}],5,100);
+  sim()}
+function sim(){
+  const Um=+sUm.value,f=+sF.value,vc=+sVc.value,tb=+sTb.value.replace(',','.');
+  oUm.textContent=nf(Um)+' V';oF.textContent=nf(f)+' Hz';
+  drawScope(cSim,[{Um,f,col:css('--trace')}],tb,vc);
+  const T=1000/f;
+  ro.innerHTML=`<span>U<sub>m</sub> = ${nf(Um/vc)} div × ${nf(vc)} = ${nf(Um)} V</span><span>T = ${nf(T/tb)} div × ${nf(tb)} = ${nf(T)} ms</span><span>f = 1/T = ${nf(f)} Hz</span><span>U = U<sub>m</sub>/√2 = ${nf(Um/Math.SQRT2,1)} V</span>`;
+  if(Um/vc>3.95)ro.innerHTML+='<span style="background:var(--bad-soft);color:var(--bad)">signal hors écran : augmente la sensibilité</span>'}
+['sUm','sF','sVc','sTb'].forEach(i=>document.getElementById(i).oninput=sim);
+theme();window.addEventListener('themechg',render);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',render);
+document.fonts&&document.fonts.ready.then(render);render();
+</script></body></html>

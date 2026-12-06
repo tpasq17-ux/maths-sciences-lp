@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Couleurs et lumière — animation</title>
+<style>
+:root{--bg:#0c1022;--pan:#151b36;--pan2:#1e2650;--tx:#e9edff;--mut:#9aa6d6;--acc:#7c9cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:2px 0 10px}
+h1 small{color:var(--mut);font-weight:400;font-size:.85rem;margin-left:8px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#tabs button{background:var(--pan);color:var(--mut);border:1px solid #2b3466;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+#tabs button.on{background:var(--acc);color:#0b1030;border-color:var(--acc);font-weight:700}
+.stage{background:var(--pan);border-radius:14px;overflow:hidden;border:1px solid #2b3466}
+canvas{display:block;width:100%;height:auto;background:#0a0d1c}
+#pbar{height:4px;background:#222a52}#pbar i{display:block;height:100%;width:0;background:var(--acc)}
+#cap{padding:12px 18px 14px;min-height:96px;font-size:1.06rem}
+#cap b{color:#fff}
+#cap .eq{display:inline-block;background:var(--pan2);border-radius:8px;padding:2px 10px;margin:3px 6px 3px 0;font-size:.98rem}
+#readout{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0;min-height:64px}
+.node{background:var(--pan);border:1px solid #2b3466;border-radius:10px;padding:6px 10px;text-align:center;font-size:.8rem;color:var(--mut)}
+.node b{display:block;color:var(--tx);font-size:.88rem}
+.arrow{align-self:center;color:var(--mut);font-size:1.3rem}
+.chips{display:flex;gap:3px;justify-content:center;margin-top:4px}
+.chip{width:20px;height:20px;border-radius:5px;font-size:.7rem;font-weight:800;line-height:20px;text-align:center;color:#0b1030}
+.chip.r{background:#ff4d4d}.chip.v{background:#3dff66}.chip.b{background:#5d7bff;color:#fff}
+.chip.off{background:transparent;border:1px dashed #4a5490;color:#4a5490}
+.res{border-color:var(--acc)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid #fff5}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ctrl button{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer}
+.ctrl button:hover{border-color:var(--acc)}
+.ctrl .main{background:var(--acc);color:#0b1030;font-weight:700;border-color:var(--acc)}
+#dots{display:flex;gap:6px;margin:0 8px}
+#dots i{width:11px;height:11px;border-radius:50%;background:#2b3466;cursor:pointer}
+#dots i.on{background:var(--acc)}
+#dots i.done{background:#56639e}
+#lab{display:none;background:var(--pan);border:1px solid #2b3466;border-radius:12px;padding:12px 14px;margin-top:10px}
+#lab .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+#lab label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mut);gap:3px}
+#lab select{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:6px 8px;font:inherit}
+#lab button{background:var(--pan2);color:var(--tx);border:1px solid #2b3466;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+#lab .chk{flex-direction:row;align-items:center;gap:6px;color:var(--tx)}
+.hint{color:var(--mut);font-size:.8rem;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Couleurs et lumière <small>animation : synthèses additive et soustractive, filtres, objets éclairés</small></h1>
+<div id="tabs"></div>
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div id="pbar"><i id="pfill"></i></div>
+  <div id="cap"></div>
+</div>
+<div id="readout"></div>
+<div class="ctrl">
+  <button id="bPrev" title="Étape précédente (←)">◀ Précédent</button>
+  <button id="bPlay" class="main" title="Lecture / pause (espace)">⏸ Pause</button>
+  <button id="bNext" title="Étape suivante (→)">Suivant ▶</button>
+  <div id="dots"></div>
+  <button id="bRe" title="Rejouer l'étape">↺ Rejouer</button>
+</div>
+<div id="lab">
+  <div class="row">
+    <label>Source lumineuse<select id="lSrc"></select></label>
+    <label>Filtre 1<select id="lF1"></select></label>
+    <label>Filtre 2<select id="lF2"></select></label>
+    <label>Cible<select id="lObj"></select></label>
+    <label class="chk"><input type="checkbox" id="lMys"> Mode devinette</label>
+    <button id="lCheck">👁 Vérifier</button>
+    <button id="lRand">🎲 Défi au hasard</button>
+  </div>
+  <div class="hint">Choisis le montage, <b>prédis</b> la couleur obtenue, puis clique sur « Vérifier ». En mode devinette, le résultat final reste caché.</div>
+</div>
+</div>
+
+<script>
+"use strict";
+/* ============ Outils couleurs ============ */
+const COLS={blanc:[1,1,1],noir:[0,0,0],rouge:[1,0,0],vert:[0,1,0],bleu:[0,0,1],jaune:[1,1,0],cyan:[0,1,1],magenta:[1,0,1]};
+const NAMEOF=b=>({'100':'rouge','010':'vert','001':'bleu','110':'jaune','011':'cyan','101':'magenta','111':'blanc','000':'noir'})[b.join('')];
+const AND=(a,b)=>a.map((v,i)=>v&b[i]);
+const HEXD={rouge:'#ff5a5a',vert:'#4cff7a',bleu:'#6d8bff',jaune:'#ffe94d',cyan:'#4df0ff',magenta:'#ff5cf0',blanc:'#ffffff',noir:'#8a90a8'};
+const PART=[[255,70,70],[70,255,100],[100,130,255]];
+const LET=['R','V','B'];
+const rgba=(b,a=1)=>`rgba(${b[0]*255},${b[1]*255},${b[2]*255},${a})`;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function wl2rgb(w){let r=0,g=0,b=0;
+  if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+  else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else{r=1}
+  const f=w<420?0.3+0.7*(w-380)/40:(w>700?0.3+0.7*(780-w)/80:1);
+  return [r*f,g*f,b*f].map(v=>Math.round(255*Math.pow(v,0.8)));}
+function chips(b){return '<div class="chips">'+b.map((v,i)=>`<span class="chip ${'rvb'[i]} ${v?'':'off'}">${LET[i]}</span>`).join('')+'</div>'}
+
+/* ============ Scénarios ============ */
+const V=[[590,190],[690,190],[640,278]];
+const SCENES=[
+{title:'1 · Lumière blanche',type:'prism',steps:[
+ {cap:'La lumière blanche d’une lampe arrive sur un <b>prisme</b>. Elle paraît « sans couleur », pourtant elle en contient beaucoup.',disp:0,lens:0,lab:0},
+ {cap:'En sortant du prisme, la lumière est <b>dispersée</b> : chaque radiation est déviée d’un angle différent. On obtient un <b>spectre continu</b> : violet, bleu, vert, jaune, orange, rouge.',disp:1,lens:0,lab:0},
+ {cap:'Chaque couleur correspond à une <b>longueur d’onde</b> λ. Le domaine visible s’étend d’environ <b>400 nm</b> (violet) à <b>700 nm</b> (rouge). Le rouge est le moins dévié, le violet le plus dévié.',disp:1,lens:0,lab:1},
+ {cap:'Une lentille peut <b>recomposer</b> toutes les radiations : on retrouve de la lumière blanche. Le blanc est donc la superposition de toutes les couleurs du spectre.',disp:1,lens:1,lab:1}
+]},
+{title:'2 · Synthèse additive',type:'add',steps:[
+ {on:[1,0,0],pos:[V[0],V[1],V[2]],labels:[[548,185,'Rouge']],cap:'Dans une pièce sombre, un projecteur à lumière <b>rouge</b> éclaire un écran blanc : on voit du rouge.'},
+ {on:[1,1,0],pos:V,labels:[[548,185,'Rouge'],[730,185,'Vert'],[640,190,'Jaune']],cap:'On ajoute un projecteur <b>vert</b>. Là où les deux lumières se superposent, les couleurs <b>s’ajoutent</b> : l’écran paraît <b>jaune</b>.'},
+ {on:[1,1,1],pos:V,labels:[[545,160,'Rouge'],[735,160,'Vert'],[640,350,'Bleu'],[640,148,'Jaune'],[578,252,'Magenta'],[702,252,'Cyan'],[640,215,'Blanc']],cap:'Avec un troisième projecteur <b>bleu</b>, on obtient aussi le <b>cyan</b> et le <b>magenta</b>, et au centre du <b>blanc</b>. Rouge, vert et bleu sont les trois <b>couleurs primaires</b> de la synthèse additive.'},
+ {on:[1,1,1],pos:V,labels:[[545,160,'Rouge'],[735,160,'Vert'],[640,350,'Bleu'],[640,148,'Jaune'],[578,252,'Magenta'],[702,252,'Cyan'],[640,215,'Blanc']],cap:'<span class="eq">R + V = jaune</span><span class="eq">R + B = magenta</span><span class="eq">V + B = cyan</span><span class="eq">R + V + B = blanc</span>'},
+ {on:[1,1,1],pos:[[610,240],[710,240],[710,240]],labels:[[563,240,'Rouge'],[758,240,'Cyan'],[660,240,'Blanc']],cap:'Le <b>cyan</b> est la somme du vert et du bleu. Rouge + cyan = rouge + vert + bleu = <b>blanc</b> : le rouge et le cyan sont des couleurs <b>complémentaires</b>.'},
+ {on:[1,1,1],pos:[[710,240],[610,240],[710,240]],labels:[[563,240,'Vert'],[758,240,'Magenta'],[660,240,'Blanc']],cap:'Vert + magenta (rouge + bleu) = <b>blanc</b> : le vert et le magenta sont complémentaires.'},
+ {on:[1,1,1],pos:[[710,240],[710,240],[610,240]],labels:[[563,240,'Bleu'],[758,240,'Jaune'],[660,240,'Blanc']],cap:'Bleu + jaune (rouge + vert) = <b>blanc</b>. Les écrans de télévision ou de téléphone utilisent ce principe : chaque pixel mélange du rouge, du vert et du bleu.'}
+]},
+{title:'3 · Filtres colorés',type:'bench',steps:[
+ {src:'blanc',f:['jaune'],cap:'Un <b>filtre coloré</b> laisse passer certaines composantes de la lumière et <b>absorbe</b> les autres. Le filtre <b>jaune</b> laisse passer le rouge et le vert et absorbe le bleu : la lumière blanche devient <b>jaune</b>.'},
+ {src:'blanc',f:['cyan'],cap:'Le filtre <b>cyan</b> laisse passer le vert et le bleu, il absorbe le <b>rouge</b>. La lumière transmise est <b>cyan</b>.'},
+ {src:'blanc',f:['magenta'],cap:'Le filtre <b>magenta</b> laisse passer le rouge et le bleu, il absorbe le <b>vert</b>. La lumière transmise est <b>magenta</b>.'},
+ {src:'blanc',f:['rouge'],cap:'Un filtre <b>rouge</b> ne laisse passer que le rouge : il absorbe le vert et le bleu. Un filtre n’<b>ajoute</b> jamais de couleur, il en <b>retire</b>.'},
+ {src:'rouge',f:['vert'],cap:'Une lumière <b>rouge</b> traverse un filtre <b>vert</b> : il n’y a aucune composante en commun, tout est absorbé. On obtient du <b>noir</b> (pas de lumière).'},
+ {src:'jaune',f:['rouge'],cap:'La lumière <b>jaune</b> (rouge + vert) traverse un filtre rouge : le vert est absorbé, il ne reste que du <b>rouge</b>.'}
+]},
+{title:'4 · Filtres successifs',type:'bench',steps:[
+ {src:'blanc',f:['jaune','cyan'],cap:'Deux filtres l’un derrière l’autre : le jaune laisse passer R + V, puis le cyan ne retient que V + B. Seul le <b>vert</b> est présent dans les deux : la lumière finale est <b>verte</b>.'},
+ {src:'blanc',f:['magenta','cyan'],cap:'Magenta (R + B) puis cyan (V + B) : la composante commune est le <b>bleu</b>. La lumière finale est <b>bleue</b>.'},
+ {src:'blanc',f:['jaune','magenta'],cap:'Jaune (R + V) puis magenta (R + B) : la composante commune est le <b>rouge</b>. La lumière finale est <b>rouge</b>.'},
+ {src:'blanc',f:['rouge','bleu'],cap:'Rouge puis bleu : aucune composante en commun, tout est absorbé. Résultat : <b>noir</b>.'},
+ {src:'magenta',f:['jaune'],cap:'La source n’est pas forcément blanche : une lumière <b>magenta</b> (R + B) traverse un filtre jaune (R + V). Il ne reste que le <b>rouge</b>.'},
+ {src:'blanc',f:['cyan','jaune'],cap:'On inverse l’ordre des filtres : cyan puis jaune. Le résultat est le même, <b>vert</b>. L’<b>ordre</b> des filtres n’a pas d’importance.'}
+]},
+{title:'5 · Synthèse soustractive',type:'sub',steps:[
+ {on:[1,0,0],labels:[[548,185,'Cyan']],cap:'Sur une lumière blanche, on pose un filtre <b>cyan</b> : il absorbe le rouge, il laisse passer le vert et le bleu.'},
+ {on:[1,1,0],labels:[[548,185,'Cyan'],[730,185,'Jaune'],[640,190,'Vert']],cap:'On ajoute un filtre <b>jaune</b> (absorbe le bleu). Là où les deux filtres se superposent, il ne reste que le <b>vert</b>.'},
+ {on:[1,1,1],labels:[[545,160,'Cyan'],[735,160,'Jaune'],[640,350,'Magenta'],[640,148,'Vert'],[578,252,'Bleu'],[702,252,'Rouge'],[640,215,'Noir']],cap:'Avec les trois filtres <b>cyan, magenta, jaune</b> (couleurs primaires de la synthèse soustractive), on obtient vert, bleu, rouge deux à deux, et du <b>noir</b> quand les trois se superposent : plus rien ne passe.'},
+ {on:[1,1,1],labels:[[545,160,'Cyan\n(V+B)'],[735,160,'Jaune\n(R+V)'],[640,350,'Magenta\n(R+B)'],[640,148,'Vert\n(V)'],[578,252,'Bleu\n(B)'],[702,252,'Rouge\n(R)'],[640,215,'Noir\n(rien)']],cap:'Chaque filtre <b>retire</b> des composantes : on garde seulement celles qui sont <b>communes</b> à tous les filtres traversés. Plus on superpose de filtres, plus la lumière est sombre. C’est le principe de l’impression (cyan, magenta, jaune).'}
+]},
+{title:'6 · Objet éclairé',type:'bench',steps:[
+ {src:'blanc',f:[],obj:'rouge',cap:'Un objet <b>rouge</b> éclairé en lumière blanche <b>diffuse</b> la composante rouge et <b>absorbe</b> le vert et le bleu. L’œil reçoit du rouge : l’objet paraît rouge.'},
+ {src:'blanc',f:[],obj:'vert',cap:'Un objet <b>vert</b> diffuse le vert et absorbe le rouge et le bleu.'},
+ {src:'blanc',f:[],obj:'blanc',cap:'Un objet <b>blanc</b> diffuse toutes les composantes : il paraît de la couleur de la lumière qui l’éclaire.'},
+ {src:'blanc',f:[],obj:'noir',cap:'Un objet <b>noir</b> absorbe toutes les composantes : l’œil ne reçoit rien.'},
+ {src:'rouge',f:[],obj:'vert',cap:'Éclairé en lumière <b>rouge</b>, un objet <b>vert</b> n’a pas de vert à diffuser : il absorbe le rouge et paraît <b>noir</b>.'},
+ {src:'jaune',f:[],obj:'rouge',cap:'En lumière <b>jaune</b> (R + V), un objet <b>rouge</b> diffuse le rouge et absorbe le vert : il paraît toujours <b>rouge</b>.'},
+ {src:'jaune',f:[],obj:'bleu',cap:'En lumière <b>jaune</b>, un objet <b>bleu</b> n’a rien à diffuser (pas de bleu dans la lumière) : il paraît <b>noir</b>.'},
+ {src:'cyan',f:[],obj:'blanc',cap:'Un objet <b>blanc</b> éclairé en lumière <b>cyan</b> paraît <b>cyan</b> : sa couleur dépend de la lumière reçue.'},
+ {src:'blanc',f:['rouge'],obj:'jaune',cap:'Filtre <b>rouge</b> puis objet <b>jaune</b> : le filtre ne laisse que le rouge, l’objet jaune diffuse R et V : il reste <b>rouge</b>. On combine toujours : <b>lumière ∩ filtres ∩ objet</b>.'}
+]},
+{title:'7 · À toi de jouer',type:'bench',lab:true,steps:[{src:'blanc',f:['jaune'],obj:null,cap:''}]}
+];
+
+/* ============ Etat global ============ */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=960,H=480;cv.width=W*2;cv.height=H*2;
+let si=0,sj=0,playing=true,stepT=0,T=0;
+const capEl=document.getElementById('cap'),pfill=document.getElementById('pfill');
+let lab={src:'blanc',f1:'jaune',f2:'',obj:'',mys:false,reveal:true};
+let A={a:[0,0,0],pos:[[590,190],[690,190],[640,278]],on:[0,0,0],tpos:V,labels:[],lal:0};
+let P={disp:0,lens:0,lab:0,td:0,tl:0,tb:0};
+let B={cfg:null,parts:[],sparks:[],refl:[],front:118,lit:0,timers:[0,0,0]};
+
+/* ============ UI ============ */
+const tabs=document.getElementById('tabs'),dots=document.getElementById('dots');
+SCENES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.title;b.onclick=()=>go(i,0);tabs.appendChild(b)});
+function buildDots(){dots.innerHTML='';SCENES[si].steps.forEach((_,j)=>{const d=document.createElement('i');d.onclick=()=>go(si,j);dots.appendChild(d)});dots.style.display=SCENES[si].steps.length>1?'flex':'none'}
+function go(i,j){si=i;sj=j;stepT=0;buildDots();initStep()}
+function next(){const s=SCENES[si];if(sj<s.steps.length-1)go(si,sj+1);else if(si<SCENES.length-1)go(si+1,0)}
+function prev(){if(sj>0)go(si,sj-1);else if(si>0)go(si-1,SCENES[si-1].steps.length-1)}
+document.getElementById('bNext').onclick=next;
+document.getElementById('bPrev').onclick=prev;
+document.getElementById('bRe').onclick=()=>go(si,sj);
+const bPlay=document.getElementById('bPlay');
+bPlay.onclick=()=>{playing=!playing;bPlay.textContent=playing?'⏸ Pause':'▶ Lecture'};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key===' '){e.preventDefault();bPlay.click()}});
+
+/* ---- labo ---- */
+const lSrc=document.getElementById('lSrc'),lF1=document.getElementById('lF1'),lF2=document.getElementById('lF2'),lObj=document.getElementById('lObj'),lMys=document.getElementById('lMys');
+const opt=(sel,list,none)=>{sel.innerHTML=(none?`<option value="">${none}</option>`:'')+list.map(n=>`<option value="${n}">${n[0].toUpperCase()+n.slice(1)}</option>`).join('')};
+opt(lSrc,['blanc','rouge','vert','bleu','jaune','cyan','magenta']);
+opt(lF1,['rouge','vert','bleu','jaune','cyan','magenta'],'Aucun');
+opt(lF2,['rouge','vert','bleu','jaune','cyan','magenta'],'Aucun');
+opt(lObj,['blanc','noir','rouge','vert','bleu','jaune','cyan','magenta'],'Écran blanc');
+lF1.value='jaune';
+function labApply(resetReveal){
+  lab.src=lSrc.value;lab.f1=lF1.value;lab.f2=lF2.value;lab.obj=lObj.value;lab.mys=lMys.checked;
+  if(resetReveal)lab.reveal=!lab.mys;
+  SCENES[6].steps[0]={src:lab.src,f:[lab.f1,lab.f2].filter(Boolean),obj:lab.obj||null,cap:''};
+  initStep(true);
+}
+[lSrc,lF1,lF2,lObj].forEach(e=>e.onchange=()=>labApply(true));
+lMys.onchange=()=>labApply(true);
+document.getElementById('lCheck').onclick=()=>{lab.reveal=true;initStep(true)};
+document.getElementById('lRand').onclick=()=>{
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const cols=['rouge','vert','bleu','jaune','cyan','magenta'];
+  lSrc.value=pick(['blanc','blanc','rouge','vert','bleu','jaune','cyan','magenta']);
+  lF1.value=pick(cols);lF2.value=Math.random()<.5?pick(cols):'';
+  lObj.value=Math.random()<.5?pick(['blanc','noir',...cols]):'';
+  lMys.checked=true;labApply(true)};
+
+/* ============ Initialisation d'une étape ============ */
+function initStep(keepStepTime){
+  const s=SCENES[si];
+  if(s.lab&&!keepStepTime){labApply(true);return}
+  const st=s.steps[sj];
+  [...tabs.children].forEach((b,i)=>b.classList.toggle('on',i===si));
+  [...dots.children].forEach((d,j)=>{d.className=j===sj?'on':(j<sj?'done':'')});
+  document.getElementById('lab').style.display=s.lab?'block':'none';
+  if(!keepStepTime)stepT=0;
+  if(s.type==='prism'){P.td=st.disp;P.tl=st.lens;P.tb=st.lab;capEl.innerHTML=st.cap}
+  else if(s.type==='add'){A.on=st.on.slice();A.tpos=st.pos;A.labels=st.labels;A.lal=0;capEl.innerHTML=st.cap}
+  else if(s.type==='sub'){A.on=st.on.slice();A.tpos=V;A.labels=st.labels;A.lal=0;capEl.innerHTML=st.cap}
+  else if(s.type==='bench'){
+    benchSetup(st);
+    if(s.lab)capEl.innerHTML=labCaption(st);else capEl.innerHTML=st.cap;
+  }
+  if(s.type!=='bench')document.getElementById('readout').innerHTML=readoutSimple(s,st);
+}
+function labCaption(st){
+  const parts=['Source <b>'+st.src+'</b>'].concat(st.f.map(f=>'filtre <b>'+f+'</b>'));
+  parts.push(st.obj?'objet <b>'+st.obj+'</b>':'<b>écran blanc</b>');
+  const res=benchResult(st);
+  return '<b>Montage :</b> '+parts.join(' → ')+'.<br>'+(lab.reveal?('Lumière reçue (écran) ou perçue (objet) : <b style="color:'+HEXD[res.name]+'">'+res.name+'</b>. On ne garde que les composantes <b>communes</b> à la source, aux filtres et à l’objet.'):'<b>Quelle couleur va-t-on obtenir ?</b> Prédis-la, puis clique sur « Vérifier ».');
+}
+function readoutSimple(s,st){
+  if(s.type==='prism')return '<div class="node"><b>Lumière blanche</b>'+chips([1,1,1])+'</div><div class="arrow">→</div><div class="node"><b>Prisme</b>toutes les radiations<br>de 400 à 700 nm</div>';
+  if(s.type==='add'){const nm=['Rouge','Vert','Bleu'];let h='';st.on.forEach((o,i)=>{});
+    return '<div class="node"><b>Addition</b>les composantes<br>des lumières <b style="display:inline;color:#fff">s’ajoutent</b></div>'+
+    '<div class="arrow">→</div><div class="node res"><b>Résultat</b>plus de couleurs superposées,<br>plus la lumière est claire</div>'}
+  return '<div class="node"><b>Soustraction</b>chaque filtre<br><b style="display:inline;color:#fff">retire</b> des composantes</div>'+
+    '<div class="arrow">→</div><div class="node res"><b>Résultat</b>on garde les composantes<br>communes à tous les filtres</div>';
+}
+
+/* ============ Bench (filtres / objets) ============ */
+const LAMPX=118,SURF_OBJ=640,SURF_SCR=700,SPEED=300;
+const LANE=[200,240,280];
+function benchLayout(cfg){
+  const fl=(cfg.f||[]).filter(Boolean);
+  const xs=fl.length===1?[400]:[330,470];
+  return fl.map((n,i)=>({name:n,x:xs[i],bits:COLS[n]}));
+}
+function benchResult(cfg){
+  let b=COLS[cfg.src];(cfg.f||[]).filter(Boolean).forEach(n=>{b=AND(b,COLS[n])});
+  const light=b;let seen=b;if(cfg.obj)seen=AND(b,COLS[cfg.obj]);
+  return {light,seen,name:NAMEOF(seen)};
+}
+function benchSetup(cfg){
+  B.cfg=cfg;B.els=benchLayout(cfg);B.parts=[];B.sparks=[];B.refl=[];B.front=LAMPX;B.lit=0;B.timers=[0,0,0];
+  B.tx=cfg.obj?SURF_OBJ:SURF_SCR;
+  B.res=benchResult(cfg);
+  const reveal=SCENES[si].lab?lab.reveal:true;B.reveal=reveal;
+  B.limit=reveal?9999:(B.els.length?B.els[B.els.length-1].x+22:LAMPX+60);
+  buildReadout();
+}
+function buildReadout(){
+  const cfg=B.cfg;let h='';let b=COLS[cfg.src];
+  h+=`<div class="node"><b>Source ${cfg.src}</b>${chips(b)}</div>`;
+  B.els.forEach(e=>{b=AND(b,e.bits);h+=`<div class="arrow">→</div><div class="node"><b>Filtre ${e.name}</b>laisse passer${chips(e.bits)}</div>`;});
+  if(cfg.obj){h+=`<div class="arrow">→</div><div class="node"><b>Objet ${cfg.obj}</b>diffuse${chips(COLS[cfg.obj])}</div>`}
+  h+='<div class="arrow">⇒</div>';
+  if(B.reveal){h+=`<div class="node res"><b><span class="sw" style="background:${B.res.name==='noir'?'#000':HEXD[B.res.name]}"></span>${cfg.obj?'L’œil voit':'Lumière obtenue'} : ${B.res.name}</b>${chips(B.res.seen)}</div>`}
+  else h+=`<div class="node res"><b>Résultat : ?</b>${chips([0,0,0]).replace(/off/g,'off')}</div>`;
+  document.getElementById('readout').innerHTML=h;
+  if(SCENES[si].lab)capEl.innerHTML=labCaption(cfg);
+}
+function benchUpdate(dt){
+  const cfg=B.cfg;if(!cfg)return;
+  B.front=Math.min(B.front+SPEED*dt,B.reveal?B.tx:B.limit);
+  const src=COLS[cfg.src];
+  for(let c=0;c<3;c++){
+    if(!src[c])continue;
+    B.timers[c]-=dt;
+    if(B.timers[c]<=0){B.timers[c]=0.26;B.parts.push({c,x:LAMPX,y:LANE[c]+(Math.random()-.5)*14,k:0,ph:Math.random()*6})}
+  }
+  for(const p of B.parts){
+    p.x+=SPEED*dt;
+    if(!B.reveal&&p.x>B.limit){p.dead=true;continue}
+    const el=B.els[p.k];
+    if(el&&p.x>=el.x){
+      if(el.bits[p.c])p.k++;else{p.dead=true;spark(p.x,p.y,p.c)}
+    }else if(!el){
+      if(cfg.obj){
+        if(p.x>=SURF_OBJ){
+          p.dead=true;
+          if(COLS[cfg.obj][p.c])B.refl.push({c:p.c,x0:SURF_OBJ,y0:p.y,t:0});else spark(SURF_OBJ,p.y,p.c);
+        }
+      }else if(p.x>=SURF_SCR){p.dead=true}
+    }
+  }
+  B.parts=B.parts.filter(p=>!p.dead);
+  for(const r of B.refl){r.t+=dt/1.1}
+  B.refl=B.refl.filter(r=>r.t<1);
+  for(const s of B.sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt*1.8}
+  B.sparks=B.sparks.filter(s=>s.life>0);
+  const litNow=B.reveal&&B.front>=B.tx-2;
+  B.lit=clamp(B.lit+(litNow?dt*2.5:-dt*4),0,1);
+}
+function spark(x,y,c){for(let i=0;i<7;i++){const a=Math.random()*6.283,v=30+Math.random()*60;B.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,life:1,c})}}
+
+/* ============ Dessin commun ============ */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function bg(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0d1c');g.addColorStop(1,'#10152c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function text(t,x,y,col,size,align,bold){
+  ctx.font=(bold?'700 ':'500 ')+size+'px system-ui,-apple-system,sans-serif';ctx.fillStyle=col||'#c9d1ff';ctx.textAlign=align||'center';ctx.fillText(t,x,y)}
+function outlined(t,x,y,size){
+  const lines=t.split('\n');ctx.font='700 '+size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';
+  lines.forEach((l,i)=>{const yy=y+(i-(lines.length-1)/2)*(size+2);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(l,x,yy+5);ctx.fillStyle='#fff';ctx.fillText(l,x,yy+5)})}
+function rail(){
+  ctx.fillStyle='#2a3158';ctx.fillRect(50,402,860,10);ctx.fillStyle='#3a4478';ctx.fillRect(50,402,860,3);
+  ctx.fillStyle='#4a5490';for(let x=60;x<910;x+=20){ctx.fillRect(x,408,1,4)}
+}
+
+/* ============ Prisme ============ */
+function drawPrism(){
+  bg();
+  P.disp+=(P.td-P.disp)*0.06;P.lens+=(P.tl-P.lens)*0.06;P.lab+=(P.tb-P.lab)*0.08;
+  const ex=450,ey=275,sx=860,flow=-T*70;
+  // faisceau incident
+  ctx.save();
+  const gl=ctx.createLinearGradient(0,238,0,262);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.35)');gl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gl;ctx.fillRect(100,235,262,30);
+  ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(100,250);ctx.lineTo(360,250);ctx.stroke();
+  ctx.setLineDash([14,26]);ctx.lineDashOffset=flow;ctx.strokeStyle='#8fa8ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(100,250);ctx.lineTo(360,250);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(360,250);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.restore();
+  // lampe
+  rr(40,222,62,56,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  const lg=ctx.createRadialGradient(102,250,2,102,250,26);lg.addColorStop(0,'#fff');lg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(102,250,26,0,7);ctx.fill();
+  text('lampe',71,300,'#9aa6d6',13);text('lumière blanche',230,225,'#c9d1ff',14);
+  // rayons dispersés
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const yl=w=>395-(w-400)/300*85;
+  const rays=[];for(let w=400;w<=700;w+=10)rays.push(w);
+  rays.forEach(w=>{
+    const y1=lerp(350,yl(w),P.disp),y2=lerp(y1,350,P.lens);
+    const my=lerp(ey,y1,(640-ex)/(sx-ex));
+    const c=wl2rgb(w);
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},.33)`;ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(640,my);ctx.lineTo(sx,y2);ctx.stroke();
+    // marque de l'écran
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.55)`;ctx.fillRect(sx+1,y2-2.5,24,5);
+  });
+  ctx.restore();
+  // lentille
+  if(P.lens>0.02){ctx.save();ctx.globalAlpha=P.lens;
+    ctx.beginPath();ctx.ellipse(640,330,12,70,0,0,7);ctx.fillStyle='rgba(160,200,255,.18)';ctx.fill();ctx.strokeStyle='rgba(190,220,255,.85)';ctx.lineWidth=2;ctx.stroke();
+    text('lentille',640,418,'#9aa6d6',13);ctx.restore()}
+  // écran
+  ctx.fillStyle='#e6e9f6';ctx.fillRect(sx-1,250,2,2);
+  ctx.strokeStyle='#6a76b6';ctx.lineWidth=2;ctx.strokeRect(sx,262,26,170);
+  text('écran',sx+13,252,'#9aa6d6',13);
+  // prisme
+  ctx.beginPath();ctx.moveTo(400,150);ctx.lineTo(320,350);ctx.lineTo(480,350);ctx.closePath();
+  ctx.fillStyle='rgba(170,205,255,.16)';ctx.fill();ctx.strokeStyle='rgba(205,228,255,.9)';ctx.lineWidth=2.5;ctx.stroke();
+  text('prisme',400,372,'#9aa6d6',13);
+  // échelle
+  if(P.lab>0.02){ctx.save();ctx.globalAlpha=clamp(P.lab,0,1);
+    [400,450,500,550,600,650,700].forEach(w=>{const y=yl(w);
+      ctx.strokeStyle='#c9d1ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+27,y);ctx.lineTo(sx+36,y);ctx.stroke();
+      text(w+' nm',sx+39,y+4,'#e9edff',12,'left',true)});
+    ctx.restore()}
+}
+
+/* ============ Synthèse additive / soustractive ============ */
+function drawProjector(x,py,col,on,label){
+  rr(x-70,py-26,96,52,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#3a4478';ctx.fillRect(x+26,py-18,12,36);
+  if(on>0.02){const g=ctx.createRadialGradient(x+38,py,1,x+38,py,34);g.addColorStop(0,`rgba(${col},${on})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+38,py,34,0,7);ctx.fill()}
+  text(label,x-22,py+46,'#9aa6d6',12);
+}
+function drawLabels(){
+  A.lal=Math.min(1,A.lal+0.02);
+  if(A.lal<0.35)return;ctx.save();ctx.globalAlpha=clamp((A.lal-0.35)/0.65,0,1);
+  A.labels.forEach(l=>outlined(l[2],l[0],l[1],l[2].includes('\n')?12:15));ctx.restore()}
+function drawAdd(){
+  bg();
+  const cols=['255,0,0','0,255,0','0,0,255'],names=['rouge','vert','bleu'];
+  for(let i=0;i<3;i++){
+    A.a[i]+=((A.on[i]?1:0)-A.a[i])*0.08;
+    A.pos[i][0]+=(A.tpos[i][0]-A.pos[i][0])*0.08;A.pos[i][1]+=(A.tpos[i][1]-A.pos[i][1])*0.08;
+  }
+  // écran
+  rr(400,30,520,420,14);ctx.fillStyle='#1a1f35';ctx.fill();ctx.strokeStyle='#323b6e';ctx.lineWidth=2;ctx.stroke();
+  text('écran blanc (dans la pénombre)',660,62,'#7681b8',13);
+  // faisceaux
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const py=[100,240,380];
+  for(let i=0;i<3;i++){const a=A.a[i];if(a<0.02)continue;
+    const [cx,cy]=A.pos[i];
+    ctx.beginPath();ctx.moveTo(170,py[i]);ctx.lineTo(cx-70,cy-62);ctx.lineTo(cx-70,cy+62);ctx.closePath();
+    ctx.fillStyle=`rgba(${cols[i]},${0.16*a})`;ctx.fill();
+    // photons qui avancent
+    ctx.strokeStyle=`rgba(${cols[i]},${0.55*a})`;ctx.lineWidth=2;ctx.setLineDash([10,22]);ctx.lineDashOffset=-T*90;
+    ctx.beginPath();ctx.moveTo(172,py[i]);ctx.lineTo(cx-60,cy);ctx.stroke();ctx.setLineDash([]);
+  }
+  for(let i=0;i<3;i++){const a=A.a[i];if(a<0.02)continue;
+    const [cx,cy]=A.pos[i];
+    const g=ctx.createRadialGradient(cx,cy,60,cx,cy,92);g.addColorStop(0,`rgba(${cols[i]},${a})`);g.addColorStop(.8,`rgba(${cols[i]},${a})`);g.addColorStop(1,`rgba(${cols[i]},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,92,0,7);ctx.fill();
+  }
+  ctx.restore();
+  for(let i=0;i<3;i++)drawProjector(130,py[i],cols[i],A.a[i],'projecteur '+names[i]);
+  drawLabels();
+}
+function drawSub(){
+  bg();
+  const cols=['0,255,255','255,255,0','255,0,255'];
+  for(let i=0;i<3;i++){A.a[i]+=((A.on[i]?1:0)-A.a[i])*0.08}
+  // lampe + faisceau blanc
+  rr(40,214,74,52,8);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  const lg=ctx.createRadialGradient(114,240,2,114,240,30);lg.addColorStop(0,'#fff');lg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(114,240,30,0,7);ctx.fill();
+  text('lampe',77,290,'#9aa6d6',13);text('lumière blanche',77,314,'#c9d1ff',13);
+  ctx.beginPath();ctx.moveTo(120,240);ctx.lineTo(430,44);ctx.lineTo(430,436);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([10,22]);ctx.lineDashOffset=-T*90;
+  [-1,0,1].forEach(k=>{ctx.beginPath();ctx.moveTo(124,240+k*8);ctx.lineTo(430,240+k*150);ctx.stroke()});ctx.restore();
+  // plaque lumineuse blanche
+  rr(430,30,490,420,14);ctx.fillStyle='#f6f8ff';ctx.fill();
+  ctx.save();rr(430,30,490,420,14);ctx.clip();
+  ctx.globalCompositeOperation='multiply';
+  const cx=[V[0],V[1],V[2]];
+  for(let i=0;i<3;i++){const a=A.a[i];if(a<0.02)continue;
+    const [x,y]=[cx[i][0]+40,cx[i][1]];
+    ctx.fillStyle=`rgba(${cols[i]},${a})`;ctx.beginPath();ctx.arc(x,y,88,0,7);ctx.fill();
+  }
+  ctx.restore();
+  text('filtres posés sur la lumière blanche',675,56,'#7a84b8',13);
+  ctx.save();ctx.translate(40,0);drawLabels();ctx.restore();
+}
+
+/* ============ Bench ============ */
+function drawBench(){
+  bg();rail();
+  const cfg=B.cfg;if(!cfg)return;
+  // lampe
+  const sc=COLS[cfg.src];
+  rr(40,198,72,84,10);ctx.fillStyle='#2a3158';ctx.fill();ctx.strokeStyle='#5a67a8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#3a4478';ctx.fillRect(112,205,10,70);
+  const lg=ctx.createRadialGradient(122,240,2,122,240,40);lg.addColorStop(0,rgba(sc,.95));lg.addColorStop(1,rgba(sc,0));ctx.fillStyle=lg;ctx.beginPath();ctx.arc(122,240,40,0,7);ctx.fill();
+  ctx.fillStyle='#3a4478';ctx.fillRect(70,282,12,120);
+  text('Source',76,432,'#9aa6d6',13);text(cfg.src,76,450,HEXD[cfg.src],14,'center',true);
+  // faisceau (bandes)
+  let bits=sc,x0=LAMPX;const segs=[];
+  B.els.forEach(e=>{segs.push([x0,e.x,bits]);bits=AND(bits,e.bits);x0=e.x});
+  segs.push([x0,B.tx,bits]);
+  segs.forEach(([xa,xb,b])=>{
+    const xe=Math.min(xb,B.front);if(xe<=xa||(b[0]+b[1]+b[2])===0)return;
+    const g=ctx.createLinearGradient(0,160,0,320);g.addColorStop(0,rgba(b,0));g.addColorStop(.5,rgba(b,.3));g.addColorStop(1,rgba(b,0));
+    ctx.fillStyle=g;ctx.fillRect(xa,160,xe-xa,160);
+  });
+  // fronts de lumière
+  // filtres
+  B.els.forEach(e=>{
+    ctx.fillStyle='#3a4478';ctx.fillRect(e.x-4,372,8,30);
+    rr(e.x-14,135,28,222,5);ctx.fillStyle=rgba(e.bits,.5);ctx.fill();ctx.strokeStyle=rgba(e.bits,.95);ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(e.x-9,142,4,208);
+    text('Filtre '+e.name,e.x,122,HEXD[e.name],14,'center',true);
+    const pass=e.bits.map((v,i)=>v?LET[i]:null).filter(Boolean).join(' + ');
+    text('laisse passer',e.x,371,'#8a94c8',11);text(pass,e.x,386,HEXD[e.name],12,'center',true);
+    ctx.fillStyle='#3a4478';ctx.fillRect(e.x-4,390,8,12);
+  });
+  // particules
+  ctx.save();ctx.lineCap='round';
+  for(const p of B.parts){
+    const col=PART[p.c];ctx.strokeStyle=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowColor=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowBlur=9;ctx.lineWidth=3;
+    ctx.beginPath();for(let k=0;k<=14;k++){const xx=p.x-k*1.6,yy=p.y+Math.sin((p.x-k*1.6)*0.32+p.ph)*5;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  for(const s of B.sparks){const col=PART[s.c];ctx.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${s.life})`;ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,7);ctx.fill()}
+  ctx.restore();
+  // cible
+  if(cfg.obj)drawObject(cfg);else drawScreen(cfg);
+}
+function drawScreen(cfg){
+  const lit=B.lit,b=B.res.light;
+  ctx.fillStyle='#3a4478';ctx.fillRect(792,372,8,30);
+  rr(700,130,190,240,8);
+  const base='#202640';ctx.fillStyle=base;ctx.fill();
+  if(lit>0.01){
+    if((b[0]+b[1]+b[2])>0){const g=ctx.createLinearGradient(700,0,890,0);g.addColorStop(0,rgba(b,.95*lit));g.addColorStop(1,rgba(b,.55*lit));ctx.fillStyle=g;ctx.fill()}
+  }
+  ctx.strokeStyle='#8a94c8';ctx.lineWidth=2.5;rr(700,130,190,240,8);ctx.stroke();
+  text('écran blanc',795,118,'#9aa6d6',13);
+  if(!B.reveal)text('?',795,262,'#ffffff',64,'center',true);
+  else if(lit>0.5){const n=B.res.name;text(n==='noir'?'obscurité':n,795,248,n==='noir'?'#8a90a8':(n==='blanc'||n==='jaune'||n==='cyan'||n==='vert'?'#101428':'#fff'),22,'center',true)}
+  text('Écran',795,432,'#9aa6d6',13);
+  // éclat d'impact
+  if(lit>0.01&&(b[0]+b[1]+b[2])>0){const g=ctx.createRadialGradient(700,240,2,700,240,90);g.addColorStop(0,rgba(b,.5*lit));g.addColorStop(1,rgba(b,0));ctx.fillStyle=g;ctx.fillRect(610,150,90,180)}
+}
+function drawObject(cfg){
+  const ob=COLS[cfg.obj],seen=B.res.seen,cx=725,cy=250,r=75;
+  ctx.fillStyle='#3a4478';ctx.fillRect(cx-5,325,10,77);
+  // fond de l'objet
+  const lit=B.lit;
+  let cc;
+  const sRGB=seen.map(v=>v*255);
+  const dark=[38,43,62];
+  const mix=[0,1,2].map(i=>Math.round(lerp(dark[i],seen[i]?255:(seen.some(v=>v)?18:14),lit)));
+  // objet vu (couleur perçue); les composantes sont mélangées vers le sombre quand la valeur est nulle
+  const percept=[0,1,2].map(i=>Math.round(lerp(dark[i],seen[i]*255,lit)));
+  const sp=seen.some(v=>v);
+  const g=ctx.createRadialGradient(cx-26,cy-28,8,cx,cy,r);
+  const base=sp?percept:[0,1,2].map(i=>Math.round(lerp(dark[i],12,lit)));
+  g.addColorStop(0,`rgb(${Math.min(255,base[0]+55)},${Math.min(255,base[1]+55)},${Math.min(255,base[2]+55)})`);
+  g.addColorStop(.55,`rgb(${base[0]},${base[1]},${base[2]})`);
+  g.addColorStop(1,`rgb(${Math.round(base[0]*.55)},${Math.round(base[1]*.55)},${Math.round(base[2]*.55)})`);
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=g;ctx.fill();
+  ctx.setLineDash([6,5]);ctx.strokeStyle=cfg.obj==='noir'?'#6a74a8':(HEXD[cfg.obj]);ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
+  text('Objet '+cfg.obj,cx,432,HEXD[cfg.obj],14,'center',true);
+  text('(en lumière blanche)',cx,449,'#8a94c8',11);
+  // œil
+  const ex=878,ey=82;
+  ctx.beginPath();ctx.ellipse(ex,ey,42,24,0,0,7);ctx.fillStyle='#f2f4ff';ctx.fill();ctx.strokeStyle='#8a94c8';ctx.lineWidth=2;ctx.stroke();
+  const ic=lit>0.5?(sp?`rgb(${seen[0]*255},${seen[1]*255},${seen[2]*255})`:'#111'):'#7d86b3';
+  ctx.beginPath();ctx.arc(ex-4,ey,15,0,7);ctx.fillStyle=ic;ctx.fill();ctx.strokeStyle='#223';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(ex-4,ey,6,0,7);ctx.fillStyle='#000';ctx.fill();
+  if(!B.reveal)text('?',ex,ey+62,'#fff',30,'center',true);
+  else text(lit>0.5?(B.res.name==='noir'?'l’œil ne voit rien : noir':'l’œil voit : '+B.res.name):'œil',ex-20,ey+54,lit>0.5?HEXD[B.res.name]:'#9aa6d6',14,'center',true);
+  // rayons diffusés
+  ctx.save();ctx.lineCap='round';
+  for(const rf of B.refl){
+    const t=rf.t,col=PART[rf.c];
+    const x=lerp(rf.x0,ex-44,t),y=lerp(rf.y0,ey+8,t);
+    const t2=Math.max(0,t-.12),x2=lerp(rf.x0,ex-44,t2),y2=lerp(rf.y0,ey+8,t2);
+    ctx.strokeStyle=`rgb(${col[0]},${col[1]},${col[2]})`;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=8;ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();
+  }
+  ctx.restore();
+  // petite étiquette réflexion
+  if(B.refl.length)text('lumière diffusée',770,168,'#9aa6d6',12);
+}
+
+/* ============ Boucle ============ */
+let last=0;
+function frame(ts){
+  const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;T+=dt;
+  const s=SCENES[si];
+  ctx.setTransform(2,0,0,2,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.setLineDash([]);
+  if(s.type==='prism')drawPrism();
+  else if(s.type==='add')drawAdd();
+  else if(s.type==='sub')drawSub();
+  else{benchUpdate(dt);drawBench()}
+  // avance automatique
+  if(playing&&!s.lab){stepT+=dt;const dur=s.type==='bench'?7:6.5;pfill.style.width=Math.min(100,stepT/dur*100)+'%';if(stepT>=dur){next();stepT=0}}
+  else pfill.style.width='0';
+  requestAnimationFrame(frame);
+}
+buildDots();go(0,0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

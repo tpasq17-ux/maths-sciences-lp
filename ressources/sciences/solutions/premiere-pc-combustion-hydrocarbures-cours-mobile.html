@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Première Bac Pro – Physique-chimie – Combustion du carbone et des hydrocarbures (groupements 1 à 6) – Cours</title>
+<style>
+:root{--bg:#0a0f1e;--card:#141c36;--line:#26325a;--ink:#eef2ff;--muted:#9aa5c6;--acc:#52d6ff;--ok:#5be08c;--warn:#ff9f43;--ko:#ff6b8b;--gold:#ffd23c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 14px 60px;max-width:640px;margin:0 auto}
+header{padding:20px 2px 6px}
+.kick{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:1.65rem;line-height:1.2;margin:.2em 0 .1em}
+.lvl{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:700;color:#0a0f1e;background:var(--gold);border-radius:99px;padding:2px 12px}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(10,15,30,.94);backdrop-filter:blur(6px);padding:8px 0;margin:10px 0;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:var(--card)}
+section.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px;margin:14px 0;scroll-margin-top:60px}
+section.c h2{font-size:1.15rem;margin:0 0 8px;color:var(--acc)}
+section.c h2 span{display:inline-block;background:var(--acc);color:#0a0f1e;border-radius:8px;padding:0 8px;margin-right:8px;font-size:.95rem}
+p{margin:.5em 0}
+.ret{border:2px solid var(--gold);background:rgba(255,210,60,.08);border-radius:12px;padding:8px 12px;margin:10px 0}
+.ret b.t,.warn b.t,.tip b.t{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.ret b.t{color:var(--gold)}
+.warn{border:2px solid var(--ko);background:rgba(255,107,139,.08);border-radius:12px;padding:8px 12px;margin:10px 0}.warn b.t{color:var(--ko)}
+.tip{border:2px solid var(--ok);background:rgba(91,224,140,.08);border-radius:12px;padding:8px 12px;margin:10px 0}.tip b.t{color:var(--ok)}
+.f{text-align:center;font-size:1.12rem;font-weight:700;margin:8px 0;padding:8px;background:#0e1630;border-radius:10px;border:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#10183a}
+summary{cursor:pointer;padding:10px 12px;font-weight:800;color:var(--warn);list-style:none}
+summary::-webkit-details-marker{display:none}summary:before{content:"▶ ";font-size:.8em}details[open] summary:before{content:"▼ "}
+details>div{padding:0 12px 10px}
+ul,ol{padding-left:1.25em;margin:.4em 0}li{margin:.25em 0}
+table{border-collapse:collapse;margin:8px auto;font-size:.92rem}th,td{border:1px solid var(--line);padding:5px 9px;text-align:center;white-space:nowrap}th{background:#1b2750}
+.sc{overflow-x:auto}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:2px solid currentColor}
+svg{display:block;max-width:100%;height:auto;margin:8px auto}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:12px 0}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px}
+.go{display:block;text-align:center;margin:18px 0;padding:13px;border-radius:14px;background:var(--acc);color:#0a0f1e;font-weight:800;text-decoration:none}
+.k{color:var(--gold);font-weight:700}.g{color:var(--ok);font-weight:700}.r{color:var(--ko);font-weight:700}
+footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:20px}
+pre.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b1226;border:1px solid #2a3a6a;border-radius:8px;padding:10px;font-size:14px;line-height:1.5;overflow-x:auto;color:#cfe8ff;margin:8px 0}
+.ov{display:inline-block;line-height:1;border-top:.1em solid currentColor;padding-top:.22em;margin-top:.28em}
+.tabs{position:sticky;top:0;z-index:6;background:rgba(10,15,30,.96);backdrop-filter:blur(6px);padding:8px 0 6px;margin:8px 0 4px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:inherit;font-size:.85rem;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#0a0f1e;border-color:var(--acc)}
+.tabs button.done:not(.on){border-color:var(--ok)}
+.pager{display:flex;gap:10px;margin:16px 0 6px}.pager button{flex:1;font:inherit;font-weight:800;padding:13px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.pager button.nx{background:var(--acc);color:#0a0f1e;border-color:var(--acc)}.pager button[disabled]{opacity:.35}
+figure.sch{margin:12px 0;padding:8px 6px 6px;background:#0b1226;border:1px solid var(--line);border-radius:14px}
+figure.sch svg{margin:0 auto;max-width:360px}
+figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px}
+.pyt{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.pyt .av{flex:none;width:54px}.pyt .bb{background:#10183a;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:.95rem}
+.ex{border:1px solid var(--ok);background:rgba(91,224,140,.07);border-radius:12px;padding:8px 12px;margin:10px 0}.ex b.t{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+.sec{display:none}.sec.on{display:block}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cards>div{background:#10183a;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.92rem}.cards b{color:var(--acc)}
+</style></head><body>
+<header><div class="kick">Première bac pro · Cours</div><h1>Combustion du carbone et des hydrocarbures (groupements 1 à 6)</h1><span class="lvl">Niveau première · cours à lire sur mobile</span></header>
+<div class="bar"><i id="pg"></i></div>
+<div class="tabs" id="tabs"></div>
+<main id="main"><section class="c" id="s1"><h2 data-t="Équation"><span>1</span>L'équation</h2>
+<div class="f">hydrocarbure + O₂ → CO₂ + H₂O</div><div class="ex"><b class="t">Exemple</b>CH₄ + 2 O₂ → CO₂ + 2 H₂O</div><div class="tip"><b class="t">Astuce</b>Ajuste les coefficients pour avoir le <b>même nombre d'atomes</b> de chaque côté.</div>
+</section>
+<section class="c" id="s2"><h2 data-t="Produits"><span>2</span>Les produits</h2>
+<figure class="sch"><svg viewBox="0 0 320 110" role="img" aria-label="produits"><rect x="10" y="30" width="120" height="50" rx="10" fill="#0e1630" stroke="#5be08c" stroke-width="2"/><text x="70" y="52" fill="#5be08c" font-size="13" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">complète</text><text x="70" y="70" fill="#eef2ff" font-size="12" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">CO₂ + H₂O</text><rect x="190" y="30" width="120" height="50" rx="10" fill="#0e1630" stroke="#ff6b8b" stroke-width="2"/><text x="250" y="52" fill="#ff6b8b" font-size="13" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">incomplète</text><text x="250" y="70" fill="#eef2ff" font-size="12" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">CO + suies</text></svg><figcaption>Incomplète = manque de dioxygène</figcaption></figure><div class="warn"><b class="t">Piège</b>Le <b>CO</b> est un gaz toxique, inodore.</div>
+</section>
+<section class="c" id="s3"><h2 data-t="Énergie"><span>3</span>Énergie</h2>
+<div class="f">E = m × pouvoir calorifique</div><figure class="sch"><svg viewBox="0 0 320 96" role="img" aria-label="chaîne"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa5c6"/></marker></defs><rect x="6.0" y="20" width="90.66666666666667" height="56" rx="10" fill="#0e1630" stroke="#52d6ff" stroke-width="2"/><text x="51.333333333333336" y="44" fill="#eef2ff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Combustible</text><text x="51.333333333333336" y="62" fill="#9aa5c6" font-size="11" font-weight="500" text-anchor="middle" font-family="system-ui,sans-serif">chimique</text><line x1="97.66666666666667" y1="48" x2="113.66666666666667" y2="48" stroke="#9aa5c6" stroke-width="2.4" marker-end="url(#ar)" stroke-linecap="round"/><rect x="114.66666666666667" y="20" width="90.66666666666667" height="56" rx="10" fill="#0e1630" stroke="#ffd23c" stroke-width="2"/><text x="160.0" y="44" fill="#eef2ff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Moteur</text><text x="160.0" y="62" fill="#9aa5c6" font-size="11" font-weight="500" text-anchor="middle" font-family="system-ui,sans-serif">thermique</text><line x1="206.33333333333334" y1="48" x2="222.33333333333334" y2="48" stroke="#9aa5c6" stroke-width="2.4" marker-end="url(#ar)" stroke-linecap="round"/><rect x="223.33333333333334" y="20" width="90.66666666666667" height="56" rx="10" fill="#0e1630" stroke="#ff9f43" stroke-width="2"/><text x="268.6666666666667" y="44" fill="#eef2ff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Mouvement</text><text x="268.6666666666667" y="62" fill="#9aa5c6" font-size="11" font-weight="500" text-anchor="middle" font-family="system-ui,sans-serif">mécanique</text></svg><figcaption>Un moteur thermique convertit l'énergie de combustion</figcaption></figure>
+</section>
+<section class="c" id="s4"><h2 data-t="CO₂"><span>4</span>CO₂ rejeté</h2>
+<div class="ret"><b class="t">À retenir</b><p>La masse de CO₂ est <b>proportionnelle</b> à la masse de combustible brûlée.</p></div><div class="ex"><b class="t">Exemple</b>120 g/km sur 50 km : 120 × 50 = <b>6 000 g</b> = 6 kg de CO₂.</div>
+</section>
+</main><div class="pager"><button id="pv">‹ Précédent</button><button id="nx" class="nx">Suivant ›</button></div>
+<div id="end"></div><footer>Première bac pro · Combustion du carbone et des hydrocarbures (groupements 1 à 6) · Les exerciseurs « Bases » et « Complet » accompagnent ce cours.</footer>
+<script>
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+
+(function(){
+var secs=[].slice.call(document.querySelectorAll('section.c')),tabs=document.getElementById('tabs'),pv=document.getElementById('pv'),nx=document.getElementById('nx'),pg=document.getElementById('pg'),cur=0,seen={};
+secs.forEach(function(s,i){s.classList.add('sec');var h=s.querySelector('h2'),b=document.createElement('button');b.textContent=(h.getAttribute('data-t')||h.textContent.replace(/^\d+/,'').trim());b.onclick=function(){go(i)};tabs.appendChild(b)});
+[].slice.call(document.querySelectorAll('.pyt')).forEach(function(d){var m=d.getAttribute('data-m')||'think',a=document.createElement('div');a.className='av';a.innerHTML=pyt(m,54);d.insertBefore(a,d.firstChild)});
+function go(i){cur=i;seen[i]=1;secs.forEach(function(s,k){s.classList.toggle('on',k===i)});[].slice.call(tabs.children).forEach(function(b,k){b.classList.toggle('on',k===i);b.classList.toggle('done',!!seen[k])});
+pv.disabled=i===0;nx.textContent=i===secs.length-1?'Terminé ✓':'Suivant ›';pg.style.width=100*(i+1)/secs.length+'%';tabs.children[i].scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0)}
+pv.onclick=function(){if(cur>0)go(cur-1)};nx.onclick=function(){if(cur<secs.length-1)go(cur+1);else{document.getElementById('end').scrollIntoView({behavior:'smooth'})}};
+go(0);
+function ovfix(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),Lz=[],n;while((n=w.nextNode())){if(/[̄̅ĀĒ¯]/.test(n.nodeValue))Lz.push(n)}Lz.forEach(function(n){var s=n.nodeValue.replace(/Ā/g,'Ā').replace(/Ē/g,'Ē'),re=/(.)[̄̅]/g,m,last=0,f=document.createDocumentFragment();while((m=re.exec(s))){f.appendChild(document.createTextNode(s.slice(last,m.index)));var sp=document.createElement('span');sp.className='ov';sp.textContent=m[1];f.appendChild(sp);last=re.lastIndex}f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n)})}
+ovfix(document.body);
+})();
+</script>
+</body></html>

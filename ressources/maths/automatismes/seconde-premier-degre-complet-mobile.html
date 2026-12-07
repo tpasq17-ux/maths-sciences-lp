@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Seconde Bac Pro – Résolution d'un problème du premier degré – Complet</title>
+<style>
+:root { --bg: #0b1020; --card: #121a33; --line: #26335c; --ink: #eef2ff; --muted: #9aa5c6; --ok: #5be08c; --ko: #ff7b7b; --h: 200; --accent: hsl(var(--h) 90% 64%); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.4; }
+body { min-height: 100vh; min-height: 100dvh; }
+#app { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: var(--ink); background: #1a2447; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--accent); color: #0a0f1e; border-color: transparent; font-weight: 800; }
+button.ghost { background: transparent; }
+h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: hsl(200 90% 64%); }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.top .sp { flex: 1; }
+.tot { font-weight: 800; color: #ffd23c; white-space: nowrap; }
+.back { min-height: 40px; padding: 6px 12px; }
+/* Pyt */
+.sam { display: flex; gap: 10px; align-items: flex-end; margin: 8px 0 12px; }
+.sam svg { flex: none; width: 64px; height: 64px; }
+.bubble { position: relative; background: #1a2447; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: .95rem; }
+.bubble b { color: var(--accent); }
+/* accueil */
+.lv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; background: var(--card); --accent: hsl(var(--h) 90% 64%); }
+.lv .ico { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #0a0f1e; background: var(--accent); }
+.lv .nm { font-weight: 800; }
+.lv .au { font-size: .8rem; color: var(--muted); }
+.lv .st { margin-left: auto; letter-spacing: 2px; white-space: nowrap; color: #4a5683; font-size: 1.1rem; }
+.lv .st b { color: #ffd23c; font-weight: 400; }
+.lv.lock { opacity: .5; }
+.lv.lock .ico { background: #2a365c; color: var(--muted); }
+.foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.foot button { font-size: .8rem; min-height: 38px; color: var(--muted); }
+/* jeu */
+.dots { display: flex; gap: 5px; margin: 6px 0 10px; }
+.dots i { flex: 1; height: 7px; border-radius: 4px; background: #26335c; }
+.dots i.on { background: var(--accent); } .dots i.ok { background: var(--ok); } .dots i.ko { background: var(--ko); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 20%, #121a33); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.chip.g { background: #2a2250; color: #cdb8ff; border-color: #5a4a9a; }
+.chip.f { background: #1d3a2a; color: #8fe6ad; border-color: #2f6b49; }
+.qt { font-size: 1.12rem; font-weight: 600; margin: 4px 0 10px; }
+.ov{display:inline-block;line-height:1;border-top:.1em solid currentColor;padding-top:.22em;margin-top:.28em}
+.qt sup, .opt sup, .fb sup, .meth sup { font-size: .7em; line-height: 0; }
+.fig { display: block; width: 100%; max-width: 340px; margin: 6px auto 10px; touch-action: manipulation; }
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .95em; }
+.fr i { font-style: normal; padding: 0 4px; } .fr i:first-child { border-bottom: 2px solid currentColor; }
+.meth { background: #16254a; border: 1px dashed #3b5aa8; border-radius: 12px; padding: 8px 12px 8px 10px; margin: 8px 0 12px; font-size: .92rem; }
+.meth b { color: #8fb4ff; display: block; margin-bottom: 2px; }
+.meth ol { margin: 4px 0 2px 18px; padding: 0; }
+.data { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.data span { background: #1a2447; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+table.tb { border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.tb th, .tb td { border: 1px solid var(--line); padding: 6px 12px; text-align: center; }
+.tb th { background: #1a2447; font-weight: 700; }
+.ans { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.ans label { color: var(--muted); font-size: .9rem; }
+.ans input { width: 7.5em; min-width: 0; flex: 0 1 7.5em; font: inherit; font-size: 1.25rem; font-weight: 700; text-align: center; padding: 10px; min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #0e1630; color: var(--ink); }
+.ans input:focus { outline: none; border-color: var(--accent); }
+.ans .u { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+.ans input { width: 6.2em; flex-basis: 6.2em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.opts.one { grid-template-columns: 1fr; }
+.opt { min-height: 54px; font-size: 1.02rem; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; }
+.opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, #121a33); }
+.opt.good { border-color: var(--ok); background: #153524; }
+.opt.bad { border-color: var(--ko); background: #3a1a1f; }
+.go { width: 100%; margin-top: 4px; min-height: 52px; font-size: 1.05rem; }
+.fbk { margin-top: 12px; border-radius: 14px; padding: 12px; border: 1px solid; }
+.fbk.ok { background: #12301f; border-color: #2f6b49; } .fbk.ko { background: #34181d; border-color: #7a3640; }
+.fbk h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.fbk.ok h3 { color: var(--ok); } .fbk.ko h3 { color: var(--ko); }
+.corr { margin: 6px 0 4px; padding-left: 18px; font-size: .95rem; } .corr li { margin: 2px 0; }
+.rep { margin-top: 6px; font-weight: 800; }
+.rep span { color: var(--ok); }
+/* résultat */
+.res { text-align: center; }
+.stars { font-size: 3rem; letter-spacing: 6px; margin: 4px 0; }
+.stars span { display: inline-block; color: #3a456e; transform: scale(.4); opacity: 0; animation: pop .5s forwards; }
+.stars span.on { color: #ffd23c; text-shadow: 0 0 18px rgba(255,210,60,.6); }
+@keyframes pop { to { transform: scale(1); opacity: 1; } }
+.score { font-size: 1.1rem; color: var(--muted); margin-bottom: 10px; }
+.rbtn { display: grid; gap: 8px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .stars span { animation-duration: .01s; } }
+.tabfig { display: block; width: 100%; max-width: 340px; margin: 6px auto 8px; }
+.minis { text-align: center; margin: 4px 0; } .tl { margin: 4px 0 2px; } .tl b { font-size: .8rem; color: var(--muted); }
+.ctxt { color: var(--muted); font-size: .92rem; display: block; margin-bottom: 4px; }
+.tb th, .tb td { white-space: nowrap; padding: 5px 5px; font-size: .84rem; } .tb { max-width: 100%; }
+.ans.fi { flex-direction: column; align-items: center; gap: 6px; }
+.fi input { flex: none; width: 5.6em; height: 52px; min-height: 52px; }
+.fi .bar { width: 6.4em; height: 3px; background: var(--ink); border-radius: 2px; }
+.fi .hint { color: var(--muted); font-size: .82rem; }
+sub,sup{font-size:.68em;line-height:0}sub{vertical-align:-.28em}sup{vertical-align:.5em}
+.sub{font-size:.8rem;color:var(--muted);margin:-2px 2px 10px;font-weight:700;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+/* ===================== Outils ===================== */
+var ri = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+var pick = function (a) { return a[ri(0, a.length - 1)]; };
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = ri(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fix(x) { return parseFloat(x.toPrecision(12)); }
+function nf(n) { n = fix(+n); var s = String(n); if (s.indexOf("e") > -1) s = n.toFixed(6); var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, " "); return p.join(",").replace(/^-/, "−"); }
+function fr(n, d) { return '<span class="fr"><i>' + n + '</i><i>' + d + '</i></span>'; }
+function sup(s) { return "<sup>" + s + "</sup>"; }
+function esc(s) { return String(s); }
+var SUPD = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+function pw10(k) { return "10" + sup(k < 0 ? "−" + (-k) : k); }
+function mcq(q, good, bad, ex) {
+  var seen = {}; seen[good] = 1; var w = [];
+  bad.forEach(function (b) { if (!seen[b]) { seen[b] = 1; w.push(b); } });
+  var opts = shuffle([good].concat(shuffle(w).slice(0, 3))), o = { t: "mcq", q: q, opts: opts, ok: opts.indexOf(good), ans: good };
+  for (var k in ex) o[k] = ex[k]; return o;
+}
+function numQ(q, ans, unit, ex) { var o = { t: "num", q: q, ans: fix(ans), unit: unit || "" }; for (var k in ex) o[k] = ex[k]; return o; }
+function table(rows, head) {
+  var s = '<table class="tb">'; rows.forEach(function (r, i) { s += "<tr>" + r.map(function (c, j) { return (j === 0 && head ? "<th>" : "<td>") + c + (j === 0 && head ? "</th>" : "</td>"); }).join("") + "</tr>"; });
+  return s + "</table>";
+}
+function dataChips(arr) { return '<div class="data">' + arr.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>"; }
+
+/* ===================== Figures (SVG) ===================== */
+function svgOpen(w, h, label) { return '<svg class="fig" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + (label || "figure") + '">'; }
+function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif">' + t + "</text>"; }
+function ln(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || "#9aa5c6") + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + ' stroke-linecap="round"/>'; }
+
+/* ===================== Bibliothèque commune (seconde) ===================== */
+var DIF = 1, GID = 0;
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); return b ? gcd(b, a % b) : a; }
+function G(a, b) { var g = gcd(a, b) || 1; return [a / g, b / g]; }
+function Q(q, a, b, ex) { var o = { t: "frac", q: q, ans: G(a, b) }; for (var k in ex) o[k] = ex[k]; return o; }
+function XY(q, a, b, ex) { var o = { t: "xy", q: q, ans: [fix(a), fix(b)] }; for (var k in ex) o[k] = ex[k]; return o; }
+function N1(q, a, ex) { return numQ(q, a, "", ex); }
+function NU(q, a, u, ex) { return numQ(q, a, u, ex); }
+function ov(t) { return '<span class="ov">' + t + "</span>"; }
+function sgn(x) { return x < 0 ? "−" : "+"; }
+function par(x) { return x < 0 ? "(" + nf(x) + ")" : nf(x); }
+function poly(terms) { var out = ""; terms.forEach(function (t) { var c = Math.round(t[0] * 1000) / 1000, v = t[1]; if (c === 0) return; var neg = c < 0, a = Math.abs(c), body = (v && a === 1) ? v : nf(a) + (v || ""); out = out ? out + (neg ? " − " : " + ") + body : (neg ? "−" : "") + body; }); return out || "0"; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function range(a, b, st) { var r = []; st = st || 1; for (var x = a; x <= b + 1e-9; x += st) r.push(fix(x)); return r; }
+function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+function pickN(arr, n) { return shuffle(arr).slice(0, n); }
+function ri2(a, b, not) { var v, t = 0; do { v = ri(a, b); } while (not !== undefined && v === not && t++ < 100); return v; }
+function opts(good, cands) { return cands.filter(function (c, i) { return String(c) !== String(good) && cands.indexOf(c) === i; }); }
+
+/* repère : courbes, droites, points */
+function gplot(o) {
+  var x0 = o.x0, x1 = o.x1, y0 = o.y0, y1 = o.y1, P = 24, maxW = o.maxW || 292, maxH = o.maxH || 300;
+  var Ux = o.Ux || Math.min(34, maxW / (x1 - x0)), Uy = o.Uy || Math.min(34, maxH / (y1 - y0)); if (!o.free && !o.Ux) { Ux = Uy = Math.min(Ux, Uy); }
+  var W = (x1 - x0) * Ux + 2 * P, H = (y1 - y0) * Uy + 2 * P + 6, id = "cl" + (++GID), i;
+  var X = function (x) { return P + (x - x0) * Ux; }, Y = function (y) { return P + (y1 - y) * Uy; };
+  var sx = o.sx || 1, sy = o.sy || 1, gx = o.gx || sx, gy = o.gy || sy;
+  var s = svgOpen(W, H, o.label || "repère");
+  s += '<defs><clipPath id="' + id + '"><rect x="' + P + '" y="' + P + '" width="' + (x1 - x0) * Ux + '" height="' + (y1 - y0) * Uy + '"/></clipPath></defs><rect x="' + P + '" y="' + P + '" width="' + (x1 - x0) * Ux + '" height="' + (y1 - y0) * Uy + '" fill="#0e1630"/>';
+  for (i = Math.ceil(x0 / gx) * gx; i <= x1 + 1e-9; i += gx) s += ln(X(i), P, X(i), H - P - 6, Math.abs(i) < 1e-9 ? "#cfd8f5" : "#22305a", Math.abs(i) < 1e-9 ? 1.8 : 1);
+  for (i = Math.ceil(y0 / gy) * gy; i <= y1 + 1e-9; i += gy) s += ln(P, Y(i), W - P, Y(i), Math.abs(i) < 1e-9 ? "#cfd8f5" : "#22305a", Math.abs(i) < 1e-9 ? 1.8 : 1);
+  var inX = x0 <= 0 && x1 >= 0, inY = y0 <= 0 && y1 >= 0, ly = inY ? Y(0) + 13 : H - P + 8, lx = inX ? X(0) - 5 : P - 4;
+  if (!o.nolab) {
+    for (i = Math.ceil(x0 / sx) * sx; i <= x1 + 1e-9; i += sx) if (Math.abs(i) > 1e-9) s += tx(X(i), ly, nf(fix(i)), { s: 10, c: "#9aa5c6" });
+    for (i = Math.ceil(y0 / sy) * sy; i <= y1 + 1e-9; i += sy) if (Math.abs(i) > 1e-9) s += tx(lx, Y(i) + 3, nf(fix(i)), { s: 10, c: "#9aa5c6", a: "end" });
+  }
+  s += '<g clip-path="url(#' + id + ')">';
+  (o.curves || []).forEach(function (c) { var d = "", pen = false, N = 260; for (i = 0; i <= N; i++) { var x = (c.a !== undefined ? c.a : x0) + ((c.b !== undefined ? c.b : x1) - (c.a !== undefined ? c.a : x0)) * i / N, y = c.f(x); if (!isFinite(y) || Math.abs(y) > 1e4) { pen = false; continue; } d += (pen ? "L" : "M") + X(x).toFixed(1) + "," + Y(y).toFixed(1); pen = true; } s += '<path d="' + d + '" fill="none" stroke="' + (c.c || "#52d6ff") + '" stroke-width="' + (c.w || 3.2) + '" stroke-linejoin="round"' + (c.d ? ' stroke-dasharray="' + c.d + '"' : "") + "/>"; });
+  (o.lines || []).forEach(function (t) { s += ln(X(x0), Y(t.m * x0 + t.p), X(x1), Y(t.m * x1 + t.p), t.c || "#ff9f43", t.w || 2.6, t.d); });
+  (o.hl || []).forEach(function (t) { s += ln(X(x0), Y(t.y), X(x1), Y(t.y), t.c || "#ff9f43", 2.2, "6 5"); });
+  (o.vl || []).forEach(function (t) { s += ln(X(t.x), Y(y0), X(t.x), Y(y1), t.c || "#ff9f43", 2.2, "6 5"); });
+  (o.segs || []).forEach(function (t) { s += ln(X(t[0]), Y(t[1]), X(t[2]), Y(t[3]), t[4] || "#ffd23c", 2.4, t[5]); });
+  s += "</g>";
+  (o.pts || []).forEach(function (p) { s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + (p.r || 5.5) + '" fill="' + (p.c || "#ffd23c") + '" stroke="#0a0f1e" stroke-width="2"/>' + (p.l ? tx(X(p.x) + (p.dx === undefined ? 8 : p.dx), Y(p.y) + (p.dy === undefined ? -8 : p.dy), p.l, { s: 13, c: p.c || "#ffd23c", a: "start", w: 800 }) : ""); });
+  (o.texts || []).forEach(function (t) { s += tx(X(t.x), Y(t.y), t.t, { s: t.s || 12, c: t.c || "#9aa5c6", a: t.a || "middle", w: 700 }); });
+  if (o.xl) s += tx(W - 6, ly + (inY ? -16 : -2), o.xl, { s: 12, c: "#52d6ff", a: "end", w: 700 });
+  if (o.yl) s += tx(lx + 10, P - 8, o.yl, { s: 12, c: "#52d6ff", a: "start", w: 700 });
+  var out = s + "</svg>";
+  out = out.replace("</svg>", "</svg>");
+  return out;
+}
+/* table HTML compacte (la 1re ligne = en-têtes de colonnes si head) */
+function vt(rows, rowHead) { return table(rows, rowHead); }
+function mcqYN(q, yes, ex) { return mcq(q, yes ? "Oui" : "Non", [yes ? "Non" : "Oui", "On ne peut pas savoir"], ex); }
+function fixE(s) { return s; }
+/* niveaux : construit auto */
+function lv(id, n, ico, h, off, topics, intro) { return { id: id, n: n, ico: ico, h: h, off: off, topics: topics, intro: intro }; }
+
+function nz(a, b) { var v; do { v = ri(a, b); } while (v === 0); return v; }
+function lin(a, b) { return poly([[a, "x"], [b, ""]]); }
+
+function lines2() { var m1, m2, x0 = ri(-3, 3), y0 = ri(-3, 3); do { m1 = pick([-2, -1, 1, 2, 3]); m2 = pick([-2, -1, 1, 2, 3]); } while (m1 === m2); return { m1: m1, m2: m2, p1: y0 - m1 * x0, p2: y0 - m2 * x0, x0: x0, y0: y0 }; }
+function g2(L, extra) { return gplot({ x0: -5, x1: 5, y0: -8, y1: 8, sx: 1, sy: 2, gx: 1, gy: 1, lines: [{ m: L.m1, p: L.p1, c: "#52d6ff" }, { m: L.m2, p: L.p2, c: "#ff9f43" }], texts: [{ x: 4.3, y: L.m1 * 4.3 + L.p1 + 1.2, t: "f", c: "#52d6ff", s: 14 }, { x: -4.3, y: L.m2 * -4.3 + L.p2 + 1.2, t: "g", c: "#ff9f43", s: 14 }], pts: extra || [] }); }
+
+
+function pw(q, n) { return Math.round(Math.pow(q, n) * 1e6) / 1e6; }
+
+/* ===================== Problème du premier degré ===================== */
+var OPS = [["<", "strictement inférieur à"], ["≤", "inférieur ou égal à"], [">", "strictement supérieur à"], ["≥", "supérieur ou égal à"]];
+function flipOp(op) { return { "<": ">", "≤": "≥", ">": "<", "≥": "≤" }[op]; }
+function ivl(op, t) { t = nf(t); return { "<": "]−∞ ; " + t + "[", "≤": "]−∞ ; " + t + "]", ">": "]" + t + " ; +∞[", "≥": "[" + t + " ; +∞[" }[op]; }
+var TOPICS = [
+  { id: "eq", n: "Équations du premier degré", ico: "x=", h: 200, mins: [1, 1, 2, 2, 3, 4], gens: [
+    function () { var a = nz(-6, 8), x = ri(-7, 9) || 5, b = a * x; if (Math.abs(a) === 1) a = 3, b = 3 * x; return N1("Résous l'équation <b>" + poly([[a, "x"]]) + " = " + nf(a * x) + "</b>.", x, { steps: ["Pour isoler x, divise les deux membres par " + par(a) + ".", "x = " + nf(a * x) + " ÷ " + par(a) + "."], sol: ["x = " + nf(a * x) + " ÷ " + par(a) + " = " + nf(x) + "."] }); },
+    function () { var a = ri(-9, 12), x = ri(-9, 12); return N1("Résous l'équation <b>x " + sgn(a) + " " + Math.abs(a || 3) + " = " + nf(x + (a || 3)) + "</b>.".replace("x +", "x +"), x, { steps: ["Pour isoler x, fais l'opération inverse de chaque côté.", "x = " + nf(x + (a || 3)) + " " + sgn(-(a || 3)) + " " + Math.abs(a || 3) + "."], sol: ["x = " + nf(x + (a || 3)) + " " + sgn(-(a || 3)) + " " + Math.abs(a || 3) + " = " + nf(x) + "."] }); },
+    function () { var a = nz(-5, 6), x = ri(-6, 8), b = ri(-9, 9) || 4, c = a * x + b; return N1("Résous l'équation <b>" + lin(a, b) + " = " + nf(c) + "</b>.", x, { steps: ["Isole le terme en x : retire " + par(b) + " des deux côtés.", "Puis divise par " + par(a) + "."], sol: [poly([[a, "x"]]) + " = " + nf(c) + " " + sgn(-b) + " " + Math.abs(b) + " = " + nf(c - b) + ".", "x = " + nf(c - b) + " ÷ " + par(a) + " = " + nf(x) + "."] }); },
+    function () { var a, c, x = ri(-5, 6), b = ri(-8, 8), d; do { a = nz(-4, 6); c = nz(-4, 6); } while (a === c); d = a * x + b - c * x;
+      return N1("Résous l'équation <b>" + lin(a, b) + " = " + lin(c, d) + "</b>.", x, { steps: ["Regroupe les termes en x d'un côté et les nombres de l'autre.", "(" + nf(a) + " − " + par(c) + ")x = " + nf(d) + " − " + par(b) + "."], sol: [nf(a - c) + "x = " + nf(d - b) + ".", "x = " + nf(d - b) + " ÷ " + par(a - c) + " = " + nf(x) + "."] }); },
+    function () { var k = nz(2, 5), a = nz(-3, 4), x = ri(-4, 5), b = ri(-6, 6), c = k * (a * x + b); return N1("Résous l'équation <b>" + k + "(" + lin(a, b) + ") = " + nf(c) + "</b>.", x, { steps: ["Développe : " + k + " × " + par(a) + "x + " + k + " × " + par(b) + ".", "Puis résous comme d'habitude."], sol: [poly([[k * a, "x"], [k * b, ""]]) + " = " + nf(c) + ".", nf(k * a) + "x = " + nf(c - k * b) + " → x = " + nf(x) + "."] }); },
+    function () { var a = nz(2, 6), x = ri(-4, 5), c = nz(2, 5), b = ri(-8, 8), d = a * x + b - c * x; var A = pick([2, 3]);
+      return N1("Résous l'équation <b>" + lin(a, b) + " = " + lin(c, d) + "</b> (le résultat est un nombre entier).", x, { steps: ["Mets les x à gauche, les nombres à droite.", "Soustrais " + nf(c) + "x aux deux membres."], sol: [nf(a - c) + "x = " + nf(d - b) + " → x = " + nf(x) + "."] }); }
+  ] },
+  { id: "form", n: "Transformer une formule", ico: "U=RI", h: 160, mins: [2, 2, 3, 3], gens: [
+    function () { var f = pick([["U = R × I", "I", ["U ÷ R", "U × R", "R ÷ U", "U − R"], "U ÷ R"], ["U = R × I", "R", ["U ÷ I", "U × I", "I ÷ U", "U − I"], "U ÷ I"], ["d = v × t", "t", ["d ÷ v", "d × v", "v ÷ d", "d − v"], "d ÷ v"], ["d = v × t", "v", ["d ÷ t", "d × t", "t ÷ d", "d − t"], "d ÷ t"], ["P = U × I", "I", ["P ÷ U", "P × U", "U ÷ P", "P − U"], "P ÷ U"]]);
+      return mcq("On sait que <b>" + f[0] + "</b>. <b>Exprime " + f[1] + " en fonction des autres grandeurs.</b>", f[1] + " = " + f[3], f[2].map(function (x) { return f[1] + " = " + x; }), { steps: ["Pour isoler " + f[1] + ", fais l'opération inverse de la multiplication.", "Divise les deux membres par la grandeur qui multiplie " + f[1] + "."], sol: [f[0] + " donc " + f[1] + " = " + f[3] + "."] }); },
+    function () { var R = pick([4, 5, 10, 20, 25]), I = pick([2, 3, 4, 5, 6]); return NU("Un conducteur ohmique de résistance <b>R = " + R + " Ω</b> est traversé par un courant <b>I = " + I + " A</b>. <b>Calcule la tension U</b> (U = R × I).", R * I, "V", { steps: ["Remplace R et I dans la formule U = R × I.", "Multiplie."], sol: ["U = " + R + " × " + I + " = " + R * I + " V."] }); },
+    function () { var R = pick([4, 5, 10, 20, 25]), I = pick([2, 3, 4, 5, 6]), U = R * I; return NU("La tension aux bornes d'un récepteur est <b>U = " + U + " V</b> et sa résistance <b>R = " + R + " Ω</b>. <b>Calcule l'intensité I</b> (U = R × I).", I, "A", { steps: ["Isole I : I = U ÷ R.", "Remplace U et R."], sol: ["I = " + U + " ÷ " + R + " = " + I + " A."] }); },
+    function () { var v = pick([20, 30, 40, 60, 90]), t = pick([2, 3, 4, 5]), d = v * t; return NU("Un véhicule parcourt <b>" + d + " km</b> à la vitesse constante de <b>" + v + " km/h</b>. <b>Quelle est la durée du trajet ?</b> (d = v × t)", t, "h", { steps: ["Isole t : t = d ÷ v.", "Remplace d et v."], sol: ["t = " + d + " ÷ " + v + " = " + t + " h."] }); }
+  ] },
+  { id: "mise", n: "Mettre un problème en équation", ico: "✎", h: 340, mins: [2, 3, 3, 3, 4], gens: [
+    function () { var f = pick([30, 40, 45, 50]), tx = pick([20, 25, 30, 35]), h = ri(2, 6), T = f + tx * h;
+      return N1("Un plombier facture <b>" + f + " € de déplacement</b> plus <b>" + tx + " € par heure</b> de travail. La facture est de <b>" + T + " €</b>. <b>Combien d'heures a-t-il travaillé ?</b>", h, { steps: ["Appelle x le nombre d'heures. Écris : " + f + " + " + tx + "x = " + T + ".", "Résous : " + tx + "x = " + T + " − " + f + "."], sol: ["Équation : " + f + " + " + tx + "x = " + T + ".", tx + "x = " + (T - f) + " → x = " + h + " h."] }); },
+    function () { var f = pick([30, 40, 45]), tx = pick([20, 25, 30]), h = ri(2, 6), T = f + tx * h, good = f + " + " + tx + "x = " + T;
+      return mcq("Un artisan facture <b>" + f + " €</b> de déplacement plus <b>" + tx + " € par heure</b>. Pour une facture de <b>" + T + " €</b>, quelle équation permet de trouver le nombre d'heures x ?", good, [tx + " + " + f + "x = " + T, f + "x + " + tx + " = " + T, (f + tx) + "x = " + T], { steps: ["Le prix fixe (" + f + " €) ne dépend pas de x.", "Le prix variable se multiplie par x : " + tx + "x."], sol: ["Total = fixe + variable : " + good + "."] }); },
+    function () { var a = ri(5, 9), n = ri(3, 8), S = a * n + ri(0, 1) * 0; var p = pick([12, 15, 18]), q = ri(2, 4), nb = ri(3, 6); var tot = p * nb + q; return N1("Pour une sortie, on paie <b>" + p + " € par personne</b> plus <b>" + q + " €</b> de frais de dossier. Le montant total est de <b>" + tot + " €</b>. <b>Combien de personnes participent ?</b>", nb, { steps: ["Appelle x le nombre de personnes : " + p + "x + " + q + " = " + tot + ".", "Résous l'équation."], sol: [p + "x = " + tot + " − " + q + " = " + p * nb + ".", "x = " + nb + " personnes."] }); },
+    function () { var a = pick([2, 3, 4]), b = ri(5, 15), x = ri(4, 12), T = x + (x + b) + a * x; return N1("Trois pièces mesurent : la première <b>x</b> cm, la deuxième <b>x + " + b + "</b> cm, la troisième <b>" + a + "x</b> cm. La longueur totale est de <b>" + T + " cm</b>. <b>Que vaut x ?</b>", x, { steps: ["Écris : x + (x + " + b + ") + " + a + "x = " + T + ".", "Réduis : " + (2 + a) + "x + " + b + " = " + T + "."], sol: [(2 + a) + "x + " + b + " = " + T + " → " + (2 + a) + "x = " + (T - b) + ".", "x = " + x + " cm."] }); },
+    function () { var a1 = pick([8, 10, 12]), b1 = pick([4, 5, 6]), a2 = pick([0, 2, 3]), b2 = b1 + pick([1, 2]), n = 0; var A = { f: a1, t: b1 }, B = { f: a1 - 4 > 0 ? a1 - 4 : 2, t: b1 + 2 }; var x = ri(3, 8); B.f = A.f + (A.t - B.t) * x; if (B.f <= 0) { B.f = 6; B.t = A.t + 1; x = A.f - B.f; if (x <= 0) { A.f = 20; x = 14; } }
+      var fa = 20, ta = 3, tb = 5, x2 = ri(3, 8), fb = fa - (tb - ta) * x2; if (fb <= 0) { x2 = 5; fb = 10; }
+      return N1("Location de matériel. <b>Offre A</b> : " + fa + " € + " + ta + " € par jour. <b>Offre B</b> : " + fb + " € + " + tb + " € par jour. <b>Au bout de combien de jours les deux offres coûtent-elles le même prix ?</b>", x2, { steps: ["Écris l'égalité : " + fa + " + " + ta + "x = " + fb + " + " + tb + "x.", "Regroupe les x : " + (tb - ta) + "x = " + (fa - fb) + "."], sol: [fa + " + " + ta + "x = " + fb + " + " + tb + "x.", (tb - ta) + "x = " + (fa - fb) + " → x = " + x2 + " jours."] }); }
+  ] },
+  { id: "ineq", n: "Inéquations", ico: "<", h: 28, mins: [3, 3, 4, 4, 4, 5], gens: [
+    function () { var a = pick([2, 3, 4, 5]), t = nz(-4, 6), b = ri(-8, 8), op = pick(["<", "≤", ">", "≥"]), c = a * t + b, good = "x " + op + " " + nf(t);
+      return mcq("Résous l'inéquation <b>" + lin(a, b) + " " + op + " " + nf(c) + "</b>.", good, ["x " + flipOp(op) + " " + nf(t), "x " + op + " " + nf(-t), "x " + op + " " + nf(c - b)], { steps: ["Isole " + a + "x : retire " + par(b) + " aux deux membres.", "Divise par " + a + " (positif : le sens ne change pas)."], sol: [nf(a) + "x " + op + " " + nf(c - b) + ".", "x " + op + " " + nf(t) + "."] }); },
+    function () { var a = pick([-2, -3, -4, -5]), t = nz(-4, 5), b = ri(-8, 8), op = pick(["<", "≤", ">", "≥"]), c = a * t + b, good = "x " + flipOp(op) + " " + nf(t);
+      return mcq("Résous l'inéquation <b>" + lin(a, b) + " " + op + " " + nf(c) + "</b>. <i>(Attention au coefficient négatif.)</i>", good, ["x " + op + " " + nf(t), "x " + flipOp(op) + " " + nf(-t), "x " + op + " " + nf(c - b)], { steps: ["Isole " + nf(a) + "x : retire " + par(b) + " aux deux membres.", "Divise par " + nf(a) + " : <b>le coefficient est négatif, donc on change le sens</b> de l'inégalité."], sol: [nf(a) + "x " + op + " " + nf(c - b) + ".", "On divise par " + nf(a) + " (négatif) : x " + flipOp(op) + " " + nf(t) + "."] }); },
+    function () { var a = pick([2, 3, -2, -3]), t = nz(-4, 5), b = ri(-8, 8), op = pick(["<", "≤", ">", "≥"]), c = a * t + b, o2 = a > 0 ? op : flipOp(op), good = ivl(o2, t);
+      var bad = ["<", "≤", ">", "≥"].map(function (o) { return ivl(o, t); }).concat([ivl(o2, -t)]);
+      return mcq("Donne l'ensemble des solutions de <b>" + lin(a, b) + " " + op + " " + nf(c) + "</b> sous forme d'intervalle.", good, bad, { steps: ["Résous l'inéquation comme une équation.", "Attention au sens si tu divises par un nombre négatif."], sol: ["x " + o2 + " " + nf(t) + ".", "Intervalle : " + good + "."] }); },
+    function () { var t = ri(2, 9), a = pick([2, 3, 5]), b = ri(1, 10), c = a * t + b; return N1("Résous <b>" + lin(a, b) + " ≤ " + nf(c) + "</b>. <b>Quel est le plus grand entier solution ?</b>", t, { steps: ["Résous : x ≤ " + nf(t) + ".", "Le plus grand entier qui convient est la borne."], sol: [nf(a) + "x ≤ " + nf(c - b) + " → x ≤ " + nf(t) + ".", "Le plus grand entier solution est " + nf(t) + "."] }); },
+    function () { var cap = pick([50, 60, 80]), p = pick([4, 5, 6]), f = pick([10, 12]), n = Math.floor((cap - f) / p); return N1("Un budget de <b>" + cap + " €</b> doit couvrir <b>" + f + " €</b> de frais fixes et des articles à <b>" + p + " €</b> pièce. <b>Combien d'articles peut-on acheter au maximum ?</b>", n, { steps: ["Écris : " + f + " + " + p + "x ≤ " + cap + ".", "Résous puis prends le plus grand entier."], sol: [p + "x ≤ " + (cap - f) + " → x ≤ " + nf((cap - f) / p) + ".", "Maximum : " + n + " articles."] }); },
+    function () { var a1 = pick([20, 30]), b1 = pick([2, 3]), t = ri(4, 8), a2 = a1 - (5 - b1) * t * 0 + 0; var fa = 15, ta = 4, tb = 6, x = ri(3, 8), fb = fa - (tb - ta) * x; if (fb < 1) { x = 5; fb = 5; fa = 15; }
+      return mcq("<b>Offre A</b> : " + fa + " € + " + ta + " € par jour. <b>Offre B</b> : " + fb + " € + " + tb + " € par jour. <b>L'offre B est plus avantageuse (moins chère) lorsque le nombre de jours x vérifie…</b>", "x < " + x, ["x > " + x, "x = " + x, "x < " + (x + 2)], { steps: ["B moins chère : " + fb + " + " + tb + "x < " + fa + " + " + ta + "x.", "Regroupe : " + (tb - ta) + "x < " + (fa - fb) + "."], sol: [(tb - ta) + "x < " + (fa - fb) + " → x < " + x + ".", "B est avantageuse pour x < " + x + " jours."] }); }
+  ] },
+  { id: "int", n: "Intervalles de ℝ", ico: "[ ]", h: 120, mins: [2, 2, 3, 3, 4], gens: [
+    function () { var a = ri(-5, 3), b = a + ri(2, 6), t = pick([["[", "]", "≤", "≤"], ["[", "[", "≤", "<"], ["]", "]", "<", "≤"], ["]", "[", "<", "<"]]);
+      return mcq("Écris l'encadrement <b>" + nf(a) + " " + t[2] + " x " + t[3] + " " + nf(b) + "</b> sous forme d'intervalle.", t[0] + nf(a) + " ; " + nf(b) + t[1], ["[" + nf(a) + " ; " + nf(b) + "]", "]" + nf(a) + " ; " + nf(b) + "[", "[" + nf(a) + " ; " + nf(b) + "[", "]" + nf(a) + " ; " + nf(b) + "]"], { steps: ["Crochet <b>fermé</b> [ ] quand la borne est incluse (≤ ou ≥).", "Crochet <b>ouvert</b> ] [ quand elle est exclue (< ou >)."], sol: ["Borne " + nf(a) + " : " + (t[2] === "≤" ? "incluse" : "exclue") + " ; borne " + nf(b) + " : " + (t[3] === "≤" ? "incluse" : "exclue") + ".", "Intervalle : " + t[0] + nf(a) + " ; " + nf(b) + t[1] + "."] }); },
+    function () { var a = ri(-4, 5), op = pick(["<", "≤", ">", "≥"]); return mcq("L'inégalité <b>x " + op + " " + nf(a) + "</b> correspond à l'intervalle…", ivl(op, a), opts(ivl(op, a), ["<", "≤", ">", "≥"].map(function (o) { return ivl(o, a); })), { steps: ["x plus petit que… : on part de −∞ ; x plus grand que… : on va vers +∞.", "Le crochet est fermé si l'égalité est permise (≤, ≥)."], sol: ["Intervalle : " + ivl(op, a) + "."] }); },
+    function () { var a = ri(-4, 1), b = a + ri(3, 7), k = ri(a - 2, b + 2), inn = k > a && k < b, kk = ri(a, b); var type = pick(["[ ]", "] ["]); var inside = type === "[ ]" ? (k >= a && k <= b) : (k > a && k < b); var L = type === "[ ]" ? "[" + nf(a) + " ; " + nf(b) + "]" : "]" + nf(a) + " ; " + nf(b) + "[";
+      return mcqYN("Le nombre <b>" + nf(k) + "</b> appartient-il à l'intervalle <b>" + L + "</b> ?", inside, { steps: ["Compare " + nf(k) + " avec les bornes " + nf(a) + " et " + nf(b) + ".", "Si " + nf(k) + " est une borne, regarde si le crochet est fermé."], sol: [inside ? nf(k) + " est dans " + L + " (symbole ∈)." : nf(k) + " n'est pas dans " + L + " (symbole ∉)."] }); },
+    function () { var a = ri(-5, 0), b = a + ri(3, 7); return N1("Combien d'<b>entiers</b> appartiennent à l'intervalle <b>[" + nf(a) + " ; " + nf(b) + "]</b> ?", b - a + 1, { steps: ["Liste les entiers de " + nf(a) + " à " + nf(b) + " inclus.", "Il y en a (b − a + 1)."], sol: ["De " + nf(a) + " à " + nf(b) + " : " + (b - a + 1) + " entiers."] }); },
+    function () { var a = ri(-4, 0), b = a + ri(3, 6), c = ri(a + 1, b - 1), d = b + ri(1, 3); var A = "[" + nf(a) + " ; " + nf(b) + "]", B = "[" + nf(c) + " ; " + nf(d) + "]"; return mcq("Quelle est l'intersection <b>" + A + " ∩ " + B + "</b> ?", "[" + nf(c) + " ; " + nf(b) + "]", ["[" + nf(a) + " ; " + nf(d) + "]", "[" + nf(a) + " ; " + nf(c) + "]", "[" + nf(b) + " ; " + nf(d) + "]"], { steps: ["∩ = « et » : les nombres qui sont dans les deux intervalles.", "Garde la plus grande borne de gauche et la plus petite borne de droite."], sol: ["Borne gauche : max(" + nf(a) + " ; " + nf(c) + ") = " + nf(c) + " ; borne droite : min(" + nf(b) + " ; " + nf(d) + ") = " + nf(b) + ".", "[" + nf(c) + " ; " + nf(b) + "]."] }); }
+  ] },
+  { id: "graph", n: "Résolution graphique", ico: "∩", h: 260, mins: [3, 3, 4, 4, 5], gens: [
+    function () { var L = lines2(); return N1("Les droites représentent deux fonctions f (bleue) et g (orange). <b>Résous graphiquement f(x) = g(x)</b> : quelle est l'abscisse x du point d'intersection ?" + g2(L, [{ x: L.x0, y: L.y0, l: "I" }]), L.x0, { steps: ["Les solutions de f(x) = g(x) sont les abscisses des points d'intersection.", "Lis l'abscisse du point I."], sol: ["Les deux droites se coupent au point I(" + nf(L.x0) + " ; " + nf(L.y0) + ").", "x = " + nf(L.x0) + "."] }); },
+    function () { var L = lines2(); return XY("Les droites représentent f (bleue) et g (orange). <b>Donne les coordonnées du point d'intersection.</b>" + g2(L), L.x0, L.y0, { lx: "x =", ly: "y =", axt: "(" + nf(L.x0) + " ; " + nf(L.y0) + ")", steps: ["Repère le point où les deux droites se croisent.", "Lis son abscisse puis son ordonnée."], sol: ["Point d'intersection : (" + nf(L.x0) + " ; " + nf(L.y0) + ")."] }); },
+    function () { var L = lines2(); var up = L.m1 > L.m2; var good = up ? "x > " + nf(L.x0) : "x < " + nf(L.x0);
+      return mcq("Sur le graphique, <b>pour quelles valeurs de x a-t-on f(x) > g(x)</b> (la droite bleue au-dessus de l'orange) ?" + g2(L, [{ x: L.x0, y: L.y0 }]), good, ["x < " + nf(L.x0), "x > " + nf(L.x0), "x = " + nf(L.x0)].filter(function (z) { return z !== good; }).concat(["x > " + nf(L.y0)]), { steps: ["Repère le point d'intersection : x = " + nf(L.x0) + ".", "À droite de ce point, quelle droite est au-dessus ? Et à gauche ?"], sol: ["Bleue au-dessus de l'orange : " + good + "."] }); },
+    function () { var L = lines2(), c = ri(-4, 4), x = (c - L.p1) / L.m1; var ok = Math.abs(x - Math.round(x)) < 1e-9 && Math.abs(x) <= 4; if (!ok) { var m = pick([1, 2]), p = ri(-3, 3), x0 = ri(-3, 3), cc = m * x0 + p; L = { m1: m, p1: p, m2: -m, p2: p + 2 * m * x0 - 0, x0: 0, y0: p }; return N1("La droite bleue représente f(x) = " + lin(m, p) + ". <b>Résous graphiquement f(x) = " + nf(cc) + "</b> : quelle est l'abscisse du point où la droite bleue atteint la hauteur " + nf(cc) + " ?" + gplot({ x0: -5, x1: 5, y0: -8, y1: 8, sx: 1, sy: 2, gx: 1, gy: 1, lines: [{ m: m, p: p, c: "#52d6ff" }], hl: [{ y: cc }] }), x0, { steps: ["Trace (ou repère) la droite horizontale y = " + nf(cc) + ".", "Lis l'abscisse du point où elle coupe la droite bleue."], sol: ["Intersection en x = " + nf(x0) + " : " + lin(m, p) + " = " + nf(cc) + "."] }); }
+      return N1("La droite bleue représente f(x) = " + lin(L.m1, L.p1) + ". <b>Résous graphiquement f(x) = " + nf(c) + "</b> : quelle est l'abscisse du point où la droite bleue atteint la hauteur " + nf(c) + " ?" + gplot({ x0: -5, x1: 5, y0: -8, y1: 8, sx: 1, sy: 2, gx: 1, gy: 1, lines: [{ m: L.m1, p: L.p1, c: "#52d6ff" }], hl: [{ y: c }] }), Math.round(x), { steps: ["Repère la droite horizontale y = " + nf(c) + ".", "Lis l'abscisse du point où elle coupe la droite bleue."], sol: ["Intersection en x = " + nf(Math.round(x)) + " : f(" + nf(Math.round(x)) + ") = " + nf(c) + "."] }); }
+  ] },
+  { id: "prop", n: "Proportionnalité et ax = b", ico: "÷", h: 100, mins: [1, 1, 2], gens: [
+    function () { var a = pick([2, 3, 4, 5, 6]), x = ri(2, 12); return N1("<b>" + a + " stylos coûtent " + nf(a * pick([1, 2])) + " €</b> : ce prix correspond à…", 0, {}); },
+    function () { var q = pick([3, 4, 5, 6]), p = pick([2, 3, 4, 5]), n = ri(2, 6); return N1("<b>" + q + " pièces</b> coûtent <b>" + q * p + " €</b>. <b>Combien coûtent " + n * q + " pièces ?</b> (même prix à l'unité)", n * q * p, { steps: ["Prix d'une pièce : " + q * p + " ÷ " + q + ".", "Multiplie par le nombre de pièces demandé."], sol: ["Prix d'une pièce : " + p + " €.", nf(n * q) + " × " + p + " = " + nf(n * q * p) + " €."] }); },
+    function () { var k = pick([3, 4, 6, 8, 12]), a = ri(2, 9); return N1("Le prix <b>P</b> est proportionnel à la quantité <b>q</b> avec <b>P = " + k + " × q</b>. Pour un prix de <b>" + k * a + " €</b>, <b>quelle est la quantité q ?</b>", a, { steps: ["Résous l'équation " + k + "q = " + k * a + ".", "Divise par " + k + "."], sol: ["q = " + k * a + " ÷ " + k + " = " + a + "."] }); }
+  ] }
+];
+TOPICS[6].gens.shift();
+TOPICS[6].mins = [1, 2];
+var LEVELS_B = [
+  lv("b1", "Équations simples", "1", 200, 0, ["eq", "prop"], "On résout des équations simples du type ax = b et x + a = b, et on utilise la proportionnalité."),
+  lv("b2", "Équations ax + b = c et formules", "2", 160, 0, ["eq", "form", "prop"], "Équations du premier degré et transformation de formules (U = RI, d = vt…)."),
+  lv("b3", "Mettre un problème en équation", "3", 340, 0, ["mise", "eq", "form", "int"], "On traduit un problème par une équation, puis on le résout."),
+  lv("b4", "Inéquations et intervalles", "4", 28, 0, ["ineq", "int", "mise"], "On résout une inéquation simple et on écrit les solutions avec des intervalles.")
+];
+var LEVELS_C = [
+  lv("c1", "Équations avec x des deux côtés", "1", 200, 1, ["eq", "form", "mise"], "Équations avec parenthèses et inconnue des deux côtés, formules."),
+  lv("c2", "Inéquations et intervalles", "2", 160, 1, ["ineq", "int", "eq"], "Inéquations (attention aux coefficients négatifs), intervalles, intersections."),
+  lv("c3", "Résolution graphique", "3", 340, 1, ["graph", "mise", "ineq", "int"], "Résoudre f(x) = g(x), f(x) = c et des inéquations avec un graphique."),
+  lv("c4", "Problèmes du premier degré", "4", 28, 1, ["mise", "ineq", "graph", "eq"], "Comparer des offres, budgets, équations et inéquations en situation.")
+];
+
+var TOP = {}; TOPICS.forEach(function (t) { TOP[t.id] = t; });
+var LEVELS = LEVELS_C;
+LEVELS.forEach(function (L) { L.auto = L.topics.map(function (id) { return TOP[id].n; }).join(" · "); });
+/* ===================== Pyt ===================== */
+function pyt(mood, size) {
+  var eyes = '<circle cx="41" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="59" cy="46" r="2.8" fill="#1a1a2e"/>', mouth = '<path d="M42 55 Q50 62 58 55" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>', extra = "";
+  if (mood === "wow") { eyes = '<circle cx="41" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="59" cy="46" r="3.6" fill="#1a1a2e"/><circle cx="42" cy="45" r="1.1" fill="#fff"/><circle cx="60" cy="45" r="1.1" fill="#fff"/>'; mouth = '<ellipse cx="50" cy="58" rx="4.5" ry="5.5" fill="#7a2f3a"/>'; extra = '<path d="M80 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd23c"/>'; }
+  else if (mood === "oops") { eyes = '<path d="M37 46 Q41 42 45 46 M55 46 Q59 42 63 46" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; mouth = '<path d="M43 59 Q50 53 57 59" fill="none" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<path d="M72 38 q4 6 0 10 q-4 -4 0 -10z" fill="#6ec6ff"/>'; }
+  else if (mood === "think") { eyes = '<circle cx="42" cy="46" r="2.8" fill="#1a1a2e"/><circle cx="60" cy="46" r="2.8" fill="#1a1a2e"/><path d="M36 39 l9 -2 M56 37 l9 2" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round"/>'; mouth = '<path d="M44 58 H56" stroke="#1a1a2e" stroke-width="2.4" stroke-linecap="round"/>'; extra = '<circle cx="80" cy="20" r="3" fill="#9aa5c6"/><circle cx="86" cy="12" r="4" fill="#9aa5c6"/>'; }
+  return '<svg viewBox="0 0 100 100" width="' + (size || 64) + '" height="' + (size || 64) + '" aria-hidden="true">'
+    + '<path d="M10 100 Q12 70 50 68 Q88 70 90 100Z" fill="#ff9f43"/><path d="M42 69 L50 82 L58 69" fill="#e58a2e"/><circle cx="43" cy="80" r="1.6" fill="#fff"/><circle cx="57" cy="80" r="1.6" fill="#fff"/>'
+    + '<rect x="43" y="58" width="14" height="14" rx="5" fill="#d99a72"/><circle cx="50" cy="44" r="21" fill="#f0b98f"/><circle cx="29" cy="46" r="4" fill="#f0b98f"/><circle cx="71" cy="46" r="4" fill="#f0b98f"/>'
+    + '<path d="M29 38 Q30 22 50 21 Q70 22 71 38 Q60 30 50 31 Q40 30 29 38Z" fill="#4a3426"/>'
+    + '<path d="M27 36 Q27 14 50 13 Q73 14 73 36 Q50 30 27 36Z" fill="#52d6ff"/><path d="M24 37 Q50 28 84 38 Q86 42 80 42 Q52 36 28 41Z" fill="#2f9fc4"/><circle cx="50" cy="14" r="2.2" fill="#2f9fc4"/>'
+    + eyes + mouth + '<circle cx="35" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/><circle cx="65" cy="54" r="3.4" fill="#ff9aa2" opacity=".45"/>' + extra + "</svg>";
+}
+function pytSay(mood, html) { return '<div class="sam">' + pyt(mood) + '<div class="bubble">' + html + "</div></div>"; }
+
+/* ===================== Progression ===================== */
+var KEY = "sec2-seconde-eq1-c-v1", mem = null, store = { get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) { } } };
+function loadP() { if (mem) return mem; var r = store.get(); try { mem = r ? JSON.parse(r) : {}; } catch (e) { mem = {}; } mem.stars = mem.stars || {}; return mem; }
+function saveP() { store.set(JSON.stringify(mem)); }
+function starsOf(id) { return loadP().stars[id] || 0; }
+function unlocked(i) { return loadP().all || i === 0 || starsOf(LEVELS[i - 1].id) >= 1; }
+function totalStars() { return LEVELS.reduce(function (a, l) { return a + starsOf(l.id); }, 0); }
+function starStr(n) { return [1, 2, 3].map(function (i) { return i <= n ? "<b>★</b>" : "★"; }).join(""); }
+
+/* ===================== Application ===================== */
+var app = document.getElementById("app"), S = { view: "home", li: 0, qs: [], qi: 0, score: 0, res: [], done: false, sel: null, tap: null, confirm: false };
+var NQ = 8, NG = 3;
+var OK_MSG = ["Bien joué !", "Exact !", "Nickel !", "Propre !", "Dans le mille !"], KO_MSG = ["Pas grave, regarde la correction.", "Oups ! Voyons où ça coince.", "Raté, mais on apprend !"];
+function setHue(h) { document.documentElement.style.setProperty("--h", h); }
+function build(li) {
+  var L = LEVELS[li], qs = [], pool = []; DIF = li + 1 + (L.off || 0);
+  var avail = L.topics.filter(function (id) { var m = TOP[id].mins; return Math.min.apply(null, m) <= DIF && Math.max.apply(null, m) >= DIF - 1; });
+  while (pool.length < NQ) pool = pool.concat(shuffle(avail.slice()));
+  pool = pool.slice(0, NQ);
+  for (var i = 1; i < NQ; i++) if (pool[i] === pool[i - 1]) { for (var j = i + 1; j < NQ; j++) if (pool[j] !== pool[i] && pool[j] !== pool[i - 1]) { var t = pool[i]; pool[i] = pool[j]; pool[j] = t; break; } }
+  for (var k = 0; k < NQ; k++) {
+    var T = TOP[pool[k]], idx = [], hi = [];
+    T.gens.forEach(function (g, gi) { if (T.mins[gi] <= DIF) { idx.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } });
+    var gi = pick(hi.length ? hi : idx), q = T.gens[gi]();
+    ["sol", "steps"].forEach(function (f) { if (q[f]) q[f] = q[f].map(function (t) { return t.replace(/(^|[^\w−])-(\d)/g, "$1−$2"); }); });
+    q.guided = k < NG; q.auto = T.auto; q.tn = T.n; q.h = T.h; q.tid = T.id; qs.push(q);
+  }
+  return qs;
+}
+function start(li) { S.li = li; S.qs = build(li); S.qi = 0; S.score = 0; S.res = []; S.done = false; S.sel = null; S.tap = null; S.view = "play"; setHue(LEVELS[li].h); render(); window.scrollTo(0, 0); }
+
+function home() {
+  setHue(200);
+  var t = totalStars(), h = '<div class="top"><h1>Premier degré · <em>complet</em></h1><span class="sp"></span><span class="tot">★ ' + t + " / " + LEVELS.length * 3 + "</span></div>";
+  h += '<div class="sub">Seconde bac pro · Résolution d\'un problème du premier degré · Difficulté : complet</div>' + pytSay("happy", t === 0 ? "Salut, moi c'est <b>Pyt</b> ! On va plus loin : <b>inéquations</b>, intervalles, résolution graphique et problèmes comparant des offres. Choisis un niveau !" : "Re-salut ! Tu as déjà <b>" + t + " étoile" + (t > 1 ? "s" : "") + "</b>. On continue ?");
+  LEVELS.forEach(function (L, i) {
+    var u = unlocked(i), st = starsOf(L.id);
+    h += '<button class="lv' + (u ? "" : " lock") + '" style="--h:' + L.h + '" data-lv="' + i + '"' + (u ? "" : " disabled") + '><span class="ico">' + (u ? L.ico : "🔒") + '</span><span><span class="nm">' + (i + 1) + ". " + L.n + '</span><br><span class="au">' + L.auto + '</span></span><span class="st">' + starStr(st) + "</span></button>";
+  });
+  h += '<div class="foot"><button id="unl">Tout débloquer</button><button id="rst">' + (S.confirm ? "Confirmer la remise à zéro ?" : "Remise à zéro") + "</button></div>";
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-lv]"), function (b) { b.addEventListener("click", function () { start(+b.getAttribute("data-lv")); }); });
+  document.getElementById("unl").addEventListener("click", function () { loadP().all = true; saveP(); home(); });
+  document.getElementById("rst").addEventListener("click", function () { if (!S.confirm) { S.confirm = true; home(); return; } mem = { stars: {} }; saveP(); S.confirm = false; home(); });
+}
+
+function ansText(q) {
+  if (q.t === "num") return nf(q.ans) + (q.unit && q.unit.slice(-1) !== "=" ? " " + q.unit : "");
+  if (q.t === "mcq") return q.opts[q.ok];
+  if (q.t === "frac") return q.ans[1] === 1 ? String(q.ans[0]) : fr(q.ans[0], q.ans[1]);
+  return q.axt || "(" + q.ans[0] + " ; " + q.ans[1] + ")";
+}
+function parseNum(v) { v = String(v).replace(/[−–]/g, "-").replace(/\s/g, "").replace(/,/g, "."); var m = v.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); if (m) return parseFloat(m[1]) / parseFloat(m[2]); if (!/^-?\d*\.?\d+$/.test(v)) return NaN; return parseFloat(v); }
+function parsePr(v) { v = String(v).replace(/[−–]/g, "-").replace(/[\s  ]/g, "").replace(/,/g, "."); var pc = /%$/.test(v); v = v.replace(/%$/, ""); var m = v.match(/^(\d*\.?\d+)\/(\d*\.?\d+)$/), x; if (m) x = parseFloat(m[1]) / parseFloat(m[2]); else if (/^-?\d*\.?\d+$/.test(v)) x = parseFloat(v); else return NaN; return pc ? x / 100 : x; }
+function near(a, b) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)); }
+
+function play() {
+  var L = LEVELS[S.li], q = S.qs[S.qi], h = "";
+  h += '<div class="top"><button class="back ghost" id="bk">← Niveaux</button><span class="sp"></span><span class="tot">' + (S.qi + 1) + " / " + NQ + "</span></div>";
+  h += '<div class="dots">' + S.qs.map(function (x, i) { return '<i class="' + (S.res[i] === 1 ? "ok" : S.res[i] === 0 ? "ko" : i === S.qi ? "on" : "") + '"></i>'; }).join("") + "</div>";
+  if (S.qi === 0) h += pytSay("think", "<b>" + L.n + "</b> — " + L.intro);
+  setHue(q.h); h += '<div class="card"><div class="tags"><span class="chip">Premier degré : ' + q.tn + '</span><span class="chip ' + (q.guided ? "g" : "f") + '">' + (q.guided ? "Question guidée" : "À toi de jouer !") + "</span></div>";
+  h += '<div class="qt">' + q.q + "</div>" + (q.fig || "");
+  if (q.guided && q.steps) h += '<div class="meth"><b>Méthode</b><ol>' + q.steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol></div>";
+  if (q.t === "num") { var pre = q.unit && q.unit.slice(-1) === "="; h += '<div class="ans">' + (pre ? '<span class="u">' + q.unit + "</span>" : "") + '<input id="in" type="text" inputmode="" + (q.pr ? "text" : "decimal") + "" autocomplete="off" aria-label="Ta réponse">' + (!pre && q.unit ? '<span class="u">' + q.unit + "</span>" : "") + (q.pr ? '<div class="hint" style="flex-basis:100%">Décimal (0,35) ou pourcentage (35 %)</div>' : "") + "</div>"; }
+  else if (q.t === "frac") h += '<div class="ans fi"><input id="fn" type="text" inputmode="numeric" autocomplete="off" aria-label="Numérateur"><span class="bar"></span><input id="fd" type="text" inputmode="numeric" autocomplete="off" aria-label="Dénominateur"><div class="hint">Écris une fraction (haut / bas)</div></div>';
+  else if (q.t === "xy") h += '<div class="ans"><span class="u">' + (q.lx || "x =") + '</span><input id="ix" type="text" inputmode="text" autocomplete="off"><span class="u">' + (q.ly || "y =") + '</span><input id="iy" type="text" inputmode="text" autocomplete="off"></div>';
+  else if (q.t === "mcq") h += '<div class="opts' + (q.opts.some(function (o) { return o.replace(/<[^>]*>/g, "").length > 30; }) ? " one" : "") + '">' + q.opts.map(function (o, i) { return '<button class="opt" data-o="' + i + '">' + o + "</button>"; }).join("") + "</div>";
+  else if (q.t === "tap") h += '<div class="u" style="color:var(--muted);text-align:center;font-size:.85rem" id="taphint">Touche le repère pour placer le point.</div>';
+  h += '<button class="main go" id="go"' + (q.t === "mcq" || q.t === "tap" ? " disabled" : "") + '>Valider</button><div id="fbk"></div></div>';
+  app.innerHTML = h;
+  document.getElementById("bk").addEventListener("click", function () { S.view = "home"; S.confirm = false; render(); });
+  var go = document.getElementById("go"); S.sel = null; S.tap = null; S.done = false;
+  if (q.t === "mcq") Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.addEventListener("click", function () { if (S.done) return; S.sel = +b.getAttribute("data-o"); Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (x) { x.classList.toggle("sel", x === b); }); go.disabled = false; }); });
+  if (q.t === "tap") { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, n = hi - lo, m = 26, SZ = 268, c = SZ / n, W = SZ + 2 * m;
+    var mk = document.createElementNS("http://www.w3.org/2000/svg", "circle"); mk.setAttribute("r", 8); mk.setAttribute("fill", "#ff9f43"); mk.setAttribute("stroke", "#fff"); mk.setAttribute("stroke-width", 2); mk.style.display = "none"; svg.appendChild(mk);
+    svg.addEventListener("pointerdown", function (e) { if (S.done) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) * W / r.width, vy = (e.clientY - r.top) * W / r.height, gx = Math.max(lo, Math.min(hi, Math.round(lo + (vx - m) / c))), gy = Math.max(lo, Math.min(hi, Math.round(hi - (vy - m) / c)));
+      S.tap = [gx, gy]; mk.setAttribute("cx", m + (gx - lo) * c); mk.setAttribute("cy", m + (hi - gy) * c); mk.style.display = ""; go.disabled = false; document.getElementById("taphint").textContent = "Point choisi : (" + gx + " ; " + gy + "). Tu peux le déplacer."; S.tapMk = mk; }); }
+  var first = document.getElementById("in") || document.getElementById("ix") || document.getElementById("fn"); if (first && !q.fig) first.focus();
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (!S.done) check(); else next(); } }); });
+  go.addEventListener("click", function () { if (!S.done) check(); else next(); });
+}
+
+function check() {
+  var q = S.qs[S.qi], ok = false, go = document.getElementById("go");
+  if (q.t === "num") { var v = q.pr ? parsePr(document.getElementById("in").value) : parseNum(document.getElementById("in").value); if (isNaN(v)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Écris un nombre</h3>Tu peux utiliser une virgule.</div>'; return; } ok = near(v, q.ans); }
+  else if (q.t === "frac") { var fn = parseNum(document.getElementById("fn").value), fd = parseNum(document.getElementById("fd").value); if (isNaN(fn) || isNaN(fd) || fd === 0) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète la fraction</h3>Écris le haut et le bas (le bas ne peut pas être 0).</div>'; return; } ok = near(fn * q.ans[1], fd * q.ans[0]); }
+  else if (q.t === "xy") { var x = parseNum(document.getElementById("ix").value), y = parseNum(document.getElementById("iy").value); if (isNaN(x) || isNaN(y)) { document.getElementById("fbk").innerHTML = '<div class="fbk ko"><h3>Complète les deux cases</h3>Deux nombres sont attendus.</div>'; return; } ok = near(x, q.ans[0]) && near(y, q.ans[1]); }
+  else if (q.t === "mcq") { ok = S.sel === q.ok; Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b, i) { b.disabled = true; if (i === q.ok) b.classList.add("good"); else if (i === S.sel) b.classList.add("bad"); }); }
+  else if (q.t === "tap") { ok = S.tap && S.tap[0] === q.ans[0] && S.tap[1] === q.ans[1]; }
+  S.done = true; S.res[S.qi] = ok ? 1 : 0; if (ok) S.score++;
+  Array.prototype.forEach.call(app.querySelectorAll("input"), function (i) { i.disabled = true; });
+  var last = S.qi === NQ - 1, h = "";
+  if (q.t === "tap" && !ok) { var svg = app.querySelector("svg.fig"), lo = q.lo, hi = q.hi, c = 268 / (hi - lo), g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", 26 + (q.ans[0] - lo) * c); g.setAttribute("cy", 26 + (hi - q.ans[1]) * c); g.setAttribute("r", 8); g.setAttribute("fill", "#5be08c"); g.setAttribute("stroke", "#fff"); g.setAttribute("stroke-width", 2); svg.appendChild(g); }
+  if (ok) h = '<div class="fbk ok">' + pytSay("wow", "<b>" + OK_MSG[ri(0, OK_MSG.length - 1)] + "</b>") + "</div>";
+  else h = '<div class="fbk ko">' + pytSay("oops", "<b>" + KO_MSG[ri(0, KO_MSG.length - 1)] + '</b>') + '<h3>Correction</h3><ul class="corr">' + (q.sol || []).map(function (s) { return "<li>" + s + "</li>"; }).join("") + '</ul><div class="rep">Bonne réponse : <span>' + ansText(q) + "</span></div></div>";
+  document.getElementById("fbk").innerHTML = h;
+  go.disabled = false; go.textContent = last ? "Voir mon résultat" : "Question suivante"; go.classList.add("main");
+  var dots = app.querySelectorAll(".dots i"); dots[S.qi].className = ok ? "ok" : "ko";
+  document.getElementById("fbk").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function next() { if (S.qi === NQ - 1) { finish(); return; } S.qi++; render(); window.scrollTo(0, 0); }
+
+function finish() {
+  var L = LEVELS[S.li], st = S.score >= 8 ? 3 : S.score >= 7 ? 2 : S.score >= 5 ? 1 : 0, P = loadP();
+  if (st > (P.stars[L.id] || 0)) { P.stars[L.id] = st; saveP(); }
+  S.view = "result"; S.stars = st; render(); window.scrollTo(0, 0);
+}
+function result() {
+  var L = LEVELS[S.li], st = S.stars, msg = st === 3 ? "Sans faute ! Tu maîtrises cet automatisme." : st === 2 ? "Très bien ! Encore un petit effort pour les 3 étoiles." : st === 1 ? "Niveau franchi ! Rejoue pour viser plus d'étoiles." : "Il faut au moins 5 bonnes réponses pour franchir le niveau. Courage, on réessaie !";
+  var hasNext = S.li < LEVELS.length - 1, canNext = hasNext && unlocked(S.li + 1);
+  var h = '<div class="top"><h1>' + L.n + '</h1><span class="sp"></span></div><div class="card res">' + pytSay(st === 0 ? "oops" : "wow", "<b>" + S.score + " / " + NQ + "</b> — " + msg);
+  h += '<div class="stars">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= st ? "on" : "") + '" style="animation-delay:' + i * .25 + 's">★</span>'; }).join("") + '</div><div class="score">' + S.score + " bonne" + (S.score > 1 ? "s" : "") + " réponse" + (S.score > 1 ? "s" : "") + " sur " + NQ + "</div>";
+  h += '<div class="rbtn">' + (canNext ? '<button class="main" id="nx">Niveau suivant ▶</button>' : "") + '<button id="rp">↻ Rejouer ce niveau</button><button class="ghost" id="hm">Tous les niveaux</button></div></div>';
+  app.innerHTML = h;
+  if (canNext) document.getElementById("nx").addEventListener("click", function () { start(S.li + 1); });
+  document.getElementById("rp").addEventListener("click", function () { start(S.li); });
+  document.getElementById("hm").addEventListener("click", function () { S.view = "home"; render(); });
+}
+
+/* barre « non » lisible : remplace A\u0304, \u0100, x\u0304… par un vrai trait espacé */
+function ovfix(root) {
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), L = [], n;
+  while ((n = w.nextNode())) { if (/[\u0304\u0305\u0100\u0112\u00af]/.test(n.nodeValue)) L.push(n); }
+  L.forEach(function (n) {
+    var s = n.nodeValue.replace(/\u0100/g, "A\u0304").replace(/\u0112/g, "E\u0304").replace(/\u0101/g, "a\u0304");
+    var re = /(.)[\u0304\u0305]/g, m, last = 0, f = document.createDocumentFragment();
+    while ((m = re.exec(s))) { f.appendChild(document.createTextNode(s.slice(last, m.index))); var sp = document.createElement("span"); sp.className = "ov"; sp.textContent = m[1]; f.appendChild(sp); last = re.lastIndex; }
+    f.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(f, n);
+  });
+}
+var _chk = check; check = function () { _chk.apply(this, arguments); ovfix(document.body); };
+function render() { if (S.view === "home") home(); else if (S.view === "play") play(); else result(); ovfix(document.body); }
+window.__A = { LEVELS: LEVELS, TOPICS: TOPICS, build: build, S: S, nf: nf };
+render();
+
+})();
+</script>
+</body>
+</html>

@@ -36,7 +36,13 @@
   body.insertBefore(h, body.firstChild);
   var f = document.createElement("footer");
   f.className = "site";
-  f.textContent = "Ressources en libre accès, sans inscription. Licence CC BY-SA 4.0.";
+  f.textContent = "Ressources en libre accès, sans inscription. Licence CC BY-SA 4.0. ";
+  // Adresse de contact assemblée à l'affichage, pour la cacher aux robots qui collectent les e-mails
+  var mel = ["thierry.pasquier", "ac-poitiers.fr"].join(String.fromCharCode(64));
+  var contact = document.createElement("a");
+  contact.href = "mailto:" + mel + "?subject=" + encodeURIComponent("Site Maths-Sciences LP");
+  contact.textContent = "Contact : " + mel;
+  f.appendChild(contact);
   body.appendChild(f);
 
   function carte(c) {

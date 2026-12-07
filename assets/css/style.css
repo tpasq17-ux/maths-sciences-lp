@@ -136,3 +136,4 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .carte .actions { align-items: center; }
 .nb-dl { font-size: 0.8rem; color: var(--discret); }
 .total-dl { font-weight: 600; color: var(--maths); margin: -0.3rem 0 0.8rem; min-height: 1.5em; }
+.total-dl { text-align: center; font-weight: 600; color: var(--discret); margin: 2rem 0 0; font-size: 0.95rem; }

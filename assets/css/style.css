@@ -137,3 +137,10 @@ article.carte { padding: 0; overflow: hidden; display: flex; flex-direction: col
 .nb-dl { font-size: 0.8rem; color: var(--discret); }
 .total-dl { font-weight: 600; color: var(--maths); margin: -0.3rem 0 0.8rem; min-height: 1.5em; }
 .total-dl { text-align: center; font-weight: 600; color: var(--discret); margin: 2rem 0 0; font-size: 0.95rem; }
+.grille.trois { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (min-width: 900px) { .grille.trois { grid-template-columns: 1fr 1fr 1fr; } }
+.carte.matiere.mobile { border-top-color: #6a3ab2; }
+h2.titre-matiere { font-size: 1.5rem; margin: 2rem 0 0; padding: 0.4rem 0.8rem; background: var(--texte); color: #fff; border-radius: var(--rayon); }
+.som-matiere { width: 100%; }
+.som-matiere a { margin-right: 0.9rem; }
+.som-matiere strong a { margin-right: 0; }

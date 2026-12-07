@@ -9,6 +9,7 @@ Il s'ouvre directement en double-cliquant sur `index.html`, sans installation, e
 index.html                  Accueil : choix de la matière + contenus disponibles
 maths/index.html            Maths, contenus classés par chapitre
 sciences/index.html         Sciences, contenus classés par chapitre
+mobile/index.html           Versions optimisées pour mobile, par matière puis par chapitre
 ressources/<matière>/<chapitre>/*.html   Les ressources de thierry, une page HTML chacune
 vignettes/<id>.jpg          Vignette de chaque ressource (capture de son écran d'accueil, 480 × 300)
 assets/css/style.css        Mise en forme commune (adaptée téléphone, impression)
@@ -20,7 +21,8 @@ assets/js/site.js           Affichage des menus, cartes et filtres
 
 - Deux catégories : Maths et Sciences. Pas de classement par niveau scolaire.
 - Dans chaque catégorie, les chapitres (probabilités, trigonométrie... électricité, mécanique, lumière et ondes...).
-- Dans chaque chapitre : « Cours », « Exerciseurs », « Simulations et animations », puis, à part, « Versions optimisées pour mobile ».
+- Trois entrées : Maths, Sciences et Versions optimisées mobile (les ressources marquées `mobile: true`, rangées à part, par matière puis par chapitre).
+- Dans chaque chapitre : « Cours », « Exerciseurs », « Simulations et animations ».
   Une ressource est rangée selon le premier type indiqué dans `types`.
 - Chaque ressource a une vignette et deux boutons : « Ouvrir » et « Télécharger » (le fichier HTML, utilisable hors ligne).
 

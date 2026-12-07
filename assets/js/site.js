@@ -32,7 +32,8 @@
   h.innerHTML =
     '<nav><a class="logo" href="' + R + 'index.html">Maths-Sciences LP</a>' +
     '<a href="' + R + 'maths/index.html">Maths</a>' +
-    '<a href="' + R + 'sciences/index.html">Sciences</a></nav>';
+    '<a href="' + R + 'sciences/index.html">Sciences</a>' +
+    '<a href="' + R + 'mobile/index.html">📱 Mobile</a></nav>';
   body.insertBefore(h, body.firstChild);
   var f = document.createElement("footer");
   f.className = "site";
@@ -78,48 +79,63 @@
   var zone = document.getElementById("liste");
   if (!zone) return;
 
-  if (page === "maths" || page === "sciences") {
+  // Pages Maths et Sciences : ressources « ordinateur » ; page Mobile : versions optimisées pour mobile,
+  // classées par matière puis par chapitre.
+  if (page === "maths" || page === "sciences" || page === "mobile") {
     var sommaire = document.getElementById("sommaire");
     var texte = "";
     var rech = document.getElementById("recherche");
+    var veutMobile = page === "mobile";
+    var matieres = veutMobile ? Object.keys(C.matieres) : [page];
     var passe = function (c) {
+      if (!!c.mobile !== veutMobile) return false;
       if (!texte) return true;
       var t = sansAccent(c.titre + " " + c.resume + " " + titreChap[c.chapitre]);
       return texte.split(/\s+/).every(function (mot) { return t.indexOf(mot) >= 0; });
     };
+    var section = function (x) {
+      var html = '<section class="chapitre" id="' + x.ch.id + '"><h2>' + esc(x.ch.titre) + "</h2>";
+      RUBRIQUES.forEach(function (r) {
+        var cs = x.cs.filter(function (c) { return c.types[0] === r.type; });
+        if (cs.length) html += '<h3 class="sous">' + r.titre + "</h3>" + grille(cs);
+      });
+      return html + "</section>";
+    };
     var rendu = function () {
-      var chs = C.matieres[page].chapitres.map(function (ch) {
-        return { ch: ch, cs: C.contenus.filter(function (c) { return c.chapitre === ch.id && passe(c); }) };
-      }).filter(function (x) { return x.cs.length; });
-      if (sommaire) sommaire.innerHTML = chs.map(function (x) {
-        return '<a href="#' + x.ch.id + '">' + esc(x.ch.titre) + " (" + x.cs.length + ")</a>";
-      }).join("");
-      zone.innerHTML = chs.length ? chs.map(function (x) {
-        var html = '<section class="chapitre" id="' + x.ch.id + '"><h2>' + esc(x.ch.titre) + "</h2>";
-        var web = x.cs.filter(function (c) { return !c.mobile; });
-        RUBRIQUES.forEach(function (r) {
-          var cs = web.filter(function (c) { return c.types[0] === r.type; });
-          if (cs.length) html += '<h3 class="sous">' + r.titre + "</h3>" + grille(cs);
-        });
-        var mob = x.cs.filter(function (c) { return c.mobile; });
-        if (mob.length) html += '<div class="bloc-mobile"><h3 class="sous">📱 Versions optimisées pour mobile</h3>' + grille(mob) + "</div>";
-        return html + "</section>";
-      }).join("") : '<p class="vide">Aucune ressource.</p>';
+      var htmlSom = "", htmlListe = "";
+      matieres.forEach(function (m) {
+        var chs = C.matieres[m].chapitres.map(function (ch) {
+          return { ch: ch, cs: C.contenus.filter(function (c) { return c.chapitre === ch.id && passe(c); }) };
+        }).filter(function (x) { return x.cs.length; });
+        if (!chs.length) return;
+        var liens = chs.map(function (x) { return '<a href="#' + x.ch.id + '">' + esc(x.ch.titre) + " (" + x.cs.length + ")</a>"; }).join("");
+        if (veutMobile) {
+          htmlSom += '<div class="som-matiere"><strong><a href="#mat-' + m + '">' + C.matieres[m].nom + "</a> :</strong> " + liens + "</div>";
+          htmlListe += '<h2 class="titre-matiere" id="mat-' + m + '">' + C.matieres[m].nom + "</h2>";
+        } else htmlSom += liens;
+        htmlListe += chs.map(section).join("");
+      });
+      if (sommaire) sommaire.innerHTML = htmlSom;
+      zone.innerHTML = htmlListe || '<p class="vide">Aucune ressource.</p>';
     };
     if (rech) rech.addEventListener("input", function () { texte = sansAccent(rech.value.trim()); rendu(); });
     rendu();
     if (location.hash) { var cible = document.getElementById(location.hash.slice(1)); if (cible) cible.scrollIntoView(); }
   } else if (page === "accueil") {
+    var compter = function (id, cs) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var nch = {}; cs.forEach(function (c) { nch[c.chapitre] = 1; });
+      el.textContent = cs.length + " ressources · " + Object.keys(nch).length + " chapitres";
+    };
     Object.keys(C.matieres).forEach(function (m) {
-      var el = document.getElementById("n-" + m);
-      if (el) el.textContent = C.contenus.filter(function (c) { return matiereDe[c.chapitre] === m; }).length +
-        " ressources · " + C.matieres[m].chapitres.filter(function (ch) {
-          return C.contenus.some(function (c) { return c.chapitre === ch.id; });
-        }).length + " chapitres";
+      compter("n-" + m, C.contenus.filter(function (c) { return matiereDe[c.chapitre] === m && !c.mobile; }));
     });
+    compter("n-mobile", C.contenus.filter(function (c) { return c.mobile; }));
     var VITRINE = {
       maths: ["trigonometrie-cours", "probabilites-jeux-de-hasard", "derivee-pentes-vitesses"],
-      sciences: ["terre-soleil-lune-3d", "couleurs-animation-manuelle", "alternateur"]
+      sciences: ["terre-soleil-lune-3d", "couleurs-animation-manuelle", "alternateur"],
+      mobile: ["trigonometrie-exerciseur-mobile", "terminale-pc-induction-electromagnetique-cours-mobile", "seconde-fonctions-affines-complet-mobile"]
     };
     Object.keys(VITRINE).forEach(function (k) {
       var el = document.getElementById("mosaique-" + k);

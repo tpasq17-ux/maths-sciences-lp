@@ -344,28 +344,6 @@ window.CATALOGUE = {
    "resume": "Roue, roulette, dés, cartes... tirages simulés pour vérifier ses réponses."
   },
   {
-   "id": "trigonometrie-cours",
-   "titre": "Cours de trigonométrie",
-   "types": [
-    "cours"
-   ],
-   "chapitre": "m-trigonometrie",
-   "mobile": false,
-   "url": "ressources/maths/trigonometrie/trigonometrie-cours.html",
-   "resume": "Du cercle trigonométrique à la grandeur sinusoïdale, figures à manipuler."
-  },
-  {
-   "id": "trigonometrie-exercices",
-   "titre": "Exercices de trigonométrie",
-   "types": [
-    "exerciseur"
-   ],
-   "chapitre": "m-trigonometrie",
-   "mobile": false,
-   "url": "ressources/maths/trigonometrie/trigonometrie-exercices.html",
-   "resume": "Neuf séries à valeurs tirées au hasard."
-  },
-  {
    "id": "trigonometrie-synthese",
    "titre": "Trigonométrie : synthèse du cours",
    "types": [
@@ -397,39 +375,6 @@ window.CATALOGUE = {
    "mobile": true,
    "url": "ressources/maths/trigonometrie/trigonometrie-exerciseur-mobile.html",
    "resume": "Exerciseur de trigonométrie."
-  },
-  {
-   "id": "trigonometrie-essentiel-mobile",
-   "titre": "Trigo essentiel : l'exerciseur",
-   "types": [
-    "exerciseur"
-   ],
-   "chapitre": "m-trigonometrie",
-   "mobile": true,
-   "url": "ressources/maths/trigonometrie/trigonometrie-essentiel-mobile.html",
-   "resume": "Les incontournables."
-  },
-  {
-   "id": "trigonometrie-progressif-mobile",
-   "titre": "Trigonométrie : l'exerciseur progressif",
-   "types": [
-    "exerciseur"
-   ],
-   "chapitre": "m-trigonometrie",
-   "mobile": true,
-   "url": "ressources/maths/trigonometrie/trigonometrie-progressif-mobile.html",
-   "resume": "Difficulté croissante."
-  },
-  {
-   "id": "trigonometrie-avance-mobile",
-   "titre": "Trigo avancé : l'exerciseur",
-   "types": [
-    "exerciseur"
-   ],
-   "chapitre": "m-trigonometrie",
-   "mobile": true,
-   "url": "ressources/maths/trigonometrie/trigonometrie-avance-mobile.html",
-   "resume": "Niveau avancé."
   },
   {
    "id": "resolution-graphique-sinus-mobile",

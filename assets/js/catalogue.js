@@ -344,6 +344,28 @@ window.CATALOGUE = {
    "resume": "Roue, roulette, dés, cartes... tirages simulés pour vérifier ses réponses."
   },
   {
+   "id": "trigonometrie-cours-interactif",
+   "titre": "Trigonométrie : cours interactif",
+   "types": [
+    "cours"
+   ],
+   "chapitre": "m-trigonometrie",
+   "mobile": false,
+   "url": "ressources/maths/trigonometrie/trigonometrie-cours-interactif.html",
+   "resume": "Cercle trigonométrique, radians, cosinus et sinus, valeurs remarquables."
+  },
+  {
+   "id": "trigonometrie-exercices-interactifs",
+   "titre": "Trigonométrie : exercices interactifs",
+   "types": [
+    "exerciseur"
+   ],
+   "chapitre": "m-trigonometrie",
+   "mobile": false,
+   "url": "ressources/maths/trigonometrie/trigonometrie-exercices-interactifs.html",
+   "resume": "Exercices à valeurs variables avec correction."
+  },
+  {
    "id": "trigonometrie-synthese",
    "titre": "Trigonométrie : synthèse du cours",
    "types": [

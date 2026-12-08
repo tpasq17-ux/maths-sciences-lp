@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trigonométrie – Exercices interactifs</title><style>
+:root{--bleu:#1F4E79;--clair:#DCE6F2;--gris:#F2F2F2;--vert:#E2EFDA;--orange:#FFF2CC;--texte:#1d1d1d}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--texte);line-height:1.55;max-width:860px;margin:0 auto;padding:16px;background:#fff;font-size:17px}
+header.titre{text-align:center;border-bottom:4px solid var(--bleu);padding-bottom:12px;margin-bottom:18px}
+header.titre .niv{color:#666;font-weight:bold;letter-spacing:.08em;margin:0}
+header.titre h1{color:var(--bleu);font-size:2em;margin:.2em 0}
+h2{color:var(--bleu);border-bottom:2px solid var(--bleu);padding-bottom:3px;margin-top:2em}
+h3{color:#404040;margin-top:1.6em}
+.encadre{border:1px solid var(--bleu);border-left:8px solid var(--bleu);background:var(--clair);padding:10px 16px;margin:14px 0;border-radius:4px}
+.encadre.retenir{border-color:#BF8F00;background:var(--orange)}
+.encadre.alerte{border-color:#C00000;background:#fdecec}
+.encadre .t{font-weight:bold;color:var(--bleu);margin:0 0 4px}
+.encadre.retenir .t{color:#8a6500}
+.encadre.alerte .t{color:#C00000}
+.encadre p{margin:.4em 0}.encadre ul{margin:.3em 0 .3em 1.2em;padding:0}
+.formule{text-align:center;font-size:1.15em;margin:.5em 0}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #A6A6A6;padding:6px 9px;text-align:left}
+th{background:var(--bleu);color:#fff;text-align:center}
+td.c,.centre td,.centre th{text-align:center}
+tbody th{background:var(--gris);color:var(--texte);text-align:left}
+figure{margin:14px auto;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{font-style:italic;color:#595959;font-size:.92em;margin-top:4px}
+nav.sommaire{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+nav.sommaire ol{margin:.3em 0 .3em 1.2em;padding:0}
+nav.sommaire a{color:var(--bleu)}
+.rouge{color:#C00000}
+details{border:1px solid var(--bleu);border-radius:4px;margin:12px 0;padding:6px 14px;background:#f8fbff}
+summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
+@media print{body{max-width:none;font-size:12pt}details{display:block}}
+
+img{max-width:100%;height:auto}
+
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.cap{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+table.cell1{border:none}
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.centre{text-align:center}
+.score{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--bleu);padding:6px 0;font-weight:bold;color:var(--bleu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exo{border:1px solid #b7c4d6;border-radius:8px;padding:12px 16px;margin:18px 0;background:#fcfdff}
+.exo h3{margin:.1em 0 .4em;color:var(--bleu)}
+.exo .comp{font-size:.72em;font-weight:normal;color:#555;background:var(--gris);border-radius:10px;padding:1px 8px;margin-left:6px}
+.exo .q p{margin:.4em 0}
+.exo .fig{text-align:center;margin:6px 0}
+.exo .fig svg{max-width:100%;height:auto}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fld label{min-width:5em}
+.fld input,.fld select{font-size:1em;padding:5px 8px;border:2px solid #8ea4c0;border-radius:5px;width:8.5em}
+.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:#2e7d32;background:#e8f5e9}
+.fld input.ko,.fld select.ko{border-color:#c62828;background:#fdecea}
+.fld input.near,.fld select.near{border-color:#e65100;background:#fff3e0}
+.fld .mk{font-weight:bold;min-width:1.2em}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font-size:.95em;padding:7px 14px;border-radius:6px;border:1px solid var(--bleu);background:#fff;color:var(--bleu);cursor:pointer}
+button.ok{background:var(--bleu);color:#fff}
+button:hover{filter:brightness(.95)}
+.fb{margin-top:8px;font-weight:bold}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:4px}
+.corr p{margin:.3em 0}
+.note{font-size:.9em;color:#555}
+@media(max-width:520px){body{font-size:16px;padding:10px}.fld input{width:7em}}
+
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:4px;padding:6px 14px;margin:6px 0 10px}
+.rap summary{cursor:pointer;font-weight:bold;color:#8a6500}
+.rap p{margin:.3em 0}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}
+.ov{text-decoration:overline}.encadre.methode{border-color:#548235;background:#E2EFDA}
+
+.vec{position:relative;display:inline-block;font-style:italic;padding-top:.05em}.vec::before{content:"\2192";position:absolute;left:0;right:0;top:-.72em;text-align:center;font-size:.8em;font-style:normal;line-height:1}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr .n{display:block;border-bottom:1px solid currentColor;padding:0 3px}
+.fr .d{display:block;padding:0 3px}
+.fig svg{max-width:100%;height:auto}
+
+.barre{position:fixed;top:0;left:0;right:0;z-index:20;background:#fff;border-bottom:2px solid var(--bleu);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;font-size:.85em;font-weight:bold;color:var(--bleu)}
+.barre i{position:absolute;left:0;bottom:-2px;height:3px;background:#BF8F00;width:0}
+body{padding-top:44px}
+nav.sommaire a.on{font-weight:bold;text-decoration:underline;color:#BF8F00}
+.widget{border:2px solid #548235;border-radius:10px;background:#f6fbf2;padding:10px 14px;margin:18px 0}
+.widget .wt{font-weight:bold;color:#375623;margin:0 0 4px}.widget .wt small{font-weight:normal;color:#555}
+.widget svg{width:100%;height:auto;display:block;margin:6px auto;background:#fff;border:1px solid #cfd8c8;border-radius:6px;touch-action:none;user-select:none}
+.duo{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.duo>div{flex:1;min-width:260px}
+.duo>div.w2{flex:1.6}
+.widget .info{background:#fff;border:1px solid #cfd8c8;border-radius:6px;padding:6px 12px;margin-top:6px;line-height:1.9}.widget .info p{margin:.2em 0}
+.widget .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}.widget input[type=range]{flex:1;min-width:150px}
+.widget select,.widget input[type=text]{font-size:1em;padding:3px 6px;border:2px solid #8ea4c0;border-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{padding:3px 10px;font-size:.9em}.chips button.on{background:var(--bleu);color:#fff}
+.badge{display:inline-block;border-radius:12px;padding:1px 12px;font-weight:bold;color:#fff}.badge.v{background:#2e7d32}.badge.o{background:#e65100}.badge.b{background:#1F4E79}.badge.r{background:#C00000}
+.cs{color:#C00000;font-weight:bold}.sn{color:#1F4E79;font-weight:bold}
+.quiz{border:2px solid #BF8F00;border-radius:10px;background:#FFF8E1;padding:10px 14px;margin:18px 0}
+.quiz .qt{font-weight:bold;color:#8a6500;margin:0 0 4px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.quiz .opts button{background:#fff;min-width:6em;padding:8px 14px}
+.quiz .opts button.good{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;font-weight:bold}.quiz .opts button.bad{background:#fdecea;border-color:#c62828;color:#b71c1c}
+.quiz .ex{margin-top:6px;font-weight:bold}.quiz .ex.g{color:#2e7d32}.quiz .ex.r{color:#c62828}
+td.rev{cursor:pointer}td.rev.hid:not(.open){color:transparent;background:#e8eef6;position:relative}td.rev.hid:not(.open)::after{content:"?";color:#1F4E79;position:absolute;left:0;right:0;font-weight:bold}
+table.compact td,table.compact th{padding:4px 6px}
+@media print{.barre,.widget,.quiz{display:none}body{padding-top:0}}
+
+.kb button{padding:2px 10px;margin:0 1px}.score{top:0}body{padding-top:16px}.fig svg{max-width:420px;margin:auto;display:block}.fig.drag svg{max-width:380px}</style></head><body>
+<header class="titre"><p class="niv">MATHÉMATIQUES · PREMIÈRE BAC PRO</p><h1>Trigonométrie</h1><p class="note">Exercices interactifs à valeurs variables</p></header>
+<p>Chaque exercice rappelle la théorie utile (encadré jaune). Les valeurs changent à chaque ouverture et avec « Nouvelles valeurs ». Pour les angles, utilise le <b>clavier</b> ci-dessous (ou tape <b>pi</b>) ; les exercices 1 et 2 se font sur le <b>cercle trigonométrique</b>.</p>
+<div class="score"><span>Exercices réussis : <span id="score">0</span> / 11</span><span class="kb">Clavier : <button data-t="π">π</button> <button data-t="√">√</button> <button data-t="/">/</button> <button data-t="(">(</button> <button data-t=")">)</button> <button data-t="-">−</button></span></div>
+<div id="exos"></div>
+
+<script>
+const PI=Math.PI,TAU=2*PI,D2R=PI/180;
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const mn=(x,d=3)=>String(+(+x).toFixed(d)).replace('.',',').replace('-','−');
+const cl=v=>Math.abs(v)<1e-12?0:v;
+const norm=a=>{let r=((a%TAU)+TAU)%TAU;if(r>PI+1e-12)r-=TAU;return r};
+function fr(n,d){const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return[n,d]}
+function piT(n,d=1){[n,d]=fr(n,d);if(!n)return'0';const s=n<0?'−':'',a=Math.abs(n);return s+(a===1?'':a)+'π'+(d>1?'/'+d:'')}
+function piH(n,d=1){[n,d]=fr(n,d);if(!n)return'0';const s=n<0?'−':'',a=Math.abs(n),t=(a===1?'':a)+'π';return d>1?`${s}<span class="fr"><span class="n">${t}</span><span class="d">${d}</span></span>`:s+t}
+const fH=(n,d)=>d===1?String(n).replace('-','−'):`${n<0?'−':''}<span class="fr"><span class="n">${Math.abs(n)}</span><span class="d">${d}</span></span>`;
+const SQ2=Math.SQRT2/2,SQ3=Math.sqrt(3)/2;
+function exH(v){const a=Math.abs(v),s=v<0?'−':'',f=(n,d)=>`${s}<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  if(a<1e-9)return'0';if(Math.abs(a-1)<1e-9)return s+'1';if(Math.abs(a-.5)<1e-9)return f(1,2);if(Math.abs(a-SQ2)<1e-9)return f('√2',2);if(Math.abs(a-SQ3)<1e-9)return f('√3',2);return null}
+function exT(v){const a=Math.abs(v),s=v<0?'−':'';if(a<1e-9)return'0';if(Math.abs(a-1)<1e-9)return s+'1';if(Math.abs(a-.5)<1e-9)return s+'1/2';if(Math.abs(a-SQ2)<1e-9)return s+'√2/2';if(Math.abs(a-SQ3)<1e-9)return s+'√3/2';return null}
+const valH=v=>exH(v)||mn(v,3);
+const k12=x=>{const k=Math.round(x/(PI/12));return Math.abs(x-k*PI/12)<1e-9?k:null};
+const angH=x=>{const k=k12(x);return k===null?mn(x):piH(k,12)};
+const angT=x=>{const k=k12(x);return k===null?mn(x):piT(k,12)};
+class Circ{
+  constructor(o={}){this.W=o.W||340;this.H=o.H||340;this.R=o.R||125;this.cx=o.cx??this.W/2;this.cy=o.cy??this.H/2}
+  X(x){return this.cx+this.R*x}Y(y){return this.cy-this.R*y}
+  open(extra=''){return `<svg viewBox="0 0 ${this.W} ${this.H}" xmlns="http://www.w3.org/2000/svg">${extra}`}
+  base(o={}){const R=this.R;let g='';
+    if(o.quad){const q=o.quad,x0=this.cx,y0=this.cy;const rect=[[x0,y0-R*1.3],[x0-R*1.3,y0-R*1.3],[x0-R*1.3,y0],[x0,y0]];
+      const pos={1:[x0,y0-R*1.3],2:[x0-R*1.3,y0-R*1.3],3:[x0-R*1.3,y0],4:[x0,y0]}[q];g+=`<rect x="${pos[0]}" y="${pos[1]}" width="${R*1.3}" height="${R*1.3}" fill="rgba(255,193,7,.16)"/>`}
+    g+=`<line x1="${this.X(-1.3)}" y1="${this.Y(0)}" x2="${this.X(1.35)}" y2="${this.Y(0)}" stroke="#333" stroke-width="1.4"/><line x1="${this.X(0)}" y1="${this.Y(-1.3)}" x2="${this.X(0)}" y2="${this.Y(1.35)}" stroke="#333" stroke-width="1.4"/>`;
+    g+=`<circle cx="${this.cx}" cy="${this.cy}" r="${R}" fill="none" stroke="#1F4E79" stroke-width="2"/>`;
+    for(let d=0;d<360;d+=15){const a=d*D2R,r1=R*(d%30==0||d%45==0?.95:.97);g+=`<line x1="${this.X(Math.cos(a))}" y1="${this.Y(Math.sin(a))}" x2="${this.cx+r1*Math.cos(a)}" y2="${this.cy-r1*Math.sin(a)}" stroke="#1F4E79" stroke-width="1"/>`}
+    if(o.labels){const lab=d=>o.labels==='deg'?d+'°':piT(d,180);for(let d=0;d<360;d+=15){if(!(d%30==0||d%45==0))continue;const a=d*D2R,rr=R*1.17;let t=o.labels==='deg'?d+'°':(d===0?'0':piT(d,180));g+=`<text x="${this.cx+rr*Math.cos(a)}" y="${this.cy-rr*Math.sin(a)+4}" font-size="${o.fs||11}" fill="#555" text-anchor="middle">${t}</text>`}}
+    g+=`<text x="${this.X(1)+4}" y="${this.Y(0)+15}" font-size="13" font-weight="bold" fill="#333">I</text><text x="${this.X(0)+6}" y="${this.Y(1)-4}" font-size="13" font-weight="bold" fill="#333">J</text><text x="${this.X(0)-12}" y="${this.Y(0)+15}" font-size="13" fill="#333">O</text>`;
+    return g}
+  seg(x1,y1,x2,y2,col='#333',w=2,dash=''){return `<line x1="${this.X(x1)}" y1="${this.Y(y1)}" x2="${this.X(x2)}" y2="${this.Y(y2)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+  pt(a,col='#C00000',r=5,rho=1){return `<circle cx="${this.X(rho*Math.cos(a))}" cy="${this.Y(rho*Math.sin(a))}" r="${r}" fill="${col}" stroke="#fff" stroke-width="1.5"/>`}
+  dot(x,y,col,r=4){return `<circle cx="${this.X(x)}" cy="${this.Y(y)}" r="${r}" fill="${col}"/>`}
+  arc(a0,a1,rho=.3,col='#C00000',w=3){const n=Math.max(8,Math.ceil(Math.abs(a1-a0)/.05));let d='';for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;d+=(i?'L':'M')+this.X(rho*Math.cos(a)).toFixed(1)+','+this.Y(rho*Math.sin(a)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`}
+  txt(x,y,t,col='#333',dx=0,dy=0,sz=13,anchor='middle'){return `<text x="${this.X(x)+dx}" y="${this.Y(y)+dy}" font-size="${sz}" font-weight="bold" fill="${col}" text-anchor="${anchor}">${t}</text>`}
+  handle(a,col='#C00000'){return `<g data-m style="cursor:grab"><circle cx="${this.X(Math.cos(a))}" cy="${this.Y(Math.sin(a))}" r="20" fill="transparent"/><circle cx="${this.X(Math.cos(a))}" cy="${this.Y(Math.sin(a))}" r="8" fill="${col}" stroke="#fff" stroke-width="2.5"/></g>`}
+  label(a,t,col='#C00000',off=18){return `<text x="${this.X(Math.cos(a))+off*Math.cos(a)}" y="${this.Y(Math.sin(a))-off*Math.sin(a)+5}" font-size="14" font-weight="bold" fill="${col}" text-anchor="middle">${t}</text>`}
+}
+function dragCircle(svg,C,setA,snapDeg){const h=svg.parentNode;h._dg={C,setA,snapDeg};
+  svg.style.touchAction='none';
+  if(h._bound)return;h._bound=true;let on=false;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('[data-m]')){on=true;h.setPointerCapture(e.pointerId);e.preventDefault()}});
+  h.addEventListener('pointermove',e=>{if(!on)return;const sv=h.querySelector('svg'),{C,setA,snapDeg}=h._dg,p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());
+    let a=Math.atan2(C.cy-q.y,q.x-C.cx);const sd=typeof snapDeg==='function'?snapDeg():snapDeg;if(sd)a=Math.round(a/(sd*D2R))*sd*D2R;setA(a)});
+  h.addEventListener('pointerup',()=>{on=false});h.addEventListener('pointercancel',()=>{on=false})}
+/* analyse d'une saisie : nombre, expression avec π, √ , fractions */
+function parseExpr(s){if(s==null)return NaN;s=String(s).trim().toLowerCase().replace(/−|–|—/g,'-').replace(/\s+/g,'').replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt');
+  if(s==='')return NaN;
+  s=s.replace(/sqrt(\d+(\.\d+)?)/g,'sqrt($1)').replace(/(\d|\))(pi|sqrt)/g,'$1*$2').replace(/pi(\d|\()/g,'pi*$1').replace(/\)(\d|\()/g,')*$1').replace(/(pi|sqrt\(\d+\))(pi|sqrt)/g,'$1*$2');
+  if(!/^[0-9a-z+\-*\/().]*$/.test(s))return NaN;
+  const t=s.replace(/sqrt/g,'S').replace(/pi/g,'P');if(/[a-z]/.test(t.replace(/[SP]/g,'')))return NaN;
+  try{const v=Function('"use strict";const S=Math.sqrt,P=Math.PI;return('+t+')')();return typeof v==='number'&&isFinite(v)?v:NaN}catch(e){return NaN}}
+
+(function(){
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[ri(0,a.length-1)];
+const B='#1F4E79',R='#C00000',G='#2E7D32',O='#C55A11';
+const REM=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+const NOTE='<p class="note">Écris les angles avec « π » (bouton ci-dessus ou tape <b>pi</b>), par exemple <b>5π/6</b>. Les valeurs exactes comme <b>√3/2</b> sont acceptées (ou une valeur décimale à 0,01 près).</p>';
+const num=(id,label,ans,tol=1e-6)=>({id,label,kind:'expr',ans,tol});
+const sel=(id,label,ans,opts)=>({id,label,kind:'sel',ans,opts});
+const sol=(...l)=>`<div class="corr">${l.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const cosD=d=>cl(Math.cos(d*D2R)),sinD=d=>cl(Math.sin(d*D2R));
+const rad=d=>piH(d,180);
+function circleFig(opt,body){const C=new Circ({W:320,H:320,R:115});return {C,html:C.open()+C.base(opt)+body(C)+'</svg>'}}
+/* courbe sin/cos sur [0;2π] avec droite y=a */
+function curveFig(fn,a){const GW=560,GH=240,px=v=>30+v/TAU*(GW-50),py=v=>GH/2-v*84;let g=`<svg viewBox="0 0 ${GW} ${GH+26}">`;
+  for(let k=0;k<=24;k++){const v=k*PI/12;g+=`<line x1="${px(v)}" y1="14" x2="${px(v)}" y2="${GH-14}" stroke="${k%2===0?'#d9d9d9':'#efefef'}"/>`;
+    if(k%2===0&&k>0)g+=`<text x="${px(v)}" y="${py(0)-5}" font-size="9" fill="#555" text-anchor="middle">${piT(k,12)}</text>`;
+    if(k%3===0&&k>0)g+=`<text x="${px(v)}" y="${GH+8}" font-size="9" fill="#999" text-anchor="middle">${piT(k,12)}</text>`}
+  [-1,-.5,.5,1].forEach(v=>g+=`<line x1="30" y1="${py(v)}" x2="${GW-20}" y2="${py(v)}" stroke="#e4e4e4"/><text x="24" y="${py(v)+4}" font-size="10" fill="#666" text-anchor="end">${v}</text>`);
+  g+=`<line x1="30" y1="${py(0)}" x2="${GW-20}" y2="${py(0)}" stroke="#333" stroke-width="1.4"/><line x1="30" y1="10" x2="30" y2="${GH-10}" stroke="#333" stroke-width="1.4"/>`;
+  let d='';for(let i=0;i<=300;i++){const v=TAU*i/300;d+=(i?'L':'M')+px(v).toFixed(1)+','+py(fn(v)).toFixed(1)}
+  g+=`<path d="${d}" fill="none" stroke="${B}" stroke-width="2.8"/><line x1="30" y1="${py(a)}" x2="${GW-20}" y2="${py(a)}" stroke="${R}" stroke-width="2.4"/><text x="${GW-18}" y="${py(a)-5}" font-size="12" font-weight="bold" fill="${R}" text-anchor="end">y = ${mn(a,2)}</text></svg>`;return g}
+const EX=[
+/* 1 */{t:'Placer un point sur le cercle',c:'Cercle trigonométrique',
+ r:'<ul><li>x &gt; 0 : on tourne dans le <b>sens direct</b> (inverse des aiguilles d\'une montre) depuis I ; x &lt; 0 : sens indirect.</li><li>Un tour complet vaut 2π ; π = demi-tour ; π/2 = quart de tour.</li><li>x et x + 2π donnent le même point.</li></ul>',
+ gen(){const k=pick([-11,-10,-9,-8,-7,-5,-4,-3,-2,2,3,4,5,7,8,9,10,11,13,14,15,17,19,25]),tgt=k*PI/12,{C}=circleFig({labels:'rad',fs:10},()=>'');let a=0;
+  const q=`<p>Place le point M associé au réel <b>x = ${piH(k,12)}</b> : déplace le point rouge (pas de 15°), puis clique sur « Vérifier ».</p><div class="fig drag"></div><p class="note" id="ang"></p>`;
+  return{q,fields:[],setup(card){const host=card.querySelector('.drag'),info=card.querySelector('#ang');
+    const draw=()=>{host.innerHTML=C.open()+C.base({labels:'rad',fs:10})+C.arc(0,a,.2,O,2)+C.handle(a,R)+'</svg>';dragCircle(host.querySelector('svg'),C,v=>{a=v;draw()},15);info.textContent='Position actuelle du point : '+angT(a)+' ('+mn(a/D2R,0)+'°)'};a=0;draw()},
+   ck(){const ok=Math.abs(norm(a-tgt))<1e-6;return{ok:ok?1:0,n:1}},
+   s:sol(`${piH(k,12)} = ${k*15}° : ${Math.abs(k)>=24?'':''}${Math.abs(k*15)>=360?`on fait ${Math.floor(Math.abs(k*15)/360)} tour(s) complet(s) puis `:''}on arrive au point d'angle <b>${angH(norm(tgt))}</b> (${mn(norm(tgt)/D2R,0)}°).`)}}},
+/* 2 */{t:'Lire la mesure d\'un angle',c:'Degrés / radians',
+ r:'<ul><li>180° = π rad ; degrés → radians : × π/180.</li><li>Ici la mesure est comprise dans [0 ; 2π[.</li></ul>',
+ gen(){const d=pick([15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255,270,285,300,315,330,345]),{C,html}=circleFig({labels:'deg',fs:10},C=>C.seg(0,0,cosD(d),sinD(d),R,2.5)+C.pt(d*D2R,R,7)+C.label(d*D2R,'M',R,22)+C.arc(0,d*D2R,.25,O,3));
+  return{q:`<p>Le point M est placé sur le cercle trigonométrique. Donne la mesure de l'angle (IOM) dans [0 ; 2π[ en degrés puis en radians.</p><div class="fig">${html}</div>${NOTE}`,
+   fields:[num('d','Mesure en degrés :',d,.5),num('r','Mesure en radians :',d*D2R,1e-6)],s:sol(`Les graduations sont tous les 15° : M est à <b>${d}°</b>.`,`${d} × π/180 = <b>${rad(d)}</b> rad.`)}}},
+/* 3 */{t:'Convertir degrés et radians',c:'Degrés / radians',
+ r:'<ul><li>degrés → radians : × π/180 ; radians → degrés : × 180/π.</li><li>Repères : 30° = π/6 ; 45° = π/4 ; 60° = π/3 ; 90° = π/2.</li></ul>',
+ gen(){const A=[15,30,45,60,75,105,120,135,150,210,225,240,270,300,315],ds=[];while(ds.length<2){const d=pick(A);if(!ds.includes(d))ds.push(d)}let k;do{k=pick([1,2,3,4,5,6,7,8,9,10,11,-1,-2,-3,-4,-5,-6,-7,-9])}while(false);
+  const kd=pick([2,3,4,5,6,9,-3,-4,-6]),kk=pick([2,3,4,6,12]);const x=pick([[1,6],[1,4],[1,3],[2,3],[3,4],[5,6],[5,4],[4,3],[-1,4],[-2,3],[-5,6],[7,6],[11,6]]);
+  return{q:`<p>Convertis. Écris les mesures en radians sous forme d'un multiple de π.</p>${NOTE}`,
+   fields:[num('a',`${ds[0]}° = … rad`,ds[0]*D2R),num('b',`${ds[1]}° = … rad`,ds[1]*D2R),num('c',`${piH(x[0],x[1])} rad = … °`,x[0]*180/x[1],.01)],
+   s:sol(...ds.map(d=>`${d} × π/180 = <b>${rad(d)}</b>`),`${piH(x[0],x[1])} × 180/π = <b>${mn(x[0]*180/x[1],2)}°</b>`)}}},
+/* 4 */{t:'Mesure principale',c:'Cercle trigonométrique',
+ r:'<ul><li>La mesure principale est dans <b>]−π ; π]</b>.</li><li>On retire ou on ajoute des tours de 2π (par exemple 2π = 12π/6 = 8π/4).</li></ul>',
+ gen(){const L=[];for(let i=0;i<3;i++){let den=pick([3,4,6]),m;do{m=ri(-den+1,den)}while(m===0);const t=pick([-3,-2,-1,1,2,3]);L.push({m,den,t,n:m+2*t*den})}
+  const ks=L.map(o=>({...o,x:o.n*PI/o.den}));
+  return{q:`<p>Détermine la mesure principale (dans ]−π ; π]) de chacun des angles :</p>${NOTE}`,
+   fields:ks.map((o,i)=>num('m'+i,`${piH(o.n,o.den)} → mesure principale :`,norm(o.x))),
+   s:sol(...ks.map(o=>`${piH(o.n,o.den)} = ${piH(o.m,o.den)} ${o.t>0?'+':'−'} ${Math.abs(o.t)} × 2π : mesure principale <b>${piH(o.m,o.den)}</b>`))}}},
+/* 5 */{t:'Lire cos x et sin x',c:'Cosinus et sinus',
+ r:'<ul><li>M(cos x ; sin x) : cos x est l\'<b>abscisse</b> de M, sin x son <b>ordonnée</b>.</li><li>Signes : cos x &gt; 0 à droite de l\'axe des ordonnées ; sin x &gt; 0 au-dessus de l\'axe des abscisses.</li></ul>',
+ gen(){const d=pick([30,45,60,120,135,150,210,225,240,300,315,330,50,70,110,160,200,250,290,340]);const {html}=circleFig({labels:false},C=>[-1,-.5,.5,1].map(v=>C.seg(v,-1.2,v,1.2,'#e5e5e5',1)+C.seg(-1.2,v,1.2,v,'#e5e5e5',1)).join('')+C.seg(Math.cos(d*D2R),0,Math.cos(d*D2R),Math.sin(d*D2R),B,2,'5 4')+C.seg(0,Math.sin(d*D2R),Math.cos(d*D2R),Math.sin(d*D2R),R,2,'5 4')+C.pt(d*D2R,R,7)+C.label(d*D2R,'M',R,22)+C.arc(0,d*D2R,.25,O,3)+[-1,-.5,.5,1].map(v=>C.txt(v,0,mn(v,1),'#777',0,13,10)+C.txt(0,v,mn(v,1),'#777',-14,4,10)).join(''));
+  return{q:`<p>M est le point du cercle trigonométrique associé à l'angle ${d}°. Lis (ou calcule) cos x et sin x.</p><div class="fig">${html}</div>${NOTE}`,
+   fields:[num('c','cos x =',cosD(d),.006),num('s','sin x =',sinD(d),.006)],s:sol(`cos x est l'abscisse de M : <b>${exT(cosD(d))||mn(cosD(d),3)}</b> ≈ ${mn(cosD(d),3)}`,`sin x est son ordonnée : <b>${exT(sinD(d))||mn(sinD(d),3)}</b> ≈ ${mn(sinD(d),3)}`)}}},
+/* 6 */{t:'Valeurs remarquables',c:'Cosinus et sinus',
+ r:'<ul><li>π/6 : cos = √3/2, sin = 1/2 ; π/4 : √2/2 et √2/2 ; π/3 : cos = 1/2, sin = √3/2.</li><li>On se ramène au 1<sup>er</sup> quadrant par symétrie, puis on choisit le signe selon le quadrant.</li></ul>',
+ gen(){const A=[];while(A.length<2){const d=pick(REM.filter(v=>v%90!==0));if(!A.includes(d))A.push(d)}
+  const f=[];A.forEach((d,i)=>{f.push(num('c'+i,`cos(${rad(d)}) =`,cosD(d),.006));f.push(num('s'+i,`sin(${rad(d)}) =`,sinD(d),.006))});
+  return{q:`<p>Donne la valeur exacte de :</p>${NOTE}`,fields:f,s:sol(...A.map(d=>`${rad(d)} = ${d}° : cos = <b>${exT(cosD(d))}</b> ; sin = <b>${exT(sinD(d))}</b>`))}}},
+/* 7 */{t:'cos² x + sin² x = 1',c:'Cosinus et sinus',
+ r:'<ul><li>Pour tout réel x : <b>cos² x + sin² x = 1</b>.</li><li>Si l\'on connaît sin x, alors cos² x = 1 − sin² x et cos x = ±√(1 − sin² x) ; le signe est donné par le quadrant.</li></ul>',
+ gen(){const T=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]],[u,v,h]=pick(T);const knowSin=Math.random()<.5,q=ri(1,4);
+  const sx=(q<=2?1:-1),cx=(q===1||q===4?1:-1);
+  let a1,a2;if(knowSin){a1=[u,v]}else a1=[v,u];
+  const given=knowSin?sx*u/h:cx*u/h; // on donne la 'petite' valeur
+  const unknown=knowSin?cx*v/h:sx*v/h;
+  const quad={1:']0 ; π/2[',2:']π/2 ; π[',3:']−π ; −π/2[',4:']−π/2 ; 0['}[q];
+  const f=knowSin?'sin':'cos',g=knowSin?'cos':'sin';
+  return{q:`<p>On sait que <b>${f} x = ${mn(given,4)}</b>${Math.abs(given*h-Math.round(given*h))<1e-9?'':''} (c'est ${given<0?'−':''}${u}/${h}) et que x ∈ ${quad}. Calcule <b>${g} x</b> (valeur exacte, fraction ou décimal).</p>${NOTE}`,
+   fields:[num('v',`${g} x =`,unknown,1e-6)],s:sol(`${g}² x = 1 − ${f}² x = 1 − (${u}/${h})² = ${h*h-u*u}/${h*h} = (${v}/${h})².`,`Donc ${g} x = ±${v}/${h} ; sur ${quad}, ${g} x ${unknown<0?'&lt; 0':'&gt; 0'} : <b>${g} x = ${unknown<0?'−':''}${v}/${h}</b> = ${mn(unknown,4)}.`)}}},
+/* 8 */{t:'Angles associés',c:'Angles associés',
+ r:'<ul><li>cos(−x) = cos x ; sin(−x) = −sin x.</li><li>cos(π − x) = −cos x ; sin(π − x) = sin x.</li><li>cos(π + x) = −cos x ; sin(π + x) = −sin x.</li><li>cos(π/2 − x) = sin x ; sin(π/2 − x) = cos x.</li></ul>',
+ gen(){const [c,s]=pick([[.6,.8],[.8,.6],[.28,.96],[.96,.28]]);
+  const Tm=[['cos(−x)',()=>c,'cos x'],['sin(−x)',()=>-s,'−sin x'],['cos(π − x)',()=>-c,'−cos x'],['sin(π − x)',()=>s,'sin x'],['cos(π + x)',()=>-c,'−cos x'],['sin(π + x)',()=>-s,'−sin x'],['cos(π/2 − x)',()=>s,'sin x'],['sin(π/2 − x)',()=>c,'cos x']];
+  const P=[];while(P.length<4){const t=pick(Tm);if(!P.includes(t))P.push(t)}
+  return{q:`<p>x est un angle aigu tel que <b>cos x = ${mn(c)}</b> et <b>sin x = ${mn(s)}</b>. Calcule :</p>${NOTE}`,fields:P.map((t,i)=>num('p'+i,`${t[0]} =`,t[1](),1e-6)),
+   s:sol(...P.map(t=>`${t[0]} = ${t[2]} = <b>${mn(t[1](),3)}</b>`))}}},
+/* 9 */{t:'Quadrant et signes',c:'Cosinus et sinus',
+ r:'<ul><li>1<sup>er</sup> quadrant : cos &gt; 0, sin &gt; 0 ; 2<sup>e</sup> : cos &lt; 0, sin &gt; 0 ; 3<sup>e</sup> : cos &lt; 0, sin &lt; 0 ; 4<sup>e</sup> : cos &gt; 0, sin &lt; 0.</li></ul>',
+ gen(){const L=[];while(L.length<3){const n=pick([1,2,3,4,5,7,8,9,10,11]),d=pick([6,5,12,8]);let a=n*PI/d*pick([1,1,-1]);const b=norm(a);if(Math.abs(Math.abs(b)%(PI/2))<1e-9||Math.abs(Math.abs(b)%(PI/2)-PI/2)<1e-9)continue;L.push({txt:piH(Math.round(a/PI*d),d),x:a,b})}
+  const f=[];L.forEach((o,i)=>{f.push(sel('c'+i,`cos(${o.txt}) est`,Math.cos(o.x)>0?'p':'n',[['p','positif'],['n','négatif']]));f.push(sel('s'+i,`sin(${o.txt}) est`,Math.sin(o.x)>0?'p':'n',[['p','positif'],['n','négatif']]))});
+  return{q:'<p>Sans calculatrice, donne le signe de chaque nombre (aide-toi du cercle : place l\'angle).</p>',fields:f,
+   s:sol(...L.map(o=>`${o.txt} ≈ ${mn(o.b,2)} rad (mesure principale) : cos ${Math.cos(o.x)>0?'&gt; 0':'&lt; 0'} et sin ${Math.sin(o.x)>0?'&gt; 0':'&lt; 0'}.`))}}},
+/* 10 */{t:'Résoudre graphiquement',c:'Fonctions sinus et cosinus',
+ r:'<ul><li>On trace la droite y = a : les abscisses des points d\'intersection avec la courbe sont les solutions.</li><li>Sur ℝ, on ajoute les périodes : « + 2kπ, k ∈ ℤ ».</li></ul>',
+ gen(){const fn=pick(['sin','cos']),a=pick([-SQ3,-SQ2,-.5,.5,SQ2,SQ3]),f=fn==='sin'?Math.sin:Math.cos;
+  let x1,x2;if(fn==='sin'){const t=Math.asin(a);x1=norm(t);x2=norm(PI-t)}else{x1=Math.acos(a);x2=-x1}
+  [x1,x2]=[x1,x2].map(v=>(v+TAU)%TAU).sort((p,q)=>p-q);
+  const lab=exT(a);
+  return{q:`<p>La courbe de la fonction ${fn === 'sin' ? 'sinus' : 'cosinus'} est tracée sur [0 ; 2π], ainsi que la droite d'équation y = ${lab}. Résous graphiquement ${fn} x = ${lab} sur [0 ; 2π] (donne les deux solutions, la plus petite d'abord).</p><div class="fig">${curveFig(f,a)}</div><p class="note">Les traits verticaux gris sont espacés de π/12 ; les abscisses π/6, π/3, … sont écrites au-dessus de l'axe, π/4, π/2, … en bas.</p>${NOTE}`,
+   fields:[num('x1','x₁ =',x1),num('x2','x₂ =',x2)],
+   s:sol(`${fn} x = ${lab} : solutions sur [0 ; 2π] : <b>x = ${angH(x1)}</b> ou <b>x = ${angH(x2)}</b>.`,`Sur ℝ : x = ${angH(x1)} + 2kπ ou x = ${angH(x2)} + 2kπ (k ∈ ℤ).`)}}},
+/* 11 */{t:'Périodicité',c:'Fonctions sinus et cosinus',
+ r:'<ul><li>cos(x + 2kπ) = cos x et sin(x + 2kπ) = sin x (k entier) : on retire des tours.</li><li>Puis on utilise les valeurs remarquables.</li></ul>',
+ gen(){const L=[];while(L.length<3){const d=pick(REM.filter(v=>v%90!==0||true)),fn=pick(['cos','sin']),k=pick([-3,-2,-1,1,2,3]);const n=(d/15)+24*k;const val=fn==='cos'?cosD(d):sinD(d);L.push({d,fn,k,n,val})}
+  return{q:`<p>Calcule (valeur exacte) :</p>${NOTE}`,fields:L.map((o,i)=>num('v'+i,`${o.fn}(${piH(o.n,12)}) =`,o.val,.006)),
+   s:sol(...L.map(o=>`${piH(o.n,12)} = ${rad(o.d)} ${o.k>0?'+':'−'} ${Math.abs(o.k)} × 2π donc ${o.fn}(${piH(o.n,12)}) = ${o.fn}(${rad(o.d)}) = <b>${exT(o.val)}</b>`))}}}];
+/* ---------- interface ---------- */
+const root=$('exos'),done=new Set();let lastIn=null;
+const upd=()=>$('score').textContent=done.size;
+document.addEventListener('focusin',e=>{if(e.target.matches('.fld input'))lastIn=e.target});
+document.querySelectorAll('.kb button').forEach(b=>b.addEventListener('mousedown',e=>{e.preventDefault();if(!lastIn)return;const t=b.dataset.t,i=lastIn.selectionStart,j=lastIn.selectionEnd;lastIn.value=lastIn.value.slice(0,i)+t+lastIn.value.slice(j);lastIn.focus();lastIn.selectionStart=lastIn.selectionEnd=i+t.length}));
+EX.forEach((E,i)=>{
+  const card=document.createElement('section');card.className='exo';
+  card.innerHTML=`<h3>Exercice ${i+1} – ${E.t} <span class="comp">${E.c}</span></h3><details class="rap"><summary>Rappel de cours</summary>${E.r}</details><div class="q"></div><div class="fields"></div><div class="btns"><button class="ok">Vérifier</button><button class="bs">Voir la correction</button><button class="bn">↻ Nouvelles valeurs</button></div><div class="fb"></div><div class="corrhost"></div>`;
+  root.appendChild(card);let cur;
+  const Q=card.querySelector('.q'),F=card.querySelector('.fields'),fb=card.querySelector('.fb'),ch=card.querySelector('.corrhost');
+  function load(){cur=E.gen();Q.innerHTML=cur.q;fb.textContent='';fb.className='fb';ch.innerHTML='';F.innerHTML='';
+    cur.fields.forEach(f=>{const row=document.createElement('div');row.className='fld';const lab=document.createElement('label');lab.innerHTML=f.label;row.appendChild(lab);
+      let el;if(f.kind==='sel'){el=document.createElement('select');el.innerHTML='<option value="">— choisir —</option>'+f.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}
+      else{el=document.createElement('input');el.type='text';el.autocomplete='off';el.autocapitalize='off';el.spellcheck=false}
+      el.id=`e${i}_${f.id}`;row.appendChild(el);F.appendChild(row)});
+    if(cur.setup)cur.setup(card)}
+  function check(){let ok=0,n=cur.fields.length;
+    cur.fields.forEach(f=>{const el=$(`e${i}_${f.id}`);let good;if(f.kind==='sel')good=el.value===f.ans;else{const v=parseExpr(el.value);good=!isNaN(v)&&Math.abs(v-f.ans)<=f.tol}el.className=good?'ok':'ko';if(good)ok++});
+    if(cur.ck){const r=cur.ck();ok+=r.ok;n+=r.n}
+    if(ok===n){fb.className='fb g';fb.textContent='✔ Bravo, tout est juste !';done.add(i);upd()}
+    else{fb.className='fb '+(ok?'o':'r');fb.textContent=ok?`${ok} / ${n} bonne(s) réponse(s) : corrige les cases rouges.`:'✘ Réessaie (ou clique sur « Voir la correction »).'}}
+  card.querySelector('.ok').onclick=check;card.querySelector('.bs').onclick=()=>{ch.innerHTML=cur.s};card.querySelector('.bn').onclick=load;load()});
+window.__EX=EX;
+})();
+</script>
+</body></html>

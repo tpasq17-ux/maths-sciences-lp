@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trigonométrie (1re bac pro) – Cours interactif</title><style>
+:root{--bleu:#1F4E79;--clair:#DCE6F2;--gris:#F2F2F2;--vert:#E2EFDA;--orange:#FFF2CC;--texte:#1d1d1d}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--texte);line-height:1.55;max-width:860px;margin:0 auto;padding:16px;background:#fff;font-size:17px}
+header.titre{text-align:center;border-bottom:4px solid var(--bleu);padding-bottom:12px;margin-bottom:18px}
+header.titre .niv{color:#666;font-weight:bold;letter-spacing:.08em;margin:0}
+header.titre h1{color:var(--bleu);font-size:2em;margin:.2em 0}
+h2{color:var(--bleu);border-bottom:2px solid var(--bleu);padding-bottom:3px;margin-top:2em}
+h3{color:#404040;margin-top:1.6em}
+.encadre{border:1px solid var(--bleu);border-left:8px solid var(--bleu);background:var(--clair);padding:10px 16px;margin:14px 0;border-radius:4px}
+.encadre.retenir{border-color:#BF8F00;background:var(--orange)}
+.encadre.alerte{border-color:#C00000;background:#fdecec}
+.encadre .t{font-weight:bold;color:var(--bleu);margin:0 0 4px}
+.encadre.retenir .t{color:#8a6500}
+.encadre.alerte .t{color:#C00000}
+.encadre p{margin:.4em 0}.encadre ul{margin:.3em 0 .3em 1.2em;padding:0}
+.formule{text-align:center;font-size:1.15em;margin:.5em 0}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #A6A6A6;padding:6px 9px;text-align:left}
+th{background:var(--bleu);color:#fff;text-align:center}
+td.c,.centre td,.centre th{text-align:center}
+tbody th{background:var(--gris);color:var(--texte);text-align:left}
+figure{margin:14px auto;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{font-style:italic;color:#595959;font-size:.92em;margin-top:4px}
+nav.sommaire{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+nav.sommaire ol{margin:.3em 0 .3em 1.2em;padding:0}
+nav.sommaire a{color:var(--bleu)}
+.rouge{color:#C00000}
+details{border:1px solid var(--bleu);border-radius:4px;margin:12px 0;padding:6px 14px;background:#f8fbff}
+summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
+@media print{body{max-width:none;font-size:12pt}details{display:block}}
+
+img{max-width:100%;height:auto}
+
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.cap{background:var(--gris);border:1px solid #bbb;border-radius:4px;padding:8px 18px;margin:14px 0}
+table.cell1{border:none}
+.encadre.methode{border-color:#548235;background:#E2EFDA}.encadre.methode .t{color:#375623}
+.centre{text-align:center}
+.score{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--bleu);padding:6px 0;font-weight:bold;color:var(--bleu);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exo{border:1px solid #b7c4d6;border-radius:8px;padding:12px 16px;margin:18px 0;background:#fcfdff}
+.exo h3{margin:.1em 0 .4em;color:var(--bleu)}
+.exo .comp{font-size:.72em;font-weight:normal;color:#555;background:var(--gris);border-radius:10px;padding:1px 8px;margin-left:6px}
+.exo .q p{margin:.4em 0}
+.exo .fig{text-align:center;margin:6px 0}
+.exo .fig svg{max-width:100%;height:auto}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fld label{min-width:5em}
+.fld input,.fld select{font-size:1em;padding:5px 8px;border:2px solid #8ea4c0;border-radius:5px;width:8.5em}
+.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:#2e7d32;background:#e8f5e9}
+.fld input.ko,.fld select.ko{border-color:#c62828;background:#fdecea}
+.fld input.near,.fld select.near{border-color:#e65100;background:#fff3e0}
+.fld .mk{font-weight:bold;min-width:1.2em}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font-size:.95em;padding:7px 14px;border-radius:6px;border:1px solid var(--bleu);background:#fff;color:var(--bleu);cursor:pointer}
+button.ok{background:var(--bleu);color:#fff}
+button:hover{filter:brightness(.95)}
+.fb{margin-top:8px;font-weight:bold}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:4px}
+.corr p{margin:.3em 0}
+.note{font-size:.9em;color:#555}
+@media(max-width:520px){body{font-size:16px;padding:10px}.fld input{width:7em}}
+
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:4px;padding:6px 14px;margin:6px 0 10px}
+.rap summary{cursor:pointer;font-weight:bold;color:#8a6500}
+.rap p{margin:.3em 0}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}
+.ov{text-decoration:overline}.encadre.methode{border-color:#548235;background:#E2EFDA}
+
+.vec{position:relative;display:inline-block;font-style:italic;padding-top:.05em}.vec::before{content:"\2192";position:absolute;left:0;right:0;top:-.72em;text-align:center;font-size:.8em;font-style:normal;line-height:1}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr .n{display:block;border-bottom:1px solid currentColor;padding:0 3px}
+.fr .d{display:block;padding:0 3px}
+.fig svg{max-width:100%;height:auto}
+
+.barre{position:fixed;top:0;left:0;right:0;z-index:20;background:#fff;border-bottom:2px solid var(--bleu);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;font-size:.85em;font-weight:bold;color:var(--bleu)}
+.barre i{position:absolute;left:0;bottom:-2px;height:3px;background:#BF8F00;width:0}
+body{padding-top:44px}
+nav.sommaire a.on{font-weight:bold;text-decoration:underline;color:#BF8F00}
+.widget{border:2px solid #548235;border-radius:10px;background:#f6fbf2;padding:10px 14px;margin:18px 0}
+.widget .wt{font-weight:bold;color:#375623;margin:0 0 4px}.widget .wt small{font-weight:normal;color:#555}
+.widget svg{width:100%;height:auto;display:block;margin:6px auto;background:#fff;border:1px solid #cfd8c8;border-radius:6px;touch-action:none;user-select:none}
+.duo{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.duo>div{flex:1;min-width:260px}
+.duo>div.w2{flex:1.6}
+.widget .info{background:#fff;border:1px solid #cfd8c8;border-radius:6px;padding:6px 12px;margin-top:6px;line-height:1.9}.widget .info p{margin:.2em 0}
+.widget .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}.widget input[type=range]{flex:1;min-width:150px}
+.widget select,.widget input[type=text]{font-size:1em;padding:3px 6px;border:2px solid #8ea4c0;border-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{padding:3px 10px;font-size:.9em}.chips button.on{background:var(--bleu);color:#fff}
+.badge{display:inline-block;border-radius:12px;padding:1px 12px;font-weight:bold;color:#fff}.badge.v{background:#2e7d32}.badge.o{background:#e65100}.badge.b{background:#1F4E79}.badge.r{background:#C00000}
+.cs{color:#C00000;font-weight:bold}.sn{color:#1F4E79;font-weight:bold}
+.quiz{border:2px solid #BF8F00;border-radius:10px;background:#FFF8E1;padding:10px 14px;margin:18px 0}
+.quiz .qt{font-weight:bold;color:#8a6500;margin:0 0 4px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.quiz .opts button{background:#fff;min-width:6em;padding:8px 14px}
+.quiz .opts button.good{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;font-weight:bold}.quiz .opts button.bad{background:#fdecea;border-color:#c62828;color:#b71c1c}
+.quiz .ex{margin-top:6px;font-weight:bold}.quiz .ex.g{color:#2e7d32}.quiz .ex.r{color:#c62828}
+td.rev{cursor:pointer}td.rev.hid:not(.open){color:transparent;background:#e8eef6;position:relative}td.rev.hid:not(.open)::after{content:"?";color:#1F4E79;position:absolute;left:0;right:0;font-weight:bold}
+table.compact td,table.compact th{padding:4px 6px}
+@media print{.barre,.widget,.quiz{display:none}body{padding-top:0}}
+</style></head><body>
+<header class="titre"><p class="niv">MATHÉMATIQUES · PREMIÈRE BAC PRO</p><h1>Trigonométrie</h1><p class="note">Cours interactif – manipule le cercle trigonométrique pour comprendre</p></header>
+<div class="encadre"><p class="t">Capacités visées</p><ul><li>Placer un point sur le cercle trigonométrique ; convertir degrés et radians ; trouver la mesure principale d'un angle.</li><li>Connaître cosinus et sinus d'un réel, cos² x + sin² x = 1, les valeurs remarquables et les angles associés.</li><li>Représenter et exploiter les fonctions sinus et cosinus (périodicité 2π, résolution graphique).</li></ul><p class="note">Les zones <b>vertes</b> sont à manipuler : déplace le point <b style="color:#C00000">rouge</b> sur le cercle, bouge les curseurs. Les cadres <b style="color:#8a6500">jaunes</b> sont des questions pour te vérifier.</p></div>
+<nav class="sommaire"><b>Sommaire</b><ol><li><a href="#s1">Le cercle trigonométrique</a></li><li><a href="#s2">Mesurer un angle en radian</a></li><li><a href="#s3">Cosinus et sinus</a></li><li><a href="#s4">Valeurs remarquables</a></li><li><a href="#s5">Angles associés</a></li><li><a href="#s6">Fonctions sinus et cosinus</a></li></ol></nav>
+
+<h2 id="s1">1. Le cercle trigonométrique</h2>
+<p>C'est le cercle de <b>centre O</b> et de <b>rayon 1</b>, muni du <b>sens direct</b> (sens inverse des aiguilles d'une montre). I(1 ; 0) et J(0 ; 1).</p>
+<div class="encadre"><p class="t">Enrouler un réel sur le cercle</p><ul><li>Pour x &gt; 0 on parcourt la distance x depuis I dans le sens direct ; pour x &lt; 0, dans le sens indirect.</li><li>Le périmètre vaut 2π : <b>x et x + 2π donnent le même point</b>.</li></ul></div>
+<div id="w-roll"></div>
+<div id="q1"></div>
+
+<h2 id="s2">2. Mesurer un angle en radian</h2>
+<p>Les angles sont mesurés à partir de [OI) et sont <b>orientés</b>. La mesure en radian d'un angle est la <b>longueur de l'arc intercepté</b> sur le cercle de rayon 1.</p>
+<div class="encadre methode"><p class="t">Degrés ↔ radians</p><p class="formule"><b>180° = π rad</b></p><ul><li>degrés → radians : × <span class="fr"><span class="n">π</span><span class="d">180</span></span></li><li>radians → degrés : × <span class="fr"><span class="n">180</span><span class="d">π</span></span></li></ul></div>
+<div id="w-conv"></div>
+<div class="encadre"><p class="t">Mesure principale</p><p>C'est la mesure comprise dans <b>]−π ; π]</b>. On retire (ou on ajoute) des tours de 2π.</p></div>
+<div id="w-mp"></div>
+<div id="q2"></div>
+
+<h2 id="s3">3. Cosinus et sinus d'un réel</h2>
+<div class="encadre"><p class="t">Définition</p><p class="formule"><b>M(cos x ; sin x)</b></p><ul><li>cos x est l'<b>abscisse</b> de M, sin x son <b>ordonnée</b>.</li><li>−1 ≤ cos x ≤ 1 et −1 ≤ sin x ≤ 1.</li><li><b>cos² x + sin² x = 1</b>.</li></ul></div>
+<div id="w-cs"></div>
+<div id="q3"></div>
+
+<h2 id="s4">4. Valeurs remarquables</h2>
+<div id="w-rem"></div>
+<div class="tablewrap"><table class="centre"><thead><tr><th>x (rad)</th><th>0</th><th><span class="fr"><span class="n">π</span><span class="d">6</span></span></th><th><span class="fr"><span class="n">π</span><span class="d">4</span></span></th><th><span class="fr"><span class="n">π</span><span class="d">3</span></span></th><th><span class="fr"><span class="n">π</span><span class="d">2</span></span></th><th>π</th></tr></thead><tbody>
+<tr><td>x (°)</td><td>0</td><td>30</td><td>45</td><td>60</td><td>90</td><td>180</td></tr>
+<tr><td><b>cos x</b></td><td class="rev">1</td><td class="rev"><span class="fr"><span class="n">√3</span><span class="d">2</span></span></td><td class="rev"><span class="fr"><span class="n">√2</span><span class="d">2</span></span></td><td class="rev"><span class="fr"><span class="n">1</span><span class="d">2</span></span></td><td class="rev">0</td><td class="rev">−1</td></tr>
+<tr><td><b>sin x</b></td><td class="rev">0</td><td class="rev"><span class="fr"><span class="n">1</span><span class="d">2</span></span></td><td class="rev"><span class="fr"><span class="n">√2</span><span class="d">2</span></span></td><td class="rev"><span class="fr"><span class="n">√3</span><span class="d">2</span></span></td><td class="rev">1</td><td class="rev">0</td></tr></tbody></table></div>
+<p class="note"><label><input type="checkbox" id="hide"> Cacher les valeurs du tableau (clique sur une case pour la révéler)</label></p>
+<div id="q4"></div>
+
+<h2 id="s5">5. Angles associés</h2>
+<div class="tablewrap"><table class="centre"><thead><tr><th>Angle</th><th>cosinus</th><th>sinus</th></tr></thead><tbody>
+<tr><td>−x</td><td>cos x</td><td>− sin x</td></tr><tr><td>π − x</td><td>− cos x</td><td>sin x</td></tr><tr><td>π + x</td><td>− cos x</td><td>− sin x</td></tr>
+<tr><td><span class="fr"><span class="n">π</span><span class="d">2</span></span> − x</td><td>sin x</td><td>cos x</td></tr><tr><td><span class="fr"><span class="n">π</span><span class="d">2</span></span> + x</td><td>− sin x</td><td>cos x</td></tr></tbody></table></div>
+<div id="w-ass"></div>
+<div id="q5"></div>
+
+<h2 id="s6">6. Les fonctions sinus et cosinus</h2>
+<div class="encadre"><p class="t">Propriétés</p><ul><li>Valeurs comprises entre −1 et 1.</li><li><b>Périodiques de période 2π</b> : sin(x + 2kπ) = sin x et cos(x + 2kπ) = cos x (k entier).</li><li><b>cos x = sin(x + <span class="fr"><span class="n">π</span><span class="d">2</span></span>)</b> : la courbe du cosinus est celle du sinus décalée de <span class="fr"><span class="n">π</span><span class="d">2</span></span> vers la gauche.</li></ul></div>
+<div id="w-fn"></div>
+<div class="encadre methode"><p class="t">Résoudre graphiquement</p><p>sin x = a : on trace la droite horizontale y = a ; les abscisses des intersections sont les solutions. Sur ℝ, on ajoute « + 2kπ, k ∈ ℤ ».</p></div>
+<div id="w-eq"></div>
+<div id="q6"></div>
+<p><b>Application.</b> Une tension alternative s'écrit u = U<sub>max</sub> × sin x ; la hauteur d'une nacelle de grande roue ou d'une pale d'éolienne suit aussi une sinusoïde.</p>
+
+<script>
+const PI=Math.PI,TAU=2*PI,D2R=PI/180;
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const mn=(x,d=3)=>String(+(+x).toFixed(d)).replace('.',',').replace('-','−');
+const cl=v=>Math.abs(v)<1e-12?0:v;
+const norm=a=>{let r=((a%TAU)+TAU)%TAU;if(r>PI+1e-12)r-=TAU;return r};
+function fr(n,d){const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return[n,d]}
+function piT(n,d=1){[n,d]=fr(n,d);if(!n)return'0';const s=n<0?'−':'',a=Math.abs(n);return s+(a===1?'':a)+'π'+(d>1?'/'+d:'')}
+function piH(n,d=1){[n,d]=fr(n,d);if(!n)return'0';const s=n<0?'−':'',a=Math.abs(n),t=(a===1?'':a)+'π';return d>1?`${s}<span class="fr"><span class="n">${t}</span><span class="d">${d}</span></span>`:s+t}
+const fH=(n,d)=>d===1?String(n).replace('-','−'):`${n<0?'−':''}<span class="fr"><span class="n">${Math.abs(n)}</span><span class="d">${d}</span></span>`;
+const SQ2=Math.SQRT2/2,SQ3=Math.sqrt(3)/2;
+function exH(v){const a=Math.abs(v),s=v<0?'−':'',f=(n,d)=>`${s}<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+  if(a<1e-9)return'0';if(Math.abs(a-1)<1e-9)return s+'1';if(Math.abs(a-.5)<1e-9)return f(1,2);if(Math.abs(a-SQ2)<1e-9)return f('√2',2);if(Math.abs(a-SQ3)<1e-9)return f('√3',2);return null}
+function exT(v){const a=Math.abs(v),s=v<0?'−':'';if(a<1e-9)return'0';if(Math.abs(a-1)<1e-9)return s+'1';if(Math.abs(a-.5)<1e-9)return s+'1/2';if(Math.abs(a-SQ2)<1e-9)return s+'√2/2';if(Math.abs(a-SQ3)<1e-9)return s+'√3/2';return null}
+const valH=v=>exH(v)||mn(v,3);
+const k12=x=>{const k=Math.round(x/(PI/12));return Math.abs(x-k*PI/12)<1e-9?k:null};
+const angH=x=>{const k=k12(x);return k===null?mn(x):piH(k,12)};
+const angT=x=>{const k=k12(x);return k===null?mn(x):piT(k,12)};
+class Circ{
+  constructor(o={}){this.W=o.W||340;this.H=o.H||340;this.R=o.R||125;this.cx=o.cx??this.W/2;this.cy=o.cy??this.H/2}
+  X(x){return this.cx+this.R*x}Y(y){return this.cy-this.R*y}
+  open(extra=''){return `<svg viewBox="0 0 ${this.W} ${this.H}" xmlns="http://www.w3.org/2000/svg">${extra}`}
+  base(o={}){const R=this.R;let g='';
+    if(o.quad){const q=o.quad,x0=this.cx,y0=this.cy;const rect=[[x0,y0-R*1.3],[x0-R*1.3,y0-R*1.3],[x0-R*1.3,y0],[x0,y0]];
+      const pos={1:[x0,y0-R*1.3],2:[x0-R*1.3,y0-R*1.3],3:[x0-R*1.3,y0],4:[x0,y0]}[q];g+=`<rect x="${pos[0]}" y="${pos[1]}" width="${R*1.3}" height="${R*1.3}" fill="rgba(255,193,7,.16)"/>`}
+    g+=`<line x1="${this.X(-1.3)}" y1="${this.Y(0)}" x2="${this.X(1.35)}" y2="${this.Y(0)}" stroke="#333" stroke-width="1.4"/><line x1="${this.X(0)}" y1="${this.Y(-1.3)}" x2="${this.X(0)}" y2="${this.Y(1.35)}" stroke="#333" stroke-width="1.4"/>`;
+    g+=`<circle cx="${this.cx}" cy="${this.cy}" r="${R}" fill="none" stroke="#1F4E79" stroke-width="2"/>`;
+    for(let d=0;d<360;d+=15){const a=d*D2R,r1=R*(d%30==0||d%45==0?.95:.97);g+=`<line x1="${this.X(Math.cos(a))}" y1="${this.Y(Math.sin(a))}" x2="${this.cx+r1*Math.cos(a)}" y2="${this.cy-r1*Math.sin(a)}" stroke="#1F4E79" stroke-width="1"/>`}
+    if(o.labels){const lab=d=>o.labels==='deg'?d+'°':piT(d,180);for(let d=0;d<360;d+=15){if(!(d%30==0||d%45==0))continue;const a=d*D2R,rr=R*1.17;let t=o.labels==='deg'?d+'°':(d===0?'0':piT(d,180));g+=`<text x="${this.cx+rr*Math.cos(a)}" y="${this.cy-rr*Math.sin(a)+4}" font-size="${o.fs||11}" fill="#555" text-anchor="middle">${t}</text>`}}
+    g+=`<text x="${this.X(1)+4}" y="${this.Y(0)+15}" font-size="13" font-weight="bold" fill="#333">I</text><text x="${this.X(0)+6}" y="${this.Y(1)-4}" font-size="13" font-weight="bold" fill="#333">J</text><text x="${this.X(0)-12}" y="${this.Y(0)+15}" font-size="13" fill="#333">O</text>`;
+    return g}
+  seg(x1,y1,x2,y2,col='#333',w=2,dash=''){return `<line x1="${this.X(x1)}" y1="${this.Y(y1)}" x2="${this.X(x2)}" y2="${this.Y(y2)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+  pt(a,col='#C00000',r=5,rho=1){return `<circle cx="${this.X(rho*Math.cos(a))}" cy="${this.Y(rho*Math.sin(a))}" r="${r}" fill="${col}" stroke="#fff" stroke-width="1.5"/>`}
+  dot(x,y,col,r=4){return `<circle cx="${this.X(x)}" cy="${this.Y(y)}" r="${r}" fill="${col}"/>`}
+  arc(a0,a1,rho=.3,col='#C00000',w=3){const n=Math.max(8,Math.ceil(Math.abs(a1-a0)/.05));let d='';for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;d+=(i?'L':'M')+this.X(rho*Math.cos(a)).toFixed(1)+','+this.Y(rho*Math.sin(a)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`}
+  txt(x,y,t,col='#333',dx=0,dy=0,sz=13,anchor='middle'){return `<text x="${this.X(x)+dx}" y="${this.Y(y)+dy}" font-size="${sz}" font-weight="bold" fill="${col}" text-anchor="${anchor}">${t}</text>`}
+  handle(a,col='#C00000'){return `<g data-m style="cursor:grab"><circle cx="${this.X(Math.cos(a))}" cy="${this.Y(Math.sin(a))}" r="20" fill="transparent"/><circle cx="${this.X(Math.cos(a))}" cy="${this.Y(Math.sin(a))}" r="8" fill="${col}" stroke="#fff" stroke-width="2.5"/></g>`}
+  label(a,t,col='#C00000',off=18){return `<text x="${this.X(Math.cos(a))+off*Math.cos(a)}" y="${this.Y(Math.sin(a))-off*Math.sin(a)+5}" font-size="14" font-weight="bold" fill="${col}" text-anchor="middle">${t}</text>`}
+}
+function dragCircle(svg,C,setA,snapDeg){const h=svg.parentNode;h._dg={C,setA,snapDeg};
+  svg.style.touchAction='none';
+  if(h._bound)return;h._bound=true;let on=false;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('[data-m]')){on=true;h.setPointerCapture(e.pointerId);e.preventDefault()}});
+  h.addEventListener('pointermove',e=>{if(!on)return;const sv=h.querySelector('svg'),{C,setA,snapDeg}=h._dg,p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());
+    let a=Math.atan2(C.cy-q.y,q.x-C.cx);const sd=typeof snapDeg==='function'?snapDeg():snapDeg;if(sd)a=Math.round(a/(sd*D2R))*sd*D2R;setA(a)});
+  h.addEventListener('pointerup',()=>{on=false});h.addEventListener('pointercancel',()=>{on=false})}
+/* analyse d'une saisie : nombre, expression avec π, √ , fractions */
+function parseExpr(s){if(s==null)return NaN;s=String(s).trim().toLowerCase().replace(/−|–|—/g,'-').replace(/\s+/g,'').replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt');
+  if(s==='')return NaN;
+  s=s.replace(/sqrt(\d+(\.\d+)?)/g,'sqrt($1)').replace(/(\d|\))(pi|sqrt)/g,'$1*$2').replace(/pi(\d|\()/g,'pi*$1').replace(/\)(\d|\()/g,')*$1').replace(/(pi|sqrt\(\d+\))(pi|sqrt)/g,'$1*$2');
+  if(!/^[0-9a-z+\-*\/().]*$/.test(s))return NaN;
+  const t=s.replace(/sqrt/g,'S').replace(/pi/g,'P');if(/[a-z]/.test(t.replace(/[SP]/g,'')))return NaN;
+  try{const v=Function('"use strict";const S=Math.sqrt,P=Math.PI;return('+t+')')();return typeof v==='number'&&isFinite(v)?v:NaN}catch(e){return NaN}}
+
+(function(){
+const B='#1F4E79',R='#C00000',G='#2E7D32',O='#C55A11';
+function box(id,title,hint,html){const e=$(id);e.className='widget';e.innerHTML=`<p class="wt">${title} <small>${hint}</small></p>${html}`;return e}
+function chips(host,items,cb){host.innerHTML='';items.forEach(([t,v])=>{const bt=document.createElement('button');bt.innerHTML=t;bt.onclick=()=>cb(v,bt);host.appendChild(bt)})}
+const qd=a=>{const d=((a/D2R)%360+360)%360;return d};
+function quadrant(a){const d=qd(a);if(Math.abs(d%90)<1e-6)return null;return d<90?1:d<180?2:d<270?3:4}
+const sgn=v=>v>1e-9?'+':v<-1e-9?'−':'0';
+/* ---------- 1. enrouler ---------- */
+(function(){const w=box('w-roll','Enrouler un réel sur le cercle','Fais varier x : la longueur parcourue depuis I vaut x.',
+ `<div class="ctl"><label>x = <b id="rx">1,57</b></label><input id="rs" type="range" min="-13" max="13" step="0.01" value="1.5708"></div><div class="chips"></div><div class="duo"><div class="c1"></div><div class="w2"><div class="c2"></div></div></div><div class="info"></div>`);
+ const C=new Circ({W:320,H:320,R:112});let x=PI/2;
+ chips(w.querySelector('.chips'),[['0',0],['π/2',PI/2],['π',PI],['3π/2',1.5*PI],['2π',TAU],['−π/2',-PI/2],['13π/6',13*PI/6],['−7π/4',-7*PI/4]],v=>{x=v;draw()});
+ function draw(){$('rx').textContent=mn(x,2);$('rs').value=x;
+  const t=Math.trunc(x/TAU+(x>=0?1e-9:-1e-9)),r=x-t*TAU,a=x;
+  let s=C.open()+C.base({labels:'rad',fs:10});
+  for(let i=1;i<=Math.min(Math.abs(t),3);i++)s+=`<circle cx="${C.cx}" cy="${C.cy}" r="${C.R*(1+.06*i)}" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=C.arc(0,r,1,R,5)+C.pt(a,R,7)+C.label(a,'M',R,22)+C.dot(1,0,B,4)+'</svg>';
+  w.querySelector('.c1').innerHTML=s;
+  /* droite réelle */
+  const W=560,H=120,px=v=>20+(v+13)/26*520;let n=`<svg viewBox="0 0 ${W} ${H}"><line x1="20" y1="70" x2="540" y2="70" stroke="#333" stroke-width="1.5"/>`;
+  for(let k=-13;k<=13;k++)n+=`<line x1="${px(k)}" y1="64" x2="${px(k)}" y2="76" stroke="#777"/>`+(k%2==0?`<text x="${px(k)}" y="92" font-size="10" fill="#777" text-anchor="middle">${k}</text>`:'');
+  for(let k=-4;k<=4;k++){n+=`<line x1="${px(k*PI)}" y1="58" x2="${px(k*PI)}" y2="82" stroke="${B}" stroke-width="2"/><text x="${px(k*PI)}" y="108" font-size="11" fill="${B}" font-weight="bold" text-anchor="middle">${k?piT(k):'0'}</text>`}
+  [x-TAU,x+TAU].forEach(v=>{if(v>=-13&&v<=13)n+=`<circle cx="${px(v)}" cy="70" r="6" fill="#fff" stroke="${O}" stroke-width="2"/>`});
+  n+=`<path d="M${px(0)},56 Q${(px(0)+px(x))/2},${x===0?56:20} ${px(x)},56" fill="none" stroke="${R}" stroke-width="2"/><circle cx="${px(x)}" cy="70" r="7" fill="${R}" stroke="#fff" stroke-width="2"/><text x="${px(x)}" y="14" font-size="13" font-weight="bold" fill="${R}" text-anchor="middle">x = ${mn(x,2)}</text></svg>`;
+  w.querySelector('.c2').innerHTML=n;
+  const mp=norm(x);
+  w.querySelector('.info').innerHTML=`<p>x = ${mn(x,2)} ${t?`= ${t} × 2π + ${mn(r,2)}`:''} : on parcourt ${Math.abs(t)} tour${Math.abs(t)>1?'s':''} complet${Math.abs(t)>1?'s':''} puis ${mn(Math.abs(r),2)} ${r>=0?'dans le sens direct':'dans le sens indirect'}.</p><p>M est aussi le point associé à x − 2π = ${mn(x-TAU,2)} et à x + 2π = ${mn(x+TAU,2)} (cercles vides orange) ; sa mesure principale est <b>${angH(mp)}</b> ≈ ${mn(mp,2)}.</p>`}
+ $('rs').oninput=e=>{x=+e.target.value;draw()};draw()})();
+/* ---------- 2. conversion ---------- */
+(function(){const w=box('w-conv','Degrés ↔ radians','Déplace le point M (pas de 15°).',`<div class="duo"><div class="c1"></div><div class="w2 info"></div></div>`);
+ const C=new Circ({W:340,H:340,R:120});let a=PI/3;const svg=()=>w.querySelector('.c1 svg');
+ function draw(){const d=Math.round(a/D2R),k=d/15;
+  w.querySelector('.c1').innerHTML=C.open()+C.base({labels:'deg',fs:10})+C.arc(0,a,.38,R,4)+C.seg(0,0,Math.cos(a),Math.sin(a),R,2.5)+C.handle(a,R)+C.txt(.5*Math.cos(a/2)*1,0.5*Math.sin(a/2),'α',O,0,5,15)+'</svg>';
+  dragCircle(svg(),C,v=>{a=norm(v);draw()},15);
+  const g=gcd(Math.abs(d),180)||180,n=d/g,dd=180/g;
+  w.querySelector('.info').innerHTML=`<p>α = <b>${d}°</b></p><p>Conversion : ${d} × <span class="fr"><span class="n">π</span><span class="d">180</span></span> = ${d===0?'0':`<span class="fr"><span class="n">${Math.abs(d)}π</span><span class="d">180</span></span> = `}<b>${angH(d*D2R)}</b> rad</p><p>Valeur approchée : ${mn(a,3)} rad</p><p>Retour : ${angH(a)} × <span class="fr"><span class="n">180</span><span class="d">π</span></span> = ${d}°</p><p class="note">Un tour complet : 360° = 2π rad. Un demi-tour : 180° = π rad.</p>`}
+ draw()})();
+/* ---------- 3. mesure principale ---------- */
+(function(){const w=box('w-mp','Mesure principale','x = k × π/6. Fais varier k pour retirer des tours de 2π.',`<div class="ctl"><label>k = <b id="mk">13</b></label><input id="ms" type="range" min="-36" max="36" step="1" value="13"></div><div class="duo"><div class="c1"></div><div class="w2 info"></div></div>`);
+ const C=new Circ({W:320,H:320,R:112});
+ function draw(){const k=+$('ms').value;$('mk').textContent=k;const x=k*PI/6;
+  const m=((k%12)+12)%12,mk=m>6?m-12:m,tours=(k-mk)/12;
+  w.querySelector('.c1').innerHTML=C.open()+C.base({labels:'rad',fs:10})+C.arc(0,norm(x),.4,R,4)+C.pt(x,R,7)+C.label(x,'M',R,22)+'</svg>';
+  const red=tours===0?'':` = ${angH(mk*PI/6)} ${tours>0?'+':'−'} ${Math.abs(tours)} × 2π`;
+  w.querySelector('.info').innerHTML=`<p>x = ${piH(k,6)}${red}</p><p>Mesure principale (dans ]−π ; π]) : <b>${angH(mk*PI/6)}</b></p><p>${tours===0?'x est déjà dans ]−π ; π] : rien à retirer.':`On ${tours>0?'retire':'ajoute'} <b>${Math.abs(tours)}</b> tour${Math.abs(tours)>1?'s':''} de 2π (${Math.abs(tours)} × 12 sixièmes de π = ${12*Math.abs(tours)}).`}</p>`}
+ $('ms').oninput=draw;draw()})();
+/* ---------- 4. cosinus / sinus ---------- */
+(function(){const w=box('w-cs','Cosinus et sinus','Déplace M : lis son abscisse (cos) et son ordonnée (sin).',`<div class="ctl"><label>Pas : <select id="csn"><option value="15">15° (remarquables)</option><option value="5">5°</option><option value="1">1° (libre)</option></select></label><label><input type="checkbox" id="csq" checked> colorer le quadrant</label></div><div class="duo"><div class="c1"></div><div class="w2 info"></div></div>`);
+ const C=new Circ({W:350,H:350,R:130});let a=PI/6;
+ function draw(){const c=cl(Math.cos(a)),s=cl(Math.sin(a)),q=quadrant(a);
+  w.querySelector('.c1').innerHTML=C.open()+C.base({labels:'rad',fs:10,quad:$('csq').checked?q:0})+C.seg(c,0,c,s,B,2.5,'5 4')+C.seg(0,s,c,s,R,2.5,'5 4')+C.seg(0,0,c,s,'#555',2)+C.seg(0,0,c,0,R,5)+C.seg(0,0,0,s,B,5)+C.arc(0,a,.25,O,3)+C.handle(a,'#333')+C.txt(c,0,'cos x',R,0,c>=0?18:-8,12)+C.txt(0,s,'sin x',B,c>=0?-30:30,4,12)+'</svg>';
+  dragCircle(w.querySelector('.c1 svg'),C,v=>{a=v;draw()},()=>+$('csn').value);
+  const d=Math.round(norm(a)/D2R*100)/100,ex=(v)=>{const e=exH(v);return e?` = ${e}`:''};
+  w.querySelector('.info').innerHTML=`<p>x = ${angH(norm(a))} (${mn(d,0)}°)</p><p>M(<span class="cs">cos x</span> ; <span class="sn">sin x</span>) = (<span class="cs">${mn(c,3)}</span> ; <span class="sn">${mn(s,3)}</span>)</p><p><span class="cs">cos x ${ex(c)}</span> &nbsp; <span class="sn">sin x ${ex(s)}</span></p><p>cos² x + sin² x = ${mn(c*c,3)} + ${mn(s*s,3)} = <b>${mn(c*c+s*s,3)}</b></p><p>Quadrant : ${q?`<span class="badge b">${q}</span>`:'sur un axe'} &nbsp; signe de cos : <b>${sgn(c)}</b> ; signe de sin : <b>${sgn(s)}</b></p>`}
+ $('csn').onchange=draw;$('csq').onchange=draw;draw()})();
+/* ---------- 5. valeurs remarquables ---------- */
+(function(){const w=box('w-rem','Les valeurs remarquables','Choisis un angle et lis les valeurs exactes.',`<div class="chips"></div><div class="ctl"><label><input type="checkbox" id="rh"> mode défi : cacher cos et sin</label><label><input type="checkbox" id="rsym" checked> montrer les symétriques</label></div><div class="duo"><div class="c1"></div><div class="w2 info"></div></div>`);
+ const C=new Circ({W:350,H:350,R:130});let deg=30;
+ const list=[];[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330].forEach(d=>list.push([piH(d,180),d]));
+ const ch=w.querySelector('.chips');
+ function draw(){const a=deg*D2R,c=cl(Math.cos(a)),s=cl(Math.sin(a));
+  let g=C.open()+C.base({labels:'rad',fs:10});
+  if($('rsym').checked){const ref=deg%180===0?0:null;[ -a, PI-a, PI+a ].forEach(b=>{g+=C.pt(b,'#9ccc65',5)});g+=C.seg(Math.cos(a),Math.sin(a),Math.cos(PI-a),Math.sin(PI-a),'#bbb',1,'4 4')+C.seg(Math.cos(a),Math.sin(a),Math.cos(-a),Math.sin(-a),'#bbb',1,'4 4')}
+  g+=C.seg(c,0,c,s,B,2,'5 4')+C.seg(0,s,c,s,R,2,'5 4')+C.seg(0,0,c,s,'#555',2)+C.pt(a,R,8)+C.label(a,'M',R,22)+C.dot(c,0,R,4)+C.dot(0,s,B,4)+'</svg>';
+  w.querySelector('.c1').innerHTML=g;
+  const hid=$('rh').checked;
+  w.querySelector('.info').innerHTML=`<p>x = ${piH(deg,180)} = ${deg}°</p>`+(hid?`<p><button id="rshow">Voir cos x et sin x</button></p><p class="note">Avant de cliquer : donne cos x et sin x de tête (utilise les symétries vertes !).</p>`:`<p><span class="cs">cos x = ${valH(c)}</span> &nbsp; <span class="sn">sin x = ${valH(s)}</span></p><p class="note">Valeurs décimales : cos x ≈ ${mn(c,3)} ; sin x ≈ ${mn(s,3)}</p>`);
+  const bt=$('rshow');if(bt)bt.onclick=()=>{$('rh').checked=false;draw()};
+  [...ch.children].forEach((b,i)=>b.classList.toggle('on',list[i][1]===deg))}
+ chips(ch,list,v=>{deg=v;draw()});$('rh').onchange=draw;$('rsym').onchange=draw;draw()})();
+/* ---------- 6. angles associés ---------- */
+(function(){const w=box('w-ass','Angles associés','Déplace M (angle x aigu) et choisis l\'angle associé.',`<div class="ctl"><label>Angle associé : <select id="at"><option value="m">−x</option><option value="pm" selected>π − x</option><option value="pp">π + x</option><option value="hm">π/2 − x</option><option value="hp">π/2 + x</option></select></label></div><div class="duo"><div class="c1"></div><div class="w2 info"></div></div>`);
+ const C=new Circ({W:350,H:350,R:130});let a=PI/6;
+ const T={m:['−x',x=>-x,'cos x','− sin x'],pm:['π − x',x=>PI-x,'− cos x','sin x'],pp:['π + x',x=>PI+x,'− cos x','− sin x'],hm:['π/2 − x',x=>PI/2-x,'sin x','cos x'],hp:['π/2 + x',x=>PI/2+x,'− sin x','cos x']};
+ function draw(){const t=T[$('at').value],b=t[1](a),c=Math.cos(a),s=Math.sin(a);
+  w.querySelector('.c1').innerHTML=C.open()+C.base({labels:'rad',fs:10})+C.seg(c,0,c,s,B,2,'5 4')+C.seg(0,s,c,s,B,2,'5 4')+C.seg(Math.cos(b),0,Math.cos(b),Math.sin(b),R,2,'5 4')+C.seg(0,Math.sin(b),Math.cos(b),Math.sin(b),R,2,'5 4')+C.seg(0,0,c,s,B,2)+C.seg(0,0,Math.cos(b),Math.sin(b),R,2)+C.arc(0,a,.22,B,3)+C.arc(0,b,.32,R,3)+C.handle(a,B)+C.label(a,'M(x)',B,28)+C.pt(b,R,7)+C.label(b,'M\'',R,24)+'</svg>';
+  dragCircle(w.querySelector('.c1 svg'),C,v=>{a=Math.max(15*D2R,Math.min(75*D2R,v));draw()},15);
+  const cb=cl(Math.cos(b)),sb=cl(Math.sin(b));
+  w.querySelector('.info').innerHTML=`<p>x = ${angH(a)} (${mn(a/D2R,0)}°) : <span class="sn">M(x) en bleu</span>, <span class="cs">M′ d'angle ${t[0]} en rouge</span>.</p><p>cos x = ${mn(c,3)} ; sin x = ${mn(s,3)}</p><p>cos(${t[0]}) = <b>${t[2]}</b> = ${mn(cb,3)}</p><p>sin(${t[0]}) = <b>${t[3]}</b> = ${mn(sb,3)}</p>`}
+ $('at').onchange=draw;draw()})();
+/* ---------- 7. fonctions ---------- */
+(function(){const w=box('w-fn','Du cercle à la courbe','Fais varier x : la hauteur de M donne sin x, son abscisse donne cos x.',`<div class="ctl"><label>x = <b id="fx">0,52</b></label><input id="fs" type="range" min="${-2*PI}" max="${4*PI}" step="0.01" value="0.5236"></div><div class="ctl"><label><input type="checkbox" id="fsin" checked> <span class="sn">sinus</span></label><label><input type="checkbox" id="fcos"> <span style="color:${G};font-weight:bold">cosinus</span></label><label><input type="checkbox" id="fper" checked> montrer la périodicité (x ± 2π)</label></div><div class="duo"><div class="c1" style="max-width:300px"></div><div class="w2 c2"></div></div><div class="info"></div>`);
+ const C=new Circ({W:300,H:300,R:100});let x=PI/6;
+ const GW=600,GH=240,X0=-2*PI,X1=4*PI,px=v=>20+(v-X0)/(X1-X0)*(GW-40),py=v=>GH/2-v*80;
+ function draw(){$('fx').textContent=mn(x,2);const s=Math.sin(x),c=Math.cos(x);
+  w.querySelector('.c1').innerHTML=C.open()+C.base({labels:false})+(($('fsin').checked)?C.seg(0,s,c,s,B,2,'5 4')+C.seg(0,0,0,s,B,4):'')+($('fcos').checked?C.seg(c,0,c,s,G,2,'5 4')+C.seg(0,0,c,0,G,4):'')+C.arc(0,x,.25,O,3)+C.pt(x,R,7)+'</svg>';
+  let g=`<svg viewBox="0 0 ${GW} ${GH}">`;
+  for(let k=-4;k<=8;k++){const v=k*PI/2;if(v<X0-1e-9||v>X1+1e-9)continue;g+=`<line x1="${px(v)}" y1="20" x2="${px(v)}" y2="${GH-20}" stroke="${k%2===0?'#ddd':'#f0f0f0'}"/><text x="${px(v)}" y="${py(0)+14}" font-size="10" fill="#666" text-anchor="middle">${k===0?'':piT(k,2)}</text>`}
+  [-1,1].forEach(v=>g+=`<line x1="20" y1="${py(v)}" x2="${GW-20}" y2="${py(v)}" stroke="#ddd"/><text x="${px(0)-6}" y="${py(v)+4}" font-size="10" fill="#666" text-anchor="end">${v}</text>`);
+  g+=`<line x1="20" y1="${py(0)}" x2="${GW-20}" y2="${py(0)}" stroke="#333" stroke-width="1.4"/><line x1="${px(0)}" y1="14" x2="${px(0)}" y2="${GH-14}" stroke="#333" stroke-width="1.4"/>`;
+  const curve=(f,col)=>{let d='';for(let i=0;i<=400;i++){const v=X0+(X1-X0)*i/400;d+=(i?'L':'M')+px(v).toFixed(1)+','+py(f(v)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6"/>`};
+  if($('fsin').checked){g+=curve(Math.sin,B)+`<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(s)}" stroke="${B}" stroke-dasharray="4 3"/><circle cx="${px(x)}" cy="${py(s)}" r="6" fill="${R}" stroke="#fff" stroke-width="2"/>`;
+    if($('fper').checked)[x-TAU,x+TAU].forEach(v=>{if(v>=X0&&v<=X1)g+=`<circle cx="${px(v)}" cy="${py(s)}" r="6" fill="#fff" stroke="${R}" stroke-width="2"/>`})}
+  if($('fcos').checked){g+=curve(Math.cos,G)+`<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(c)}" stroke="${G}" stroke-dasharray="4 3"/><circle cx="${px(x)}" cy="${py(c)}" r="6" fill="${R}" stroke="#fff" stroke-width="2"/>`;
+    if($('fper').checked)[x-TAU,x+TAU].forEach(v=>{if(v>=X0&&v<=X1)g+=`<circle cx="${px(v)}" cy="${py(c)}" r="6" fill="#fff" stroke="${R}" stroke-width="2"/>`})}
+  g+=`<text x="${px(x)}" y="${GH-3}" font-size="12" font-weight="bold" fill="${R}" text-anchor="middle">x</text></svg>`;
+  w.querySelector('.c2').innerHTML=g;
+  w.querySelector('.info').innerHTML=`<p>x = ${angH(x)} ≈ ${mn(x,2)} : <span class="sn">sin x = ${mn(s,3)}</span> ; <span style="color:${G};font-weight:bold">cos x = ${mn(c,3)}</span></p><p>Périodicité : sin(x + 2π) = ${mn(Math.sin(x+TAU),3)} = sin x ; cos(x + 2π) = ${mn(Math.cos(x+TAU),3)} = cos x. &nbsp; Décalage : sin(x + π/2) = ${mn(Math.sin(x+PI/2),3)} = cos x.</p>`}
+ $('fs').oninput=e=>{x=+e.target.value;draw()};['fsin','fcos','fper'].forEach(i=>$(i).onchange=draw);draw()})();
+/* ---------- 8. équations ---------- */
+(function(){const w=box('w-eq','Résoudre sin x = a ou cos x = a','Choisis la fonction et la valeur a : lis les solutions sur le cercle et sur la courbe.',`<div class="ctl"><label>Équation : <select id="ef"><option value="sin">sin x = a</option><option value="cos">cos x = a</option></select></label><label>a = <b id="ea">0,5</b></label><input id="es" type="range" min="-1" max="1" step="0.05" value="0.5"></div><div class="chips"></div><div class="duo"><div class="c1" style="max-width:300px"></div><div class="w2 c2"></div></div><div class="info"></div>`);
+ const C=new Circ({W:300,H:300,R:100});let a=0.5;
+ const GW=600,GH=240,px=v=>20+v/TAU*(GW-40),py=v=>GH/2-v*80;
+ chips(w.querySelector('.chips'),[['−1',-1],['−√3/2',-SQ3],['−√2/2',-SQ2],['−1/2',-.5],['0',0],['1/2',.5],['√2/2',SQ2],['√3/2',SQ3],['1',1]],v=>{a=v;draw()});
+ function draw(){const f=$('ef').value;$('ea').textContent=mn(a,2);$('es').value=a;
+  let sols;if(f==='sin'){const x1=Math.asin(a);sols=[((x1%TAU)+TAU)%TAU,norm(PI-x1)];sols=sols.map(v=>((v%TAU)+TAU)%TAU)}else{const x1=Math.acos(a);sols=[x1,TAU-x1]}
+  sols=[...new Set(sols.map(v=>Math.round(v*1e9)/1e9))].filter(v=>v<TAU-1e-9||v===0).sort((p,q)=>p-q);
+  if(Math.abs(Math.abs(a)-1)<1e-9)sols=[sols[0]];
+  let ci=C.open()+C.base({labels:false});
+  ci+=f==='sin'?C.seg(-1.15,a,1.15,a,O,2.5):C.seg(a,-1.15,a,1.15,O,2.5);
+  sols.forEach(v=>{ci+=C.pt(v,R,7)});ci+='</svg>';w.querySelector('.c1').innerHTML=ci;
+  const fn=f==='sin'?Math.sin:Math.cos;
+  let g=`<svg viewBox="0 0 ${GW} ${GH}">`;
+  for(let k=0;k<=4;k++)g+=`<line x1="${px(k*PI/2)}" y1="20" x2="${px(k*PI/2)}" y2="${GH-20}" stroke="#e5e5e5"/><text x="${px(k*PI/2)}" y="${py(0)+14}" font-size="10" fill="#666" text-anchor="middle">${k?piT(k,2):''}</text>`;
+  [-1,1].forEach(v=>g+=`<line x1="20" y1="${py(v)}" x2="${GW-20}" y2="${py(v)}" stroke="#ddd"/><text x="14" y="${py(v)+4}" font-size="10" fill="#666" text-anchor="end">${v}</text>`);
+  g+=`<line x1="20" y1="${py(0)}" x2="${GW-20}" y2="${py(0)}" stroke="#333" stroke-width="1.4"/><line x1="20" y1="14" x2="20" y2="${GH-14}" stroke="#333" stroke-width="1.4"/>`;
+  let d='';for(let i=0;i<=300;i++){const v=TAU*i/300;d+=(i?'L':'M')+px(v).toFixed(1)+','+py(fn(v)).toFixed(1)}
+  g+=`<path d="${d}" fill="none" stroke="${f==='sin'?B:G}" stroke-width="2.6"/><line x1="20" y1="${py(a)}" x2="${GW-20}" y2="${py(a)}" stroke="${O}" stroke-width="2.4"/>`;
+  sols.forEach(v=>{g+=`<line x1="${px(v)}" y1="${py(a)}" x2="${px(v)}" y2="${py(0)}" stroke="${R}" stroke-dasharray="4 3"/><circle cx="${px(v)}" cy="${py(a)}" r="6" fill="${R}" stroke="#fff" stroke-width="2"/>`});
+  g+='</svg>';w.querySelector('.c2').innerHTML=g;
+  const nice=sols.every(v=>k12(v)!==null);
+  const str=sols.map(v=>nice?angH(v):mn(v,2));
+  let gen;if(f==='sin')gen=sols.length===1?`x = ${str[0]} + 2kπ`:`x = ${str[0]} + 2kπ &nbsp;ou&nbsp; x = ${str[1]} + 2kπ`;else gen=sols.length===1?`x = ${str[0]} + 2kπ`:`x = ${str[0]} + 2kπ &nbsp;ou&nbsp; x = −${str[0]} + 2kπ`;
+  w.querySelector('.info').innerHTML=`<p>${f} x = ${mn(a,2)}${exT(a)&&Math.abs(a)<1?'':''}</p><p>Sur [0 ; 2π] : ${sols.length===1?'une solution':'deux solutions'} : <b>x = ${str.join(' &nbsp;ou&nbsp; x = ')}</b></p><p>Sur ℝ (k ∈ ℤ) : <b>${gen}</b></p>${nice?'':'<p class="note">Valeurs approchées (a n\'est pas une valeur remarquable).</p>'}`}
+ $('ef').onchange=draw;$('es').oninput=e=>{a=Math.round(+e.target.value*100)/100;draw()};draw()})();
+/* ---------- cases à révéler ---------- */
+const hide=$('hide');document.querySelectorAll('td.rev').forEach(td=>td.addEventListener('click',()=>td.classList.toggle('open')));
+hide.onchange=()=>document.querySelectorAll('td.rev').forEach(td=>{td.classList.toggle('hid',hide.checked);td.classList.remove('open')});
+/* ---------- quiz ---------- */
+const F=(n,d)=>`<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const quizzes=[
+ ['q1',`Quel point du cercle est associé au réel ${F('9π',2)} ?`,['I(1 ; 0)','J(0 ; 1)','I′(−1 ; 0)','J′(0 ; −1)'],1,`${F('9π',2)} = 4π + ${F('π',2)} : on fait deux tours puis un quart de tour, on arrive en J.`],
+ ['q2',`Quelle est la mesure principale de ${F('7π',3)} ?`,[F('π',3),'−'+F('π',3),F('4π',3),F('2π',3)],0,`${F('7π',3)} = 2π + ${F('π',3)}.`],
+ ['q3',`sin x = 0,6 et x ∈ ]${F('π',2)} ; π[. Que vaut cos x ?`,['0,8','−0,8','0,4','−0,4'],1,'cos² x = 1 − 0,36 = 0,64 donc cos x = ±0,8 ; dans le 2e quadrant cos x &lt; 0.'],
+ ['q4',`Que vaut cos(${F('2π',3)}) ?`,['−'+F(1,2),F(1,2),'−'+F('√3',2),F('√3',2)],0,`${F('2π',3)} = π − ${F('π',3)} donc cos(${F('2π',3)}) = −cos(${F('π',3)}) = −${F(1,2)}.`],
+ ['q5','sin(π − x) = …',['sin x','− sin x','cos x','− cos x'],0,'Les points M(x) et M(π − x) sont symétriques par rapport à l\'axe des ordonnées : même ordonnée.'],
+ ['q6',`Sur [0 ; 2π], les solutions de cos x = ${F(1,2)} sont :`,[`${F('π',3)} et ${F('5π',3)}`,`${F('π',6)} et ${F('5π',6)}`,`${F('π',3)} et ${F('2π',3)}`,`${F('π',6)} et ${F('11π',6)}`],0,`cos x = ${F(1,2)} : abscisse ${F(1,2)}, deux points symétriques par rapport à l\'axe des abscisses : ${F('π',3)} et −${F('π',3)} + 2π = ${F('5π',3)}.`]];
+const bar=document.createElement('div');bar.className='barre';bar.innerHTML='<span>Trigonométrie – cours interactif</span><span>Vérifie-toi : <b id="sc">0</b> / '+quizzes.length+'</span><i></i>';document.body.prepend(bar);
+let pts=0;
+quizzes.forEach(([id,q,opts,good,ex],i)=>{const host=$(id),d=document.createElement('div');d.className='quiz';
+  d.innerHTML=`<p class="qt">Vérifie-toi (${i+1}/${quizzes.length})</p><p>${q}</p><div class="opts">${opts.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="ex"></div>`;host.appendChild(d);
+  let done=false,tried=false;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(done)return;const j=+b.dataset.j,e=d.querySelector('.ex');
+    if(j==good){b.classList.add('good');done=true;if(!tried){pts++;$('sc').textContent=pts}e.className='ex g';e.innerHTML='Bravo ! '+ex}
+    else{b.classList.add('bad');b.disabled=true;tried=true;e.className='ex r';e.textContent='Pas tout à fait, réessaie.'}})});
+const links=[...document.querySelectorAll('nav.sommaire a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('scroll',()=>{const h=document.documentElement;bar.querySelector('i').style.width=(100*scrollY/(h.scrollHeight-innerHeight))+'%';let c=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)c=i});links.forEach((a,i)=>a.classList.toggle('on',i==c))},{passive:true});
+})();
+</script>
+</body></html>

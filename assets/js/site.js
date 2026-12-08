@@ -133,7 +133,7 @@
     });
     compter("n-mobile", C.contenus.filter(function (c) { return c.mobile; }));
     var VITRINE = {
-      maths: ["trigonometrie-synthese", "probabilites-jeux-de-hasard", "derivee-pentes-vitesses"],
+      maths: ["trigonometrie-cours-interactif", "probabilites-jeux-de-hasard", "derivee-pentes-vitesses"],
       sciences: ["terre-soleil-lune-3d", "couleurs-animation-manuelle", "alternateur"],
       mobile: ["trigonometrie-exerciseur-mobile", "terminale-pc-induction-electromagnetique-cours-mobile", "seconde-fonctions-affines-complet-mobile"]
     };

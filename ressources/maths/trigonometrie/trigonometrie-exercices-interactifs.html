@@ -101,7 +101,7 @@ td.rev{cursor:pointer}td.rev.hid:not(.open){color:transparent;background:#e8eef6
 table.compact td,table.compact th{padding:4px 6px}
 @media print{.barre,.widget,.quiz{display:none}body{padding-top:0}}
 
-.kb button{padding:2px 10px;margin:0 1px}.score{top:0}body{padding-top:16px}.fig svg{max-width:420px;margin:auto;display:block}.fig.drag svg{max-width:380px}</style></head><body>
+.kb button{padding:2px 10px;margin:0 1px}.score{top:0}body{padding-top:16px}.exo .fig svg{max-width:380px;width:100%;margin:auto;display:block}.exo .fig.wide svg{max-width:600px}</style></head><body>
 <header class="titre"><p class="niv">MATHÉMATIQUES · PREMIÈRE BAC PRO</p><h1>Trigonométrie</h1><p class="note">Exercices interactifs à valeurs variables</p></header>
 <p>Chaque exercice rappelle la théorie utile (encadré jaune). Les valeurs changent à chaque ouverture et avec « Nouvelles valeurs ». Pour les angles, utilise le <b>clavier</b> ci-dessous (ou tape <b>pi</b>) ; les exercices 1 et 2 se font sur le <b>cercle trigonométrique</b>.</p>
 <div class="score"><span>Exercices réussis : <span id="score">0</span> / 11</span><span class="kb">Clavier : <button data-t="π">π</button> <button data-t="√">√</button> <button data-t="/">/</button> <button data-t="(">(</button> <button data-t=")">)</button> <button data-t="-">−</button></span></div>
@@ -212,7 +212,7 @@ const EX=[
    s:sol(...ks.map(o=>`${piH(o.n,o.den)} = ${piH(o.m,o.den)} ${o.t>0?'+':'−'} ${Math.abs(o.t)} × 2π : mesure principale <b>${piH(o.m,o.den)}</b>`))}}},
 /* 5 */{t:'Lire cos x et sin x',c:'Cosinus et sinus',
  r:'<ul><li>M(cos x ; sin x) : cos x est l\'<b>abscisse</b> de M, sin x son <b>ordonnée</b>.</li><li>Signes : cos x &gt; 0 à droite de l\'axe des ordonnées ; sin x &gt; 0 au-dessus de l\'axe des abscisses.</li></ul>',
- gen(){const d=pick([30,45,60,120,135,150,210,225,240,300,315,330,50,70,110,160,200,250,290,340]);const {html}=circleFig({labels:false},C=>[-1,-.5,.5,1].map(v=>C.seg(v,-1.2,v,1.2,'#e5e5e5',1)+C.seg(-1.2,v,1.2,v,'#e5e5e5',1)).join('')+C.seg(Math.cos(d*D2R),0,Math.cos(d*D2R),Math.sin(d*D2R),B,2,'5 4')+C.seg(0,Math.sin(d*D2R),Math.cos(d*D2R),Math.sin(d*D2R),R,2,'5 4')+C.pt(d*D2R,R,7)+C.label(d*D2R,'M',R,22)+C.arc(0,d*D2R,.25,O,3)+[-1,-.5,.5,1].map(v=>C.txt(v,0,mn(v,1),'#777',0,13,10)+C.txt(0,v,mn(v,1),'#777',-14,4,10)).join(''));
+ gen(){const d=pick([30,45,60,120,135,150,210,225,240,300,315,330,50,70,110,160,200,250,290,340]);const {html}=circleFig({labels:false},C=>[-1,-.5,.5,1].map(v=>C.seg(v,-1.2,v,1.2,'#e5e5e5',1)+C.seg(-1.2,v,1.2,v,'#e5e5e5',1)).join('')+C.seg(Math.cos(d*D2R),0,Math.cos(d*D2R),Math.sin(d*D2R),B,2,'5 4')+C.seg(0,Math.sin(d*D2R),Math.cos(d*D2R),Math.sin(d*D2R),R,2,'5 4')+C.seg(0,0,Math.cos(d*D2R),Math.sin(d*D2R),'#555',2.5)+C.arc(0,d*D2R,.25,O,3)+C.pt(d*D2R,R,7)+C.label(d*D2R,'M',R,22)+[-1,-.5,.5,1].map(v=>C.txt(v,0,mn(v,1),'#777',0,13,10)+C.txt(0,v,mn(v,1),'#777',-14,4,10)).join(''));
   return{q:`<p>M est le point du cercle trigonométrique associé à l'angle ${d}°. Lis (ou calcule) cos x et sin x.</p><div class="fig">${html}</div>${NOTE}`,
    fields:[num('c','cos x =',cosD(d),.006),num('s','sin x =',sinD(d),.006)],s:sol(`cos x est l'abscisse de M : <b>${exT(cosD(d))||mn(cosD(d),3)}</b> ≈ ${mn(cosD(d),3)}`,`sin x est son ordonnée : <b>${exT(sinD(d))||mn(sinD(d),3)}</b> ≈ ${mn(sinD(d),3)}`)}}},
 /* 6 */{t:'Valeurs remarquables',c:'Cosinus et sinus',
@@ -250,7 +250,7 @@ const EX=[
   let x1,x2;if(fn==='sin'){const t=Math.asin(a);x1=norm(t);x2=norm(PI-t)}else{x1=Math.acos(a);x2=-x1}
   [x1,x2]=[x1,x2].map(v=>(v+TAU)%TAU).sort((p,q)=>p-q);
   const lab=exT(a);
-  return{q:`<p>La courbe de la fonction ${fn === 'sin' ? 'sinus' : 'cosinus'} est tracée sur [0 ; 2π], ainsi que la droite d'équation y = ${lab}. Résous graphiquement ${fn} x = ${lab} sur [0 ; 2π] (donne les deux solutions, la plus petite d'abord).</p><div class="fig">${curveFig(f,a)}</div><p class="note">Les traits verticaux gris sont espacés de π/12 ; les abscisses π/6, π/3, … sont écrites au-dessus de l'axe, π/4, π/2, … en bas.</p>${NOTE}`,
+  return{q:`<p>La courbe de la fonction ${fn === 'sin' ? 'sinus' : 'cosinus'} est tracée sur [0 ; 2π], ainsi que la droite d'équation y = ${lab}. Résous graphiquement ${fn} x = ${lab} sur [0 ; 2π] (donne les deux solutions, la plus petite d'abord).</p><div class="fig wide">${curveFig(f,a)}</div><p class="note">Les traits verticaux gris sont espacés de π/12 ; les abscisses π/6, π/3, … sont écrites au-dessus de l'axe, π/4, π/2, … en bas.</p>${NOTE}`,
    fields:[num('x1','x₁ =',x1),num('x2','x₂ =',x2)],
    s:sol(`${fn} x = ${lab} : solutions sur [0 ; 2π] : <b>x = ${angH(x1)}</b> ou <b>x = ${angH(x2)}</b>.`,`Sur ℝ : x = ${angH(x1)} + 2kπ ou x = ${angH(x2)} + 2kπ (k ∈ ℤ).`)}}},
 /* 11 */{t:'Périodicité',c:'Fonctions sinus et cosinus',

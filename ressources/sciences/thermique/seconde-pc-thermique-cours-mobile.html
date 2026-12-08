@@ -46,13 +46,17 @@ figure.sch svg{margin:0 auto;max-width:360px}
 figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px}
 .pyt{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.pyt .av{flex:none;width:54px}.pyt .bb{background:#10183a;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:.95rem}
 .ex{border:1px solid var(--ok);background:rgba(91,224,140,.07);border-radius:12px;padding:8px 12px;margin:10px 0}.ex b.t{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+.voc{margin:10px 0}.voc div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;margin:8px 0}.voc dt{font-weight:800;color:var(--acc);margin:0 0 2px}.voc dd{margin:0;line-height:1.45}
 .sec{display:none}.sec.on{display:block}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cards>div{background:#10183a;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.92rem}.cards b{color:var(--acc)}
 </style></head><body>
 <header><div class="kick">Seconde bac pro · Cours</div><h1>Thermique : échanges d'énergie</h1><span class="lvl">Niveau seconde · cours à lire sur mobile</span></header>
 <div class="bar"><i id="pg"></i></div>
 <div class="tabs" id="tabs"></div>
-<main id="main"><section class="c" id="s1"><h2 data-t="Températures"><span>1</span>Températures</h2>
+<main id="main"><section class="c" id="s0"><h2 data-t="Vocabulaire"><span>📖</span>Le vocabulaire du chapitre</h2>
+<div class="pyt" data-m="think"><div class="bb">Avant de commencer : les mots de ce chapitre, expliqués simplement. Reviens ici si un mot te bloque.</div></div><dl class="voc"><div><dt>Température</dt><dd>Le degré de chaleur, en °C (θ) ou en kelvin (T = θ + 273).</dd></div><div><dt>Chaleur Q</dt><dd>Un transfert d'énergie thermique, en joules (J), du corps chaud vers le corps froid.</dd></div><div><dt>Équilibre thermique</dt><dd>Quand les températures sont égales : plus de transfert.</dd></div><div><dt>Capteur de température</dt><dd>Pt100 (résistance en platine), thermocouple (tension), infrarouge (sans contact).</dd></div><div><dt>Capacité thermique massique c</dt><dd>L'énergie pour chauffer 1 kg de 1 °C ; pour l'eau : 4 180 J/(kg·°C).</dd></div><div><dt>Changement d'état</dt><dd>Fusion, solidification, vaporisation… La température reste constante pendant le changement (corps pur).</dd></div><div><dt>Énergie de changement d'état L</dt><dd>Q = m × L : l'énergie pour changer l'état d'une masse m.</dd></div></dl>
+</section>
+<section class="c" id="s1"><h2 data-t="Températures"><span>1</span>Températures</h2>
 <div class="f">T (K) = θ (°C) + 273</div><figure class="sch"><svg viewBox="0 0 320 110" role="img" aria-label="thermomètre"><rect x="150" y="12" width="20" height="80" rx="10" fill="rgba(255,255,255,.1)" stroke="#9aa5c6" stroke-width="2"/><rect x="154" y="30" width="12" height="60" fill="#ff6b8b"/><text x="60" y="30" fill="#ff6b8b" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">100 °C : ébullition</text><text x="60" y="88" fill="#52d6ff" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">0 °C : fusion de la glace</text><text x="220" y="60" fill="#ffd23c" font-size="12" font-weight="800" text-anchor="start" font-family="system-ui,sans-serif">273 K = 0 °C</text></svg><figcaption>Eau : gèle à 0 °C, bout à 100 °C</figcaption></figure>
 </section>
 <section class="c" id="s2"><h2 data-t="Capteurs"><span>2</span>Capteurs</h2>

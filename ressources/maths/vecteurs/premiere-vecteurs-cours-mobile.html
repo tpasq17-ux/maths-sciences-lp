@@ -46,13 +46,17 @@ figure.sch svg{margin:0 auto;max-width:360px}
 figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px}
 .pyt{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.pyt .av{flex:none;width:54px}.pyt .bb{background:#10183a;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:.95rem}
 .ex{border:1px solid var(--ok);background:rgba(91,224,140,.07);border-radius:12px;padding:8px 12px;margin:10px 0}.ex b.t{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+.voc{margin:10px 0}.voc div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;margin:8px 0}.voc dt{font-weight:800;color:var(--acc);margin:0 0 2px}.voc dd{margin:0;line-height:1.45}
 .sec{display:none}.sec.on{display:block}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cards>div{background:#10183a;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.92rem}.cards b{color:var(--acc)}
 </style></head><body>
 <header><div class="kick">Première bac pro · Cours</div><h1>Vecteurs du plan</h1><span class="lvl">Niveau première · cours à lire sur mobile</span></header>
 <div class="bar"><i id="pg"></i></div>
 <div class="tabs" id="tabs"></div>
-<main id="main"><section class="c" id="s1"><h2 data-t="Coordonnées"><span>1</span>Coordonnées d'un vecteur</h2>
+<main id="main"><section class="c" id="s0"><h2 data-t="Vocabulaire"><span>📖</span>Le vocabulaire du chapitre</h2>
+<div class="pyt" data-m="think"><div class="bb">Avant de commencer : les mots de ce chapitre, expliqués simplement. Reviens ici si un mot te bloque.</div></div><dl class="voc"><div><dt>Vecteur</dt><dd>Un déplacement défini par une direction, un sens et une longueur.</dd></div><div><dt>Coordonnées d'un vecteur</dt><dd>Les deux nombres (x ; y) de déplacement horizontal et vertical : AB→ = (xB − xA ; yB − yA).</dd></div><div><dt>Somme de vecteurs, relation de Chasles</dt><dd>On place les vecteurs bout à bout : AB→ + BC→ = AC→.</dd></div><div><dt>Colinéaires</dt><dd>Deux vecteurs de même direction : l'un est un multiple de l'autre. Test : xy′ − x′y = 0.</dd></div><div><dt>Points alignés</dt><dd>Trois points sur une même droite : AB→ et AC→ sont colinéaires.</dd></div><div><dt>Norme ‖u→‖</dt><dd>La longueur du vecteur : √(x² + y²).</dd></div><div><dt>Repère orthonormé</dt><dd>Deux axes perpendiculaires avec la même unité de longueur.</dd></div></dl>
+</section>
+<section class="c" id="s1"><h2 data-t="Coordonnées"><span>1</span>Coordonnées d'un vecteur</h2>
 <figure class="sch"><svg viewBox="0 0 320 180" role="img" aria-label="vecteurs"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa5c6"/></marker></defs><line x1="20" y1="170" x2="300" y2="170" stroke="#1c274d" stroke-width="1" stroke-linecap="round"/><line x1="40" y1="150" x2="118" y2="98" stroke="#52d6ff" stroke-width="3.2" marker-end="url(#ar)" stroke-linecap="round"/><text x="71.0" y="116.0" fill="#52d6ff" font-size="15" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif">AB</text></svg><figcaption>Un vecteur : direction, sens, longueur</figcaption></figure><div class="ret"><b class="t">À retenir</b><div class="f">AB→ = (xB − xA ; yB − yA)</div></div><div class="ex"><b class="t">Exemple</b>A(1 ; 2) et B(4 ; 6) : AB→ = (4 − 1 ; 6 − 2) = <b>(3 ; 4)</b>.</div>
 </section>
 <section class="c" id="s2"><h2 data-t="Opérations"><span>2</span>Opérations</h2>

@@ -46,13 +46,17 @@ figure.sch svg{margin:0 auto;max-width:360px}
 figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px}
 .pyt{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.pyt .av{flex:none;width:54px}.pyt .bb{background:#10183a;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:.95rem}
 .ex{border:1px solid var(--ok);background:rgba(91,224,140,.07);border-radius:12px;padding:8px 12px;margin:10px 0}.ex b.t{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+.voc{margin:10px 0}.voc div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;margin:8px 0}.voc dt{font-weight:800;color:var(--acc);margin:0 0 2px}.voc dd{margin:0;line-height:1.45}
 .sec{display:none}.sec.on{display:block}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cards>div{background:#10183a;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.92rem}.cards b{color:var(--acc)}
 </style></head><body>
 <header><div class="kick">Terminale bac pro · Cours</div><h1>Algorithmique et programmation</h1><span class="lvl">Niveau terminale · cours à lire sur mobile</span></header>
 <div class="bar"><i id="pg"></i></div>
 <div class="tabs" id="tabs"></div>
-<main id="main"><section class="c" id="s1"><h2 data-t="Types"><span>1</span>Types et affectation</h2>
+<main id="main"><section class="c" id="s0"><h2 data-t="Vocabulaire"><span>📖</span>Le vocabulaire du chapitre</h2>
+<div class="pyt" data-m="think"><div class="bb">Avant de commencer : les mots de ce chapitre, expliqués simplement. Reviens ici si un mot te bloque.</div></div><dl class="voc"><div><dt>Type de donnée</dt><dd>int : entier ; float : nombre à virgule ; str : texte ; bool : vrai/faux (True / False).</dd></div><div><dt>Affectation</dt><dd>Ranger une valeur dans une variable : a = 5 (en algorithme : a ← 5).</dd></div><div><dt>Condition, test</dt><dd>Une expression vraie ou fausse qui choisit le bloc exécuté (if / elif / else).</dd></div><div><dt>Boucle for, while</dt><dd>for : nombre de tours connu. while : on répète tant que la condition est vraie.</dd></div><div><dt>Liste</dt><dd>Une collection ordonnée de valeurs, repérées par un indice qui commence à 0.</dd></div><div><dt>Compréhension de liste</dt><dd>Écrire une liste en une ligne : [i * i for i in range(5)].</dd></div><div><dt>Fonction, argument, return</dt><dd>Mini-programme nommé : ses arguments entrent, return renvoie le résultat.</dd></div></dl>
+</section>
+<section class="c" id="s1"><h2 data-t="Types"><span>1</span>Types et affectation</h2>
 <div class="cards"><div><b>int</b><br>nombre entier</div><div><b>float</b><br>nombre à virgule</div><div><b>str</b><br>texte</div><div><b>bool</b><br>True / False</div></div><div class="ret"><b class="t">À retenir</b><p>Algorithme : <b>a ← 5</b> · Python : <b>a = 5</b></p></div>
 </section>
 <section class="c" id="s2"><h2 data-t="Boucles"><span>2</span>Boucles et conditions</h2>

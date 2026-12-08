@@ -133,7 +133,7 @@ function dataChips(arr) { return '<div class="data">' + arr.map(function (x) { r
 
 /* ===================== Figures (SVG) ===================== */
 function svgOpen(w, h, label) { return '<svg class="fig" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + (label || "figure") + '">'; }
-function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif">' + t + "</text>"; }
+function tx(x, y, t, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || "#eef2ff") + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 600) + '" text-anchor="' + (o.a || "middle") + '" font-family="system-ui,sans-serif"' + (o.nh ? "" : ' stroke="#0e1630" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"') + '>' + t + "</text>"; }
 function ln(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || "#9aa5c6") + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + ' stroke-linecap="round"/>'; }
 
 /* ===================== Bibliothèque commune (seconde) ===================== */
@@ -167,9 +167,10 @@ function gplot(o) {
   for (i = Math.ceil(x0 / gx) * gx; i <= x1 + 1e-9; i += gx) s += ln(X(i), P, X(i), H - P - 6, Math.abs(i) < 1e-9 ? "#cfd8f5" : "#22305a", Math.abs(i) < 1e-9 ? 1.8 : 1);
   for (i = Math.ceil(y0 / gy) * gy; i <= y1 + 1e-9; i += gy) s += ln(P, Y(i), W - P, Y(i), Math.abs(i) < 1e-9 ? "#cfd8f5" : "#22305a", Math.abs(i) < 1e-9 ? 1.8 : 1);
   var inX = x0 <= 0 && x1 >= 0, inY = y0 <= 0 && y1 >= 0, ly = inY ? Y(0) + 13 : H - P + 8, lx = inX ? X(0) - 5 : P - 4;
+  var tk = "";
   if (!o.nolab) {
-    for (i = Math.ceil(x0 / sx) * sx; i <= x1 + 1e-9; i += sx) if (Math.abs(i) > 1e-9) s += tx(X(i), ly, nf(fix(i)), { s: 10, c: "#9aa5c6" });
-    for (i = Math.ceil(y0 / sy) * sy; i <= y1 + 1e-9; i += sy) if (Math.abs(i) > 1e-9) s += tx(lx, Y(i) + 3, nf(fix(i)), { s: 10, c: "#9aa5c6", a: "end" });
+    for (i = Math.ceil(x0 / sx) * sx; i <= x1 + 1e-9; i += sx) if (Math.abs(i) > 1e-9) tk += tx(X(i), ly + ((o.pts || []).some(function (p) { return p.y === 0 && p.x === i; }) ? 11 : 0), nf(fix(i)), { s: 10, c: "#9aa5c6" });
+    for (i = Math.ceil(y0 / sy) * sy; i <= y1 + 1e-9; i += sy) if (Math.abs(i) > 1e-9) tk += tx(lx - ((o.pts || []).some(function (p) { return p.x === 0 && p.y === i; }) ? 9 : 0), Y(i) + 3, nf(fix(i)), { s: 10, c: "#9aa5c6", a: "end" });
   }
   s += '<g clip-path="url(#' + id + ')">';
   (o.curves || []).forEach(function (c) { var d = "", pen = false, N = 260; for (i = 0; i <= N; i++) { var x = (c.a !== undefined ? c.a : x0) + ((c.b !== undefined ? c.b : x1) - (c.a !== undefined ? c.a : x0)) * i / N, y = c.f(x); if (!isFinite(y) || Math.abs(y) > 1e4) { pen = false; continue; } d += (pen ? "L" : "M") + X(x).toFixed(1) + "," + Y(y).toFixed(1); pen = true; } s += '<path d="' + d + '" fill="none" stroke="' + (c.c || "#52d6ff") + '" stroke-width="' + (c.w || 3.2) + '" stroke-linejoin="round"' + (c.d ? ' stroke-dasharray="' + c.d + '"' : "") + "/>"; });
@@ -177,8 +178,10 @@ function gplot(o) {
   (o.hl || []).forEach(function (t) { s += ln(X(x0), Y(t.y), X(x1), Y(t.y), t.c || "#ff9f43", 2.2, "6 5"); });
   (o.vl || []).forEach(function (t) { s += ln(X(t.x), Y(y0), X(t.x), Y(y1), t.c || "#ff9f43", 2.2, "6 5"); });
   (o.segs || []).forEach(function (t) { s += ln(X(t[0]), Y(t[1]), X(t[2]), Y(t[3]), t[4] || "#ffd23c", 2.4, t[5]); });
-  s += "</g>";
-  (o.pts || []).forEach(function (p) { s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + (p.r || 5.5) + '" fill="' + (p.c || "#ffd23c") + '" stroke="#0a0f1e" stroke-width="2"/>' + (p.l ? tx(X(p.x) + (p.dx === undefined ? 8 : p.dx), Y(p.y) + (p.dy === undefined ? -8 : p.dy), p.l, { s: 13, c: p.c || "#ffd23c", a: "start", w: 800 }) : ""); });
+  s += "</g>" + tk;
+  var placed = [];
+  (o.pts || []).forEach(function (p) { var lx = X(p.x) + (p.dx === undefined ? 8 : p.dx), ly = Y(p.y) + (p.dy === undefined ? -8 : p.dy), an = "start";
+    if (p.dx === undefined && p.dy === undefined) { (o.segs || []).forEach(function (t) { var ox_, oy_; if (t[0] === p.x && t[1] === p.y) { ox_ = t[2]; oy_ = t[3]; } else if (t[2] === p.x && t[3] === p.y) { ox_ = t[0]; oy_ = t[1]; } else return; var vx = X(ox_) - X(p.x), vy = Y(oy_) - Y(p.y), n = Math.sqrt(vx * vx + vy * vy) || 1; vx /= n; vy /= n; lx = X(p.x) - vx * 15; ly = Y(p.y) - vy * 15 + 5; if (vx > 0.35) an = "end"; else if (vx >= -0.35) an = "middle"; if (Math.abs(vx) <= 0.35) ly = Y(p.y) - vy * 18 + (vy > 0 ? 0 : 8); }); } if (p.l) { placed.forEach(function (q) { if (Math.abs(q[0] - lx) < 22 && Math.abs(q[1] - ly) < 16) { ly = q[1] + 18; } }); placed.push([lx, ly]); } s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + (p.r || 5.5) + '" fill="' + (p.c || "#ffd23c") + '" stroke="#0a0f1e" stroke-width="2"/>' + (p.l ? tx(lx, ly, p.l, { s: 13, c: p.c || "#ffd23c", a: an, w: 800 }) : ""); });
   (o.texts || []).forEach(function (t) { s += tx(X(t.x), Y(t.y), t.t, { s: t.s || 12, c: t.c || "#9aa5c6", a: t.a || "middle", w: 700 }); });
   if (o.xl) s += tx(W - 6, ly + (inY ? -16 : -2), o.xl, { s: 12, c: "#52d6ff", a: "end", w: 700 });
   if (o.yl) s += tx(lx + 10, P - 8, o.yl, { s: 12, c: "#52d6ff", a: "start", w: 700 });
@@ -201,6 +204,255 @@ function g2(L, extra) { return gplot({ x0: -5, x1: 5, y0: -8, y1: 8, sx: 1, sy: 
 
 
 function pw(q, n) { return Math.round(Math.pow(q, n) * 1e6) / 1e6; }
+
+/* ===== Schémas de questions (exerciseurs) ===== */
+var FC = { acc: "#52d6ff", gold: "#ffd23c", ok: "#5be08c", ko: "#ff6b8b", mut: "#9aa5c6" };
+function fBox(x, y, w, h, t, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#0e1630" stroke="' + (c || FC.acc) + '" stroke-width="2"/>' + tx(x + w / 2, y + h / 2 + 5, t, { s: 13, w: 800 }); }
+function fArrow(x1, y1, x2, y2, c, w) { c = c || FC.gold; w = w || 3; var a = Math.atan2(y2 - y1, x2 - x1), h = 8; return ln(x1, y1, x2, y2, c, w) + '<polygon points="' + x2 + "," + y2 + " " + (x2 - h * Math.cos(a - .45)) + "," + (y2 - h * Math.sin(a - .45)) + " " + (x2 - h * Math.cos(a + .45)) + "," + (y2 - h * Math.sin(a + .45)) + '" fill="' + c + '"/>'; }
+/* circuit : "serie" (générateur + 2 dipôles) ou "deriv" ; labs = [générateur, dipôle 1, dipôle 2] */
+function fCirc(mode, labs) {
+  var s = svgOpen(300, mode === "serie" ? 130 : 150, "circuit");
+  var g = labs[0], a = labs[1], b = labs[2], q = function (t) { return t === "?" ? FC.ko : FC.gold; };
+  if (mode === "serie") {
+    s += ln(40, 30, 260, 30, FC.mut, 2.4) + ln(40, 100, 260, 100, FC.mut, 2.4) + ln(40, 30, 40, 48, FC.mut, 2.4) + ln(40, 82, 40, 100, FC.mut, 2.4) + ln(260, 30, 260, 100, FC.mut, 2.4);
+    s += ln(26, 48, 54, 48, FC.mut, 3) + ln(32, 56, 48, 56, FC.mut, 3) + ln(26, 74, 54, 74, FC.mut, 3) + ln(32, 82, 48, 82, FC.mut, 3);
+    s += tx(40, 68, "", {}) + tx(78, 66, "G", { s: 15, c: FC.acc, w: 800 }) + tx(78, 84, g, { s: 13, c: q(g), w: 800 });
+    s += fBox(95, 14, 56, 32, "D₁") + fBox(175, 14, 56, 32, "D₂") + tx(123, 64, a, { s: 13, c: q(a), w: 800 }) + tx(203, 64, b, { s: 13, c: q(b), w: 800 });
+  } else {
+    s += ln(40, 30, 70, 30, FC.mut, 2.4) + ln(70, 30, 70, 120, FC.mut, 2.4) + ln(70, 30, 250, 30, FC.mut, 2.4) + ln(70, 120, 250, 120, FC.mut, 2.4) + ln(250, 30, 250, 120, FC.mut, 2.4);
+    s += ln(40, 30, 40, 58, FC.mut, 2.4) + ln(40, 92, 40, 120, FC.mut, 2.4) + ln(40, 120, 70, 120, FC.mut, 2.4) + ln(26, 58, 54, 58, FC.mut, 3) + ln(32, 66, 48, 66, FC.mut, 3) + ln(26, 84, 54, 84, FC.mut, 3) + ln(32, 92, 48, 92, FC.mut, 3);
+    s += tx(10, 80, "G", { s: 15, c: FC.acc, w: 800, a: "start" }) + tx(40, 142, g, { s: 13, c: q(g), w: 800 });
+    s += '';
+    s = s.replace(ln(70, 30, 250, 30, FC.mut, 2.4), ln(70, 30, 120, 30, FC.mut, 2.4) + fBox(120, 14, 60, 32, "D₁") + ln(180, 30, 250, 30, FC.mut, 2.4));
+    s = s.replace(ln(70, 120, 250, 120, FC.mut, 2.4), ln(70, 120, 120, 120, FC.mut, 2.4) + fBox(120, 104, 60, 32, "D₂") + ln(180, 120, 250, 120, FC.mut, 2.4));
+    s += tx(150, 58, a, { s: 13, c: q(a), w: 800 }) + tx(150, 100, b, { s: 13, c: q(b), w: 800 });
+  }
+  return s + "</svg>";
+}
+/* nœud : entrées à gauche, sorties à droite */
+function fNode(ins, outs) {
+  var s = svgOpen(300, 130, "nœud"), n = function (arr, left) { var r = ""; arr.forEach(function (t, i) { var y = 65 + (i - (arr.length - 1) / 2) * 44, c = t === "?" ? FC.ko : FC.gold; var dy = (i - (arr.length - 1) / 2) > 0 ? 22 : -9; r += left ? fArrow(30, y, 139, 65, FC.acc) + tx(30, y + dy, t, { s: 14, c: c, w: 800, a: "start" }) : fArrow(161, 65, 270, y, FC.acc) + tx(270, y + dy, t, { s: 14, c: c, w: 800, a: "end" }); }); return r; };
+  return s + n(ins, true) + n(outs, false) + '<circle cx="150" cy="65" r="8" fill="#eef2ff"/>' + tx(150, 112, "nœud", { s: 12, c: FC.mut }) + "</svg>";
+}
+/* miroir : angle d'incidence i, r à trouver */
+function fRefl(i, r) {
+  var s = svgOpen(300, 170, "miroir"), O = [150, 130], L = 100, a = i * Math.PI / 180, x1 = O[0] - L * Math.sin(a), y1 = O[1] - L * Math.cos(a), x2 = O[0] + L * Math.sin(a), y2 = y1;
+  s += ln(30, 130, 270, 130, FC.mut, 4) + ln(O[0], 20, O[0], 130, FC.mut, 1.6, "5 4") + tx(O[0] + 6, 22, "normale", { s: 11, c: FC.mut, a: "start" });
+  s += fArrow(x1, y1, O[0], O[1] - 2, FC.acc) + fArrow(O[0], O[1] - 2, x2, y2, FC.gold);
+  var ar = 38, sa = Math.sin(a), ca = Math.cos(a);
+  if (i > 0) s += '<path d="M' + O[0] + " " + (O[1] - ar) + " A" + ar + " " + ar + " 0 0 0 " + (O[0] - ar * sa).toFixed(1) + " " + (O[1] - ar * ca).toFixed(1) + '" fill="none" stroke="' + FC.acc + '" stroke-width="2"/><path d="M' + O[0] + " " + (O[1] - ar) + " A" + ar + " " + ar + " 0 0 1 " + (O[0] + ar * sa).toFixed(1) + " " + (O[1] - ar * ca).toFixed(1) + '" fill="none" stroke="' + FC.gold + '" stroke-width="2"/>';
+  s += tx(Math.max(34, x1 - 4), y1 - 6, "i = " + i + "°", { s: 14, c: FC.acc, w: 800 }) + tx(Math.min(266, x2 + 4), y2 - 6, "r = " + (r || "?"), { s: 14, c: r && r !== "?" ? FC.gold : FC.ko, w: 800 }) + tx(260, 150, "miroir", { s: 11, c: FC.mut, a: "end" });
+  return s + "</svg>";
+}
+/* deux forces opposées sur un objet */
+function fForces(l, r) {
+  var s = svgOpen(300, 100, "forces");
+  s += '<rect x="115" y="35" width="70" height="40" rx="6" fill="#0e1630" stroke="' + FC.acc + '" stroke-width="2"/>' + tx(150, 60, "objet", { s: 13 });
+  s += fArrow(112, 55, 30, 55, FC.gold) + fArrow(188, 55, 270, 55, FC.ko) + tx(70, 42, l, { s: 14, c: FC.gold, w: 800 }) + tx(230, 42, r, { s: 14, c: r === "?" ? FC.ko : FC.gold, w: 800 });
+  return s + "</svg>";
+}
+/* Venn avec effectifs (valeurs ou ?) */
+function fVenn(na, nb, nab, a, b) {
+  var s = svgOpen(300, 150, "diagramme de Venn"); a = a || "A"; b = b || "B";
+  s += '<rect x="6" y="6" width="288" height="138" rx="10" fill="none" stroke="#3a4a80" stroke-width="2"/><circle cx="118" cy="78" r="52" fill="rgba(82,214,255,.2)" stroke="' + FC.acc + '" stroke-width="2"/><circle cx="182" cy="78" r="52" fill="rgba(255,210,60,.2)" stroke="' + FC.gold + '" stroke-width="2"/>';
+  var c = function (v) { return String(v) === "?" ? FC.ko : "#eef2ff"; };
+  s += tx(110, 24, a, { s: 15, c: FC.acc, w: 800 }) + tx(190, 24, b, { s: 15, c: FC.gold, w: 800 }) + tx(86, 84, na, { s: 17, c: c(na), w: 800 }) + tx(214, 84, nb, { s: 17, c: c(nb), w: 800 }) + tx(150, 84, nab, { s: 17, c: c(nab), w: 800 });
+  return s + "</svg>";
+}
+/* droite graduée avec intervalles [{a,b,c,ia,ib,t}] */
+function fNum(lo, hi, segs, pts) {
+  var W = 300, m = 22, X = function (v) { return m + (v - lo) / (hi - lo) * (W - 2 * m); }, H = segs.length * 26 + 52, s = svgOpen(W, H, "droite graduée"), y0 = segs.length * 26 + 22, i;
+  s += ln(m - 8, y0, W - m + 8, y0, FC.mut, 2);
+  var st = Math.max(1, Math.ceil((hi - lo) / 12));
+  for (i = lo; i <= hi; i += st) s += ln(X(i), y0 - 4, X(i), y0 + 4, FC.mut, 1.5) + tx(X(i), y0 + 17, nf(i), { s: 10, c: FC.mut });
+  segs.forEach(function (g, k) { var y = 20 + k * 26, c = g.c || FC.acc, aa = g.a === null ? lo : g.a, bb = g.b === null ? hi : g.b; s += ln(X(aa), y, X(bb), y, c, 5) + (g.a === null ? "" : '<circle cx="' + X(g.a) + '" cy="' + y + '" r="5.5" fill="' + (g.ia ? c : "#0e1630") + '" stroke="' + c + '" stroke-width="2.4"/>') + (g.b === null ? "" : '<circle cx="' + X(g.b) + '" cy="' + y + '" r="5.5" fill="' + (g.ib ? c : "#0e1630") + '" stroke="' + c + '" stroke-width="2.4"/>') + tx(12, y + 4, g.t || "", { s: 12, c: c, w: 800, a: "start" }); });
+  (pts || []).forEach(function (g) { s += '<circle cx="' + X(g.x) + '" cy="' + y0 + '" r="6" fill="' + FC.ko + '" stroke="#0a0f1e" stroke-width="2"/>' + tx(X(g.x), y0 - 12, g.t || "", { s: 13, c: FC.ko, w: 800 }); });
+  return s + "</svg>";
+}
+/* levier : barre, pivot à gauche, force vers le bas à distance d */
+function fLever(F, d) {
+  var s = svgOpen(300, 130, "levier");
+  s += '<rect x="30" y="55" width="240" height="10" rx="3" fill="#0e1630" stroke="' + FC.mut + '" stroke-width="2"/><polygon points="40,65 24,100 56,100" fill="#0e1630" stroke="' + FC.acc + '" stroke-width="2"/><circle cx="40" cy="60" r="5" fill="' + FC.acc + '"/>' + tx(40, 116, "axe", { s: 12, c: FC.acc });
+  s += fArrow(250, 22, 250, 54, FC.gold, 3.4) + tx(250, 16, F, { s: 14, c: String(F) === "?" ? FC.ko : FC.gold, w: 800 });
+  s += ln(40, 90, 250, 90, FC.ok, 2) + ln(40, 84, 40, 96, FC.ok, 2) + ln(250, 84, 250, 96, FC.ok, 2) + tx(145, 84, "bras de levier d = " + d, { s: 13, c: String(d).indexOf("?") >= 0 ? FC.ko : FC.ok, w: 800 });
+  return s + "</svg>";
+}
+/* v(t) : segment de (0,v0) à (t,v1) */
+function fVT(v0, v1, t) {
+  var ymax = Math.max(v0, v1) * 1.25 + 1;
+  return gplot({ free: true, Ux: 250 / (t * 1.15), Uy: 150 / ymax, x0: 0, x1: t * 1.15, y0: 0, y1: ymax, sx: Math.max(1, Math.round(t / 5)), sy: Math.max(1, Math.round(ymax / 5)), gx: Math.max(1, Math.round(t / 5)), gy: Math.max(1, Math.round(ymax / 5)), segs: [[0, v0, t, v1, FC.acc]], pts: [{ x: 0, y: v0, c: FC.gold }, { x: t, y: v1, c: FC.gold }], xl: "t (s)", yl: "v (m/s)", label: "graphe v(t)" });
+}
+/* deux sinusoïdes décalées (u et i) : T et Δt */
+function fDeph(T, dt) {
+  var W = 300, H = 150, x0 = 20, pw = 128, y0 = 64, A = 38, i, s = svgOpen(W, H, "tension et intensité"), sh = dt / T * pw, d1 = "", d2 = "";
+  s += ln(x0, y0, W - 10, y0, FC.mut, 1.6);
+  for (i = 0; i <= 270; i += 3) { var x = x0 + i, a = -Math.sin(2 * Math.PI * i / pw) * A, b = -Math.sin(2 * Math.PI * (i - sh) / pw) * A; d1 += (i ? "L" : "M") + x + " " + (y0 + a); d2 += (i ? "L" : "M") + x + " " + (y0 + b); }
+  s += '<path d="' + d1 + '" fill="none" stroke="' + FC.gold + '" stroke-width="2.6"/><path d="' + d2 + '" fill="none" stroke="' + FC.acc + '" stroke-width="2.6" stroke-dasharray="6 4"/>';
+  s += tx(x0 + 8, 20, "u", { s: 14, c: FC.gold, w: 800 }) + tx(x0 + 30, 20, "i", { s: 14, c: FC.acc, w: 800 });
+  s += ln(x0, 138, x0 + pw, 138, FC.ok, 2.4) + tx(x0 + pw + 8, 142, "T = " + T + " ms", { s: 13, c: FC.ok, w: 800, a: "start" });
+  s += ln(x0, 118, x0 + sh, 118, FC.ko, 3) + tx(x0 + sh + 8, 122, "Δt", { s: 13, c: FC.ko, w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* nom avec barre optionnelle (préfixe ~) dans un SVG */
+function fNm(x, y, t, c, s) { s = s || 14; c = c || "#eef2ff"; if (t.charAt(0) === "~") { t = t.slice(1); return tx(x, y, t, { s: s, c: c, w: 800 }) + ln(x - s * .34, y - s * .95, x + s * .34, y - s * .95, c, 1.8); } return tx(x, y, t, { s: s, c: c, w: 800 }); }
+function fPb(x, y, t) { if (t === "") return ""; var q = String(t) === "?"; return '<rect x="' + (x - 19) + '" y="' + (y - 10) + '" width="38" height="18" rx="5" fill="#0b1226"/>' + tx(x, y + 4, t, { s: 12, c: q ? FC.ko : FC.gold, w: 800 }); }
+/* arbre pondéré : [{n,p,kids:[{n,p}]}] */
+function fTree(br) {
+  var leaves = 0; br.forEach(function (b) { leaves += Math.max(1, b.kids.length); });
+  var sl = 40, H = leaves * sl + 12, s = svgOpen(300, H, "arbre pondéré"), k = 0, cy = H / 2;
+  s += '<circle cx="16" cy="' + cy + '" r="5" fill="#eef2ff"/>';
+  var ys = [], lens = [];
+  br.forEach(function (b) { var m = Math.max(1, b.kids.length); ys.push(6 + (k + m / 2) * sl); k += m; });
+  br.forEach(function (b, i) {
+    var y1 = ys[i], m = Math.max(1, b.kids.length), top = y1 - (m - 1) * sl / 2;
+    s += ln(16, cy, 104, y1, FC.mut, 2) + fPb(60, (cy + y1) / 2, b.p);
+    b.kids.forEach(function (c, j) { var y2 = top + j * sl; s += ln(124, y1, 232, y2, FC.mut, 2) + fPb(178, (y1 + y2) / 2 + (b.kids.length > 1 ? (j === 0 ? -8 : 8) : 0), c.p) + '<circle cx="250" cy="' + y2 + '" r="16" fill="#0e1630" stroke="' + FC.gold + '" stroke-width="2"/>' + fNm(250, y2 + 5, c.n); });
+    s += '<circle cx="114" cy="' + y1 + '" r="16" fill="#0e1630" stroke="' + FC.acc + '" stroke-width="2"/>' + fNm(114, y1 + 5, b.n);
+  });
+  return s + "</svg>";
+}
+/* suite : u0, +r, … ; le dernier terme est inconnu (?) */
+function fSteps(u, r, k, op) {
+  op = op || "+"; var n = k + 1, bw = Math.min(64, (280 - (n - 1) * 24) / n), s = svgOpen(300, 90, "suite"), i, x;
+  for (i = 0; i < n; i++) {
+    x = 10 + i * (bw + 24); var last = i === n - 1, t = last ? "?" : nf(u + i * r);
+    if (op === "×") t = last ? "?" : nf(u * Math.pow(r, i));
+    s += '<rect x="' + x + '" y="34" width="' + bw + '" height="34" rx="7" fill="#0e1630" stroke="' + (last ? FC.ko : FC.acc) + '" stroke-width="2"/>' + tx(x + bw / 2, 56, t, { s: 14, c: last ? FC.ko : "#eef2ff", w: 800 }) + tx(x + bw / 2, 82, "u" + "₀₁₂₃₄₅₆₇₈₉".charAt(i), { s: 12, c: FC.mut });
+    if (i < n - 1) s += fArrow(x + bw + 2, 51, x + bw + 22, 51, FC.gold, 2.4) + tx(x + bw + 12, 28, (op === "+" && r < 0 ? "−" + nf(-r) : op + nf(r)), { s: 12, c: FC.gold, w: 800 });
+  }
+  return s + "</svg>";
+}
+/* aire sous la courbe de f sur [a;b] */
+function fArea(f, a, b, ymax, lab) {
+  var W = 300, H = 170, P0 = 28, w = W - P0 - 14, h = H - P0 - 10, xm = b * 1.2, X = function (x) { return P0 + x / xm * w; }, Y = function (y) { return H - P0 - y / ymax * h; }, i, d = "", s = svgOpen(W, H, "aire sous la courbe");
+  for (i = 0; i <= 60; i++) { var x = a + (b - a) * i / 60; d += (i ? "L" : "M") + X(x) + " " + Y(f(x)); }
+  s += '<path d="' + d + "L" + X(b) + " " + Y(0) + "L" + X(a) + ' ' + Y(0) + 'Z" fill="rgba(82,214,255,.25)" stroke="none"/>';
+  var d2 = ""; var started = false; for (i = 0; i <= 80; i++) { var x2 = xm * i / 80; if (f(x2) > ymax * 1.08) break; d2 += (started ? "L" : "M") + X(x2) + " " + Y(f(x2)); started = true; }
+  s += ln(P0, H - P0, W - 8, H - P0, FC.mut, 1.8) + ln(P0, H - P0, P0, 8, FC.mut, 1.8) + '<path d="' + d2 + '" fill="none" stroke="' + FC.acc + '" stroke-width="2.8"/>' + ln(X(b), H - P0, X(b), Y(f(b)), FC.gold, 2, "5 4");
+  s += tx(X(a), H - P0 + 16, nf(a), { s: 12, c: FC.mut }) + tx(X(b), H - P0 + 16, nf(b), { s: 12, c: FC.gold, w: 800 }) + tx(W - 8, H - P0 - 6, "x", { s: 12, c: FC.mut, a: "end" }) + tx(P0 + 8, 18, "y", { s: 12, c: FC.mut, a: "start" });
+  s += tx(X(a + (b - a) * .62), Y(f(a + (b - a) * .62) / 2) + 4, "aire ?", { s: 14, c: FC.ko, w: 800 }) + tx(W / 2, 16, lab || "", { s: 12, c: FC.acc, w: 800 });
+  return s + "</svg>";
+}
+/* équation trigonométrique : point(s) sur le cercle ; kind cos|sin ; ang en degrés (une des solutions) */
+function fTrigEq(kind, ang) {
+  var cx = 150, cy = 112, R = 76, a = ang * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), s = svgOpen(300, 215, "cercle trigonométrique"), p1, p2;
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + FC.mut + '" stroke-width="2"/>' + ln(cx - R - 14, cy, cx + R + 14, cy, FC.mut, 1.4) + ln(cx, cy - R - 14, cx, cy + R + 14, FC.mut, 1.4);
+  if (kind === "cos") { p1 = [c, sn]; p2 = [c, -sn]; s += ln(cx + c * R, cy - R - 8, cx + c * R, cy + R + 8, FC.gold, 2.6, "6 4") + tx(8, 16, "droite verticale : x = cos x", { s: 12, c: FC.gold, w: 800, a: "start" }); }
+  else { p1 = [c, sn]; p2 = [-c, sn]; s += ln(cx - R - 8, cy - sn * R, cx + R + 8, cy - sn * R, FC.gold, 2.6, "6 4") + tx(8, 16, "droite horizontale : y = sin x", { s: 12, c: FC.gold, w: 800, a: "start" }); }
+  [p1, p2].forEach(function (p, i) { var px = cx + p[0] * R, py = cy - p[1] * R; s += ln(cx, cy, px, py, FC.acc, 2) + '<circle cx="' + px + '" cy="' + py + '" r="6" fill="' + FC.ko + '" stroke="#0a0f1e" stroke-width="2"/>' + tx(px + (p[0] >= 0 ? 12 : -12), py + (kind === "sin" ? (sn >= 0 ? -10 : 20) : (p[1] >= 0 ? -8 : 16)), "x" + "₁₂".charAt(i) + " = ?", { s: 12, c: FC.ko, w: 800, a: p[0] >= 0 ? "start" : "end" }); });
+  return s + "</svg>";
+}
+/* plan complexe : point z=(a,b) ; conj = true : montre z̄ ; mod = true : montre |z| */
+function fPlane(a, b, o) {
+  o = o || {}; var W = 300, H = 210, ox = a < 0 ? 150 : 60, oy = 105, k = Math.min(18, 80 / Math.max(Math.abs(b), 3), (a < 0 ? 120 : 200) / Math.max(Math.abs(a), 3)), X = function (x) { return ox + x * k; }, Y = function (y) { return oy - y * k; }, s = svgOpen(W, H, "plan complexe");
+  s += ln(10, oy, W - 8, oy, FC.mut, 1.6) + ln(ox, 8, ox, H - 8, FC.mut, 1.6) + tx(W - 10, oy - 8, "Re", { s: 12, c: FC.mut, a: "end" }) + tx(ox + 8, 18, "Im", { s: 12, c: FC.mut, a: "start" });
+  s += ln(X(a), oy, X(a), Y(b), FC.mut, 1.6, "4 4") + ln(ox, Y(b), X(a), Y(b), FC.mut, 1.6, "4 4");
+  if (o.mod) s += ln(ox, oy, X(a), Y(b), FC.ok, 3) + tx(W - 10, H - 6, "|z| = longueur du trait vert = ?", { s: 12, c: FC.ko, w: 800, a: "end" }) + tx((ox + X(a)) / 2, oy + 16, nf(a), { s: 12, c: FC.gold, w: 800 }) + tx(X(a) + 8, (oy + Y(b)) / 2 + 4, nf(b), { s: 12, c: FC.gold, w: 800, a: "start" });
+  s += '<circle cx="' + X(a) + '" cy="' + Y(b) + '" r="5.5" fill="' + FC.gold + '" stroke="#0a0f1e" stroke-width="2"/>' + tx(X(a) + 8, Y(b) + (b < 0 ? 20 : -8), "z", { s: 14, c: FC.gold, w: 800, a: "start" });
+  if (o.conj) s += ln(X(a), Y(b), X(a), Y(-b), FC.ko, 2, "5 4") + '<circle cx="' + X(a) + '" cy="' + Y(-b) + '" r="5.5" fill="' + FC.ko + '" stroke="#0a0f1e" stroke-width="2"/>' + fNm(X(a) + 12, Y(-b) + (b < 0 ? -8 : 20), "~z", FC.ko, 14) + tx(X(a) + 24, Y(-b) + 16, "= ?", { s: 13, c: FC.ko, w: 800, a: "start" });
+  return s + "</svg>";
+}
+
+/* pavé droit avec diagonale optionnelle */
+function fBox3(a, b, c, diag) {
+  var s = svgOpen(300, 190, "pavé droit");
+  s += '<path d="M50 80 L170 80 L170 160 L50 160 Z" fill="rgba(82,214,255,.12)" stroke="' + FC.acc + '" stroke-width="2"/><path d="M50 80 L90 50 L210 50 L170 80" fill="rgba(255,210,60,.12)" stroke="' + FC.gold + '" stroke-width="2"/><path d="M170 80 L210 50 L210 130 L170 160" fill="rgba(91,224,140,.12)" stroke="' + FC.ok + '" stroke-width="2"/>';
+  s += '<path d="M50 160 L90 130 L210 130 M90 130 L90 50" fill="none" stroke="' + FC.mut + '" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  if (diag) s += ln(50, 160, 210, 50, FC.ko, 3, "6 4") + tx(120, 148, diag, { s: 14, c: FC.ko, w: 800 });
+  return s + tx(110, 178, a, { s: 14, w: 800 }) + tx(240, 96, b, { s: 14, w: 800 }) + tx(30, 124, c, { s: 14, w: 800 }) + "</svg>";
+}
+function fCyl(r, h) {
+  var s = svgOpen(300, 180, "cylindre");
+  s += '<ellipse cx="150" cy="40" rx="62" ry="16" fill="rgba(82,214,255,.2)" stroke="' + FC.acc + '" stroke-width="2"/>' + ln(88, 40, 88, 130, FC.acc, 2) + ln(212, 40, 212, 130, FC.acc, 2) + '<path d="M88 130 A62 16 0 0 0 212 130" fill="none" stroke="' + FC.acc + '" stroke-width="2"/><path d="M88 130 A62 16 0 0 1 212 130" fill="none" stroke="' + FC.mut + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  s += ln(150, 40, 212, 40, FC.gold, 2.6) + tx(184, 14, "r = " + r, { s: 13, c: FC.gold, w: 800 }) + ln(236, 40, 236, 130, FC.ok, 2.6) + tx(244, 90, "h = " + h, { s: 13, c: FC.ok, w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* pyramide (cône si round) : base notée B, hauteur h */
+function fPyr(B, h, round) {
+  var s = svgOpen(300, 180, round ? "cône" : "pyramide");
+  if (round) s += '<path d="M150 20 L80 130 A70 18 0 0 0 220 130 Z" fill="rgba(255,210,60,.15)" stroke="' + FC.gold + '" stroke-width="2"/><path d="M80 130 A70 18 0 0 1 220 130" fill="none" stroke="' + FC.mut + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  else s += '<path d="M150 20 L70 135 L190 150 Z" fill="rgba(255,210,60,.15)" stroke="' + FC.gold + '" stroke-width="2"/><path d="M150 20 L235 120 L190 150" fill="rgba(82,214,255,.12)" stroke="' + FC.gold + '" stroke-width="2"/><path d="M70 135 L235 120" fill="none" stroke="' + FC.mut + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  s += ln(150, 20, 150, 132, FC.ok, 2.6, "5 4") + '<rect x="119" y="66" width="62" height="19" rx="5" fill="#0e1630"/>' + tx(150, 80, "h = " + h, { s: 12, c: FC.ok, w: 800 }) + tx(150, 172, "aire de la base B = " + B, { s: 13, c: FC.acc, w: 800 });
+  return s + "</svg>";
+}
+/* points dans un repère + segment [AB] (A, B : [x, y]) */
+function fPts(A, B) {
+  var x0 = Math.min(A[0], B[0], 0) - 1, x1 = Math.max(A[0], B[0], 0) + 1, y0 = Math.min(A[1], B[1], 0) - 1, y1 = Math.max(A[1], B[1], 0) + 1;
+  return gplot({ x0: x0, x1: x1, y0: y0, y1: y1, segs: [[A[0], A[1], B[0], B[1], FC.gold]], pts: [{ x: A[0], y: A[1], c: FC.acc, l: "A" }, { x: B[0], y: B[1], c: FC.gold, l: "B" }], label: "repère" });
+}
+/* point M sur le cercle trigonométrique, projections cos/sin à trouver */
+function fTrigPt(ang) {
+  var cx = 150, cy = 105, R = 76, a = ang * Math.PI / 180, px = cx + Math.cos(a) * R, py = cy - Math.sin(a) * R, s = svgOpen(300, 210, "cercle trigonométrique");
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + FC.mut + '" stroke-width="2"/>' + ln(cx - R - 14, cy, cx + R + 14, cy, FC.mut, 1.4) + ln(cx, cy - R - 14, cx, cy + R + 14, FC.mut, 1.4);
+  s += ln(cx, cy, px, py, FC.acc, 2.6) + ln(px, py, px, cy, FC.ko, 2, "5 4") + ln(px, py, cx, py, FC.gold, 2, "5 4") + '<circle cx="' + px + '" cy="' + py + '" r="6" fill="#eef2ff" stroke="#0a0f1e" stroke-width="2"/>';
+  s += tx(px + 10, py - 8, "M", { s: 14, w: 800, a: "start" }) + tx(cx + R * Math.cos(a) / 2, cy + 16, "cos = ?", { s: 12, c: FC.ko, w: 800 }) + tx(cx - 6, py - 4 + (py > cy ? 14 : 0), "sin = ?", { s: 12, c: FC.gold, w: 800, a: "end" }) + tx(cx + 30, cy - 6 - (ang > 60 ? 0 : 0), ang + "°", { s: 12, c: FC.acc, w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* deux vecteurs issus d'un point, angle donné */
+function fAngVec(a, b, deg) {
+  var ox = deg > 90 ? 150 : 60, la = 100, lb = 100 * Math.min(1.2, Math.max(.6, b / a)), r = deg * Math.PI / 180, oy = 34 + Math.max(lb * Math.sin(r), deg === 0 ? 36 : 56) , s = svgOpen(300, oy + 36, "angle entre deux vecteurs"), dy = deg === 0 ? -18 : 0;
+  var ex = ox + lb * Math.cos(r), ey = oy + dy - lb * Math.sin(r);
+  s += fArrow(ox, oy, ox + la, oy, FC.acc, 3.2) + fArrow(ox, oy + dy, ex, ey, FC.gold, 3.2) + tx(ox + la, oy + 20, "u : " + a, { s: 13, c: FC.acc, w: 800, a: "end" });
+  s += tx(Math.min(272, Math.max(34, ex + (deg > 90 ? -6 : 6))), ey - 8 + (deg === 180 ? 22 : 0) , "v : " + b, { s: 13, c: FC.gold, w: 800, a: deg > 90 ? "end" : "start" });
+  if (deg > 0) { var rr = 34; s += '<path d="M' + (ox + rr) + " " + oy + " A" + rr + " " + rr + " 0 " + (deg > 180 ? 1 : 0) + " 0 " + (ox + rr * Math.cos(r)) + " " + (oy - rr * Math.sin(r)) + '" fill="none" stroke="' + FC.ko + '" stroke-width="2.4"/>' + tx(ox + 50 * Math.cos(r / 2), oy - 50 * Math.sin(r / 2) + 4, deg + "°", { s: 13, c: FC.ko, w: 800 }); }
+  else s += tx(ox + 40, oy + 20, "angle 0°", { s: 13, c: FC.ko, w: 800 });
+  return s + "</svg>";
+}
+/* barre de pourcentage */
+function fPct(lab, frac) {
+  var s = svgOpen(300, 90, "proportion");
+  s += '<rect x="20" y="30" width="260" height="30" rx="8" fill="#0e1630" stroke="' + FC.mut + '" stroke-width="2"/><rect x="20" y="30" width="' + (260 * frac) + '" height="30" rx="8" fill="rgba(82,214,255,.4)" stroke="' + FC.acc + '" stroke-width="2"/>';
+  return s + tx(20, 22, "0", { s: 12, c: FC.mut, a: "start" }) + tx(280, 22, "100 %", { s: 12, c: FC.mut, a: "end" }) + tx(20 + 260 * frac / 2, 51, lab, { s: 14, c: String(lab).indexOf("?") >= 0 ? FC.ko : "#eef2ff", w: 800 }) + tx(150, 82, "partie / total", { s: 12, c: FC.mut });
+}
+/* redressement : entrée sinusoïdale puis sortie redressée */
+function fRedr(kind, f) {
+  var s = svgOpen(300, 190, "redressement"), x0 = 20, pw = 100, i, d1 = "", d2 = "";
+  for (i = 0; i <= 270; i += 3) { var a = Math.sin(2 * Math.PI * i / pw); d1 += (i ? "L" : "M") + (x0 + i) + " " + (50 - a * 28); var o = kind === "double" ? Math.abs(a) : Math.max(a, 0); d2 += (i ? "L" : "M") + (x0 + i) + " " + (152 - o * 28); }
+  s += ln(x0, 50, 290, 50, FC.mut, 1.2) + ln(x0, 152, 290, 152, FC.mut, 1.2) + '<path d="' + d1 + '" fill="none" stroke="' + FC.acc + '" stroke-width="2.6"/><path d="' + d2 + '" fill="none" stroke="' + FC.gold + '" stroke-width="2.6"/>';
+  s += tx(x0, 14, "entrée : f = " + f + " Hz", { s: 13, c: FC.acc, w: 800, a: "start" }) + tx(x0, 112, "sortie redressée : f = ?", { s: 13, c: FC.ko, w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* trois tensions déphasées de 120° */
+function fTri3(T) {
+  var s = svgOpen(300, 170, "trois tensions"), x0 = 16, pw = 150, y0 = 70, A = 40, i, cols = [FC.gold, FC.acc, FC.ok];
+  s += ln(x0, y0, 290, y0, FC.mut, 1.2);
+  for (var k = 0; k < 3; k++) { var d = ""; for (i = 0; i <= 270; i += 3) d += (i ? "L" : "M") + (x0 + i) + " " + (y0 - Math.sin(2 * Math.PI * i / pw - k * 2 * Math.PI / 3) * A); s += '<path d="' + d + '" fill="none" stroke="' + cols[k] + '" stroke-width="2.4"/>' + tx(286, 18 + k * 0, "", {}); }
+  s += tx(30, 16, "v₁", { s: 13, c: cols[0], w: 800 }) + tx(52, 16, "v₂", { s: 13, c: cols[1], w: 800 }) + tx(74, 16, "v₃", { s: 13, c: cols[2], w: 800 });
+  s += ln(x0, 140, x0 + pw, 140, FC.ok, 2.6) + tx(x0 + pw / 2, 160, "T = " + T + " ms", { s: 13, c: FC.ok, w: 800 }) + ln(x0 + pw * 0, 120, x0 + pw / 3, 120, FC.ko, 3) + tx(x0 + pw / 3 + 8, 124, "décalage 120° = ?", { s: 12, c: FC.ko, w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* tension simple V (phase-neutre) et composée U (phase-phase) */
+function fVU(V, U) {
+  var s = svgOpen(300, 190, "tensions simple et composée"), N = [150, 110], P1 = [150, 24], P2 = [70, 160], P3 = [230, 160], c = function (t) { return String(t) === "?" ? FC.ko : FC.gold; };
+  s += ln(P1[0], P1[1], P2[0], P2[1], FC.mut, 1.6, "5 4") + ln(P1[0], P1[1], P3[0], P3[1], FC.mut, 1.6, "5 4") + ln(P2[0], P2[1], P3[0], P3[1], FC.ok, 3) + tx(150, 182, "U (entre deux phases) = " + U, { s: 13, c: String(U) === "?" ? FC.ko : FC.ok, w: 800 });
+  [P1, P2, P3].forEach(function (p) { s += ln(N[0], N[1], p[0], p[1], FC.acc, 2.6); });
+  s += '<circle cx="150" cy="110" r="5" fill="#eef2ff"/>' + tx(160, 112, "N", { s: 12, c: "#eef2ff", w: 800, a: "start" }) + tx(P1[0] + 12, 18, "L1", { s: 12, c: FC.mut, a: "start" }) + tx(P2[0] - 8, 150, "L2", { s: 12, c: FC.mut, a: "end" }) + tx(P3[0] + 8, 150, "L3", { s: 12, c: FC.mut, a: "start" });
+  s += tx(162, 66, "V = " + V, { s: 13, c: c(V), w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* montage triphasé équilibré en étoile */
+function fStar(V, I, P) {
+  var s = svgOpen(300, 190, "montage triphasé"), y, k;
+  for (k = 0; k < 3; k++) { y = 30 + k * 54; s += ln(20, y, 100, y, FC.mut, 2.4) + fBox(100, y - 14, 60, 28, "Z", FC.acc) + ln(160, y, 230, y, FC.mut, 2.4) + tx(20, y - 8, "L" + (k + 1), { s: 12, c: FC.mut, a: "start" }); }
+  s += ln(230, 30, 230, 138, FC.mut, 2.4) + '<circle cx="230" cy="84" r="5" fill="#eef2ff"/>' + ln(230, 84, 280, 84, FC.mut, 2.4) + tx(268, 74, "N", { s: 12, c: "#eef2ff", w: 800 });
+  s += tx(62, 108, "I = " + I, { s: 13, c: String(I) === "?" ? FC.ko : FC.gold, w: 800 }) + tx(130, 184, "V = " + V + " (chaque phase)" + (P ? " ; P = " + P : ""), { s: 12, c: FC.gold, w: 800 });
+  return s + "</svg>";
+}
+/* bilan de puissance d'un moteur / alternateur */
+function fBilan(pa, pu, pl, who, eta) {
+  var s = svgOpen(300, 160, "bilan de puissance"), c = function (t) { return String(t).indexOf("?") >= 0 ? FC.ko : FC.gold; };
+  s += fBox(10, 44, 112, 46, who || "moteur", FC.acc) + fArrow(122, 67, 190, 67, FC.gold, 3.4) + fArrow(66, 22, 66, 44, FC.gold, 3) + tx(10, 14, "absorbée " + pa, { s: 13, c: c(pa), w: 800, a: "start" });
+  s += tx(200, 60, "utile", { s: 12, c: FC.mut, a: "start" }) + tx(200, 86, pu || " ", { s: 15, c: c(pu), w: 800, a: "start" }) + fArrow(66, 90, 66, 128, FC.ko, 3) + tx(74, 148, "pertes " + (pl || ""), { s: 13, c: c(pl), w: 800, a: "start" });
+  if (eta) s += tx(200, 118, "rendement", { s: 12, c: FC.mut, a: "start" }) + tx(200, 138, eta.replace("η = ", ""), { s: 14, c: c(eta), w: 800, a: "start" });
+  return s + "</svg>";
+}
+/* flux : ΔΦ pendant Δt */
+function fFlux(dPhi, dt) {
+  var s = svgOpen(300, 170, "variation de flux");
+  s += ln(40, 140, 280, 140, FC.mut, 1.8) + ln(40, 140, 40, 14, FC.mut, 1.8) + tx(280, 158, "t", { s: 13, c: FC.mut, a: "end" }) + tx(46, 18, "Φ (Wb)", { s: 12, c: FC.mut, a: "start" });
+  s += ln(60, 120, 180, 50, FC.acc, 3.4) + ln(60, 120, 180, 120, FC.ok, 2, "5 4") + ln(180, 120, 180, 50, FC.ko, 2, "5 4") + tx(120, 138, "Δt = " + nf(dt) + " s", { s: 13, c: FC.ok, w: 800 }) + tx(190, 90, "ΔΦ = " + nf(dPhi) + " Wb", { s: 13, c: FC.ko, w: 800, a: "start" });
+  return s + "</svg>";
+}
 
 /* ===================== Fonctions affines, linéaires, systèmes ===================== */
 function lgraph(lines, pts, o) { o = o || {}; return gplot({ x0: o.x0 || -5, x1: o.x1 || 5, y0: o.y0 || -6, y1: o.y1 || 8, sx: 1, sy: o.sy || 1, lines: lines, pts: pts || [], hl: o.hl || [] }); }
@@ -309,10 +561,22 @@ function build(li) {
   while (pool.length < NQ) pool = pool.concat(shuffle(avail.slice()));
   pool = pool.slice(0, NQ);
   for (var i = 1; i < NQ; i++) if (pool[i] === pool[i - 1]) { for (var j = i + 1; j < NQ; j++) if (pool[j] !== pool[i] && pool[j] !== pool[i - 1]) { var t = pool[i]; pool[i] = pool[j]; pool[j] = t; break; } }
+  var used = {}, seen = {}, sigOf = function (q) { return String(q.q || "").replace(/<[^>]*>/g, "").replace(/[0-9]+([.,][0-9]+)?/g, "#").replace(/\s+/g, " ").trim().toLowerCase(); };
+  var fresh = function (T, r) { var all = [], hi = []; T.gens.forEach(function (g, gi) { if (!used[T.id + ":" + gi] && T.mins[gi] <= DIF + r) { all.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } }); return hi.length ? hi : all; };
   for (var k = 0; k < NQ; k++) {
-    var T = TOP[pool[k]], idx = [], hi = [];
-    T.gens.forEach(function (g, gi) { if (T.mins[gi] <= DIF) { idx.push(gi); if (T.mins[gi] >= DIF - 1) hi.push(gi); } });
-    var gi = pick(hi.length ? hi : idx), q = T.gens[gi]();
+    var T = TOP[pool[k]], gi, q, got = null;
+    var others = shuffle(avail.filter(function (id) { return id !== T.id; })).concat(shuffle(L.topics.filter(function (id) { return avail.indexOf(id) < 0; })));
+    var order = [T.id].concat(others), extra = Object.keys(TOP).filter(function (id) { return L.topics.indexOf(id) < 0; });
+    for (var r = 0; r <= 3 && !got; r++) {
+      for (var oi = 0; oi < order.length && !got; oi++) {
+        var Tx = TOP[order[oi]], ox = shuffle(fresh(Tx, r));
+        for (var xi = 0; xi < ox.length && !got; xi++) for (var tr = 0; tr < 4 && !got; tr++) { var qq = Tx.gens[ox[xi]](); if (!seen[sigOf(qq)]) got = { T: Tx, gi: ox[xi], q: qq }; }
+      }
+      for (var ei = 0; ei < extra.length && !got && r >= 0; ei++) { var Te = TOP[extra[ei]], oe = shuffle(fresh(Te, r)).filter(function (g) { return Te.mins[g] <= DIF; }); for (var yi = 0; yi < oe.length && !got; yi++) for (var tq = 0; tq < 4 && !got; tq++) { var q2 = Te.gens[oe[yi]](); if (!seen[sigOf(q2)]) got = { T: Te, gi: oe[yi], q: q2 }; } }
+    }
+    if (!got) { for (var r3 = 0; r3 <= 3 && !got; r3++) { var ord3 = order.concat(extra); for (var o3 = 0; o3 < ord3.length && !got; o3++) { var T4 = TOP[ord3[o3]], f4 = fresh(T4, r3).filter(function (g) { return T4.mins[g] <= DIF + r3; }); if (f4.length) { var g4 = pick(f4); got = { T: T4, gi: g4, q: T4.gens[g4]() }; } } } }
+    if (got) { T = got.T; gi = got.gi; q = got.q; } else { var all = []; T.gens.forEach(function (g, g2) { if (T.mins[g2] <= DIF) all.push(g2); }); gi = pick(all.length ? all : [0]); q = T.gens[gi](); }
+    used[T.id + ":" + gi] = 1; seen[sigOf(q)] = 1;
     ["sol", "steps"].forEach(function (f) { if (q[f]) q[f] = q[f].map(function (t) { return t.replace(/(^|[^\w−])-(\d)/g, "$1−$2"); }); });
     q.guided = k < NG; q.auto = T.auto; q.tn = T.n; q.h = T.h; q.tid = T.id; qs.push(q);
   }

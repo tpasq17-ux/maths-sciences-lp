@@ -47,4 +47,4 @@ Alternatives équivalentes : la Forge des communs numériques éducatifs (forge.
 
 ## Licence
 
-Contenus proposés sous CC BY-SA 4.0 (modifiable dans `assets/js/site.js`).
+© 2026 Thierry Pasquier. Ressources et code du site sont mis à disposition sous licence [Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) : vous pouvez les partager et les adapter, à condition de créditer l'auteur et de diffuser vos adaptations sous la même licence. Texte complet dans le fichier [LICENSE](LICENSE).

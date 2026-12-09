@@ -37,7 +37,14 @@
   body.insertBefore(h, body.firstChild);
   var f = document.createElement("footer");
   f.className = "site";
-  f.textContent = "Ressources en libre accès, sans inscription. Licence CC BY-SA 4.0. ";
+  f.appendChild(document.createTextNode("Ressources en libre accès, sans inscription. © Thierry Pasquier, "));
+  var lic = document.createElement("a");
+  lic.href = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
+  lic.rel = "license";
+  lic.target = "_blank";
+  lic.textContent = "licence CC BY-SA 4.0";
+  f.appendChild(lic);
+  f.appendChild(document.createTextNode(". "));
   // Adresse de contact assemblée à l'affichage, pour la cacher aux robots qui collectent les e-mails
   var mel = ["thierry.pasquier", "ac-poitiers.fr"].join(String.fromCharCode(64));
   var contact = document.createElement("a");

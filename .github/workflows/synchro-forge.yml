@@ -1,0 +1,21 @@
+# À chaque modification de la branche main, envoie le dépôt vers la Forge des communs numériques éducatifs,
+# qui republie alors le site (GitLab Pages, voir .gitlab-ci.yml).
+# Le jeton d'accès de la Forge (portée write_repository) est stocké dans le secret GitHub FORGE_TOKEN.
+name: Synchronisation vers la Forge
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  synchro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Envoi vers la Forge
+        env:
+          FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
+        run: |
+          test -n "$FORGE_TOKEN" || { echo "Le secret FORGE_TOKEN est absent"; exit 1; }
+          git push "https://oauth2:${FORGE_TOKEN}@forge.apps.education.fr/tpasquier/maths-sciences-en-lycee-professionne.git" HEAD:main

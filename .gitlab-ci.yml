@@ -1,0 +1,15 @@
+# Publication du site sur GitLab Pages (Forge des communs numériques éducatifs).
+# Le site est entièrement statique : on copie simplement les fichiers dans le dossier « public ».
+# Tous les liens du site sont relatifs, il fonctionne donc sous l'adresse https://<compte>.forge.apps.education.fr/<projet>/
+pages:
+  image: alpine:latest
+  stage: deploy
+  script:
+    - mkdir -p /tmp/public
+    - cp -r index.html maths sciences mobile assets ressources vignettes /tmp/public/
+    - rm -rf public && mv /tmp/public public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

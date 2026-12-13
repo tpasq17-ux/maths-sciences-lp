@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le mouvement — situations concrètes</title>
+<meta name="claude:search" content="Animations paramétrables sur le mouvement : référentiel, chronophotographie, vitesse moyenne, graphe vitesse-temps, fréquence de rotation, vitesse linéaire, roues, poulies, chaîne moteur-roues, contrôle par tronçon, poursuite, compteur et pneus, rapport de transmission, grande roue. Grandeurs à déterminer masquables.">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:12px 18px}
+h1{margin:0;font-size:21px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--ac);background:#e3eefb;font-weight:600;box-shadow:0 0 0 2px #b9d3f0}
+main{padding:10px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.card{min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px 12px}
+.card h2{margin:0 0 2px;font-size:16px;color:var(--ac)}
+#en{margin:0 0 8px;color:#333;font-size:15px;background:#f4f8fd;border-left:4px solid var(--ac);padding:6px 10px;border-radius:6px}
+canvas{display:block;width:100%;max-width:100%;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+
+
+.ctl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:4px}
+@media not all{.ctl{grid-template-columns:1fr}}
+fieldset.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
+@media not all{fieldset.gr{grid-template-columns:1fr}}
+fieldset{margin:0;min-width:0;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;padding:4px 10px 8px;font-size:13.5px}
+legend{font-weight:600;color:var(--ac);padding:0 6px;font-size:13px}
+.r2{margin:6px 0 8px}.r2 .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.r2 .h>label:first-child{flex:1;min-width:110px}
+.r2 input[type=range]{width:100%;margin:2px 0 0}.r2 output{font-weight:600}
+.r{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+.chk.m{border:1px dashed #b7871a;border-radius:8px;padding:1px 7px;color:#8a6410;background:#fff8e6;font-size:12px}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.b:hover{background:#e3eefb}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--ln);padding:4px 8px;text-align:center}
+th{background:#eef3fb;color:var(--ac)}
+td.q{color:#b7871a;font-weight:700}
+tr.k td{background:#fff3cf}
+.qq{color:#b7871a}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+sub{font-size:.75em}
+.r2[hidden]{display:none!important}</style>
+</head>
+<body>
+<header><h1>🚗 Le mouvement : situations concrètes</h1></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card">
+ <p id="en"></p>
+ <canvas id="cv"></canvas>
+ <div class="bar"><label class="chk"><input type="checkbox" id="o_grad" checked> Graduations</label><label class="chk"><input type="checkbox" id="o_cons" checked> Tracés de construction</label><label class="chk"><input type="checkbox" id="o_bg" checked> Image de fond</label><span style="flex:1"></span><button class="b" id="pre">↺ Valeurs initiales</button><button class="b" id="all">👁 Tout afficher</button></div>
+ <p class="hint">Coche « à déterminer » pour cacher une grandeur et la retrouver : la figure reste là pour la lire.</p>
+</section>
+<section class="card"><h2>Réglages</h2><div class="ctl" id="ctl"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=420;
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const NF=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+const fn=x=>{x=Math.round(x*100)/100;if(Object.is(x,-0))x=0;return NF.format(x).replace(/ /g,' ').replace('-','−')};
+const fsg=(x,k=4)=>new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:k}).format(x).replace(/ /g,' ').replace('-','−');
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).replace('-','⁻').replace(/\d/g,d=>SUP[d]);
+const sci=x=>{if(!x)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return (e<-2||e>5)?fsg(x/Math.pow(10,e),3)+'×10'+sup(e):fsg(x,4)};
+const tF=t=>{if(t<1)return t>=1e-3?fsg(t*1e3,4)+' ms':fsg(t*1e6,4)+' µs';if(t<60)return fsg(t,4)+' s';if(t<3600){const m=Math.floor(t/60),s=t-m*60;return m+' min'+(s>=.5?' '+fsg(s,3)+' s':'')}
+ if(t<86400){const h=Math.floor(t/3600),m=Math.round((t-h*3600)/60);return h+' h'+(m?' '+m+' min':'')}const j=t/86400;return j>=365?fsg(j/365.25,4)+(j/365.25>=2?' années':' année'):fsg(j,4)+' jours'};
+const dF=d=>d>=1000?fsg(d/1000,5)+' km':fsg(d,5)+' m';
+const hms=s=>{s=Math.round(s);return '14 h '+String(Math.floor(s/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||14}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline='alphabetic';if(o.h!==0){g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.92)';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||'#222';g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function rr(x,y,w,h,r,f,st,lw=1.5){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.stroke()}}
+function arrow(x1,y1,x2,y2,c,w=3){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,L*.45);ln(x1,y1,x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6,c,w);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.closePath();g.fillStyle=c;g.fill()}
+function dbl(x1,y1,x2,y2,c='#333',w=2){const mx=(x1+x2)/2,my=(y1+y2)/2;arrow(mx,my,x1,y1,c,w);arrow(mx,my,x2,y2,c,w)}
+function pill(t,x,y,c,al='center'){g.font='bold 14px '+FONT;const w=g.measureText(t).width+14,x0=al==='center'?x-w/2:al==='left'?x:x-w;rr(x0,y-16,w,23,6,'rgba(255,255,255,.95)','rgba(0,0,0,.2)',1);tx(t,x0+7,y,{a:'left',s:14,w:'bold',c,h:0})}
+const dot=(x,y,c,r=5)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke()};
+const now=()=>performance.now()/1000;
+const q=(m,k,s)=>m[k]?'?':s;
+// ---------------------------------------------------------------- dessins communs
+function person(x,y,s=1,c='#3f6fb5'){g.beginPath();g.arc(x,y-46*s,7*s,0,7);g.fillStyle='#f2c9a5';g.fill();ln(x,y-39*s,x,y-18*s,c,5*s);ln(x,y-18*s,x-6*s,y,'#333',3*s);ln(x,y-18*s,x+6*s,y,'#333',3*s);ln(x-9*s,y-34*s,x+9*s,y-30*s,c,3*s)}
+function tree(x,y,s=1){rr(x-5*s,y-40*s,10*s,40*s,2,'#7a5230');g.beginPath();g.arc(x,y-62*s,26*s,0,7);g.fillStyle='#3f9a4f';g.fill();g.beginPath();g.arc(x-14*s,y-50*s,16*s,0,7);g.arc(x+15*s,y-50*s,16*s,0,7);g.fill()}
+function wheelD(cx,cy,r,a,mk=1){g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='#222';g.fill();g.beginPath();g.arc(cx,cy,r*.68,0,7);g.fillStyle='#d5d9df';g.fill();for(let k=0;k<5;k++){const b=a+k*1.2566;ln(cx,cy,cx+r*.66*Math.cos(b),cy+r*.66*Math.sin(b),'#8a919c',Math.max(1.5,r*.07))}g.beginPath();g.arc(cx,cy,r*.12,0,7);g.fillStyle='#555';g.fill();if(mk)dot(cx+r*.8*Math.cos(a),cy+r*.8*Math.sin(a),'#e03a1f',Math.max(3,r*.1))}
+function car(xc,gy,R,ph,col='#3f6fb5',sc=1){const ay=gy-R;rr(xc-78,ay-52,156,58,14,col);rr(xc-40,ay-86,78,40,12,'#5d8fd6');rr(xc-32,ay-80,28,28,5,'#dff0fb');rr(xc+2,ay-80,28,28,5,'#dff0fb');wheelD(xc-48,ay,R,ph);wheelD(xc+48,ay,R,ph)}
+function gearC(cx,cy,r,a,col='#8f99a8'){g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=col;g.fill();for(let k=0;k<14;k++){const b=a+k*Math.PI/7;ln(cx+r*Math.cos(b),cy+r*Math.sin(b),cx+(r+7)*Math.cos(b),cy+(r+7)*Math.sin(b),col,6)}g.beginPath();g.arc(cx,cy,r*.72,0,7);g.fillStyle='#d9dee6';g.fill();ln(cx,cy,cx+r*.72*Math.cos(a),cy+r*.72*Math.sin(a),'#d1411f',3);g.beginPath();g.arc(cx,cy,4,0,7);g.fillStyle='#444';g.fill()}
+function disc(cx,cy,r,a,n=6){g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='#dfe5ee';g.fill();g.lineWidth=4;g.strokeStyle='#555';g.stroke();for(let k=0;k<n;k++){const b=a+k*2*Math.PI/n;ln(cx,cy,cx+r*Math.cos(b),cy+r*Math.sin(b),'#9aa3b2',3)}g.beginPath();g.arc(cx,cy,6,0,7);g.fillStyle='#444';g.fill()}
+function animal(x,y,col,spots,t,sz=1){const b=Math.sin(t*14);g.save();g.translate(x,y);g.scale(sz,sz);for(let k=0;k<4;k++){const ph=b*(k%2?1:-1)*.7,lx=(k<2?-20:18);ln(lx,-24,lx+Math.sin(ph)*16,-2,col,5);}g.beginPath();g.ellipse(0,-34,32,15,0,0,7);g.fillStyle=col;g.fill();ln(26,-40,40,-58,col,7);g.beginPath();g.arc(42,-60,8,0,7);g.fill();ln(-30,-38,-48,-30,col,4);if(spots){for(let k=0;k<7;k++){g.beginPath();g.arc(-20+k*9,-34+(k%2)*8-4,2.2,0,7);g.fillStyle='#4a3a1a';g.fill()}}else{ln(44,-68,48,-82,'#5a3a1a',2);ln(40,-68,40,-82,'#5a3a1a',2)}g.restore()}
+// ---------------------------------------------------------------- fonds
+const BX=30,BY=6,BW=W-40,BH=H-32;
+function grad(c0,c1,y0=BY,y1=BY+BH){const gd=g.createLinearGradient(0,y0,0,y1);gd.addColorStop(0,c0);gd.addColorStop(1,c1);g.fillStyle=gd;g.fillRect(BX,y0,BW,y1-y0)}
+function hills(){g.fillStyle='#a9d29a';g.beginPath();g.moveTo(BX,330);for(let x=BX;x<=BX+BW;x+=10)g.lineTo(x,300+14*Math.sin(x/90)+8*Math.sin(x/37));g.lineTo(BX+BW,330);g.closePath();g.fill()}
+function bgSky(){grad('#bfe0f5','#eaf6fc',BY,330);hills();g.fillStyle='#8cc57a';g.fillRect(BX,330,BW,BY+BH-330)}
+function bgRoute(){grad('#bfe0f5','#eaf6fc',BY,330);hills();g.fillStyle='#8cc57a';g.fillRect(BX,330,BW,BY+BH-330);g.fillStyle='#8c9097';g.fillRect(BX,330,BW,44);for(let x=BX+10;x<BX+BW;x+=70)ln(x,352,x+36,352,'#fff',3)}
+function bgLab(){grad('#f5f7fa','#e8ecf2');for(let x=BX;x<BX+BW;x+=40)ln(x,BY,x,BY+BH,'rgba(0,0,0,.04)',1);for(let y=BY;y<BY+BH;y+=40)ln(BX,y,BX+BW,y,'rgba(0,0,0,.04)',1)}
+function bgHall(){grad('#e6e1d8','#f6f3ee');for(let k=0;k<6;k++)rr(70+k*150,30,110,120,4,'rgba(180,215,240,.55)');g.fillStyle='#c4bdb0';g.fillRect(BX,330,BW,BY+BH-330)}
+function bgStorm(){grad('#3a4356','#8c95a8',BY,330);g.fillStyle='#4f6b47';g.fillRect(BX,330,BW,BY+BH-330)}
+function bgFair(){grad('#cde8f7','#f5fbfe',BY,340);g.fillStyle='#79b46a';g.fillRect(BX,340,BW,BY+BH-340);for(let k=0;k<5;k++){g.beginPath();g.arc(120+k*200,60+(k%2)*20,28,0,7);g.arc(150+k*200,64+(k%2)*20,22,0,7);g.fillStyle='rgba(255,255,255,.8)';g.fill()}}
+function bgSavane(){grad('#ffe6ae','#fff5da',BY,310);g.fillStyle='#ffd27a';g.beginPath();g.arc(850,80,38,0,7);g.fill();g.fillStyle='#d6b56a';g.fillRect(BX,310,BW,BY+BH-310);[[180,310],[600,305]].forEach(p=>{rr(p[0]-3,p[1]-60,6,60,2,'#6b4a2a');g.beginPath();g.ellipse(p[0],p[1]-68,50,14,0,0,7);g.fillStyle='#6a8f3f';g.fill()})}
+// ---------------------------------------------------------------- 1. référentiel
+const REFS=['personne au bord de la route','passager dans la voiture','caméra fixée sur la roue'];
+const OBJS=['siège de la voiture','valve de la roue','arbre au bord de la route'];
+const MVT=[['en mouvement, trajectoire rectiligne','en mouvement, trajectoire courbe (cycloïde)','immobile'],['immobile','en mouvement, trajectoire circulaire','en mouvement, trajectoire rectiligne'],['en mouvement, trajectoire circulaire','immobile','en mouvement, trajectoire courbe (spirale)']];
+function dRef(s,m){const vpx=s.v*1.5,Tl=700/vpx,t=now()%Tl,R=34,gy=330,X0=60,ir=REFS.indexOf(s.ref),io=OBJS.indexOf(s.obj);
+ const st=τ=>{const xc=X0+vpx*τ,ph=vpx*τ/R;return{xc,ph,ax:xc+48,ay:gy-R}};
+ const pos=τ=>{const c=st(τ);return io===0?[c.xc-20,c.ay-30]:io===1?[c.ax+.8*R*Math.cos(c.ph+1.2),c.ay+.8*R*Math.sin(c.ph+1.2)]:[420,gy-62]};
+ const ap=(p,τ)=>{const c=st(τ);if(ir===0)return p;if(ir===1)return[p[0]-c.xc+300,p[1]];const qx=p[0]-c.ax,qy=p[1]-c.ay,co=Math.cos(c.ph),si=Math.sin(c.ph);return[qx*co+qy*si+300,-qx*si+qy*co+c.ay]};
+ const c=st(t);g.save();if(ir===1)g.translate(300-c.xc,0);else if(ir===2){g.translate(300,c.ay);g.rotate(-c.ph);g.translate(-c.ax,-c.ay)}
+ g.fillStyle='#8c9097';g.fillRect(-4000,gy,9000,46);for(let k=-40;k<60;k++)ln(k*90,gy+24,k*90+40,gy+24,'#fff',3);
+ person(250,gy-4,1.05,'#c0392b');tree(420,gy,1);
+ car(c.xc,gy,R,c.ph);rr(c.xc-30,c.ay-36,20,12,3,'#8b5a2b');g.beginPath();g.arc(c.xc-20,c.ay-62,9,0,7);g.fillStyle='#f2c9a5';g.fill();
+ g.restore();
+ if(O.cons){g.beginPath();for(let τ=0;τ<=t;τ+=1/40){const p=ap(pos(τ),τ);τ?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.strokeStyle='#e08a00';g.lineWidth=3.2;g.stroke()}
+ const p=ap(pos(t),t);g.beginPath();g.arc(p[0],p[1],13,0,7);g.strokeStyle='#e08a00';g.lineWidth=3;g.stroke();
+ pill('Référentiel : '+(m.ref?'?':s.ref),40,40,'#1f4e79','left');pill('Objet observé : '+(m.obj?'?':s.obj),40,72,'#8b4a00','left')}
+// ---------------------------------------------------------------- 2. chronophotographie
+function dChrono(s,m){const ty=s.type,dt=s.dt;rr(40,30,920,340,10,'rgba(255,255,255,.93)','#b9c4d4',1);
+ if(ty==='circulaire uniforme'){const N=s.N,cx=480,cy=200,Rp=125;g.beginPath();g.arc(cx,cy,Rp,0,7);g.strokeStyle='#c7cfdb';g.lineWidth=2;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);
+  if(O.cons){ln(cx,cy,cx,cy-Rp,'#e08a00',2.4);tx('R = '+q(m,'R',s.R+' cm'),cx+8,cy-Rp/2,{s:13,w:'bold',c:'#8b4a00'});dot(cx,cy,'#e08a00',4)}
+  for(let k=0;k<N;k++){const a=-Math.PI/2+k*2*Math.PI/N,x=cx+Rp*Math.cos(a),y=cy+Rp*Math.sin(a);dot(x,y,k?'#1f6fd1':'#d1411f',6);if(O.grad)tx(fn(k*dt)+' ms',cx+(Rp+34)*Math.cos(a),cy+(Rp+34)*Math.sin(a)+4,{a:'center',s:12,c:'#333',h:0})}
+  tx('1 tour = '+q(m,'N',s.N)+' intervalles de '+q(m,'dt',fn(dt)+' ms'),cx,cy+50,{a:'center',s:14,w:'bold',c:'#1f4e79',h:0});return}
+ const acc=ty==='rectiligne accélérée',np=acc?6:8,gaps=[];for(let i=0;i<np-1;i++)gaps.push(acc?s.d+i*s.inc:s.d);const tot=gaps.reduce((a,b)=>a+b,0),sc=Math.min(40,800/tot),x0=100,y=150;
+ ln(x0,252,x0+tot*sc,252,'#444',1.6);const stp=tot>25?5:tot>12?2:1;for(let c=0;c<=tot+1e-9;c++){const X=x0+c*sc;ln(X,252,X,c%stp?258:264,'#444',1.2);if(O.grad&&c%stp===0)tx(String(c),X,284,{a:'center',s:12,c:'#333',h:0})}tx('cm',x0+tot*sc+24,284,{s:12,c:'#333',h:0});
+ let cum=0;for(let k=0;k<np;k++){const X=x0+cum*sc;if(O.cons)ln(X,y,X,252,'#c9d2e0',1.2,[3,3]);dot(X,y,k?'#1f6fd1':'#d1411f',7);if(O.grad)tx(fn(k*dt)+' ms',X,y-18,{a:'center',s:12,c:'#333',h:0});
+  if(k<np-1){const gp=gaps[k],X2=x0+(cum+gp)*sc;if(O.cons){dbl(X+3,y+34,X2-3,y+34,'#e08a00',1.6);tx(m.d&&(!acc||k===0)||(m.inc&&acc&&k>0)?'?':fn(gp)+' cm',(X+X2)/2,y+58,{a:'center',s:12,w:'bold',c:'#8b4a00',h:0})}cum+=gp}}
+ tx(q(m,'type',ty),520,70,{a:'center',s:15,w:'bold',c:'#1f4e79',h:0})}
+// ---------------------------------------------------------------- 3. tapis roulant
+function dTapis(s,m){const v=s.vm,ta=s.ta,tc=s.tc,td=s.td,T=ta+tc+td,L=v*(ta/2+tc+td/2),u=now()%(T+2),uu=Math.min(u,T);
+ const pos=a=>a<=ta?v*a*a/(2*ta):a<=ta+tc?v*ta/2+v*(a-ta):v*(ta/2+tc)+v*(a-ta-tc)-v*(a-ta-tc)*(a-ta-tc)/(2*td);
+ const vit=a=>a<=ta?v*a/ta:a<=ta+tc?v:v*(1-(a-ta-tc)/td);
+ const sc=700/L,pp=pos(uu)*sc;rr(100,128,800,26,13,'#444');for(let k=0;k<27;k++){const X=110+((k*30+pp)%780);ln(X,132,X,150,'#777',3)}
+ person(120+pp,128,1.1,'#c0392b');if(O.cons){ln(120,170,120+L*sc,170,'#999',1,[4,4]);tx('0',120,186,{a:'center',s:12,c:'#333',h:0});tx('départ → arrivée',120+L*sc/2,186,{a:'center',s:12,c:'#555',h:0})}
+ const x0=110,x1=930,yb=388,yt=224,xs=t=>x0+t/T*(x1-x0),ys=w=>yb-w/(v*1.15)*(yb-yt);
+ rr(70,206,880,200,8,'rgba(255,255,255,.9)','#b9c4d4',1);
+ g.beginPath();g.moveTo(xs(0),yb);g.lineTo(xs(ta),ys(v));g.lineTo(xs(ta+tc),ys(v));g.lineTo(xs(T),yb);g.closePath();g.fillStyle='rgba(120,170,230,.28)';g.fill();
+ if(O.cons){g.fillStyle='rgba(224,138,0,.28)';g.fillRect(xs(ta),ys(v),xs(ta+tc)-xs(ta),yb-ys(v));tx('d = v × Δt',(xs(ta)+xs(ta+tc))/2,(ys(v)+yb)/2+5,{a:'center',s:14,w:'bold',c:'#8b4a00',h:0})}
+ g.beginPath();g.moveTo(xs(0),yb);g.lineTo(xs(ta),ys(v));g.lineTo(xs(ta+tc),ys(v));g.lineTo(xs(T),yb);g.strokeStyle='#1f6fd1';g.lineWidth=3;g.stroke();
+ ln(x0,yb,x1,yb,'#444',1.5);ln(x0,yb,x0,yt-8,'#444',1.5);
+ if(O.grad){[0,ta,ta+tc,T].forEach(a=>{ln(xs(a),yb,xs(a),yb+5,'#444',1.2);tx(fn(a),xs(a),yb+18,{a:'center',s:12,c:'#333',h:0})});ln(x0-4,ys(v),x0,ys(v),'#444',1.2);tx(fn(v),x0-8,ys(v)+4,{a:'right',s:12,c:'#333',h:0});tx('t (s)',x1+14,yb+34,{s:12,c:'#333',h:0,a:'right'});tx('v (m/s)',x0+6,yt-2,{s:12,c:'#333',h:0})}
+ if(O.cons){ln(x0,ys(v),xs(ta),ys(v),'#999',1,[3,3]);ln(xs(ta),ys(v),xs(ta),yb,'#999',1,[3,3]);ln(xs(ta+tc),ys(v),xs(ta+tc),yb,'#999',1,[3,3])}
+ [[0,ta,'phase 1'],[ta,ta+tc,'phase 2'],[ta+tc,T,'phase 3']].forEach(p=>tx(p[2],(xs(p[0])+xs(p[1]))/2,yt+18,{a:'center',s:12.5,w:'bold',c:'#555',h:0}));
+ ln(xs(uu),yb,xs(uu),yt,'#d1411f',1.6,[4,3]);dot(xs(uu),ys(vit(uu)),'#d1411f',6);pill('t = '+fn(uu)+' s   v = '+fn(vit(uu))+' m/s',760,56,'#a02a12')}
+// ---------------------------------------------------------------- 4. vitesse moyenne
+const SITS=['sprinter (record du 100 m)','automobile (km départ arrêté)','marathonien','moto','avion de chasse'];
+const PRE=[[100,9.58],[1000,34],[42195,7500],[100,3],[6800,10]];
+function dVit(s,m){const i=SITS.indexOf(s.sit),fr=Math.min(1,(now()%6)/4.2),x0=140,x1=860,X=x0+(x1-x0)*fr,gy=330;
+ ln(x0,gy+4,x1,gy+4,'#fff',2);rr(x0-4,gy-70,8,76,2,'#c0392b');rr(x1-4,gy-70,8,76,2,'#2d6e47');tx('départ',x0,gy-80,{a:'center',s:13,w:'bold',c:'#a02a12'});tx('arrivée',x1,gy-80,{a:'center',s:13,w:'bold',c:'#2d6e47'});
+ const b=Math.sin(now()*12);
+ if(i===0||i===2){const x=X;g.beginPath();g.arc(x+6,gy-74,9,0,7);g.fillStyle='#f2c9a5';g.fill();ln(x,gy-64,x+8,gy-36,i?'#2d6e47':'#c0392b',9);ln(x+8,gy-36,x+8+16*b,gy-8,'#333',5);ln(x+8,gy-36,x+8-16*b,gy-8,'#333',5);ln(x+2,gy-56,x+16-10*b,gy-48,'#c0392b',4);ln(x+2,gy-56,x-8+10*b,gy-46,'#c0392b',4)}
+ else if(i===1){rr(X-60,gy-48,120,36,10,'#c0392b');rr(X-30,gy-72,60,30,9,'#d9594a');wheelD(X-34,gy-10,14,X/14,0);wheelD(X+34,gy-10,14,X/14,0)}
+ else if(i===3){wheelD(X-32,gy-14,16,X/16,0);wheelD(X+32,gy-14,16,X/16,0);ln(X-32,gy-14,X,gy-40,'#333',5);ln(X,gy-40,X+32,gy-14,'#333',5);rr(X-22,gy-58,44,18,6,'#c0392b');person(X-4,gy-40,.6,'#333')}
+ else{g.beginPath();g.moveTo(X+70,gy-210);g.lineTo(X-60,gy-196);g.lineTo(X-70,gy-218);g.lineTo(X-50,gy-218);g.lineTo(X-20,gy-224);g.closePath();g.fillStyle='#7c8794';g.fill();g.beginPath();g.moveTo(X+70,gy-210);g.lineTo(X-70,gy-216);g.lineTo(X-70,gy-204);g.closePath();g.fillStyle='#5f6b78';g.fill();ln(X-70,gy-210,X-110,gy-210,'#ff9d3b',6)}
+ const sw=!O.cons;dbl(x0,gy+34,x1,gy+34,'#a02a12',2);pill('d = '+q(m,'d',dF(s.d)),(x0+x1)/2,gy+30,'#a02a12');
+ rr(400,50,200,56,10,'#222');tx(q(m,'t','')?'?':tF(fr*s.t),500,90,{a:'center',s:28,w:'bold',c:'#7dffa4',h:0});tx('chronomètre',500,44,{a:'center',s:12,c:'#555'});
+ if(m.t)tx('durée totale : ?',500,126,{a:'center',s:14,w:'bold',c:'#8b4a00'});else tx('durée mesurée : '+tF(s.t),500,126,{a:'center',s:14,w:'bold',c:'#1f4e79'})}
+// ---------------------------------------------------------------- 5. orage
+function dOrage(s,m){const t=s.t,vs=s.vs,d=t*vs,sc=.11,ox=900,gy=330,xs=ox-d*sc,k=.45,P=t*k+2.2,u=now()%P,el=Math.max(0,Math.min((u-.1)/k,t));
+ ln(60,gy+16,930,gy+16,'#222',1.5);if(O.grad){for(let km=0;km*1000*sc<=ox-60;km++){const X=ox-km*1000*sc;ln(X,gy+10,X,gy+22,'#222',1.5);tx(km+' km',X,gy+38,{a:'center',s:12,c:'#fff',h:0})}}
+ [[0,0,50],[-40,8,40],[44,6,42],[-8,-18,38]].forEach(p=>{g.beginPath();g.ellipse(xs+p[0],95+p[1],p[2]+14,28,0,0,7);g.fillStyle='#2a303d';g.fill()});
+ if(u<.32&&(u<.12||u>.2)){g.beginPath();g.moveTo(xs,115);g.lineTo(xs-14,185);g.lineTo(xs+6,190);g.lineTo(xs-12,262);g.lineTo(xs+10,205);g.lineTo(xs-4,200);g.lineTo(xs,gy);g.strokeStyle='#ffe45e';g.lineWidth=5;g.shadowColor='#fff3a0';g.shadowBlur=18;g.stroke();g.shadowBlur=0}
+ rr(ox-26,gy-52,52,52,2,'#d9c9a5');g.beginPath();g.moveTo(ox-34,gy-52);g.lineTo(ox,gy-86);g.lineTo(ox+34,gy-52);g.closePath();g.fillStyle='#a8493a';g.fill();rr(ox-8,gy-32,16,32,2,'#7a5230');
+ if(u>.1&&el<t){const r=vs*el*sc;for(let j=0;j<3;j++){if(r-j*14>0){g.beginPath();g.arc(xs,gy,r-j*14,Math.PI*1.02,Math.PI*1.98);g.strokeStyle=`rgba(255,255,255,${.8-j*.25})`;g.lineWidth=3;g.stroke()}}}
+ if(el>=t&&u>.1)pill('BOUM ! le tonnerre arrive',ox-30,gy-110,'#a02a12','right');
+ dbl(xs,gy-24,ox-40,gy-24,'#ffe45e',2);pill('d = '+q(m,'d',dF(d)),(xs+ox-40)/2,gy-30,'#a02a12');
+ rr(60,48,190,56,10,'#222');tx(fn(el)+' s',155,90,{a:'center',s:28,w:'bold',c:'#7dffa4',h:0});tx('éclair → tonnerre',155,40,{a:'center',s:12,c:'#fff',h:0})}
+// ---------------------------------------------------------------- 6. fréquence de rotation
+const UNS={'seconde':1,'minute':60,'heure':3600,'jour':86400,'année':31557600};
+const FSIT=['disque de meuleuse','disque dur','tambour de machine à laver','Terre autour du Soleil'];
+const FPRE=[[10000,'minute'],[7200,'minute'],[1200,'minute'],[1,'année']];
+function dFreq(s,m){const n=s.N/UNS[s.unit],a=now()*Math.PI,cx=500,cy=205;
+ if(s.sit===FSIT[3]){g.beginPath();g.arc(cx,cy,120,0,7);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.setLineDash([6,6]);g.stroke();g.setLineDash([]);g.beginPath();g.arc(cx,cy,36,0,7);g.fillStyle='#ffc933';g.fill();dot(cx+120*Math.cos(a),cy+120*Math.sin(a),'#2f7bd1',12);tx('Soleil',cx,cy+5,{a:'center',s:13,w:'bold',c:'#7a4a00',h:0})}
+ else{disc(cx,cy,130,a,s.sit===FSIT[1]?3:s.sit===FSIT[2]?8:6);dot(cx+130*Math.cos(a),cy+130*Math.sin(a),'#e03a1f',9)}
+ tx(q(m,'sit',s.sit),cx,cy+168,{a:'center',s:15,w:'bold',c:'#333'});pill(q(m,'N',nf(s.N))+' tour'+(s.N>1?'s':'')+' en 1 '+q(m,'unit',s.unit),cx,50,'#1f4e79');tx('animation au ralenti',860,380,{a:'right',s:12,c:'#666',h:0})}
+const nf=x=>fsg(x,6);
+// ---------------------------------------------------------------- 7. point en rotation
+const PSIT=['roue de vélo','axe de yoyo','disque de meuleuse','manège'];
+const PPRE=[[70,3],[1.5,5],[23,166.7],[800,.1]];
+function dPoint(s,m){const R=s.D/2,n=s.n,v=2*Math.PI*R/100*n,cx=500,cy=170,rp=120,a=now()*Math.PI*.9;
+ disc(cx,cy,rp,a,PSIT.indexOf(s.sit)===1?3:6);const px=cx+rp*Math.cos(a),py=cy+rp*Math.sin(a);dot(px,py,'#e03a1f',9);arrow(px,py,px-Math.sin(a)*100,py+Math.cos(a)*100,'#d1411f',4);
+ const ex=px-Math.sin(a)*100,ey=py+Math.cos(a)*100;pill('v = '+q(m,'vms',fsg(v,4)+' m/s'),ex+(ex>cx?14:-14),ey+(ey>cy?22:-8),'#a02a12',ex>cx?'left':'right');
+ if(O.cons){const b=-2.4;ln(cx,cy,cx+rp*Math.cos(b),cy+rp*Math.sin(b),'#e08a00',2.4);tx('R = '+q(m,'R',fsg(R,4)+' cm'),cx+rp*Math.cos(b)*.5-8,cy+rp*Math.sin(b)*.5-8,{a:'right',s:13,w:'bold',c:'#8b4a00'});
+  ln(92,368,92+2*Math.PI*rp*1.0,368,'#e08a00',4);ln(92,360,92,376,'#e08a00',2);ln(92+2*Math.PI*rp,360,92+2*Math.PI*rp,376,'#e08a00',2);tx('longueur parcourue en un tour par le point : 2πR = '+q(m,'per',fsg(2*Math.PI*R/100,4)+' m'),92+Math.PI*rp,356,{a:'center',s:13,w:'bold',c:'#8b4a00'})}
+ tx(q(m,'sit',s.sit),cx,cy+rp+36,{a:'center',s:15,w:'bold',c:'#333'});pill('n = '+q(m,'n',fsg(n,4)+' tr/s'),cx,34,'#1f4e79')}
+// ---------------------------------------------------------------- 8. roues d’une voiture
+function dRoue(s,m){const D=s.D/1000,per=Math.PI*D,Rp=100,gy=330,x0=130,u=Math.min(1,(now()%5)/4),ang=u*2*Math.PI,cx=x0+ang*Rp,cy=gy-Rp;
+ ln(x0,gy-6,x0,gy+16,'#d1411f',3);ln(x0+2*Math.PI*Rp,gy-6,x0+2*Math.PI*Rp,gy+16,'#d1411f',3,[4,3]);
+ wheelD(cx,cy,Rp,Math.PI/2+ang);if(O.cons){dbl(cx-Rp*.64,cy+30,cx+Rp*.64,cy+30,'#333',2);pill('D = '+q(m,'D',s.D+' mm'),cx,cy+26,'#333')}
+ dbl(x0,gy+34,x0+2*Math.PI*Rp,gy+34,'#a02a12',2);pill('1 tour : πD = '+q(m,'per',fsg(per,4)+' m'),x0+Math.PI*Rp,gy+30,'#a02a12');
+ pill('v = '+q(m,'v',s.v+' km/h'),880,60,'#1f4e79','right');tx('animation au ralenti',900,150,{a:'right',s:12,c:'#666',h:0})}
+// ---------------------------------------------------------------- 9. poulies
+function dPoulie(s,m){const d1=s.d1,d2=s.d2,sc=Math.min(22,190/Math.max(d1,d2)),r1=d1*sc/2,r2=d2*sc/2,y=210,c1=[140+r1,y],c2=[c1[0]+r1+r2+260,y],a1=now()*Math.PI*.5,a2=a1*d1/d2,t=now();
+ const dx=c2[0]-c1[0],D=dx,ph=0,al=Math.acos((r1-r2)/D);
+ [1,-1].forEach(sg=>{const psi=ph+sg*al,p1=[c1[0]+r1*Math.cos(psi),y+r1*Math.sin(psi)],p2=[c2[0]+r2*Math.cos(psi),y+r2*Math.sin(psi)];ln(p1[0],p1[1],p2[0],p2[1],'#333',6);g.lineDashOffset=-t*30*sg;ln(p1[0],p1[1],p2[0],p2[1],'#9aa3b2',2,[8,10]);g.lineDashOffset=0});
+ [[c1,r1,a1],[c2,r2,a2]].forEach(p=>{g.beginPath();g.arc(p[0][0],p[0][1],p[1]+3,0,7);g.fillStyle='#333';g.fill();disc(p[0][0],p[0][1],p[1],p[2],5);dot(p[0][0]+p[1]*Math.cos(p[2]),p[0][1]+p[1]*Math.sin(p[2]),'#e03a1f',Math.max(4,p[1]*.1))});
+ pill('poulie 1 : ⌀ '+q(m,'d1',fn(d1)+' cm'),c1[0],y+r1+36,'#1f4e79');pill('poulie 2 : ⌀ '+q(m,'d2',fn(d2)+' cm'),c2[0],y+r2+36,'#8b4a00');
+ tx('n₁ = '+q(m,'n1',s.n1+' tr/min'),c1[0],y-r1-16,{a:'center',s:14,w:'bold',c:'#1f4e79'});tx('n₂ = '+q(m,'n2',fsg(s.n1*d1/d2,4)+' tr/min'),c2[0],y-r2-16,{a:'center',s:14,w:'bold',c:'#8b4a00'});
+ const mx=(c1[0]+c2[0])/2,by=y-(r1+r2)/2-12;arrow(mx-40,by,mx+40,by,'#d1411f',3);pill('v courroie = '+q(m,'vc',fsg(Math.PI*d1/100*s.n1/60,4)+' m/s'),mx,by-12,'#a02a12')}
+// ---------------------------------------------------------------- 10. moteur → roues
+function dChaine(s,m){const nm=s.nm,nb=nm/s.b,nr=nb/s.p,a0=now()*Math.PI*.8,xs=[110,340,570,800],ns=[nm,nb,nr,nr],y=200,names=['moteur','boîte de vitesses','pont','roue'];
+ [[1,'÷ '+q(m,'b',fn(s.b))],[2,'÷ '+q(m,'p',fn(s.p))]].forEach(p=>{arrow(xs[p[0]-1]+58,y,xs[p[0]]-58,y,'#555',3);tx(p[1],(xs[p[0]-1]+xs[p[0]])/2,y-14,{a:'center',s:15,w:'bold',c:'#8b4a00'})});
+ arrow(xs[2]+58,y,xs[3]-58,y,'#555',3);
+ xs.forEach((x,i)=>{if(i<3)gearC(x,y,40,a0*ns[i]/nm*(i%2?-1:1));else wheelD(x,y,44,a0*nr/nm,1);tx(names[i],x,y+82,{a:'center',s:14,w:'bold',c:'#333'})});
+ tx('n = '+q(m,'nm',s.nm+' tr/min'),xs[0],y+104,{a:'center',s:13,w:'bold',c:'#1f4e79'});tx('n = '+q(m,'nb',fsg(nb,4)+' tr/min'),xs[1],y+104,{a:'center',s:13,w:'bold',c:'#1f4e79'});tx('n = '+q(m,'nr',fsg(nr,4)+' tr/min'),xs[2],y+104,{a:'center',s:13,w:'bold',c:'#1f4e79'});tx('n = '+q(m,'nrs',fsg(nr/60,4)+' tr/s'),xs[3],y+104,{a:'center',s:13,w:'bold',c:'#1f4e79'});
+ tx('⌀ roue = '+q(m,'D',fn(s.D)+' m'),xs[3],y+126,{a:'center',s:13,c:'#333'});
+ rr(60,350,880,6,2,'#8c9097');pill('vitesse de la voiture : '+q(m,'vk',fsg(Math.PI*s.D*nr/60*3.6,4)+' km/h'),500,336,'#a02a12')}
+// ---------------------------------------------------------------- 11. contrôle par tronçon
+function dTroncon(s,m){const dt=s.t2-s.t1,u=Math.min(1,(now()%5)/3.6),x0=190,x1=810,X=x0+(x1-x0)*u,gy=300;
+ rr(BX,gy-8,BW,60,0,'#6e7279');ln(BX,gy+22,BX+BW,gy+22,'#fff',3,[26,20]);
+ [[x0,s.t1,'1er portique'],[x1,s.t2,'2e portique']].forEach(p=>{rr(p[0]-90,gy-100,8,116,2,'#555');rr(p[0]+82,gy-100,8,116,2,'#555');rr(p[0]-90,gy-104,180,16,3,'#444');rr(p[0]-12,gy-90,24,14,3,'#222');pill(hms(p[1]),p[0],gy-122,'#1f4e79')});
+ rr(X-60,gy-6,120,34,10,'#c0392b');rr(X-28,gy-30,56,28,9,'#d9594a');wheelD(X-34,gy+28,12,X/12,0);wheelD(X+34,gy+28,12,X/12,0);
+ dbl(x0,gy-166,x1,gy-166,'#a02a12',2);pill('d = '+q(m,'d',fn(s.d)+' km'),(x0+x1)/2,gy-172,'#a02a12');
+ g.beginPath();g.arc(90,70,36,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=8;g.strokeStyle='#d33';g.stroke();tx(String(s.lim),90,79,{a:'center',s:26,w:'bold',c:'#111',h:0});tx('limitation',90,126,{a:'center',s:12,c:'#333',h:0});
+ pill('Δt = '+q(m,'dt',fn(dt)+' s'),500,gy+78,'#a02a12')}
+// ---------------------------------------------------------------- 12. guépard et gazelle
+function dChasse(s,m){const rel=(s.vg-s.vz)/3.6,tc=rel>0?s.gap/rel:Infinity,tf=Math.min(isFinite(tc)?tc:s.tmax,s.tmax),k=.35,P=tf*k+1.6,u=now()%P,el=Math.min(u/k,tf),gy=310;
+ const xg=s.vg/3.6*el,xz=s.gap+s.vz/3.6*el,Dm=Math.max(s.vg/3.6*tf,s.gap+s.vz/3.6*tf)+40,sc=800/Dm,px=x=>80+x*sc;
+ ln(60,gy+16,940,gy+16,'#7a5a22',1.5);const stp=[10,20,50,100,200,500].find(x=>Dm/x<=9)||500;if(O.grad)for(let x=0;x<=Dm;x+=stp){ln(px(x),gy+10,px(x),gy+22,'#7a5a22',1.5);tx(String(x),px(x),gy+38,{a:'center',s:12,c:'#444',h:0})}if(O.grad)tx('m',940,gy+38,{a:'right',s:12,c:'#444',h:0});
+ animal(px(xz),gy,'#b5763a',0,el,1.5);animal(px(xg),gy,'#e8b43a',1,el,1.6);
+ if(xz-xg>2){const ya=gy-130;dbl(px(xg)+66,ya,px(xz)-12,ya,'#a02a12',1.6);pill('écart : '+fn(Math.max(0,xz-xg))+' m',(px(xg)+px(xz))/2+30,ya-12,'#a02a12')}
+ rr(60,40,200,52,10,'#222');tx(fn(el)+' s',160,80,{a:'center',s:26,w:'bold',c:'#7dffa4',h:0});
+ if(el>=tf&&u>.1)pill(tc<=s.tmax?'rattrapée !':'la gazelle s’échappe',px((xg+xz)/2),gy-150,tc<=s.tmax?'#2d6e47':'#a02a12')}
+// ---------------------------------------------------------------- 13. compteur et pneus
+function dPneus(s,m){const a=now()*Math.PI*.8,gy=330,r1=s.D1*1.05,r2=s.D2*1.05,per1=Math.PI*s.D1/100,per2=Math.PI*s.D2/100;
+ ln(40,gy,520,gy,'#555',2);wheelD(170,gy-r1,r1,a);wheelD(400,gy-r2,r2,a);tx('pneus d’origine : ⌀ '+q(m,'D1',s.D1+' cm'),170,gy+34,{a:'center',s:13,w:'bold',c:'#1f4e79'});tx('pneus plus grands : ⌀ '+q(m,'D2',s.D2+' cm'),400,gy+34,{a:'center',s:13,w:'bold',c:'#8b4a00'});
+ tx('même fréquence de rotation n',285,60,{a:'center',s:14,w:'bold',c:'#333'});
+ rr(570,50,370,300,10,'rgba(255,255,255,.93)','#b9c4d4',1);tx('distance parcourue en un tour',755,80,{a:'center',s:14,w:'bold',c:'#333',h:0});
+ const bs=300/Math.max(per1,per2);rr(590,100,per1*bs,28,5,'#6aa2e0');tx('πD₁ = '+q(m,'p1',fn(per1)+' m'),600,120,{s:13,w:'bold',c:'#0b2a4f',h:0});rr(590,140,per2*bs,28,5,'#f0a860');tx('πD₂ = '+q(m,'p2',fn(per2)+' m'),600,160,{s:13,w:'bold',c:'#5a3000',h:0});
+ tx('compteur (étalonné pour D₁)',755,214,{a:'center',s:13,c:'#333',h:0});pill(q(m,'vc',s.vc+' km/h'),755,244,'#1f4e79');tx('vitesse réelle de la voiture',755,288,{a:'center',s:13,c:'#333',h:0});pill(q(m,'vr',fsg(s.vc*s.D2/s.D1,4)+' km/h'),755,318,'#a02a12')}
+// ---------------------------------------------------------------- 14. vélo
+function dVelo(s,m){const n=s.v/3.6/(Math.PI*s.D/100),rap=n/s.np,gy=340,rw=Math.min(95,s.D*1.3),rear=[230,gy-rw],front=[640,gy-rw],bb=[430,gy-rw+22],ap=now()*Math.PI*2*.12,aw=ap*rap,rp=48,rs=Math.max(8,Math.min(55,rp/rap));
+ ln(30,gy,970,gy,'#555',2);wheelD(rear[0],rear[1],rw,aw,0);wheelD(front[0],front[1],rw,aw,0);
+ ln(rear[0],rear[1],bb[0],bb[1],'#c0392b',6);ln(bb[0],bb[1],front[0]-30,front[1]-100,'#c0392b',6);ln(rear[0],rear[1],bb[0]-30,bb[1]-130,'#c0392b',6);ln(bb[0]-30,bb[1]-130,front[0]-30,front[1]-100,'#c0392b',6);ln(bb[0],bb[1],bb[0]-30,bb[1]-130,'#c0392b',6);ln(front[0]-30,front[1]-100,front[0],front[1],'#555',5);ln(front[0]-30,front[1]-100,front[0]-50,front[1]-122,'#222',6);rr(bb[0]-50,bb[1]-142,40,8,3,'#222');
+ const al=Math.acos((rp-rs)/(rear[0]-bb[0]));[1,-1].forEach(sg=>{const psi=Math.PI+sg*al;ln(bb[0]+rp*Math.cos(psi+Math.PI),bb[1]+rp*Math.sin(psi+Math.PI),rear[0]+rs*Math.cos(psi+Math.PI),rear[1]+rs*Math.sin(psi+Math.PI),'#444',2)});
+ gearC(bb[0],bb[1],rp-6,ap,'#6b7482');gearC(rear[0],rear[1],rs-2,aw,'#6b7482');
+ const pxx=bb[0]+70*Math.cos(ap),pyy=bb[1]+70*Math.sin(ap);ln(bb[0],bb[1],pxx,pyy,'#222',6);rr(pxx-14,pyy-4,28,8,3,'#222');
+ pill('v = '+q(m,'v',s.v+' km/h'),840,60,'#1f4e79','right');pill('pédalier : '+q(m,'np',fn(s.np)+' tr/s'),bb[0],74,'#8b4a00');tx('⌀ roue = '+q(m,'D',s.D+' cm'),rear[0],gy+34,{a:'center',s:13,w:'bold',c:'#333'})}
+// ---------------------------------------------------------------- 15. grande roue
+function dGrande(s,m){const R=125,cx=420,cy=215,a=now()*Math.PI*.4,v=Math.PI*s.D/(s.T*60),vk=v*3.6;
+ ln(cx-60,cy+R+50,cx,cy,'#777',6);ln(cx+60,cy+R+50,cx,cy,'#777',6);g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle='#777';g.lineWidth=5;g.stroke();
+ for(let k=0;k<12;k++){const b=a+k*Math.PI/6;ln(cx,cy,cx+R*Math.cos(b),cy+R*Math.sin(b),'#aaa',2);const x=cx+R*Math.cos(b),y=cy+R*Math.sin(b);rr(x-10,y,20,18,4,k?'#d9594a':'#e08a00')}
+ const px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);arrow(px,py,px-Math.sin(a)*70,py+Math.cos(a)*70,'#d1411f',4);if(O.cons){ln(cx,cy,cx,cy-R,'#e08a00',2);tx('D/2',cx+6,cy-R/2,{s:13,w:'bold',c:'#8b4a00'})}
+ pill('⌀ '+q(m,'D',s.D+' m'),cx,70,'#1f4e79');pill('1 tour : '+q(m,'T',s.T+' min'),cx,100,'#8b4a00');
+ rr(700,60,250,290,10,'rgba(255,255,255,.93)','#b9c4d4',1);tx('comparaison de vitesses (km/h)',825,86,{a:'center',s:13,w:'bold',c:'#333',h:0});
+ const mx=Math.max(vk,s.vm,1),bs=170/mx;rr(740,150,Math.max(2,vk*bs),30,5,'#6aa2e0');tx('nacelle : '+q(m,'vk',fsg(vk,3)+' km/h'),740,142,{s:13,w:'bold',c:'#0b2a4f',h:0});rr(740,230,s.vm*bs,30,5,'#f0a860');tx('marcheur : '+fn(s.vm)+' km/h',740,222,{s:13,w:'bold',c:'#5a3000',h:0});person(900,330,.8,'#3f6fb5')}
+// ---------------------------------------------------------------- définitions
+const P=(key,l,min,max,step,val,fmt,o)=>Object.assign({key,l,min,max,step,val,fmt:fmt||fn},o||{});
+const L_=(key,l,val,list,o)=>P(key,l,0,0,1,val,v=>v,Object.assign({list},o||{}));
+const TABS=[
+{n:'Référentiel',
+ params:[P('v','Vitesse de la voiture',20,130,10,80,v=>v+' km/h'),L_('ref','Référentiel d’observation',REFS[0],REFS),L_('obj','Objet observé',OBJS[1],OBJS)],
+ rows:{vms:'Vitesse de la voiture en m/s',mvt:'Mouvement de l’objet dans ce référentiel'},
+ vals:s=>({vms:fn(s.v/3.6)+' m/s',mvt:MVT[REFS.indexOf(s.ref)][OBJS.indexOf(s.obj)]}),
+ en:v=>`Une voiture roule à ${v.v} (soit ${v.vms}) sur une route rectiligne. Référentiel d’observation : ${v.ref}. Objet observé : ${v.obj}. Dans ce référentiel, son mouvement est : ${v.mvt}.`,draw:dRef},
+{n:'Qualifier un mouvement',
+ params:[L_('type','Type d’enregistrement','rectiligne uniforme',['rectiligne uniforme','rectiligne accélérée','circulaire uniforme']),L_('dt','Durée entre deux positions',1,[.5,1,2,5,10],{fmt:v=>fn(v)+' ms'}),P('d','Distance entre deux points voisins (premier écart)',.5,6,.5,3,v=>fn(v)+' cm'),P('inc','Augmentation de l’écart à chaque intervalle',.5,2,.5,1,v=>fn(v)+' cm'),P('R','Rayon du cercle',1,10,1,5,v=>v+' cm'),L_('N','Intervalles par tour',10,[6,8,10,12,16,20])],
+ rows:{traj:'Trajectoire',vit:'Nature de la vitesse',v:'Vitesse (moyenne)',n:'Fréquence de rotation',T:'Durée d’un tour'},
+ hide:s=>s.type==='circulaire uniforme'?['d','inc']:s.type==='rectiligne uniforme'?['inc','R','N','n','T']:['R','N','n','T'],
+ vals:s=>{const c=s.type==='circulaire uniforme',a=s.type==='rectiligne accélérée',n=1/(s.N*s.dt/1000);let v;if(c)v=2*Math.PI*s.R/100*n;else if(a)v=(5*s.d+10*s.inc)*10/(5*s.dt);else v=s.d*10/s.dt;return{traj:c?'circulaire':'rectiligne',vit:a?'variée (elle augmente)':'uniforme',v:fsg(v,4)+' m/s',n:fsg(n,4)+' tr/s',T:fn(s.N*s.dt)+' ms'}},
+ en:(v,s)=>Mk.type?`La position d’un solide est relevée toutes les ${v.dt} (voir la figure). Trajectoire : ${v.traj} ; vitesse : ${v.vit} ; valeur de la vitesse : ${v.v}.`:s.type==='circulaire uniforme'?`La position d’un solide est relevée toutes les ${v.dt} : les points sont régulièrement espacés sur un cercle de rayon ${v.R} et le solide fait un tour en ${v.N} intervalles. Trajectoire : ${v.traj} ; vitesse : ${v.vit}, de valeur ${v.v}. Fréquence de rotation : ${v.n} ; durée d’un tour : ${v.T}.`:`La position d’un solide est relevée toutes les ${v.dt} ; les points sont alignés et ${s.type==='rectiligne uniforme'?`deux points voisins sont toujours distants de ${v.d}`:`les écarts successifs valent ${v.d}, puis augmentent de ${v.inc} à chaque intervalle`}. Trajectoire : ${v.traj} ; vitesse : ${v.vit}, de valeur ${v.v}.`,draw:dChrono},
+{n:'Tapis roulant',
+ params:[P('vm','Vitesse maximale',.2,1.5,.1,.6,v=>fn(v)+' m/s'),P('ta','Durée de la phase 1 (la vitesse augmente)',1,8,1,4,v=>v+' s'),P('tc','Durée de la phase 2',2,20,1,8,v=>v+' s'),P('td','Durée de la phase 3 (la vitesse diminue)',1,8,1,4,v=>v+' s')],
+ rows:{nat1:'Nature du mouvement, phase 1',nat2:'Nature du mouvement, phase 2',nat3:'Nature du mouvement, phase 3',d2:'Distance parcourue pendant la phase 2',dt:'Distance totale parcourue'},
+ vals:s=>({nat1:'rectiligne accéléré',nat2:'rectiligne uniforme',nat3:'rectiligne ralenti',d2:fn(s.vm*s.tc)+' m',dt:fn(s.vm*(s.ta/2+s.tc+s.td/2))+' m'}),
+ en:v=>`Un tapis roulant rectiligne a le comportement suivant : sa vitesse passe régulièrement de 0 à ${v.vm} en ${v.ta} (phase 1), reste égale à ${v.vm} pendant ${v.tc} (phase 2), puis diminue régulièrement jusqu’à 0 en ${v.td} (phase 3). Nature du mouvement : phase 1 : ${v.nat1} ; phase 2 : ${v.nat2} ; phase 3 : ${v.nat3}. Distance parcourue pendant la phase 2 : ${v.d2} ; distance totale : ${v.dt}.`,draw:dTapis},
+{n:'Vitesse moyenne',
+ params:[L_('sit','Situation','sprinter (record du 100 m)',SITS,{onset:(s,v)=>{const p=PRE[SITS.indexOf(v)];s.d=p[0];s.t=p[1]}}),P('d','Distance parcourue',1,100000,1,100,dF,{log:[1,1e5]}),P('t','Durée du parcours',.5,36000,1,9.58,tF,{log:[.5,36000]})],
+ rows:{vms:'Vitesse moyenne en m/s',vkh:'Vitesse moyenne en km/h'},
+ vals:s=>({vms:fsg(s.d/s.t,4)+' m/s',vkh:fsg(s.d/s.t*3.6,4)+' km/h'}),
+ en:v=>`Situation : ${v.sit}. Le mobile parcourt ${v.d} en ${v.t}. Sa vitesse moyenne est ${v.vms}, soit ${v.vkh}.`,draw:dVit},
+{n:'Éclair et tonnerre',
+ params:[P('t','Durée entre l’éclair et le tonnerre',1,20,1,5,v=>v+' s'),P('vs','Célérité du son dans l’air',320,360,5,340,v=>v+' m/s')],
+ rows:{d:'Distance de l’orage en m',dk:'Distance de l’orage en km'},
+ vals:s=>({d:fn(s.t*s.vs)+' m',dk:fn(s.t*s.vs/1000)+' km'}),
+ en:v=>`Pendant un orage, on compte ${v.t} entre l’éclair (vu instantanément) et le tonnerre. Le son se propage à ${v.vs}. L’orage est à ${v.d}, soit ${v.dk}.`,draw:dOrage},
+{n:'Fréquence de rotation',
+ params:[L_('sit','Objet qui tourne',FSIT[0],FSIT,{onset:(s,v)=>{const p=FPRE[FSIT.indexOf(v)];s.N=p[0];s.unit=p[1]}}),P('N','Nombre de tours',1,20000,1,10000,nf,{log:[1,20000]}),L_('unit','Durée (en 1…)','minute',Object.keys(UNS))],
+ rows:{ns:'Fréquence de rotation n en tr/s',nm:'Fréquence de rotation en tr/min',T:'Durée d’un tour'},
+ vals:s=>{const n=s.N/UNS[s.unit];return{ns:sci(n)+' tr/s',nm:sci(n*60)+' tr/min',T:tF(1/n)}},
+ en:v=>`Objet : ${v.sit}. Il effectue ${v.N} tour(s) en 1 ${v.unit}. Sa fréquence de rotation est n = ${v.ns} (soit ${v.nm}) et un tour dure ${v.T}.`,draw:dFreq},
+{n:'Vitesse d’un point en rotation',
+ params:[L_('sit','Objet qui tourne',PSIT[0],PSIT,{onset:(s,v)=>{const p=PPRE[PSIT.indexOf(v)];s.D=p[0];s.n=p[1]}}),P('D','Diamètre',1,1000,1,70,v=>fsg(v,4)+' cm',{log:[1,1000]}),P('n','Fréquence de rotation',.1,200,1,3,v=>fsg(v,4)+' tr/s',{log:[.1,200]})],
+ rows:{R:'Rayon R',per:'Longueur parcourue en un tour (2πR)',T:'Durée d’un tour',vms:'Vitesse d’un point du bord en m/s',vkh:'Vitesse d’un point du bord en km/h'},
+ vals:s=>{const R=s.D/2,v=2*Math.PI*R/100*s.n;return{R:fsg(R,4)+' cm',per:fsg(2*Math.PI*R/100,4)+' m',T:tF(1/s.n),vms:fsg(v,4)+' m/s',vkh:fsg(v*3.6,4)+' km/h'}},
+ en:v=>`Objet : ${v.sit}, de diamètre ${v.D} (rayon ${v.R}), qui tourne à ${v.n}. Un point du bord parcourt ${v.per} en un tour, qui dure ${v.T}. Sa vitesse est v = 2πRn = ${v.vms}, soit ${v.vkh}.`,draw:dPoint},
+{n:'Roues d’une voiture',
+ params:[P('v','Vitesse de la voiture',10,200,5,130,v=>v+' km/h'),P('D','Diamètre des roues',200,800,10,540,v=>v+' mm')],
+ rows:{vms:'Vitesse en m/s',per:'Distance parcourue en un tour de roue',n:'Fréquence de rotation des roues en tr/s',nm:'Fréquence de rotation des roues en tr/min'},
+ vals:s=>{const per=Math.PI*s.D/1000,n=s.v/3.6/per;return{vms:fsg(s.v/3.6,4)+' m/s',per:fsg(per,4)+' m',n:fsg(n,4)+' tr/s',nm:fsg(n*60,4)+' tr/min'}},
+ en:v=>`Une voiture roule à ${v.v} (${v.vms}). Le diamètre de ses roues est ${v.D}. Quand les roues font un tour, la voiture parcourt ${v.per} ; la fréquence de rotation des roues est ${v.n}, soit ${v.nm}.`,draw:dRoue},
+{n:'Poulies et courroie',
+ params:[P('d1','Diamètre de la poulie 1',2,20,.5,5,v=>fn(v)+' cm'),P('n1','Fréquence de rotation de la poulie 1',100,3000,50,1100,v=>v+' tr/min'),P('d2','Diamètre de la poulie 2',2,40,.1,7.6,v=>fn(v)+' cm')],
+ rows:{n1s:'n₁ en tr/s',vc:'Vitesse linéaire de la courroie',n2:'n₂ de la poulie 2 en tr/min',n2s:'n₂ de la poulie 2 en tr/s'},
+ vals:s=>{const n2=s.n1*s.d1/s.d2;return{n1s:fsg(s.n1/60,4)+' tr/s',vc:fsg(Math.PI*s.d1/100*s.n1/60,4)+' m/s',n2:fsg(n2,4)+' tr/min',n2s:fsg(n2/60,4)+' tr/s'}},
+ en:v=>`La poulie 1, de diamètre ${v.d1}, tourne à n₁ = ${v.n1} (${v.n1s}) et entraîne la poulie 2, de diamètre ${v.d2}, par une courroie. Un point de la courroie a pour vitesse ${v.vc}. La poulie 2 tourne à n₂ = n₁ × d₁ ÷ d₂ = ${v.n2}, soit ${v.n2s}.`,draw:dPoulie},
+{n:'Du moteur aux roues',
+ params:[P('nm','Fréquence de rotation du moteur',1000,6000,100,3000,v=>v+' tr/min'),P('b','Rapport de boîte (÷)',1,4,.1,1.9,fn),P('p','Rapport du pont (÷)',1.5,5,.1,3.3,fn),P('D','Diamètre des roues',.4,.8,.05,.6,v=>fn(v)+' m')],
+ rows:{nb:'Fréquence après la boîte en tr/min',nr:'Fréquence des roues en tr/min',nrs:'Fréquence des roues en tr/s',vms:'Vitesse de la voiture en m/s',vk:'Vitesse de la voiture en km/h'},
+ vals:s=>{const nr=s.nm/s.b/s.p,v=Math.PI*s.D*nr/60;return{nb:fsg(s.nm/s.b,4)+' tr/min',nr:fsg(nr,4)+' tr/min',nrs:fsg(nr/60,4)+' tr/s',vms:fsg(v,4)+' m/s',vk:fsg(v*3.6,4)+' km/h'}},
+ en:v=>`Un moteur tourne à ${v.nm}. La fréquence de rotation est divisée par le rapport de boîte ${v.b}, puis par le rapport du pont ${v.p}. Les roues, de diamètre ${v.D}, tournent donc à ${v.nr} (${v.nrs}) et la voiture roule à ${v.vms}, soit ${v.vk}.`,
+draw:dChaine},
+{n:'Contrôle par tronçon',
+ params:[P('d','Distance entre les deux portiques',1,10,.5,2.5,v=>fn(v)+' km'),P('t1','Passage sous le 1er portique',0,3500,1,725,hms,{onset:(s)=>{if(s.t2<=s.t1+5)s.t2=Math.min(3600,s.t1+5)}}),P('t2','Passage sous le 2e portique',5,3600,1,779,hms,{onset:(s)=>{if(s.t2<=s.t1+5)s.t1=Math.max(0,s.t2-5)}}),L_('lim','Vitesse limite',130,[50,70,80,90,110,130],{fmt:v=>v+' km/h'})],
+ rows:{dt:'Durée du trajet entre les portiques',vms:'Vitesse moyenne en m/s',vk:'Vitesse moyenne en km/h',ver:'Limitation respectée ?'},
+ vals:s=>{const dt=s.t2-s.t1,v=s.d*1000/dt;return{dt:fn(dt)+' s',vms:fsg(v,4)+' m/s',vk:fsg(v*3.6,4)+' km/h',ver:v*3.6<=s.lim?'oui':'non (excès de '+fsg(v*3.6-s.lim,3)+' km/h)'}},
+ en:v=>`Sur une route limitée à ${v.lim}, deux portiques de contrôle sont distants de ${v.d}. Une voiture passe sous le premier à ${v.t1} et sous le second à ${v.t2}. Elle met ${v.dt}, sa vitesse moyenne est ${v.vms}, soit ${v.vk}. Limitation respectée : ${v.ver}.`,draw:dTroncon},
+{n:'Guépard et gazelle',
+ params:[P('vg','Vitesse du guépard',60,120,5,100,v=>v+' km/h'),P('vz','Vitesse de la gazelle',40,100,5,80,v=>v+' km/h'),P('gap','Distance qui les sépare au départ',10,200,5,60,v=>v+' m'),P('tmax','Durée pendant laquelle le guépard tient sa vitesse',5,40,1,20,v=>v+' s')],
+ rows:{gain:'Distance gagnée par seconde',tc:'Durée pour rattraper la gazelle',dc:'Distance courue par le guépard',ver:'Le guépard rattrape-t-il la gazelle ?'},
+ vals:s=>{const rel=(s.vg-s.vz)/3.6,tc=rel>0?s.gap/rel:Infinity;return{gain:fsg(Math.max(0,rel),3)+' m/s',tc:isFinite(tc)?fsg(tc,3)+' s':'jamais',dc:isFinite(tc)?fsg(s.vg/3.6*tc,3)+' m':'—',ver:isFinite(tc)&&tc<=s.tmax?'oui':'non'}},
+ en:v=>`Un guépard lancé à ${v.vg} poursuit une gazelle qui s’enfuit en ligne droite à ${v.vz}. Au début, ${v.gap} les séparent et le guépard ne peut tenir sa vitesse que ${v.tmax}. Il gagne ${v.gain} sur la gazelle. Durée nécessaire : ${v.tc} ; distance courue : ${v.dc}. Rattrape-t-il la gazelle ? ${v.ver}.`,draw:dChasse},
+{n:'Compteur et pneus',
+ params:[P('D1','Diamètre des roues d’origine',50,80,1,62,v=>v+' cm'),P('D2','Diamètre des nouveaux pneus',50,80,1,66,v=>v+' cm'),P('vc','Vitesse indiquée par le compteur',40,200,5,130,v=>v+' km/h')],
+ rows:{p1:'Distance par tour (roue d’origine)',p2:'Distance par tour (nouveaux pneus)',vr:'Vitesse réelle de la voiture',ec:'Écart avec le compteur'},
+ vals:s=>{const vr=s.vc*s.D2/s.D1;return{p1:fsg(Math.PI*s.D1/100,4)+' m',p2:fsg(Math.PI*s.D2/100,4)+' m',vr:fsg(vr,4)+' km/h',ec:(vr>=s.vc?'+':'−')+fsg(Math.abs(vr-s.vc),3)+' km/h'}},
+ en:v=>`Le compteur d’une voiture calcule la vitesse à partir de la fréquence de rotation des roues, pour des roues de diamètre ${v.D1}. On monte des pneus de diamètre ${v.D2} et le compteur indique ${v.vc}. Un tour de roue fait maintenant parcourir ${v.p2} au lieu de ${v.p1} : la vitesse réelle est ${v.vr} (écart : ${v.ec}).`,draw:dPneus},
+{n:'Rapport de transmission à vélo',
+ params:[P('v','Vitesse souhaitée',10,50,1,25,v=>v+' km/h'),P('np','Fréquence de pédalage',.5,2,.1,1.2,v=>fn(v)+' tr/s'),P('D','Diamètre des roues',50,80,2,70,v=>v+' cm')],
+ rows:{nr:'Fréquence de rotation de la roue en tr/s',rap:'Rapport de transmission (tours de roue par tour de pédalier)'},
+ vals:s=>{const n=s.v/3.6/(Math.PI*s.D/100);return{nr:fsg(n,4)+' tr/s',rap:fsg(n/s.np,3)}},
+ en:v=>`Un cycliste veut rouler à ${v.v} en pédalant à ${v.np}. Ses roues ont un diamètre de ${v.D}. La roue doit tourner à ${v.nr}. Le rapport de transmission, nombre de tours de roue pour un tour de pédalier, vaut ${v.rap}.`,draw:dVelo},
+{n:'La grande roue',
+ params:[P('D','Diamètre de la grande roue',10,150,5,60,v=>v+' m'),P('T','Durée d’un tour',1,30,1,15,v=>v+' min'),P('vm','Vitesse d’un bon marcheur',3,7,.5,5,v=>fn(v)+' km/h')],
+ rows:{per:'Distance d’un tour (périmètre)',vms:'Vitesse d’une nacelle en m/s',vk:'Vitesse d’une nacelle en km/h',cmp:'Comparée à la marche'},
+ vals:s=>{const v=Math.PI*s.D/(s.T*60)*3.6,r=v/s.vm;return{per:fsg(Math.PI*s.D,4)+' m',vms:fsg(v/3.6,3)+' m/s',vk:fsg(v,3)+' km/h',cmp:Math.abs(r-1)<.1?'à peu près aussi rapide':r<1?'environ '+fsg(1/r,2)+' fois plus lente':'environ '+fsg(r,2)+' fois plus rapide'}},
+ en:v=>`Une grande roue de ${v.D} de diamètre fait un tour en ${v.T}. Un visiteur affirme qu’elle tourne aussi vite qu’un marcheur à ${v.vm}. Une nacelle parcourt ${v.per} en un tour : sa vitesse est ${v.vms}, soit ${v.vk}. Elle est ${v.cmp}.`,draw:dGrande}
+];
+const BGS=[bgSky,bgLab,bgHall,bgRoute,bgStorm,bgLab,bgLab,bgRoute,bgLab,bgLab,bgRoute,bgSavane,bgRoute,bgRoute,bgFair];
+// ---------------------------------------------------------------- moteur
+let cur=0,S,Mk,O={grad:1,cons:1,bg:1};const el=id=>document.getElementById(id);
+const sv=(p,v)=>p.list?p.list.indexOf(v):p.log?Math.round(1000*Math.log(v/p.log[0])/Math.log(p.log[1]/p.log[0])):v;
+const vs=(p,x)=>p.list?p.list[x]:p.log?+(p.log[0]*Math.pow(p.log[1]/p.log[0],x/1000)).toPrecision(3):x;
+function init(i){S={};TABS[i].params.forEach(p=>S[p.key]=p.val);Mk={}}
+function build(){const t=TABS[cur];
+ const mk=key=>`<label class="chk m"><input type="checkbox" id="m_${key}"> à déterminer</label>`;
+ const sl=p=>{const mn=p.list||p.log?0:p.min,mx=p.list?p.list.length-1:p.log?1000:p.max,st=p.list||p.log?1:p.step;return `<div class="r2"><div class="h"><label>${p.l}</label><output id="o_${p.key}"></output>${mk(p.key)}</div><input type="range" id="${p.key}" min="${mn}" max="${mx}" step="${st}" value="${sv(p,S[p.key])}"></div>`};
+ const dv=k=>`<div class="r2"><div class="h"><label>${t.rows[k]}</label><output id="o_${k}"></output>${mk(k)}</div></div>`;
+ $('#ctl').innerHTML=`<fieldset class="gr"><legend>Données de la situation</legend>${t.params.map(sl).join('')}</fieldset><fieldset><legend>Grandeurs à observer</legend>${Object.keys(t.rows).map(dv).join('')}</fieldset>`;
+ t.params.forEach(p=>{el(p.key).oninput=e=>{S[p.key]=vs(p,+e.target.value);if(p.onset)p.onset(S,S[p.key]);sync()}});
+ [...t.params.map(p=>p.key),...Object.keys(t.rows)].forEach(k=>{el('m_'+k).onchange=e=>{Mk[k]=e.target.checked?1:0;sync()}});
+ sync()}
+function sync(){const t=TABS[cur],V=t.vals(S),hd=t.hide?t.hide(S):[];
+ t.params.forEach(p=>{const i=el(p.key);i.value=sv(p,S[p.key]);i.hidden=!!Mk[p.key];el('o_'+p.key).textContent=Mk[p.key]?'?':p.fmt(S[p.key]);el('m_'+p.key).checked=!!Mk[p.key];i.closest('.r2').hidden=hd.includes(p.key)});
+ Object.keys(t.rows).forEach(k=>{el('o_'+k).textContent=Mk[k]?'?':V[k];el('m_'+k).checked=!!Mk[k];el('o_'+k).closest('.r2').hidden=hd.includes(k)});
+ const vv={};t.params.forEach(p=>vv[p.key]=Mk[p.key]?'<b class="qq">?</b>':'<b>'+p.fmt(S[p.key])+'</b>');Object.keys(V).forEach(k=>vv[k]=Mk[k]?'<b class="qq">?</b>':'<b>'+V[k]+'</b>');
+ $('#en').innerHTML=t.en(vv,S)}
+function go(i){cur=i;init(i);$('#tabs').innerHTML=TABS.map((t,j)=>`<button class="tab${j===i?' on':''}" data-i="${j}">${j+1}. ${t.n}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));build()}
+$('#pre').onclick=()=>{init(cur);build()};$('#all').onclick=()=>{Mk={};build()};
+['grad','cons','bg'].forEach(k=>el('o_'+k).onchange=e=>{O[k]=e.target.checked?1:0});
+function draw(){g.fillStyle='#fff';g.fillRect(0,0,W,H);const t=TABS[cur];g.save();g.beginPath();g.rect(30,6,W-40,H-32);g.clip();if(O.bg)BGS[cur]();g.restore();g.save();g.beginPath();g.rect(0,0,W,H);g.clip();t.draw(S,Mk);g.restore()}
+function loop(){fit();draw();requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

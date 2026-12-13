@@ -459,6 +459,42 @@ window.CATALOGUE = {
    "resume": "Animation de freinage : mesurer distances de réaction et de freinage sur la règle."
   },
   {
+   "id": "chimie-solution-situations-concretes",
+   "titre": "La chimie en solution : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-solutions",
+   "mobile": false,
+   "url": "ressources/sciences/solutions/chimie-solution-situations-concretes.html",
+   "resume": "Atomes et ions, solutions conductrices, tests d'ions, pH, dilution, dosage, concentration : on cache une grandeur et on la retrouve."
+  },
+  {
+   "id": "mouvement-situations-concretes",
+   "titre": "Le mouvement : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-mecanique",
+   "mobile": false,
+   "url": "ressources/sciences/mecanique/mouvement-situations-concretes.html",
+   "resume": "Référentiel, vitesse moyenne, fréquence de rotation, poulies et courroie : on cache une grandeur et on la retrouve."
+  },
+  {
+   "id": "son-situations-concretes",
+   "titre": "Le son : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-acoustique",
+   "mobile": false,
+   "url": "ressources/sciences/acoustique/son-situations-concretes.html",
+   "resume": "Oscilloscope, timbre, domaine audible, niveau sonore, isolation, ultrasons : on cache une grandeur et on la retrouve."
+  },
+  {
    "id": "trigonometrie-synthese",
    "titre": "Trigonométrie : synthèse du cours",
    "types": [

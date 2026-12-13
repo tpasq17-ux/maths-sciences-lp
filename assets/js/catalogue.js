@@ -453,9 +453,9 @@ window.CATALOGUE = {
     "simulation",
     "exerciseur"
    ],
-   "chapitre": "s-mecanique",
+   "chapitre": "m-polynomes",
    "mobile": false,
-   "url": "ressources/sciences/mecanique/distance-arret-vehicule.html",
+   "url": "ressources/maths/polynomes/distance-arret-vehicule.html",
    "resume": "Animation de freinage : mesurer distances de réaction et de freinage sur la règle."
   },
   {

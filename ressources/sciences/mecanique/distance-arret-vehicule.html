@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distance d'arrêt d'un véhicule — animation de mesures</title>
+<meta name="claude:search" content="Animation interactive sur la distance d'arrêt d'une voiture (distance de réaction + distance de freinage). On règle la vitesse, le temps de réaction, l'état de la route et des pneus, on lance le freinage devant un obstacle et on mesure sur une règle graduée ; certaines grandeurs peuvent être masquées pour être retrouvées. Tableau de mesures et graphique en fonction de la vitesse. Fonction du second degré.">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:14px 22px}
+h1{margin:0;font-size:22px}
+main{padding:10px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.card{min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px 12px}
+.card h2{margin:0 0 2px;font-size:19px;color:var(--ac)}
+.card p.lead{margin:0 0 8px;color:var(--mut);font-size:15px}
+canvas{display:block;width:100%;max-width:100%;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.r2{margin:6px 0 8px}.r2 .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.r2 .h>label:first-child{flex:1;min-width:90px}.r2 input[type=range]{width:100%;margin:2px 0 0}.r2 output{font-weight:600}.chk.m{font-size:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+@media not all{.row2{grid-template-columns:1fr}.ctl{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+fieldset{margin:0;min-width:0;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;padding:4px 10px 8px;font-size:13.5px}
+legend{font-weight:600;color:var(--ac);padding:0 6px;font-size:13px}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+.r>label:first-child{min-width:112px}
+.r input[type=range]{width:105px}
+.r output{min-width:62px;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+.chk.m{border:1px dashed #b7871a;border-radius:8px;padding:1px 7px;color:#8a6410;background:#fff8e6}
+select{font:inherit;font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid var(--ln)}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.b.main{background:var(--ac);color:#fff}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--ln);padding:4px 6px;text-align:center}
+th{background:#eef3fb;color:var(--ac)}
+.q{color:#b7871a;font-weight:700}
+.empty{color:var(--mut);font-size:14px;margin:6px 0 0}
+.hint{color:var(--mut);font-size:13px}
+</style></head>
+<body>
+<header><h1>🚗 Distance d'arrêt d'un véhicule</h1></header>
+<main>
+<section class="card">
+ <p class="lead" style="margin:0 0 6px">Mesure les distances sur la règle ; coche « à déterminer » pour cacher une grandeur et la retrouver.</p>
+ <canvas id="cv"></canvas>
+ <div class="bar"><button class="b main" id="go">▶ Lancer</button><button class="b" id="cl">🗑 Effacer les mesures</button><span class="hint" id="hn"></span></div></section>
+<div class="row2">
+<section class="card">
+ <h2 style="font-size:16px">Réglages</h2>
+ <div class="ctl" id="ctl"></div>
+
+</section>
+<section class="card">
+ <h2 style="font-size:16px">Tableau des mesures</h2>
+ <div id="tbl"></div>
+</section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=358;
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const fr=(x,d=1)=>{if(Math.abs(x)<.5*Math.pow(10,-d))x=0;return x.toFixed(d).replace('.',',').replace(/^-/,'−')};
+const C={o:'#e08a00',r:'#d1411f',k:'#222',b:'#1f6fd1',g:'#1f9d55'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||15}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline='alphabetic';if(o.h){g.lineWidth=4;g.strokeStyle='#fff';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||C.k;g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function rr(x,y,w,h,r,f,s){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=1.5;g.stroke()}}
+const G=9.81;
+const ROUTE=[['sèche',.8],['mouillée (pluie)',.5],['enneigée',.2],['verglacée',.1]],PNEU=[['neufs',1],['mi-usés',.85],['très usés',.65]];
+const S={v:50,tr:1,ro:0,pn:0,D:60,noObs:false,mask:{v:0,tr:0,mu:0,dR:0,dF:0,dA:0},chrono:false,photo:false,ms:false,slow:1,t:0,run:false,done:false,rec:[],auto:true};
+function P(){const v=S.v/3.6,mu=ROUTE[S.ro][1]*PNEU[S.pn][1],a=mu*G,dR=v*S.tr,dF=v*v/(2*a);return{v,mu,a,dR,dF,dA:dR+dF,D:S.noObs?Infinity:S.D}}
+const LS=[25,30,40,50,60,80,100,120,150,200,250,300,400,500,600,800,1000,1500];
+function view(p){const need=Math.max(isFinite(p.D)?p.D+6:0,p.dA*1.06,25),L=LS.find(x=>x>=need)||2000,pre=L*.1,ppm=920/(pre+L*1.02);return{L,pre,ppm,px:x=>40+(x+pre)*ppm}}
+function stateAt(t,p,V){const td=V.pre/p.v;let x,vel,ph;
+ if(t<td){x=-V.pre+p.v*t;vel=p.v;ph=0}
+ else if(t<td+S.tr){x=p.v*(t-td);vel=p.v;ph=1}
+ else{const u=t-td-S.tr,tb=p.v/p.a;if(u>=tb){x=p.dA;vel=0;ph=3}else{x=p.dR+p.v*u-.5*p.a*u*u;vel=p.v-p.a*u;ph=2}}
+ let vimp=0;
+ if(x>=p.D){x=p.D;ph=4;vimp=p.D<=p.dR?p.v:Math.sqrt(Math.max(0,p.v*p.v-2*p.a*(p.D-p.dR)));vel=vimp}
+ return{x,vel,ph,td,vimp}}
+function reset(){S.t=0;S.run=false;S.done=false;$('#go').textContent='▶ Lancer'}
+// ---------- contrôles
+const ctl=$('#ctl');
+const sl=(id,l,mn,mx,st,v,mk)=>`<div class="r2"><div class="h"><label>${l}</label><output id="${id}o"></output>${mk?`<label class="chk m"><input type="checkbox" id="m_${mk}"> à déterminer</label>`:''}</div><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
+ctl.innerHTML=`<fieldset><legend>Véhicule et conducteur</legend>${sl('v','Vitesse',20,130,5,50,'v')}${sl('tr','Temps de réaction',.5,2.5,.1,1,'tr')}</fieldset>
+<fieldset><legend>Route et obstacle</legend><div class="r"><select id="ro">${ROUTE.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select><select id="pn">${PNEU.map((r,i)=>`<option value="${i}">pneus ${r[0]}</option>`).join('')}</select><span id="muq" class="q" hidden>chaussée et pneus : ?</span><label class="chk m"><input type="checkbox" id="m_mu"> à déterminer</label></div>${sl('D','Distance de l\'obstacle',10,200,5,60)}<div class="r"><label class="chk"><input type="checkbox" id="no"> Sans obstacle</label></div></fieldset>
+<fieldset><legend>À déterminer et instruments</legend><div class="r"><label class="chk m"><input type="checkbox" id="m_dR"> d. de réaction</label><label class="chk m"><input type="checkbox" id="m_dF"> d. de freinage</label><label class="chk m"><input type="checkbox" id="m_dA"> d. d'arrêt</label></div><div class="r"><label class="chk"><input type="checkbox" id="ch"> Chronomètre</label><label class="chk"><input type="checkbox" id="ph"> Chronophoto (0,5 s)</label><label class="chk"><input type="checkbox" id="ms"> v en m/s</label></div>${sl('sw','Vitesse de l\'animation',.25,2,.25,1)}</fieldset>`;
+const el=id=>document.getElementById(id);
+function sync(){const m=S.mask;
+ el('vo').textContent=m.v?'?':S.v+' km/h';el('tro').textContent=m.tr?'?':fr(S.tr,1)+' s';el('Do').textContent=S.noObs?'—':S.D+' m';el('swo').textContent='×'+fr(S.slow,2).replace(',00','').replace(/,50$/,',5');
+ el('v').hidden=m.v;el('tr').hidden=m.tr;el('ro').hidden=el('pn').hidden=m.mu;el('muq').hidden=!m.mu;el('D').disabled=S.noObs;
+ el('ro').hidden=el('pn').hidden=m.mu;
+ tbl()}
+['v','tr','D'].forEach(k=>el(k).oninput=e=>{S[k]=+e.target.value;reset();sync()});
+el('ro').onchange=e=>{S.ro=+e.target.value;reset()};el('pn').onchange=e=>{S.pn=+e.target.value;reset()};
+['v','tr','mu','dR','dF','dA'].forEach(k=>el('m_'+k).onchange=e=>{S.mask[k]=e.target.checked?1:0;sync()});
+el('no').onchange=e=>{S.noObs=e.target.checked;reset();sync()};
+el('ch').onchange=e=>S.chrono=e.target.checked;el('ph').onchange=e=>S.photo=e.target.checked;el('ms').onchange=e=>S.ms=e.target.checked;
+el('sw').oninput=e=>{S.slow=+e.target.value;sync()};
+$('#go').onclick=()=>{if(S.done)reset();S.run=!S.run;$('#go').textContent=S.run?'⏸ Pause':(S.done?'▶ Lancer':'▶ Reprendre')};
+$('#cl').onclick=()=>{S.rec=[];tbl()};
+const has=()=>S.rec.some(r=>r.v===S.v&&r.tr===S.tr&&r.ro===S.ro&&r.pn===S.pn);
+function addRec(){if(has())return;const p=P();S.rec.push({v:S.v,tr:S.tr,ro:S.ro,pn:S.pn,dR:p.dR,dF:p.dF,dA:p.dA});tbl()}
+
+function tbl(){const m=S.mask,q='<span class="q">?</span>';
+ if(!S.rec.length){$('#tbl').innerHTML='<p class="empty">Aucune mesure notée. Chaque essai terminé s\'ajoute ici automatiquement.</p>';return}
+ $('#tbl').innerHTML='<table><tr><th>n°</th><th>v (km/h)</th><th>t<sub>r</sub> (s)</th><th>Chaussée / pneus</th><th>Réaction (m)</th><th>Freinage (m)</th><th>Arrêt (m)</th></tr>'+S.rec.map((r,i)=>`<tr><td>${i+1}</td><td>${m.v?q:r.v}</td><td>${m.tr?q:fr(r.tr,1)}</td><td>${m.mu?q:ROUTE[r.ro][0]+', pneus '+PNEU[r.pn][0]}</td><td>${m.dR?q:fr(r.dR,1)}</td><td>${m.dF?q:fr(r.dF,1)}</td><td>${m.dA?q:fr(r.dA,1)}</td></tr>`).join('')+'</table>'}
+sync();
+// ---------- dessin
+function car(X,gy,ph,col){g.save();const x=X-46;
+ rr(x,gy-22,46,16,5,col);g.beginPath();g.moveTo(x+11,gy-22);g.lineTo(x+17,gy-33);g.lineTo(x+34,gy-33);g.lineTo(x+40,gy-22);g.closePath();g.fillStyle=col;g.fill();
+ g.beginPath();g.moveTo(x+16,gy-23);g.lineTo(x+20,gy-31);g.lineTo(x+32,gy-31);g.lineTo(x+36,gy-23);g.closePath();g.fillStyle='rgba(255,255,255,.65)';g.fill();
+ [x+11,x+36].forEach(wx=>{g.beginPath();g.arc(wx,gy-5,6,0,7);g.fillStyle='#222';g.fill();g.beginPath();g.arc(wx,gy-5,2.5,0,7);g.fillStyle='#bbb';g.fill()});
+ if(col!=='rgba(150,150,150,.35)'){rr(x-1,gy-20,4,7,1,ph===2||ph===3||ph===4?'#ff2a1a':'#a33');if(ph===2||ph===3){g.beginPath();g.arc(x,gy-16,12,0,7);g.fillStyle='rgba(255,40,20,.25)';g.fill()}rr(x+43,gy-20,3,6,1,'#ffe27a')}
+ g.restore()}
+function draw(){const p=P(),V=view(p),st=stateAt(S.t,p,V),px=V.px,m=S.mask;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.save();g.translate(0,-60);
+ const gr=g.createLinearGradient(0,60,0,215);gr.addColorStop(0,'#eaf4ff');gr.addColorStop(1,'#f9fcff');g.fillStyle=gr;g.fillRect(0,60,W,155);
+ g.fillStyle='#4b5059';g.fillRect(0,215,W,30);for(let x=px(-V.pre)+10;x<960;x+=46)ln(x,230,x+24,230,'#e8e8e8',2);
+ // règle
+ const ST=[1,2,5,10,20,50,100,200,500].find(s=>(V.L+V.pre)/s<=14)||1000,DV=[1,10,100,5,50,500].includes(ST)?5:4,mn=ST/DV,ry=262;
+ ln(px(-V.pre),ry,px(V.L),ry,'#333',1.5);
+ for(let k=Math.floor(-V.pre/mn);k<=Math.ceil(V.L/mn);k++){const x=k*mn;if(x<-V.pre-1e-9||x>V.L+1e-9)continue;const X=px(x),mj=k%DV===0;
+  ln(X,ry,X,ry+(mj?12:6),'#333',mj?1.5:1);if(mj){ln(X,215,X,ry,'rgba(0,0,0,.08)',1);tx(String(Math.round(x)).replace('-','−'),X,ry+27,{a:'center',s:13,c:'#333'})}}
+ tx('m',px(V.L)+14,ry+27,{s:13,c:'#333',w:'italic'});
+ // marqueurs
+ ln(px(0),140,px(0),ry,'#777',1.4,[5,4]);tx('détection de l\'obstacle',px(0),132,{a:'center',s:13,c:'#555',w:'bold'});
+ const showR=st.ph>=2&&!(st.ph===4&&p.D<p.dR),showF=st.ph===3;
+ if(showR){ln(px(p.dR),160,px(p.dR),ry+12,C.o,1.6,[5,4]);tx('début du freinage',px(p.dR),152,{a:'center',s:13,c:C.o,w:'bold'})}
+ if(showF){ln(px(p.dA),170,px(p.dA),ry+12,C.r,1.6,[5,4]);tx('arrêt',px(p.dA),162,{a:'center',s:13,c:C.r,w:'bold'})}
+ // bandes de distance sur la route
+ const xr=Math.min(Math.max(st.x,0),p.dR),xf=Math.min(Math.max(st.x,p.dR),p.dA);
+ if(st.x>0){g.fillStyle='rgba(224,138,0,.85)';g.fillRect(px(0),222,px(xr)-px(0),16)}
+ if(st.x>p.dR){g.fillStyle='rgba(209,65,31,.85)';g.fillRect(px(p.dR),222,px(xf)-px(p.dR),16)}
+ if(showR||st.ph>=2){const w=px(Math.min(p.dR,p.D))-px(0);if(w>60)tx('réaction',(px(0)+px(Math.min(p.dR,p.D)))/2,235,{a:'center',s:12,c:'#fff',w:'bold'})}
+ if(st.x>p.dR){const w=px(xf)-px(p.dR);if(w>60)tx('freinage',(px(p.dR)+px(xf))/2,235,{a:'center',s:12,c:'#fff',w:'bold'})}
+ if(st.ph===3){const a=px(0),b=px(p.dA),y=ry+48;ln(a,y,b,y,'#222',2);ln(a,y-6,a,y+6,'#222',2);ln(b,y-6,b,y+6,'#222',2);tx('distance d\'arrêt',(a+b)/2,y+20,{a:'center',s:13,c:'#222',w:'bold'})}
+ // obstacle
+ if(isFinite(p.D)){const X=px(p.D);g.save();for(let i=0;i<5;i++){g.fillStyle=i%2?'#fff':'#d1411f';g.fillRect(X,215-50+i*10,14,10)}g.strokeStyle='#222';g.lineWidth=1.3;g.strokeRect(X,165,14,50);g.restore();tx('obstacle à '+S.D+' m',X+7,152,{a:'center',s:13,c:'#a02',w:'bold'})}
+ // chronophotographie
+ if(S.photo){for(let k=0;k*.5<=S.t+1e-9;k++){const s2=stateAt(k*.5,p,V);ln(px(s2.x),205,px(s2.x),ry+6,'rgba(31,111,209,.45)',1);car(px(s2.x),215,0,'rgba(150,150,150,.35)')}}
+ // voiture
+ car(px(st.x),215,st.ph,'#2d6cdf');
+ if(st.ph===1){g.beginPath();const cx=px(st.x)-24,cy=170;g.moveTo(cx,cy-18);g.lineTo(cx+16,cy+8);g.lineTo(cx-16,cy+8);g.closePath();g.fillStyle='#ffd23f';g.fill();g.strokeStyle='#b00';g.lineWidth=2.5;g.stroke();tx('!',cx,cy+6,{a:'center',s:17,w:'bold',c:'#b00'})}
+ if(st.ph===4){const X=px(st.x);tx('✸',X+2,198,{a:'center',s:34,c:'#e8590c',h:1});tx('Choc !',X-30,150,{a:'center',s:16,c:'#b00',w:'bold',h:1})}
+ // tableau de bord
+ rr(24,70,150,50,10,'#1b1f27');tx('km/h',160,84,{a:'right',s:11,c:'#7dd'});tx(m.v?'? ? ?':String(Math.round(st.vel*3.6)),160,113,{a:'right',s:28,c:'#9ff08f',w:'bold'});
+ if(S.chrono){const tdet=Math.max(0,S.t-st.td);rr(184,70,130,50,10,'#1b1f27');tx('chrono (s)',300,84,{a:'right',s:11,c:'#7dd'});tx(fr(st.ph===3?(S.tr+p.v/p.a):tdet,2),300,113,{a:'right',s:26,c:'#ffd27f',w:'bold'})}
+ // données
+ const done=st.ph>=3,col=1;
+ const okR=st.ph>=2&&!(st.ph===4&&p.D<p.dR),ok=st.ph===3;
+ [['de réaction',p.dR,C.o,okR,m.dR],['de freinage',p.dF,C.r,ok,m.dF],['d\'arrêt',p.dA,C.k,ok,m.dA]].forEach((r,i)=>{const x=24+i*300;tx('Distance '+r[0]+' :',x,370,{s:15,c:r[2]});tx(r[4]?'?':(r[3]?fr(r[1],1)+' m':(st.ph===4?'—':'…')),x+(i===1?178:i===2?158:176),370,{s:15,w:'bold',c:r[4]?'#b7871a':'#222'})});
+ if(st.ph===4)tx('Choc contre l\'obstacle'+(m.v||m.tr||m.mu?'':' à '+fr(st.vimp*3.6,0)+' km/h'),24,398,{s:14,c:'#b00',w:'bold'});
+ else if(st.ph===3&&isFinite(p.D)&&!m.dA)tx('Obstacle évité : arrêt à '+fr(p.D-p.dA,1)+' m de l\'obstacle',24,398,{s:14,c:C.g,w:'bold'});
+ else if(st.ph===3&&isFinite(p.D))tx('Obstacle évité',24,398,{s:14,c:C.g,w:'bold'});
+ // texte d'aide
+ $('#hn').textContent=st.ph===4?'Choc : pas de mesure possible (recule l\'obstacle ou réduis la vitesse).':'';
+ g.restore();return st}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;fit();const p=P(),V=view(p);if(S.run){S.t+=dt*S.slow}let st=stateAt(S.t,p,V);
+ if(S.run&&st.ph>=3){S.run=false;S.done=true;$('#go').textContent='↻ Rejouer';if(st.ph===3)addRec()}
+ draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vecteurs — situations concrètes</title>
+<meta name="claude:search" content="Animations paramétrables sur les vecteurs du plan à partir de situations concrètes : déplacement d'un drone (coordonnées, norme, milieu), traversée d'une rivière (somme de vecteurs), randonnée en deux étapes (relation de Chasles), champ en parallélogramme, bouées alignées (colinéarité, déterminant), forces d'équilibre. Repère quadrillé, grandeurs à déterminer masquables.">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:12px 18px}
+h1{margin:0;font-size:21px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--ac);background:#e3eefb;font-weight:600;box-shadow:0 0 0 2px #b9d3f0}
+main{padding:10px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.card{min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px 12px}
+.card h2{margin:0 0 2px;font-size:16px;color:var(--ac)}
+#en{margin:0 0 8px;color:#333;font-size:15px;background:#f4f8fd;border-left:4px solid var(--ac);padding:6px 10px;border-radius:6px}
+canvas{display:block;width:100%;max-width:100%;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+
+
+.ctl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:4px}
+@media not all{.ctl{grid-template-columns:1fr}}
+fieldset.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
+@media not all{fieldset.gr{grid-template-columns:1fr}}
+fieldset{margin:0;min-width:0;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;padding:4px 10px 8px;font-size:13.5px}
+legend{font-weight:600;color:var(--ac);padding:0 6px;font-size:13px}
+.r2{margin:6px 0 8px}.r2 .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.r2 .h>label:first-child{flex:1;min-width:110px}
+.r2 input[type=range]{width:100%;margin:2px 0 0}.r2 output{font-weight:600}
+.r{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+.chk.m{border:1px dashed #b7871a;border-radius:8px;padding:1px 7px;color:#8a6410;background:#fff8e6;font-size:12px}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.b:hover{background:#e3eefb}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--ln);padding:4px 8px;text-align:center}
+th{background:#eef3fb;color:var(--ac)}
+td.q{color:#b7871a;font-weight:700}
+tr.k td{background:#fff3cf}
+.qq{color:#b7871a}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+sub{font-size:.75em}
+</style>
+</head>
+<body>
+<header><h1>➡️ Vecteurs : situations concrètes</h1></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card">
+ <p id="en"></p>
+ <canvas id="cv"></canvas>
+ <div class="bar"><label class="chk"><input type="checkbox" id="o_grid" checked> Quadrillage</label><label class="chk"><input type="checkbox" id="o_grad" checked> Graduations</label><label class="chk"><input type="checkbox" id="o_cons" checked> Tracés de construction</label><label class="chk"><input type="checkbox" id="o_bg" checked> Image de fond</label><span style="flex:1"></span><button class="b" id="pre">↺ Valeurs initiales</button><button class="b" id="all">👁 Tout afficher</button></div>
+ <p class="hint">Coche « à déterminer » pour cacher une grandeur et la retrouver : la figure et le quadrillage restent là pour la lire.</p>
+</section>
+<section class="card"><h2>Réglages</h2><div class="ctl" id="ctl"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=420;
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const fn=x=>{x=Math.round(x*100)/100;if(x===0)x=0;return String(x).replace('.',',').replace('-','−')};
+const co=(a,b)=>'('+fn(a)+' ; '+fn(b)+')';
+const nrm=(a,b)=>{const n2=Math.round((a*a+b*b)*1e6)/1e6,r=Math.sqrt(n2);return Number.isInteger(r)?fn(r):(Number.isInteger(n2)?'√'+n2+' ≈ '+fn(r):fn(r))};
+const C={b:'#1f6fd1',g:'#1f9d55',r:'#d1411f',o:'#e08a00',k:'#222',s:'#5f6f86'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||14}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline='alphabetic';if(o.h!==0){g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.92)';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||C.k;g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function arrow(x1,y1,x2,y2,c,w=3){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(12,L*.45);ln(x1,y1,x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6,c,w);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.closePath();g.fillStyle=c;g.fill()}
+// repère
+let V={u:30,ox:0,oy:0};
+const X=x=>V.ox+x*V.u,Y=y=>V.oy-y*V.u;
+function setView(pts){let x0=0,x1=0,y0=0,y1=0;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});x0-=1.2;y0-=1.2;x1+=1.2;y1+=1.2;
+ const aw=W-90,ah=H-56,xr=x1-x0,yr=y1-y0,u=Math.min(aw/xr,ah/yr,64);V.u=u;V.ox=55+(aw-u*xr)/2-x0*u;V.oy=14+(ah-u*yr)/2+y1*u}
+function grid(){const u=V.u,st=u>=22?1:u>=11?2:5,xa=(30-V.ox)/u,xb=(W-10-V.ox)/u,ya=(V.oy-(H-26))/u,yb=(V.oy-6)/u;
+ g.save();g.beginPath();g.rect(30,6,W-40,H-32);g.clip();
+ if(O.bg)BGS[cur]();
+ const GC=O.bg?'rgba(255,255,255,.75)':'#e3e8f1';
+ if(O.grid){for(let x=Math.ceil(xa/st)*st;x<=xb;x+=st)ln(X(x),6,X(x),H-26,x?GC:'#6f7b90',x?1:1.8);for(let y=Math.ceil(ya/st)*st;y<=yb;y+=st)ln(30,Y(y),W-10,Y(y),y?GC:'#6f7b90',y?1:1.8)}
+ else{ln(30,Y(0),W-10,Y(0),'#6f7b90',1.8);ln(X(0),6,X(0),H-26,'#6f7b90',1.8)}
+ g.restore();
+ if(O.grad){for(let x=Math.ceil(xa/st)*st;x<=xb;x+=st){if(x===0)continue;ln(X(x),Y(0)-4,X(x),Y(0)+4,'#667',1.2);tx(fn(x),X(x),Math.min(H-10,Y(0)+18),{a:'center',s:11.5,c:'#556',h:0})}
+  for(let y=Math.ceil(ya/st)*st;y<=yb;y+=st){if(y===0)continue;ln(X(0)-4,Y(y),X(0)+4,Y(y),'#667',1.2);tx(fn(y),X(0)-8,Y(y)+4,{a:'right',s:11.5,c:'#556',h:0})}
+  tx('0',X(0)-8,Y(0)+16,{a:'right',s:11.5,c:'#556',h:0})}}
+function rr(x,y,w,h,r,f,st){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=2.5;g.stroke()}}
+const dot=(x,y,c,r=5)=>{g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fillStyle=c;g.fill();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke()};
+function plab(t,x,y,c,dx=9,dy=-9){let px=X(x)+dx,al='left';if(px>W-150){px=X(x)-dx;al='right'}tx(t,px,Y(y)+dy,{a:al,s:14,w:'bold',c})}
+// vecteur : trait + flèche, étiquette avec petite flèche au-dessus
+let LABONLY=0;
+function vec(x1,y1,x2,y2,c,name,off=14,w=3.2,sub){if(!LABONLY)arrow(X(x1),Y(y1),X(x2),Y(y2),c,w);if(!name)return;const mx=(X(x1)+X(x2))/2,my=(Y(y1)+Y(y2))/2,dx=X(x2)-X(x1),dy=Y(y2)-Y(y1),L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;if(Math.abs(ny)<1e-6){nx=1;ny=0}else if(ny>0){nx=-nx;ny=-ny}
+ const px=mx+nx*off,py=my+ny*off;g.font='bold 15px '+FONT;const tw=g.measureText(name).width;tx(name,px,py+5,{a:'center',s:15,w:'bold',c});if(sub)tx(sub,px+tw/2+10,py+5,{a:'left',s:12.5,w:'bold',c});ln(px-tw/2,py-11,px+tw/2,py-11,c,1.3);g.beginPath();g.moveTo(px+tw/2+3,py-11);g.lineTo(px+tw/2-3,py-14);g.lineTo(px+tw/2-3,py-8);g.fillStyle=c;g.fill()}
+const leg=(x1,y1,x2,y2,t,c='#777')=>{ln(X(x1),Y(y1),X(x2),Y(y2),c,1.4,[5,4]);if(t!==null){tx(t,(X(x1)+X(x2))/2,(Y(y1)+Y(y2))/2+(y1===y2?18:4),{a:y1===y2?'center':'left',s:12.5,c,w:'bold'})}}
+// ---------------------------------------------------------------- images de fond (dessinées)
+const RR=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const BX=30,BY=6,BW=W-40,BH=H-32;
+function tree(x,y,r,c1='#4f9a4a',c2='#7cc06d'){g.beginPath();g.arc(x+1.5,y+2,r,0,7);g.fillStyle='rgba(0,0,0,.14)';g.fill();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c1;g.fill();g.beginPath();g.arc(x-r*.3,y-r*.3,r*.55,0,7);g.fillStyle=c2;g.fill()}
+function bgDrone(){const r=RR(7);g.fillStyle='#d6e9bd';g.fillRect(BX,BY,BW,BH);
+ const gr=['#c4e0a2','#d9e8a6','#b4d691','#e6e3a4','#cde5b2','#a9cf86'];
+ for(let i=0;i<8;i++)for(let j=0;j<4;j++){g.fillStyle=gr[Math.floor(r()*gr.length)];g.fillRect(BX+i*120+3,BY+j*100+3,114,94);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;for(let k=0;k<5;k++){const y=BY+j*100+14+k*18;ln(BX+i*120+3,y,BX+i*120+117,y,'rgba(255,255,255,.28)',1)}}
+ g.strokeStyle='#e2dccb';g.lineWidth=14;g.beginPath();g.moveTo(BX,300);g.quadraticCurveTo(300,200,520,260);g.quadraticCurveTo(760,320,BX+BW,170);g.stroke();g.strokeStyle='#efe9d8';g.lineWidth=2;g.setLineDash([10,9]);g.stroke();g.setLineDash([]);
+ g.beginPath();g.ellipse(180,100,70,38,.3,0,7);g.fillStyle='#8cc6e6';g.fill();g.strokeStyle='#e8f4fa';g.lineWidth=3;g.stroke();
+ for(let i=0;i<46;i++)tree(BX+r()*BW,BY+r()*BH,5+r()*5);
+ [[620,90],[700,120],[820,330],[420,340]].forEach(([x,y])=>{g.fillStyle='#b4543a';g.fillRect(x,y,28,20);g.fillStyle='#8f3f2b';g.fillRect(x+14,y,14,20);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(x+3,y+20,28,4)})}
+function bgRiver(){const r=RR(11),wy=S.by+S.cy,ys=[0,S.by,wy,wy*S.t];let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1){lo-=.5;hi+=.5}const ya=Math.min(Y(lo),Y(hi)),yb=Math.max(Y(lo),Y(hi));g.fillStyle='#bfe0a0';g.fillRect(BX,BY,BW,BH);
+ g.fillStyle='#9fcf86';g.fillRect(BX,BY,BW,Math.max(0,ya-BY));g.fillRect(BX,yb,BW,BY+BH-yb);
+ const gd=g.createLinearGradient(0,ya,0,yb);gd.addColorStop(0,'#8fcbe8');gd.addColorStop(1,'#5aa9d6');g.fillStyle=gd;g.fillRect(BX,ya,BW,yb-ya);
+ g.fillStyle='#e8dcae';g.fillRect(BX,ya-5,BW,5);g.fillRect(BX,yb,BW,5);
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.6;for(let k=0;k<70;k++){const x=BX+r()*BW,y=ya+8+r()*Math.max(1,yb-ya-16);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+7,y-5,x+14,y);g.quadraticCurveTo(x+21,y+5,x+28,y);g.stroke()}
+ for(let i=0;i<34;i++){const x=BX+r()*BW;const up=r()<.5;const y=up?ya-14-r()*Math.max(8,ya-BY-24):yb+14+r()*Math.max(8,BY+BH-yb-24);if(y>BY+6&&y<BY+BH-6)tree(x,y,6+r()*5)}}
+function bgHike(){const r=RR(23);g.fillStyle='#dbe8c2';g.fillRect(BX,BY,BW,BH);
+ const xB=S.xA+S.ux,yB=S.yA+S.uy,xC=xB+S.vx,yC=yB+S.vy,Pt=[[X(S.xA),Y(S.yA)],[X(xB),Y(yB)],[X(xC),Y(yC)]];
+ const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+ const dist=p=>Math.min(dseg(p,Pt[0],Pt[1]),dseg(p,Pt[1],Pt[2]),dseg(p,Pt[0],Pt[2]));
+ let best=null,bs=-1e9;const RX=80;for(let cx=BX+RX+10;cx<=BX+BW-RX-10;cx+=15)for(let cy=BY+50;cy<=BY+BH-50;cy+=15){const d=dist([cx,cy]);const sc=d>=RX+16?-Math.hypot(cx-220,cy-320):-1e6+d;if(sc>bs){bs=sc;best=[cx,cy,d]}}
+ const k=Math.max(.3,Math.min(1,(best[2]-12)/RX));
+ for(let i=0;i<60;i++)tree(BX+r()*BW,BY+r()*BH,6+r()*5,'#5b9c52','#86c477');
+ for(let q=1;q<=7;q++){g.beginPath();g.ellipse(720,150,q*30,q*21,-.3,0,7);g.strokeStyle='rgba(150,105,60,.55)';g.lineWidth=q%3?1:1.8;g.stroke()}
+ g.beginPath();g.ellipse(best[0],best[1],RX*k,34*k,.2,0,7);g.fillStyle='#90c7e6';g.fill();g.strokeStyle='#eaf5fb';g.lineWidth=3;g.stroke();
+ g.strokeStyle='rgba(125,85,50,.85)';g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(Pt[0][0],Pt[0][1]);g.lineTo(Pt[1][0],Pt[1][1]);g.lineTo(Pt[2][0],Pt[2][1]);g.stroke();g.strokeStyle='rgba(235,215,170,.9)';g.lineWidth=2;g.setLineDash([8,6]);g.stroke();g.setLineDash([])}
+function bgField(){const r=RR(31);g.fillStyle='#c4e3a4';g.fillRect(BX,BY,BW,BH);
+ for(let y=BY;y<BY+BH;y+=16){g.fillStyle=((y-BY)/16)%2?'rgba(255,255,255,.14)':'rgba(0,80,0,.06)';g.fillRect(BX,y,BW,16)}
+ g.fillStyle='#d9d1bc';g.fillRect(BX,BY+BH-30,BW,30);ln(BX,BY+BH-15,BX+BW,BY+BH-15,'#f1ecde',2,[14,10]);
+ for(let x=BX;x<BX+BW;x+=16)tree(x+8,BY+7,7,'#3f8a43','#68b06a');
+ for(let i=0;i<9;i++)tree(BX+r()*BW,BY+40+r()*(BH-100),6+r()*4);
+ g.fillStyle='#b4543a';g.fillRect(880,60,50,36);g.fillStyle='#8f3f2b';g.beginPath();g.moveTo(874,60);g.lineTo(905,38);g.lineTo(936,60);g.closePath();g.fill()}
+function bgSea(){const gd=g.createLinearGradient(0,BY,0,BY+BH);gd.addColorStop(0,'#c9e9f6');gd.addColorStop(1,'#6fb7da');g.fillStyle=gd;g.fillRect(BX,BY,BW,BH);const r=RR(41);
+ g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.6;for(let k=0;k<110;k++){const x=BX+r()*BW,y=BY+r()*(BH-30);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+8,y-5,x+16,y);g.quadraticCurveTo(x+24,y+5,x+32,y);g.stroke()}
+ g.fillStyle='#efe0b0';g.beginPath();g.moveTo(BX,BY+BH);g.lineTo(BX,BY+BH-22);g.quadraticCurveTo(BX+BW/2,BY+BH-44,BX+BW,BY+BH-18);g.lineTo(BX+BW,BY+BH);g.fill();
+ g.fillStyle='#f4efe6';g.fillRect(900,BY+BH-96,16,70);g.fillStyle='#d1411f';g.fillRect(900,BY+BH-80,16,12);g.fillRect(900,BY+BH-54,16,12);g.fillStyle='#555';g.fillRect(897,BY+BH-104,22,10)}
+function bgWall(){g.fillStyle='#f3e4d4';g.fillRect(BX,BY,BW,BH);const r=RR(53),bh=22,bw=56;
+ for(let j=0,y=BY;y<BY+BH;j++,y+=bh){for(let x=BX-(j%2?bw/2:0);x<BX+BW;x+=bw){const t=r();g.fillStyle=`rgb(${236+Math.floor(t*8)},${208+Math.floor(t*8)},${186+Math.floor(t*8)})`;g.fillRect(x+1.5,y+1.5,bw-3,bh-3)}}
+ g.fillStyle='#8a5a2b';g.fillRect(BX,BY,BW,8);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(BX,BY+8,BW,5)}
+const BGS=[bgDrone,bgRiver,bgHike,bgField,bgSea,bgWall];
+// ---------------------------------------------------------------- scènes
+const sg=(m,k,v)=>m[k]?'?':fn(v);
+function dT1(s,m){const{xA,yA,xB,yB}=s,a=xB-xA,b=yB-yA;setView([[xA,yA],[xB,yB]]);grid();
+ if(O.cons){leg(xA,yA,xB,yA,'a = '+(m.AB?'?':fn(a)));leg(xB,yA,xB,yB,'b = '+(m.AB?'?':fn(b)))}
+ ln(X(xA),Y(yA),X(xB),Y(yB),'#fff',0);vec(xA,yA,xB,yB,C.b,'AB',16,3.4,m.AB?'(? ; ?)':co(a,b));
+ dot((xA+xB)/2,(yA+yB)/2,C.g,5);plab('I'+(m.I?'':co((xA+xB)/2,(yA+yB)/2)),(xA+xB)/2,(yA+yB)/2,C.g,9,18);
+ dot(xA,yA,C.k);plab('A('+sg(m,'xA',xA)+' ; '+sg(m,'yA',yA)+')',xA,yA,C.k);dot(xB,yB,C.r);plab('B('+sg(m,'xB',xB)+' ; '+sg(m,'yB',yB)+')',xB,yB,C.r)}
+function dT2(s,m){const{bx,by,cx,cy,t}=s,wx=bx+cx,wy=by+cy;setView([[0,0],[bx,by],[wx,wy],[wx*t,wy*t]]);grid();
+ ln(X(0),Y(0),X(wx*t),Y(wy*t),'#888',1.5,[6,5]);for(let i=1;i<=t;i++){dot(wx*i,wy*i,i===t?C.o:'#aaa',i===t?6:3.5)}
+ vec(bx,by,wx,wy,C.g,'c',16,2.8,'('+sg(m,'cx',cx)+' ; '+sg(m,'cy',cy)+')');vec(0,0,bx,by,C.b,'b',-18,2.8,'('+sg(m,'bx',bx)+' ; '+sg(m,'by',by)+')');
+ vec(0,0,wx,wy,C.r,'w',18,3.6,m.w?'(? ; ?)':co(wx,wy));dot(0,0,C.k);plab('O',0,0,C.k,-18,18);
+ plab('P'+(m.P?'':co(wx*t,wy*t)),wx*t,wy*t,C.o,10,-10);}
+function dT3(s,m){const{xA,yA,ux,uy,vx,vy}=s,xB=xA+ux,yB=yA+uy,xC=xB+vx,yC=yB+vy;setView([[xA,yA],[xB,yB],[xC,yC]]);grid();
+ if(O.cons)ln(X(xA),Y(yA),X(xC),Y(yC),'#fff',0);
+ vec(xA,yA,xC,yC,C.r,'AC',30,3.6,m.AC?'(? ; ?)':co(xC-xA,yC-yA));vec(xA,yA,xB,yB,C.b,'u',-26,3,'('+sg(m,'ux',ux)+' ; '+sg(m,'uy',uy)+')');vec(xB,yB,xC,yC,C.g,'v',-26,3,'('+sg(m,'vx',vx)+' ; '+sg(m,'vy',vy)+')');
+ dot(xA,yA,C.k);plab('A('+sg(m,'xA',xA)+' ; '+sg(m,'yA',yA)+')',xA,yA,C.k,-9,20);dot(xB,yB,C.b);plab('B'+(m.B?'':co(xB,yB)),xB,yB,C.b,10,22);dot(xC,yC,C.r);plab('C'+(m.C?'':co(xC,yC)),xC,yC,C.r);}
+function dT4(s,m){const{xA,yA,xB,yB,xC,yC}=s,xD=xA+xC-xB,yD=yA+yC-yB,ox=(xA+xC)/2,oy=(yA+yC)/2;setView([[xA,yA],[xB,yB],[xC,yC],[xD,yD]]);grid();
+ g.beginPath();[[xA,yA],[xB,yB],[xC,yC],[xD,yD]].forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.fillStyle='rgba(31,157,85,.14)';g.fill();g.strokeStyle=C.g;g.lineWidth=2.4;g.stroke();
+ if(O.cons){ln(X(xA),Y(yA),X(xC),Y(yC),'#888',1.4,[6,5]);ln(X(xB),Y(yB),X(xD),Y(yD),'#888',1.4,[6,5])}
+ dot(ox,oy,C.o,5);plab('O'+(m.O?'':co(ox,oy)),ox,oy,C.o,10,22);
+ dot(xA,yA,C.k);plab('A('+sg(m,'xA',xA)+' ; '+sg(m,'yA',yA)+')',xA,yA,C.k,-9,18);dot(xB,yB,C.k);plab('B('+sg(m,'xB',xB)+' ; '+sg(m,'yB',yB)+')',xB,yB,C.k,9,18);dot(xC,yC,C.k);plab('C('+sg(m,'xC',xC)+' ; '+sg(m,'yC',yC)+')',xC,yC,C.k);dot(xD,yD,C.r);plab('D'+(m.D?'':co(xD,yD)),xD,yD,C.r,-9,-9)}
+function dT5(s,m){const{xA,yA,xB,yB,xC,yC}=s,abx=xB-xA,aby=yB-yA,acx=xC-xA,acy=yC-yA;setView([[xA,yA],[xB,yB],[xC,yC]]);grid();
+ if(abx||aby){g.save();g.beginPath();g.rect(30,6,W-40,H-32);g.clip();const L=60;ln(X(xA-abx*L),Y(yA-aby*L),X(xA+abx*L),Y(yA+aby*L),'#9ab',1.3,[6,5]);g.restore()}
+ vec(xA,yA,xC,yC,C.g,'AC',-46,2.8,m.AC?'(? ; ?)':co(acx,acy));vec(xA,yA,xB,yB,C.b,'AB',30,3.2,m.AB?'(? ; ?)':co(abx,aby));
+ dot(xA,yA,C.k);plab('A('+sg(m,'xA',xA)+' ; '+sg(m,'yA',yA)+')',xA,yA,C.k);dot(xB,yB,C.b);plab('B('+sg(m,'xB',xB)+' ; '+sg(m,'yB',yB)+')',xB,yB,C.b);dot(xC,yC,C.g);plab('C('+sg(m,'xC',xC)+' ; '+sg(m,'yC',yC)+')',xC,yC,C.g)}
+function dT6(s,m){const{f1x,f1y,f2x,f2y}=s,rx=f1x+f2x,ry=f1y+f2y;setView([[0,0],[f1x,f1y],[f2x,f2y],[rx,ry],[-rx,-ry]]);grid();
+ if(O.cons){ln(X(f1x),Y(f1y),X(rx),Y(ry),'#888',1.4,[5,4]);ln(X(f2x),Y(f2y),X(rx),Y(ry),'#888',1.4,[5,4]);ln(X(0),Y(0),X(rx),Y(ry),'#888',1.4,[5,4])}
+ const vv=()=>{vec(0,0,-rx,-ry,'#8e44ad','F₃',22,3.2,m.F3?'(? ; ?)':co(-rx,-ry));vec(0,0,f1x,f1y,C.b,'F₁',-26,3,'('+sg(m,'f1x',f1x)+' ; '+sg(m,'f1y',f1y)+')');vec(0,0,f2x,f2y,C.g,'F₂',-24,3,'('+sg(m,'f2x',f2x)+' ; '+sg(m,'f2y',f2y)+')')};
+ vv();
+ const bx0=X(0)-70,by0=Y(0)-24;g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=8;g.shadowOffsetY=3;rr(bx0,by0,140,48,8,'#fff4d6','#7a4a1e');g.restore();
+ [[bx0+10,by0+8],[bx0+130,by0+8],[bx0+10,by0+40],[bx0+130,by0+40]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],2.5,0,7);g.fillStyle='#9a9a9a';g.fill()});
+ tx('BacPro',X(0),Y(0)+7,{a:'center',s:22,w:'bold italic',c:'#8b1a1a',h:0});
+ LABONLY=1;vv();LABONLY=0}
+// ---------------------------------------------------------------- définitions
+const P=(key,l,min,max,step,val,fmt)=>({key,l,min,max,step,val,fmt:fmt||fn});
+const TABS=[
+{n:'Drone',
+ params:[P('xA','Départ A : abscisse',-6,8,1,2),P('yA','Départ A : ordonnée',-4,8,1,1),P('xB','Arrivée B : abscisse',-6,10,1,7),P('yB','Arrivée B : ordonnée',-4,8,1,4)],
+ rows:{AB:'Vecteur déplacement AB',n:'Longueur du trajet AB',I:'Milieu I du trajet'},
+ vals:s=>({AB:co(s.xB-s.xA,s.yB-s.yA),n:nrm(s.xB-s.xA,s.yB-s.yA),I:co((s.xA+s.xB)/2,(s.yA+s.yB)/2)}),
+ en:v=>`Un drone part du point A(${v.xA} ; ${v.yA}) et se pose en B(${v.xB} ; ${v.yB}). Son déplacement est le vecteur AB de coordonnées ${v.AB} : il parcourt ${v.n} unités en ligne droite, et le milieu de son trajet est le point I${v.I}.`,draw:dT1},
+{n:'Traversée de rivière',
+ params:[P('bx','Vitesse propre b : composante x',-6,6,1,0),P('by','Vitesse propre b : composante y',-8,8,1,4),P('cx','Courant c : composante x',-6,6,1,3),P('cy','Courant c : composante y',-4,4,1,0),P('t','Durée de traversée (h)',1,5,1,2)],
+ rows:{w:'Vitesse réelle w = b + c',n:'Valeur de la vitesse réelle (km/h)',P:'Position P à l’instant t'},
+ vals:s=>({w:co(s.bx+s.cx,s.by+s.cy),n:nrm(s.bx+s.cx,s.by+s.cy),P:co((s.bx+s.cx)*s.t,(s.by+s.cy)*s.t)}),
+ en:v=>`Une barque part de O pour traverser une rivière. Sa vitesse propre est le vecteur b(${v.bx} ; ${v.by}) et le courant le vecteur c(${v.cx} ; ${v.cy}), en km/h. Sa vitesse réelle est w = b + c, de coordonnées ${v.w} et de valeur ${v.n} km/h. Après ${v.t} h, elle est au point P${v.P}.`,draw:dT2},
+{n:'Randonnée en deux étapes',
+ params:[P('xA','Départ A : abscisse',-5,5,1,1),P('yA','Départ A : ordonnée',-3,5,1,1),P('ux','Étape 1, u : composante x',-6,8,1,4),P('uy','Étape 1, u : composante y',-5,6,1,2),P('vx','Étape 2, v : composante x',-6,8,1,2),P('vy','Étape 2, v : composante y',-6,6,1,3)],
+ rows:{B:'Point B (fin de l’étape 1)',C:'Point C (fin de l’étape 2)',AC:'Déplacement total AC = u + v',n:'Distance à vol d’oiseau AC'},
+ vals:s=>({B:co(s.xA+s.ux,s.yA+s.uy),C:co(s.xA+s.ux+s.vx,s.yA+s.uy+s.vy),AC:co(s.ux+s.vx,s.uy+s.vy),n:nrm(s.ux+s.vx,s.uy+s.vy)}),
+ en:v=>`Un randonneur part du point A(${v.xA} ; ${v.yA}). La première étape est le vecteur u(${v.ux} ; ${v.uy}) et l’amène en B${v.B} ; la seconde est le vecteur v(${v.vx} ; ${v.vy}) et l’amène en C${v.C}. Son déplacement total AC = u + v a pour coordonnées ${v.AC}, soit ${v.n} unités à vol d’oiseau.`,draw:dT3},
+{n:'Champ en parallélogramme',
+ params:[P('xA','Sommet A : abscisse',-4,10,1,1),P('yA','Sommet A : ordonnée',-2,8,1,1),P('xB','Sommet B : abscisse',-4,10,1,6),P('yB','Sommet B : ordonnée',-2,8,1,2),P('xC','Sommet C : abscisse',-4,10,1,8),P('yC','Sommet C : ordonnée',-2,8,1,5)],
+ rows:{D:'Quatrième sommet D',O:'Point de croisement O des diagonales',aire:'Aire du champ (carreaux)'},
+ vals:s=>{const ax=s.xB-s.xA,ay=s.yB-s.yA,dx=s.xC-s.xB,dy=s.yC-s.yB;return{D:co(s.xA+s.xC-s.xB,s.yA+s.yC-s.yB),O:co((s.xA+s.xC)/2,(s.yA+s.yC)/2),aire:fn(Math.abs(ax*dy-ay*dx))}},
+ en:v=>`Un champ a la forme d’un parallélogramme ABCD, avec A(${v.xA} ; ${v.yA}), B(${v.xB} ; ${v.yB}) et C(${v.xC} ; ${v.yC}). Son quatrième sommet est D${v.D}, ses diagonales se croisent en O${v.O} et son aire est de ${v.aire} carreaux.`,draw:dT4},
+{n:'Bouées alignées',
+ params:[P('xA','Bouée A : abscisse',-4,10,1,1),P('yA','Bouée A : ordonnée',-2,8,1,1),P('xB','Bouée B : abscisse',-4,10,1,4),P('yB','Bouée B : ordonnée',-2,8,1,3),P('xC','Bouée C : abscisse',-4,10,1,7),P('yC','Bouée C : ordonnée',-2,8,1,5)],
+ rows:{AB:'Vecteur AB',AC:'Vecteur AC',det:'Déterminant xAB × yAC − yAB × xAC',ali:'Les trois bouées sont…'},
+ vals:s=>{const ax=s.xB-s.xA,ay=s.yB-s.yA,cx=s.xC-s.xA,cy=s.yC-s.yA,d=ax*cy-ay*cx;let al='non alignées';if(d===0){const n2=ax*ax+ay*ay;al=n2?'alignées (AC = '+fn((ax*cx+ay*cy)/n2)+' AB)':'alignées'}return{AB:co(ax,ay),AC:co(cx,cy),det:fn(d),ali:al}},
+ en:v=>`Trois bouées sont placées en A(${v.xA} ; ${v.yA}), B(${v.xB} ; ${v.yB}) et C(${v.xC} ; ${v.yC}). On a AB${v.AB} et AC${v.AC} ; le déterminant de ces deux vecteurs vaut ${v.det}. Les trois bouées sont ${v.ali}.`,draw:dT5},
+{n:'Forces et équilibre',
+ params:[P('f1x','Câble 1, F₁ : composante x (N)',-8,8,1,-3),P('f1y','Câble 1, F₁ : composante y (N)',0,10,1,4),P('f2x','Câble 2, F₂ : composante x (N)',-8,8,1,3),P('f2y','Câble 2, F₂ : composante y (N)',0,10,1,2)],
+ rows:{F3:'Force F₃ qui équilibre l’enseigne',n:'Intensité de F₃ (N)'},
+ vals:s=>({n:nrm(s.f1x+s.f2x,s.f1y+s.f2y),F3:co(-s.f1x-s.f2x,-s.f1y-s.f2y)}),
+ en:v=>`Une enseigne est suspendue par deux câbles qui exercent sur elle les forces F₁(${v.f1x} ; ${v.f1y}) et F₂(${v.f2x} ; ${v.f2y}), en newtons. Elle est en équilibre sous l’action de trois forces : F₁ + F₂ + F₃ = 0. La force F₃ (son poids et sa fixation) a pour coordonnées ${v.F3} et pour intensité ${v.n} N.`,draw:dT6}
+];
+// ---------------------------------------------------------------- moteur
+let cur=0,S,Mk,O={grid:1,grad:1,cons:1,bg:1};const el=id=>document.getElementById(id);
+function init(i){S={};TABS[i].params.forEach(p=>S[p.key]=p.val);Mk={}}
+function build(){const t=TABS[cur];
+ const mk=key=>`<label class="chk m"><input type="checkbox" id="m_${key}"> à déterminer</label>`;
+ const sl=p=>`<div class="r2"><div class="h"><label>${p.l}</label><output id="o_${p.key}"></output>${mk(p.key)}</div><input type="range" id="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${S[p.key]}"></div>`;
+ const dv=k=>`<div class="r2"><div class="h"><label>${t.rows[k]}</label><output id="o_${k}"></output>${mk(k)}</div></div>`;
+ $('#ctl').innerHTML=`<fieldset class="gr"><legend>Données de la situation</legend>${t.params.map(sl).join('')}</fieldset><fieldset><legend>Grandeurs à observer</legend>${Object.keys(t.rows).map(dv).join('')}</fieldset>`;
+ t.params.forEach(p=>{el(p.key).oninput=e=>{S[p.key]=+e.target.value;sync()}});
+ [...t.params.map(p=>p.key),...Object.keys(t.rows)].forEach(k=>{el('m_'+k).onchange=e=>{Mk[k]=e.target.checked?1:0;sync()}});sync()}
+function sync(){const t=TABS[cur],V=t.vals(S);
+ t.params.forEach(p=>{const i=el(p.key);i.value=S[p.key];i.hidden=!!Mk[p.key];el('o_'+p.key).textContent=Mk[p.key]?'?':p.fmt(S[p.key]);el('m_'+p.key).checked=!!Mk[p.key]});
+ Object.keys(t.rows).forEach(k=>{el('o_'+k).textContent=Mk[k]?'?':V[k];el('m_'+k).checked=!!Mk[k]});
+ const vv={};t.params.forEach(p=>vv[p.key]=Mk[p.key]?'<b class="qq">?</b>':'<b>'+fn(S[p.key])+'</b>');Object.keys(V).forEach(k=>vv[k]=Mk[k]?'<b class="qq">?</b>':'<b>'+V[k]+'</b>');
+ $('#en').innerHTML=t.en(vv)}
+function go(i){cur=i;init(i);$('#tabs').innerHTML=TABS.map((t,j)=>`<button class="tab${j===i?' on':''}" data-i="${j}">${j+1}. ${t.n}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));build()}
+$('#pre').onclick=()=>{init(cur);build()};$('#all').onclick=()=>{Mk={};build()};
+['grid','grad','cons','bg'].forEach(k=>el('o_'+k).onchange=e=>{O[k]=e.target.checked?1:0});
+function draw(){g.fillStyle='#fff';g.fillRect(0,0,W,H);TABS[cur].draw(S,Mk)}
+function loop(){fit();draw();requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

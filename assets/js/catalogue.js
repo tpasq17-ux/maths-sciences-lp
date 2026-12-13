@@ -366,6 +366,99 @@ window.CATALOGUE = {
    "resume": "Exercices à valeurs variables avec correction."
   },
   {
+   "id": "cercle-trigonometrique-animations",
+   "titre": "Le cercle trigonométrique : animations",
+   "types": [
+    "simulation"
+   ],
+   "chapitre": "m-trigonometrie",
+   "mobile": false,
+   "url": "ressources/maths/trigonometrie/cercle-trigonometrique-animations.html",
+   "resume": "Animations du cercle trigonométrique : enroulement, radians, cosinus et sinus."
+  },
+  {
+   "id": "trigonometrie-situations-concretes",
+   "titre": "Trigonométrie : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "m-trigonometrie",
+   "mobile": false,
+   "url": "ressources/maths/trigonometrie/trigonometrie-situations-concretes.html",
+   "resume": "Figures réglables : on cache une grandeur et on la retrouve avec cos, sin ou tan."
+  },
+  {
+   "id": "vecteurs-situations-concretes",
+   "titre": "Vecteurs : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "m-vecteurs",
+   "mobile": false,
+   "url": "ressources/maths/vecteurs/vecteurs-situations-concretes.html",
+   "resume": "Figures réglables sur quadrillage : on cache une grandeur et on la retrouve."
+  },
+  {
+   "id": "suites-arithmetiques-situations-concretes",
+   "titre": "Suites arithmétiques : situations concrètes",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "m-suites",
+   "mobile": false,
+   "url": "ressources/maths/suites/suites-arithmetiques-situations-concretes.html",
+   "resume": "Situations animées : on cache un terme, la raison ou le rang et on le retrouve."
+  },
+  {
+   "id": "grandes-mesures-histoire",
+   "titre": "Les grandes mesures de l'histoire",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "m-geometrie",
+   "mobile": false,
+   "url": "ressources/maths/geometrie/grandes-mesures-histoire.html",
+   "resume": "Ératosthène, Thalès et la pyramide… : relever les mesures sur l'animation puis trouver le résultat."
+  },
+  {
+   "id": "puissance-energie-maison",
+   "titre": "Puissance et énergie à la maison",
+   "types": [
+    "simulation"
+   ],
+   "chapitre": "s-electricite",
+   "mobile": false,
+   "url": "ressources/sciences/electricite/puissance-energie-maison.html",
+   "resume": "Appareils d'une maison en régime continu : puissance, intensité, énergie consommée."
+  },
+  {
+   "id": "puissance-energie-maison-exerciseur",
+   "titre": "Puissance et énergie à la maison : exerciseur",
+   "types": [
+    "exerciseur"
+   ],
+   "chapitre": "s-electricite",
+   "mobile": false,
+   "url": "ressources/sciences/electricite/puissance-energie-maison-exerciseur.html",
+   "resume": "Mesures en direct, exercices à valeurs aléatoires avec correction et rappel de cours."
+  },
+  {
+   "id": "distance-arret-vehicule",
+   "titre": "Distance d'arrêt d'un véhicule",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-mecanique",
+   "mobile": false,
+   "url": "ressources/sciences/mecanique/distance-arret-vehicule.html",
+   "resume": "Animation de freinage : mesurer distances de réaction et de freinage sur la règle."
+  },
+  {
    "id": "trigonometrie-synthese",
    "titre": "Trigonométrie : synthèse du cours",
    "types": [

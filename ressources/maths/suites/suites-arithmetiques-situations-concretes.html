@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suites arithmétiques — situations concrètes</title>
+<meta name="claude:search" content="Animations paramétrables sur les suites arithmétiques à partir de situations concrètes : contre-la-montre, toit d'ardoises, pavage en anneaux, épargne mensuelle, entraînement d'un athlète, population d'une ville, gradins. On règle le premier terme, la raison et le nombre de termes, on observe un rang et on peut masquer des grandeurs (terme, dernier terme, somme) pour les déterminer. Sept onglets, schémas colorés, tableau des termes.">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:12px 18px}
+h1{margin:0;font-size:21px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--ac);background:#e3eefb;font-weight:600;box-shadow:0 0 0 2px #b9d3f0}
+main{padding:10px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.card{min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px 12px}
+.card h2{margin:0 0 2px;font-size:16px;color:var(--ac)}
+#en{margin:0 0 8px;color:#333;font-size:15px;background:#f4f8fd;border-left:4px solid var(--ac);padding:6px 10px;border-radius:6px}
+canvas{display:block;width:100%;max-width:100%;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+@media not all{.row2{grid-template-columns:1fr}}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+@media not all{.ctl{grid-template-columns:1fr}}
+fieldset{margin:0;min-width:0;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;padding:4px 10px 8px;font-size:13.5px}
+legend{font-weight:600;color:var(--ac);padding:0 6px;font-size:13px}
+.r2{margin:6px 0 8px}.r2 .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.r2 .h>label:first-child{flex:1;min-width:110px}
+.r2 input[type=range]{width:100%;margin:2px 0 0}.r2 output{font-weight:600}
+.r{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+.chk.m{border:1px dashed #b7871a;border-radius:8px;padding:1px 7px;color:#8a6410;background:#fff8e6;font-size:12px}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.b:hover{background:#e3eefb}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--ln);padding:4px 8px;text-align:center}
+th{background:#eef3fb;color:var(--ac)}
+td.q{color:#b7871a;font-weight:700}
+tr.k td{background:#fff3cf}
+.qq{color:#b7871a}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+sub{font-size:.75em}
+</style></head>
+<body>
+<header><h1>🔢 Suites arithmétiques : situations concrètes</h1></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card">
+ <p id="en"></p>
+ <canvas id="cv"></canvas>
+ <div class="bar"><button class="b" id="pre">↺ Valeurs initiales</button><button class="b" id="all">👁 Tout afficher</button><span class="hint">Coche « à déterminer » pour cacher une grandeur et la retrouver ; la figure, elle, reste observable.</span></div>
+</section>
+<div class="row2">
+<section class="card"><h2>Réglages</h2><div class="ctl" id="ctl"></div></section>
+
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=340;
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const nf=n=>Math.round(n).toLocaleString('fr-FR').replace(/ /g,' ');
+const fr=(x,d=1)=>{if(Math.abs(x)<.5*Math.pow(10,-d))x=0;return x.toFixed(d).replace('.',',').replace(/^-/,'−')};
+const C={o:'#e08a00',r:'#d1411f',b:'#1f6fd1',g:'#1f9d55',k:'#222',s:'#5f6f86'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||14}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline='alphabetic';if(o.h){g.lineWidth=4;g.strokeStyle='#fff';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||C.k;g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function rr(x,y,w,h,r,f,s){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=1.5;g.stroke()}}
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,2.5,5,10])if(m*p>=v)return m*p;return 10*p};
+const T=(d,k)=>d.u1+(k-1)*d.r, SM=(d,n)=>n*(2*d.u1+(n-1)*d.r)/2;
+const hms=t=>{t=Math.round(t);const h=Math.floor(t/3600)%24,m=Math.floor(t%3600/60),s=t%60;return h+' h '+String(m).padStart(2,'0')+' min '+String(s).padStart(2,'0')+' s'};
+const hh=t=>{t=Math.round(t);return Math.floor(t/3600)%24+' h '+String(Math.floor(t%3600/60)).padStart(2,'0')};
+// ---------------------------------------------------------------- barres génériques
+function bars(s,d,m,cfg){
+ const N=d.N,k=s.k,ext=k>N,x0=100,x1=950,y0=300,y1=34;
+ let vmax=Math.max(T(d,N),cfg.seuil||0,d.u1)*1.08;if(ext&&T(d,k)<=vmax*1.6)vmax=Math.max(vmax,T(d,k)*1.08);const ym=nice(vmax);
+ for(let i=0;i<=5;i++){const y=y0-(y0-y1)*i/5;ln(x0,y,x1,y,i?'#e6eaf1':'#444',i?1:1.5);tx(nf(ym*i/5)+(cfg.u0||''),x0-8,y+4,{a:'right',s:12,c:'#444'})}
+ ln(x0,y0,x0,y1-6,'#444',1.5);tx(cfg.yl,x0-8,y1-14,{a:'right',s:12,c:'#444',w:'italic'});
+ const nb=N+(ext?2:0),st=(x1-x0)/nb,bw=Math.min(54,st*.78);
+ const kf=cfg.seuil!==undefined&&d.r>0?(d.u1>cfg.seuil?1:Math.floor((cfg.seuil-d.u1)/d.r)+2):0;
+ for(let i=1;i<=N;i++){const x=x0+(i-.5)*st,v=T(d,i),h=(y0-y1)*v/ym;let col=C.b+'cc';if(i===k)col=C.o;if(kf&&i===kf)col=C.g;
+  g.fillStyle=col;g.fillRect(x-bw/2,y0-h,bw,h);
+  if(bw>=26&&m.kn(i))tx(nf(v),x,y0-h-5,{a:'center',s:bw>40?12:10.5,c:'#333'});
+  if(N<=24||i%Math.ceil(N/24)===0||i===N||i===k)tx(i===k&&m.k?'?':cfg.xl(i),x,y0+16,{a:'center',s:11.5,c:i===k?C.o:'#444',w:i===k?'bold':'normal'})}
+ if(ext){const x=x0+(N+1.2)*st,v=T(d,k),over=v>ym,h=over?(y0-y1):(y0-y1)*v/ym;tx('…',x0+(N+.45)*st,y0-8,{a:'center',s:26,c:'#888'});
+  g.fillStyle=C.o;g.fillRect(x-bw/2,y0-h,bw,h);if(over){g.fillStyle='#fff';g.beginPath();g.moveTo(x-bw/2-1,y0-h+30);g.lineTo(x+bw/2+1,y0-h+22);g.lineTo(x+bw/2+1,y0-h+30);g.lineTo(x-bw/2-1,y0-h+38);g.fill();tx('hors',x,y0-h+56,{a:'center',s:11,c:'#fff',w:'bold'});tx('échelle',x,y0-h+70,{a:'center',s:11,c:'#fff',w:'bold'})}
+  if(m.kn(k))tx(nf(v),x,y0-h-5,{a:'center',s:12,c:'#333'});tx(m.k?'?':cfg.xl(k),x,y0+16,{a:'center',s:11.5,c:C.o,w:'bold'})}
+ if(cfg.seuil!==undefined){const y=y0-(y0-y1)*cfg.seuil/ym;ln(x0,y,x1,y,C.r,1.8,[7,5]);tx('seuil : '+nf(cfg.seuil)+(cfg.u0||''),x0+6,y-6,{s:13,c:C.r,w:'bold',h:1});
+  if(kf&&kf<=N&&!m.yr)tx('1ʳᵉ valeur au-dessus du seuil : '+cfg.xl(kf),x0+(kf-.5)*st,y0-(y0-y1)*T(d,kf)/ym-24,{a:kf>N/2?'right':'left',s:12.5,c:C.g,w:'bold',h:1})}
+ ln(x0,y0,x1,y0,'#444',1.5);
+}
+// ---------------------------------------------------------------- scènes
+function sceneCLM(s,d,m){const x0=60,x1=940,y0=268,kk=s.k,t1=d.u1,tk=T(d,kk),tm=Math.max(tk-t1,10*d.r)*1.04,px=t=>x0+(x1-x0)*(t-t1)/tm;
+ const stp=Math.max(60,nice(tm/8/60)*60);
+ ln(x0,y0,x1,y0,'#333',2);
+ for(let t=0;t<=tm;t+=stp){const X=px(t1+t);ln(X,y0,X,y0+8,'#333',1.5);tx(m.u1?'+ '+Math.round(t/60)+' min':hh(t1+t),X,y0+26,{a:'center',s:12,c:'#444'})}
+ tx(m.u1?'':'heure',x1+4,y0+26,{s:12,c:'#444',w:'italic'});
+ for(let i=1;i<=kk;i++){const X=px(T(d,i));ln(X,y0-(i===kk?70:20),X,y0,i===kk?C.o:C.b+'99',i===kk?3:1.3)}
+ const bike=(X,Y,col,lab,sc)=>{g.strokeStyle=col;g.lineWidth=2.4*sc;[[-12,0],[12,0]].forEach(([a,b])=>{g.beginPath();g.arc(X+a*sc,Y-9*sc,9*sc,0,7);g.stroke()});g.beginPath();g.moveTo(X-12*sc,Y-9*sc);g.lineTo(X,Y-22*sc);g.lineTo(X+12*sc,Y-9*sc);g.moveTo(X,Y-22*sc);g.lineTo(X-4*sc,Y-9*sc);g.stroke();g.beginPath();g.arc(X+2*sc,Y-34*sc,5*sc,0,7);g.fillStyle=col;g.fill();tx(lab,X,Y-46*sc,{a:'center',s:12,c:col,w:'bold'})};
+ bike(px(tk),y0-74,C.o,'n°'+(m.k?'?':kk),1);
+ const ix=300,iw=370,iy=24,ih=164;rr(ix,iy,iw,ih,10,'#f7f9fd','#c9d3e3');tx('Les trois premiers départs (zoom)',ix+10,iy+20,{s:12.5,c:'#556',w:'bold'});
+ const ax=ix+40,ay=iy+100,sc2=(iw-110)/(2*d.r);ln(ax-20,ay,ix+iw-20,ay,'#333',1.5);
+ [0,1,2].forEach(i=>{const X=ax+i*d.r*sc2;ln(X,ay,X,ay+6,'#333',1.5);bike(X,ay-2,C.b,'n°'+(i+1),.8);tx(i===0?'0 s':(m.r?'?':nf(i*d.r)+' s'),X,ay+22,{a:'center',s:12,c:C.b,w:'bold'})});
+ if(!m.r){ln(ax,ay+44,ax+d.r*sc2,ay+44,'#333',1.5);tx(nf(d.r)+' s entre deux départs',ax+d.r*sc2/2,ay+60,{a:'center',s:11.5,c:'#333'})}
+ rr(24,24,250,64,10,'#1b1f27');tx('départ du coureur n°'+(m.k?'?':kk),36,46,{s:12,c:'#7dd'});tx(m.uk?'?  h  ?? min  ?? s':hms(tk),36,78,{s:22,c:'#ffd27f',w:'bold'});
+ tx('Chaque trait est un départ.',24,116,{s:13,c:'#555'});
+}
+function sceneToit(s,d,m){const cx=340,yb=328,wmax=560,N=d.N,hb=Math.min(13,250/N),w=i=>wmax*T(d,i)/d.u1;
+ for(let i=1;i<=N;i++){const y=yb-i*hb,ww=w(i);g.fillStyle=i===s.k?C.o:(i%2?'#5b6b80':'#74869e');g.fillRect(cx-ww/2,y,ww,hb-1)}
+ const wt=w(N),yt=yb-N*hb;g.beginPath();g.moveTo(cx-wt/2,yt);g.lineTo(cx,yt-34);g.lineTo(cx+wt/2,yt);g.closePath();g.fillStyle='#c9ced6';g.fill();g.strokeStyle='#888';g.lineWidth=1;g.stroke();tx('zinc',cx,yt-40,{a:'center',s:12,c:'#666'});
+ const lab=(i,t,c)=>{const y=yb-(i-.5)*hb+4;ln(cx+w(i)/2+4,y-4,cx+w(i)/2+60,y-4,c,1,[3,3]);tx(t,cx+w(i)/2+66,y,{s:13,c,w:'bold'})};
+ lab(1,'rang 1'+(m.kn(1)?' : '+nf(d.u1)+' ardoises':''),'#333');
+ if(s.k>1&&s.k<N)lab(s.k,'rang '+(m.k?'?':s.k)+(m.kn(s.k)?' : '+nf(T(d,s.k))+' ardoises':''),C.o);
+ if(N>1)lab(N,'dernier rang'+(m.kn(N)?' : '+nf(T(d,N))+' ardoises':''),'#333');
+ tx('Chaque rang est une bande',800,60,{s:13,c:'#555'});tx('de largeur proportionnelle',800,78,{s:13,c:'#555'});tx('au nombre d’ardoises.',800,96,{s:13,c:'#555'});
+}
+function scenePavage(s,d,m){const N=d.N,mh=(s.h-1)/2,G=2*(mh+N)+1,c=Math.min(16,320/G),cx0=330-G*c/2,cy0=(340-G*c)/2,mid=mh+N,cols=['#d11','#1a9a3a','#2f6fb0'];
+ for(let n=1;n<=N;n++){const dd=mh+n,col=cols[(n-1)%3];for(let i=mid-dd;i<=mid+dd;i++)for(let j=mid-dd;j<=mid+dd;j++){if(Math.max(Math.abs(i-mid),Math.abs(j-mid))!==dd)continue;
+  const corner=Math.abs(i-mid)===dd&&Math.abs(j-mid)===dd;g.fillStyle=corner?'#000':(n===s.k?'#ffe08a':'#fff');g.fillRect(cx0+i*c,cy0+j*c,c,c);g.strokeStyle=col;g.lineWidth=c>8?1.4:.7;g.strokeRect(cx0+i*c+.5,cy0+j*c+.5,c-1,c-1)}}
+ const px=620,k=s.k;tx('Chaque rang entoure le précédent.',px,50,{s:13.5,c:'#555'});tx('Les 4 coins de chaque rang sont noirs,',px,72,{s:13.5,c:'#555'});tx('tous les autres carreaux sont blancs.',px,92,{s:13.5,c:'#555'});
+ rr(px,118,16,16,2,'#000');tx('4 carreaux noirs par rang',px+24,131,{s:13.5});rr(px,142,16,16,2,'#ffe08a','#999');tx('rang observé',px+24,155,{s:13.5,c:'#a06a00'});
+}
+function sceneGradins(s,d,m){const N=d.N,um=Math.max(T(d,N),T(d,1)),c=Math.min(11,760/um),rh=Math.min(c*1.5,250/N),cx=480,yb=312;
+ for(let i=1;i<=N;i++){const u=T(d,i),y=yb-i*rh;for(let j=0;j<u;j++){g.fillStyle=i===s.k?C.o:(i%2?'#2f6fb0':'#6b9bd2');g.fillRect(cx-u*c/2+j*c+.5,y+1,c-1.2,rh*.72)}}
+ rr(cx-120,yb+4,240,18,6,'#8a5a2b');tx('scène',cx,yb+18,{a:'center',s:13,c:'#fff',w:'bold'});
+ const lab=(i,t,col)=>{const y=yb-i*rh+rh*.6;tx(t,cx+T(d,i)*c/2+12,y,{s:13,c:col,w:'bold'})};
+ lab(1,'rang 1'+(m.kn(1)?' : '+nf(d.u1)+' places':''),'#333');if(s.k>1&&s.k<N)lab(s.k,'rang '+(m.k?'?':s.k)+(m.kn(s.k)?' : '+nf(T(d,s.k))+' places':''),C.o);if(N>1)lab(N,'dernier rang'+(m.kn(N)?' : '+nf(T(d,N))+' places':''),'#333');
+ tx('Un carré = une place.',24,40,{s:13.5,c:'#555'});
+}
+// ---------------------------------------------------------------- définitions
+// vals : textes de toutes les grandeurs ; masques : u1 r N k uk uN S x el yr
+const P=(key,l,min,max,step,val,fmt,mk,mkey)=>({key,l,min,max,step,val,fmt,mk,mkey:mkey||key});
+const q=v=>'<b>'+v+'</b>';
+const TABS=[
+{n:'Contre la montre',
+ params:[P('u1','Départ du coureur n°1',25200,43200,300,36000,v=>hh(v),1),P('r','Intervalle entre deux départs',15,120,1,45,v=>v+' s',1)],
+ k:{l:'Rang du coureur observé',min:1,max:()=>200,val:141,fmt:k=>'n° '+k},
+ rows:['uk','el'],L:{uk:'Heure de départ du coureur observé',el:'Secondes écoulées depuis le 1er départ'},
+ D:s=>({u1:s.u1,r:s.r,N:Infinity}),
+ vals:(s,d)=>({u1:hms(d.u1),r:s.r+' s',k:'n° '+s.k,uk:hms(T(d,s.k)),el:nf((s.k-1)*s.r)+' s'}),
+ ft:v=>hms(v),
+ en:v=>`Lors d’un contre-la-montre, le coureur n°1 part à ${v.u1} ; les suivants partent à intervalles réguliers de ${v.r}. Le coureur ${v.k} part à ${v.uk}, soit ${v.el} après le premier départ.`,
+ draw:sceneCLM,th:'Les temps sont des heures de départ.'},
+{n:'Toit en ardoises',
+ params:[P('u1','Ardoises au rang 1',60,300,1,213,v=>nf(v),1),P('d','Écart entre deux rangs',2,12,1,6,v=>'− '+v,1,'r'),P('N','Nombre de rangs',2,60,1,35,v=>v,1)],
+ k:{l:'Rang observé',min:1,max:s=>s.N,val:10,fmt:k=>'rang '+k},
+ rows:['uk','uN','S'],L:{uk:'Ardoises du rang observé',uN:'Ardoises du dernier rang',S:'Total d’ardoises'},
+ D:s=>({u1:s.u1,r:-s.d,N:s.N}),fix:s=>{s.N=Math.min(s.N,Math.floor((s.u1-1)/s.d)+1)},
+ vals:(s,d)=>({u1:nf(d.u1),r:'−'+s.d,N:String(d.N),k:'rang '+s.k,uk:nf(T(d,s.k)),uN:nf(T(d,d.N)),S:nf(SM(d,d.N))}),
+ ft:v=>nf(v),
+ en:v=>`Un couvreur pose des ardoises en rangs successifs en partant du bas, la pointe du toit étant en zinc. Le rang 1 compte ${v.u1} ardoises ; d’un rang au suivant, le nombre d’ardoises varie de ${v.r}. Il y a ${v.N} rangs : le ${v.k} compte ${v.uk} ardoises, le dernier en compte ${v.uN}, et il y en a ${v.S} en tout.`,
+ draw:sceneToit,th:'Le toit se rétrécit de la même quantité à chaque rang.'},
+{n:'Pavage',
+ params:[P('h','Côté du vide central',1,9,2,3,v=>v+' × '+v,0),P('N','Nombre de rangs',1,30,1,20,v=>v,1)],
+ k:{l:'Rang observé',min:1,max:s=>s.N,val:3,fmt:k=>'rang '+k},
+ rows:['u1','r','uk','uN','S','x'],L:{u1:'Blancs du rang 1',r:'Blancs de plus à chaque rang',uk:'Blancs du rang observé',uN:'Blancs du dernier rang',S:'Blancs au total',x:'Noirs au total'},
+ D:s=>({u1:4*s.h,r:8,N:s.N}),
+ vals:(s,d)=>({u1:String(d.u1),r:'8',N:String(d.N),k:'rang '+s.k,uk:nf(T(d,s.k)),uN:nf(T(d,d.N)),S:nf(SM(d,d.N)),x:nf(4*d.N)}),
+ ft:v=>nf(v),
+ en:v=>`Un pavage carré est formé de ${v.N} rangs successifs de carreaux autour d’un vide central ; les 4 carreaux des coins de chaque rang sont noirs, tous les autres sont blancs. Le rang 1 compte ${v.u1} carreaux blancs, et chaque rang en compte ${v.r} de plus que le précédent. Le ${v.k} compte ${v.uk} carreaux blancs, le dernier ${v.uN}. Au total : ${v.S} blancs et ${v.x} noirs.`,
+ draw:scenePavage,th:'Rangs colorés en rouge, vert, bleu, puis on recommence.'},
+{n:'Épargne mensuelle',
+ params:[P('u1','Dépôt du 1<sup>er</sup> mois',50,500,10,200,v=>nf(v)+' €',1),P('r','Augmentation mensuelle',10,100,5,50,v=>'+ '+v+' €',1),P('N','Nombre de mois',2,36,1,12,v=>v,1)],
+ k:{l:'Mois observé',min:1,max:()=>60,val:12,fmt:k=>'mois '+k},
+ rows:['uk','uN','S'],L:{uk:'Dépôt du mois observé',uN:'Dernier dépôt',S:'Somme épargnée'},
+ D:s=>({u1:s.u1,r:s.r,N:s.N}),
+ vals:(s,d)=>({u1:nf(d.u1)+' €',r:'+ '+d.r+' €',N:d.N+' mois',k:'mois '+s.k,uk:nf(T(d,s.k))+' €',uN:nf(T(d,d.N))+' €',S:nf(SM(d,d.N))+' €'}),
+ ft:v=>nf(v)+' €',
+ en:v=>`Un entrepreneur épargne chaque mois. Il dépose ${v.u1} le premier mois, puis ses dépôts varient de ${v.r} chaque mois. Après ${v.N}, il a épargné ${v.S} au total ; le dépôt du ${v.k} est de ${v.uk} et le dernier dépôt de ${v.uN}.`,
+ draw:(s,d,m)=>bars(s,d,m,{u0:' €',yl:'dépôt',xl:i=>String(i)}),th:'Chaque barre est le dépôt d’un mois.'},
+{n:'Athlète',
+ params:[P('u1','Distance de la semaine 1',5,30,1,12,v=>v+' km',1),P('r','Augmentation hebdomadaire',1,6,1,3,v=>'+ '+v+' km',1),P('N','Nombre de semaines',2,20,1,6,v=>v,1)],
+ k:{l:'Semaine observée',min:1,max:()=>30,val:10,fmt:k=>'semaine '+k},
+ rows:['uk','uN','S'],L:{uk:'Distance de la semaine observée',uN:'Distance de la dernière semaine',S:'Distance totale'},
+ D:s=>({u1:s.u1,r:s.r,N:s.N}),
+ vals:(s,d)=>({u1:d.u1+' km',r:'+ '+d.r+' km',N:d.N+' semaines',k:'semaine '+s.k,uk:nf(T(d,s.k))+' km',uN:nf(T(d,d.N))+' km',S:nf(SM(d,d.N))+' km'}),
+ ft:v=>nf(v)+' km',
+ en:v=>`Chaque semaine, un athlète court et la distance parcourue varie de ${v.r}. La semaine 1, il court ${v.u1}. Sur ${v.N}, il court ${v.S} au total, dont ${v.uN} la dernière semaine. La ${v.k}, il court ${v.uk}.`,
+ draw:(s,d,m)=>bars(s,d,m,{u0:' km',yl:'distance',xl:i=>String(i)}),th:'Chaque barre est la distance d’une semaine.'},
+{n:'Population',
+ params:[P('u1','Population en 2020',20000,100000,5000,50000,v=>nf(v),1),P('r','Augmentation annuelle',500,5000,250,2500,v=>'+ '+nf(v),1),P('N','Années représentées',5,40,1,15,v=>v,0),P('seuil','Seuil',30000,200000,5000,75000,v=>nf(v),0)],
+ k:{l:'Année observée',min:1,max:()=>121,val:81,fmt:k=>String(2019+k)},
+ rows:['uk','yr'],L:{uk:'Population de l’année observée',yr:'1ʳᵉ année au-dessus du seuil'},
+ D:s=>({u1:s.u1,r:s.r,N:s.N}),
+ vals:(s,d)=>{const kf=d.u1>s.seuil?1:Math.floor((s.seuil-d.u1)/d.r)+2;return{u1:nf(d.u1),r:'+ '+nf(d.r),N:String(d.N),k:String(2019+s.k),uk:nf(T(d,s.k))+' hab.',yr:String(2019+kf)+' ('+nf(T(d,kf))+' hab.)'}},
+ ft:v=>nf(v),
+ en:v=>`En 2020, une ville comptait ${v.u1} habitants. Chaque année, la population varie de ${v.r} habitants. En ${v.k}, elle compte ${v.uk}. Le seuil de ${nf(S.seuil)} habitants est dépassé pour la première fois en ${v.yr}.`,
+ draw:(s,d,m)=>bars(s,d,m,{yl:'habitants',xl:i=>String(2019+i),seuil:s.seuil}),th:'Rang 1 = année 2020.'},
+{n:'Gradins',
+ params:[P('u1','Places au rang 1',10,40,1,20,v=>v,1),P('r','Places en plus par rang',1,6,1,2,v=>'+ '+v,1),P('N','Nombre de rangs',2,40,1,15,v=>v,1)],
+ k:{l:'Rang observé',min:1,max:s=>s.N,val:8,fmt:k=>'rang '+k},
+ rows:['uk','uN','S'],L:{uk:'Places du rang observé',uN:'Places du dernier rang',S:'Places en tout'},
+ D:s=>({u1:s.u1,r:s.r,N:s.N}),
+ vals:(s,d)=>({u1:String(d.u1),r:'+ '+d.r,N:String(d.N),k:'rang '+s.k,uk:nf(T(d,s.k)),uN:nf(T(d,d.N)),S:nf(SM(d,d.N))}),
+ ft:v=>nf(v),
+ en:v=>`Les gradins d’un amphithéâtre comptent ${v.u1} places au premier rang, puis ${v.r} places par rang suivant. Il y a ${v.N} rangs : le ${v.k} compte ${v.uk} places, le dernier ${v.uN}, et il y a ${v.S} places en tout.`,
+ draw:sceneGradins,th:'Chaque rang compte le même nombre de places de plus que le précédent.'}
+];
+// ---------------------------------------------------------------- moteur
+let cur=0,S,Mk;const el=id=>document.getElementById(id);
+function init(i){const t=TABS[i];S={k:t.k.val};t.params.forEach(p=>S[p.key]=p.val);Mk={u1:0,r:0,N:0,k:0,uk:0,uN:0,S:0,x:0,el:0,yr:0}}
+function fixS(){const t=TABS[cur];if(t.fix)t.fix(S);S.k=Math.max(t.k.min,Math.min(t.k.max(S),S.k))}
+function kn(d){return i=>{const N=d.N;if(i===S.k)return !Mk.uk;if(i===1&&Mk.u1)return false;if(N!==Infinity&&i===N)return !Mk.uN;if(i===1&&!Mk.u1)return true;return !Mk.u1&&!Mk.r}}
+function build(){const t=TABS[cur];
+ const mk=(key)=>`<label class="chk m"><input type="checkbox" id="m_${key}"> à déterminer</label>`;
+ const sl=(id,l,mn,mx,st,v,mkey)=>`<div class="r2"><div class="h"><label>${l}</label><output id="o_${id}"></output>${mkey?mk(mkey):''}</div><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
+ const dv=key=>`<div class="r2"><div class="h"><label>${t.L[key]}</label><output id="o_${key}"></output>${mk(key)}</div></div>`;
+ $('#ctl').innerHTML=`<fieldset><legend>Paramètres de la suite</legend>${t.params.map(p=>sl(p.key,p.l,p.min,p.max,p.step,S[p.key],p.mk?p.mkey:0)).join('')}</fieldset><fieldset><legend>Observation</legend>${sl('k',t.k.l,t.k.min,t.k.max(S),1,S.k,'k')}${t.rows.map(dv).join('')}</fieldset>`;
+ t.params.forEach(p=>{el(p.key).oninput=e=>{S[p.key]=+e.target.value;sync()}});el('k').oninput=e=>{S.k=+e.target.value;sync()};
+ const keys=[...t.params.filter(p=>p.mk).map(p=>p.mkey),'k',...t.rows];
+ keys.forEach(k=>{const b=el('m_'+k);if(b)b.onchange=e=>{Mk[k]=e.target.checked?1:0;sync()}});
+ sync()}
+function sync(){const t=TABS[cur];fixS();const d=t.D(S),V=t.vals(S,d);
+ t.params.forEach(p=>{const i=el(p.key);i.value=S[p.key];const hide=p.mk&&Mk[p.mkey];i.hidden=!!hide;el('o_'+p.key).textContent=hide?'?':p.fmt(S[p.key]);if(p.mk)el('m_'+p.mkey).checked=!!Mk[p.mkey]});
+ el('k').max=t.k.max(S);el('k').value=S.k;el('k').hidden=!!Mk.k;el('o_k').textContent=Mk.k?'?':t.k.fmt(S.k);el('m_k').checked=!!Mk.k;
+ t.rows.forEach(k=>{el('o_'+k).textContent=Mk[k]?'?':V[k];el('m_'+k).checked=!!Mk[k]});
+ const vv={};Object.keys(V).forEach(k=>vv[k]=Mk[k]?'<b class="qq">?</b>':q(V[k]));
+ $('#en').innerHTML=t.en(vv)}
+function tbl(){const t=TABS[cur],d=t.D(S),K=kn(d),N=d.N===Infinity?Math.max(8,S.k):d.N;
+ const rows=[];for(let i=1;i<=Math.min(N,8);i++)rows.push(i);if(N>8){rows.push('…');if(S.k>8&&S.k<N)rows.push(S.k);if(d.N!==Infinity)rows.push(N)}else if(S.k>8&&d.N===Infinity){rows.push('…',S.k)}
+ const lab=i=>t.k.fmt(i).replace(/^(rang|mois|semaine|n°) /,'');
+ const ttl=t.n==='Population'?'Année':t.n==='Contre la montre'?'Coureur':t.n==='Épargne mensuelle'?'Mois':t.n==='Athlète'?'Semaine':'Rang';
+ $('#tbl').innerHTML=`<table><tr><th>${ttl}</th><th>Terme</th></tr>`+rows.map(i=>{if(i==='…')return'<tr><td>…</td><td>…</td></tr>';const isk=i===S.k,v=K(i)?t.ft(T(d,i)):'?';return`<tr${isk?' class="k"':''}><td>${isk&&Mk.k?'?':lab(i)}</td><td${v==='?'?' class="q"':''}>${v}</td></tr>`}).join('')+'</table>';
+ $('#th').textContent=t.th}
+function go(i){cur=i;init(i);$('#tabs').innerHTML=TABS.map((t,j)=>`<button class="tab${j===i?' on':''}" data-i="${j}">${j+1}. ${t.n}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));build()}
+$('#pre').onclick=()=>{init(cur);build()};
+$('#all').onclick=()=>{Object.keys(Mk).forEach(k=>Mk[k]=0);build()};
+function draw(){const t=TABS[cur],d=t.D(S);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const m=Object.assign({},Mk,{kn:kn(d)});t.draw(S,d,m)}
+function loop(){fit();draw();requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

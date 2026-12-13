@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le cercle trigonométrique — animations</title>
+<meta name="claude:search" content="Animations interactives sur le cercle trigonométrique, sans exercice : mesure des angles en radian, sinus, cosinus, tangente, angles associés, sinusoïde, vecteurs de Fresnel, formules d'addition, équations trigonométriques. On glisse un point sur le cercle et tout se met à jour. Sept onglets, schémas colorés sur fond blanc.">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:14px 22px}
+h1{margin:0;font-size:22px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--ac);background:#e3eefb;font-weight:600;box-shadow:0 0 0 2px #b9d3f0}
+main{padding:12px 22px 28px;min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 18px 16px}
+#intro h2{margin:2px 0 2px;font-size:20px;color:var(--ac)}
+#intro p{margin:0 0 8px;color:var(--mut);font-size:15px}
+canvas{display:block;width:100%;touch-action:none;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;font-size:14px}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.b.on{background:var(--ac);color:#fff}
+.b:hover{background:#e3eefb}.b.on:hover{background:var(--ac)}
+.chk,.sl{display:inline-flex;align-items:center;gap:6px}
+.sl input{width:130px}
+select{font:inherit;font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid var(--ln)}
+.hint{color:var(--mut);font-size:13px}
+.grp{display:inline-flex;gap:6px}
+</style></head>
+<body>
+<header><h1>📐 Le cercle trigonométrique</h1></header>
+<nav id="tabs"></nav>
+<main><section class="card"><div id="intro"></div><canvas id="cv"></canvas><div class="ctl" id="ctl"></div></section></main>
+<script>
+const PI=Math.PI,TAU=2*PI,cos=Math.cos,sin=Math.sin,tan=Math.tan;
+const $=s=>document.querySelector(s);
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=560;
+const C={b:'#1f6fd1',r:'#d1411f',g:'#1f9d55',o:'#e08a00',p:'#7a4bd1',k:'#222',gr:'#777'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+const wrap=a=>((a%TAU)+TAU)%TAU,pr=t=>t-TAU*Math.ceil((t-PI)/TAU);
+const fr=(x,d=2)=>{if(Math.abs(x)<.5*Math.pow(10,-d))x=0;return x.toFixed(d).replace('.',',').replace(/^-/,'−')};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fp(t){const u=t/(PI/12),n=Math.round(u);if(Math.abs(u-n)>1e-6)return null;if(n===0)return'0';let a=Math.abs(n),d=12,k=gcd(a,d);a/=k;d/=k;return(n<0?'−':'')+(a===1?'':a)+'π'+(d===1?'':'/'+d)}
+const ang=x=>{const s=fp(x);return s!==null?s:fr(x,3)};
+const deg=t=>{const d=t*180/PI;return(Math.abs(d-Math.round(d))<1e-6?String(Math.round(d)).replace('-','−'):fr(d,1))+'°'};
+function snap(a,tol=.08){const k=Math.round(a/(PI/12));for(const kk of[k-1,k,k+1])if((kk%2===0||kk%3===0)&&Math.abs(a-kk*PI/12)<tol)return kk*PI/12;return a}
+function angTo(cur,x,y,cx,cy,sn){const a=Math.atan2(-(y-cy),x-cx);let d=a-cur;d-=TAU*Math.round(d/TAU);const n=cur+d;return sn?snap(n):n}
+// ---- dessin
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||15}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline=o.b||'alphabetic';if(o.h){g.lineWidth=4;g.strokeStyle='#fff';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||C.k;g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=c;g.fill()}
+function head(x2,y2,a,c,h=10){g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*cos(a-.4),y2-h*sin(a-.4));g.lineTo(x2-h*cos(a+.4),y2-h*sin(a+.4));g.closePath();g.fillStyle=c;g.fill()}
+function arrow(x1,y1,x2,y2,c,w=2,h=10){ln(x1,y1,x2,y2,c,w);head(x2,y2,Math.atan2(y2-y1,x2-x1),c,h)}
+function arcM(cx,cy,r,a0,a1,c,w,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.arc(cx,cy,r,-a0,-a1,a1>a0);g.stroke();g.setLineDash([])}
+function arcArrow(cx,cy,r,a0,a1,c,w){arcM(cx,cy,r,a0,a1,c,w);const s=a1>=a0?1:-1,x=cx+r*cos(a1),y=cy-r*sin(a1);head(x,y,Math.atan2(-cos(a1)*s,-sin(a1)*s)*1+0,c,11)}
+function axes(cx,cy,R,e,lx,ly){arrow(cx-R*e,cy,cx+R*e,cy,'#555',1.6);arrow(cx,cy+R*e,cx,cy-R*e,'#555',1.6);if(lx)tx(lx,cx+R*e-2,cy+20,{a:'right',c:'#555',s:14,w:'italic'});if(ly)tx(ly,cx+12,cy-R*e+12,{c:'#555',s:14,w:'italic'})}
+function disc(cx,cy,R,f){g.beginPath();g.arc(cx,cy,R,0,TAU);g.fillStyle=f||'#f5f8ff';g.fill();g.strokeStyle='#333';g.lineWidth=2;g.stroke()}
+function sector(cx,cy,R,a0,a1,f){g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,-a0,-a1,a1>a0);g.closePath();g.fillStyle=f;g.fill()}
+function spiral(cx,cy,r0,k,th,c,w){const n=Math.max(2,Math.ceil(Math.abs(th)/.05)),P=p=>{const r=r0+k*Math.abs(p)/TAU;return[cx+r*cos(p),cy-r*sin(p)]};g.beginPath();for(let i=0;i<=n;i++){const[x,y]=P(th*i/n);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.stroke();const s=th>0?1:-1,[x1,y1]=P(th),[x0,y0]=P(th-s*.12);head(x1,y1,Math.atan2(y1-y0,x1-x0),c,12)}
+const chk=(id,l,c)=>`<label class="chk"><input type="checkbox" id="${id}"${c?' checked':''}> ${l}</label>`;
+const sld=(id,l,mn,mx,st,v)=>`<label class="sl">${l} <input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}"><b id="${id}o"></b></label>`;
+const SPECK=[0,2,3,4,6,8,9,10,12,14,15,16,18,20,21,22,24,26,30,-2,-3,-4,-6,-12,-18];
+const opts=ks=>ks.map(k=>`<option value="${k}">${fp(k*PI/12)}</option>`).join('');
+// valeurs exactes
+const COSX={0:'1',2:'√3/2',3:'√2/2',4:'1/2',6:'0'},SINX={0:'0',2:'1/2',3:'√2/2',4:'√3/2',6:'1'},TANX={0:'0',2:'√3/3',3:'1',4:'√3',6:null};
+function exact(th){const u=th/(PI/12),n=Math.round(u);if(Math.abs(u-n)>1e-6)return null;const m=((n%24)+24)%24;if(!(m%2===0||m%3===0))return null;const q=Math.floor(m/6),r=m%6,ref=q%2===0?r:6-r,sc=[1,-1,-1,1][q],ss=[1,1,-1,-1][q];
+ const sg=(v,s)=>(s<0&&v!=='0'?'−':'')+v;return{ref,q,c:sg(COSX[ref],sc),s:sg(SINX[ref],ss),t:TANX[ref]===null?null:sg(TANX[ref],sc*ss)}}
+
+// ====================================================== ONGLET 1
+const T1={th:2*PI/3,run:0,sn:true,unit:false,dg:false,unr:false,rd:true,
+ ctl:`<button class="b" id="z">Revenir à 0</button><label>Aller à <select id="sel"><option value="">valeur particulière…</option>${opts(SPECK)}</select></label>${chk('sn','Aimanter sur les valeurs particulières',1)}${chk('un','Montrer l\'arc de longueur 1 (1 rad)')}${chk('rd','Afficher les valeurs en radians',1)}${chk('dg','Afficher les valeurs en degrés')}${chk('pm','Mesures « déroulées » (0 à 2π) au lieu des mesures principales')}<span class="hint">Glisse le point M : il peut faire plusieurs tours, dans les deux sens.</span>`,
+ bind(){$('#z').onclick=()=>{this.run=0;this.th=0};$('#sel').onchange=e=>{if(e.target.value!==''){this.run=0;this.th=e.target.value*PI/12}e.target.value=''};$('#sn').onchange=e=>this.sn=e.target.checked;$('#un').onchange=e=>this.unit=e.target.checked;$('#dg').onchange=e=>this.dg=e.target.checked;$('#rd').onchange=e=>this.rd=e.target.checked;$('#pm').onchange=e=>this.unr=e.target.checked},
+ 
+ set(x,y){this.run=0;this.th=Math.max(-6*PI,Math.min(6*PI,angTo(this.th,x,y,290,290,this.sn)))},
+ down(x,y){if(Math.hypot(x-290,y-290)<250){this.set(x,y);return true}},move(x,y){this.set(x,y)},
+ hit(x,y){return Math.hypot(x-290,y-290)<250},
+ draw(){const cx=290,cy=290,R=190,th=this.th,col=th<0?C.r:C.b;
+  disc(cx,cy,R);if(Math.abs(th)>1e-6)arcM(cx,cy,R,0,th,col+'55',10);disc(cx,cy,R,'rgba(0,0,0,0)');
+  axes(cx,cy,R,1.3);
+  for(let k=0;k<24;k++){if(!(k%2===0||k%3===0))continue;const a=k*PI/12,c=cos(a),s=sin(a);ln(cx+(R-7)*c,cy-(R-7)*s,cx+(R+7)*c,cy-(R+7)*s,'#333',2);
+   const av=this.unr||k<=12?a:a-TAU;if(this.rd)tx(fp(av),cx+(R+30)*c,cy-(R+30)*s+(this.dg?0:5),{a:'center',s:14,h:1});if(this.dg)tx(deg(av),cx+(R+30)*c,cy-(R+30)*s+(this.rd?14:5),this.rd?{a:'center',s:11.5,c:'#9a6200',h:1}:{a:'center',s:14,h:1})}
+  tx('O',cx-16,cy+18,{s:14,c:'#555'});tx('I',cx+R-16,cy+20,{s:14,w:'bold',c:'#333'});tx('J',cx-18,cy-R+18,{s:14,w:'bold',c:'#333'});
+  const tp=th-TAU*Math.ceil((th-PI)/TAU),k=Math.round((th-tp)/TAU);
+  if(this.unit){arcM(cx,cy,R,0,1,C.o,10);ln(cx,cy,cx+R*cos(1),cy-R*sin(1),C.o,1.5,[5,4]);tx('1 rad',cx+.72*R*cos(.5),cy-.72*R*sin(.5)+5,{c:C.o,w:'bold',s:15,h:1,a:'center'})}
+  if(Math.abs(th)>.03){spiral(cx,cy,.3*R,.05*R,th,col,3.5);if(Math.abs(th)<TAU*.99)tx('θ',cx+.2*R*cos(th/2),cy-.2*R*sin(th/2)+5,{c:col,s:16,w:'bold',a:'center',h:1})}
+  if(k!==0){arcM(cx,cy,.15*R,0,tp,C.g,3.5,[5,4]);tx('θp',cx+.1*R*cos(tp/2)+2,cy-.1*R*sin(tp/2)+4,{c:C.g,s:13,w:'bold',a:'center',h:1})}
+  const mx=cx+R*cos(th),my=cy-R*sin(th);ln(cx,cy,mx,my,col,3);dot(mx,my,7,col);tx('M',cx+(R-20)*cos(th),cy-(R-20)*sin(th)+5,{c:col,w:'bold',s:16,a:'center',h:1});
+  const px=600;tx('Angle orienté (OI , OM)',px,44,{s:14,w:'bold',c:'#667'});
+  tx(this.rd||this.dg?'θ = '+(this.rd?ang(th)+' rad':deg(th)):'θ',px,86,{s:32,w:'bold',c:col});
+  tx(this.rd?'≈ '+fr(th,3)+' rad'+(this.dg?'   =   '+deg(th):''):this.dg?'≈ '+fr(th*180/PI,1)+'°':'',px,114,{s:16,c:'#444'});
+  tx(th>1e-9?'↺ sens direct (+) : sens inverse des aiguilles d\'une montre':th<-1e-9?'↻ sens indirect (−) : sens des aiguilles d\'une montre':'angle nul',px,144,{s:14,c:col,w:'bold'});
+  tx('Nombre de tours effectués : '+fr(Math.abs(th)/TAU,2),px,168,{s:14,c:'#444'});
+  tx('Mesure principale (dans ]−π ; π]) :',px,206,{s:15,w:'bold',c:C.g});
+  tx('θp'+(this.rd||this.dg?' = '+(this.rd?ang(tp)+' rad'+(this.dg?'  ('+deg(tp)+')':''):deg(tp)):''),px,234,{s:22,w:'bold',c:C.g});
+  tx('θ = θp + k × '+(this.rd?'2π':this.dg?'360°':'1 tour')+'   avec   k = '+String(k).replace('-','−'),px,260,{s:15,c:'#444'});
+  tx('M est le même point que pour θp :',px,282,{s:12.5,c:'#777'});tx('les mesures diffèrent d\'un nombre entier de tours.',px,299,{s:12.5,c:'#777'});
+  const n=Math.abs(th),u=Math.min(50,360/Math.max(n,1)),ry=400;
+  tx('Arc IM « déroulé » : sa longueur vaut θ × R',px,330,{s:14,w:'bold',c:'#667'});tx('(le rayon R = 1 sert d\'unité de longueur)',px,350,{s:12.5,c:'#777'});
+  ln(px,ry,px+360,ry,'#ccc',3);g.fillStyle=col+'aa';g.fillRect(px,ry-6,n*u,12);
+  for(let i=0;i<=Math.floor(n);i++){ln(px+i*u,ry-9,px+i*u,ry+9,'#444',1.5);if(u>=14||i%5===0)tx(String(i),px+i*u,ry+26,{a:'center',s:12,c:'#444'})}
+  [PI,TAU].forEach((v,i)=>{if(v<=n+1e-9){ln(px+v*u,ry-16,px+v*u,ry+16,C.o,2);tx(i?'2π':'π',px+v*u,ry-22,{a:'center',c:C.o,s:13,w:'bold'})}});
+  tx('longueur = '+fr(n,2)+' R',px,ry+52,{a:'left',s:14,c:col,w:'bold'});
+  tx('1 rad : angle qui intercepte un arc de longueur R.',px,470,{s:14,c:'#444'});tx('Un tour complet'+(this.rd||this.dg?' : '+(this.rd?'2π rad'+(this.dg?' = 360°':''):'360°'):'')+'.',px,492,{s:14,c:'#444'});}};
+
+// ====================================================== ONGLET 2
+const T2={th:PI/3,sn:true,tan:false,grid:true,sp:false,qd:false,qc:false,
+ ctl:`<label>Aller à <select id="sel"><option value="">valeur remarquable…</option>${opts([0,2,3,4,6,8,9,10,12,14,15,16,18,20,21,22])}</select></label>${chk('sn','Aimanter sur les valeurs remarquables',1)}${chk('ta','Afficher la tangente (option)')}${chk('gr','Grille et graduations',1)}${chk('sp','Valeurs particulières')}${chk('qd','Quadrants et signes')}${chk('qc','Colorier le quadrant')}<span class="hint">Glisse le point M sur le cercle.</span>`,
+ bind(){$('#sel').onchange=e=>{if(e.target.value!==''){this.run=0;this.th=pr(e.target.value*PI/12)}e.target.value=''};$('#sn').onchange=e=>this.sn=e.target.checked;$('#ta').onchange=e=>this.tan=e.target.checked;$('#gr').onchange=e=>this.grid=e.target.checked;$('#sp').onchange=e=>this.sp=e.target.checked;$('#qd').onchange=e=>this.qd=e.target.checked;$('#qc').onchange=e=>this.qc=e.target.checked},
+ set(x,y){this.th=pr(angTo(this.th,x,y,260,282,this.sn))},
+ down(x,y){if(Math.hypot(x-260,y-282)<265){this.set(x,y);return true}},move(x,y){this.set(x,y)},hit(x,y){return Math.hypot(x-260,y-282)<265},
+ draw(){const cx=260,cy=282,R=215,th=this.th,c=cos(th),s=sin(th),q=Math.floor(wrap(th)/(PI/2)),X=(u)=>cx+R*u,Y=(v)=>cy-R*v;
+  if(this.grid)for(let i=-11;i<=11;i++){const v=i/10,mj=i%5===0,cl=mj?'#bfc6d4':'#e3e7ef',w=mj?1.2:.8;ln(X(v),Y(-1.15),X(v),Y(1.15),cl,w);ln(X(-1.15),Y(v),X(1.15),Y(v),cl,w)}
+  disc(cx,cy,R,'rgba(245,248,255,.55)');if(this.qc)sector(cx,cy,R,q*PI/2,(q+1)*PI/2,'rgba(255,200,60,.28)');disc(cx,cy,R,'rgba(0,0,0,0)');
+  if(this.qd)[['I',1,1],['II',-1,1],['III',-1,-1],['IV',1,-1]].forEach(([n,a,b],i)=>tx(n,X(.62*a),Y(.62*b)+8,{a:'center',s:24,w:'bold',c:i===q?'#d9a000':'#d3d3d3'}));
+  axes(cx,cy,R,1.15);tx('axe des cosinus',cx+R*1.15-2,cy+38,{a:'right',s:13,c:'#555'});tx('axe des sinus',cx+12,cy-R*1.15+14,{s:13,c:'#555'});
+  if(this.grid)for(let i=-10;i<=10;i++){if(!i)continue;const v=i/10,l=i%5===0?6:4;ln(X(v),cy-l,X(v),cy+l,'#444',1);ln(cx-l,Y(v),cx+l,Y(v),'#444',1);if(i%2===0){const t=Math.abs(i)===10?(i<0?'−1':'1'):fr(v,1);tx(t,X(v),cy+19,{a:'center',s:11,c:'#444',h:1});tx(t,cx-9,Y(v)+4,{a:'right',s:11,c:'#444',h:1})}}
+  if(this.sp){for(let k=0;k<24;k++){if(!(k%2===0||k%3===0))continue;const a=k*PI/12,px=X(cos(a)),py=Y(sin(a));if(k%6)ln(px,py,px,cy,'#9fb0c8',1,[3,3]),ln(px,py,cx,py,'#c9a9a0',1,[3,3]);dot(px,py,4.5,C.p);tx(fp(a>PI?a-TAU:a),cx+(R+38)*cos(a),cy-(R+38)*sin(a)+4,{a:'center',s:12,c:'#555',h:1})}
+   [['1/2',.5,10],['√2/2',Math.SQRT1_2,24],['√3/2',Math.sqrt(3)/2,10]].forEach(([n,v,oy])=>[1,-1].forEach(sg=>{tx((sg<0?'−':'')+n,X(sg*v),cy-oy,{a:'center',s:11,c:C.b,w:'bold',h:1});tx((sg<0?'−':'')+n,cx+10,Y(sg*v)+4,{s:11.5,c:C.r,w:'bold',h:1})}))}
+  ;
+  g.beginPath();g.moveTo(cx,cy);g.lineTo(X(c),cy);g.lineTo(X(c),Y(s));g.closePath();g.fillStyle='rgba(31,111,209,.09)';g.fill();
+  if(this.tan&&Math.abs(c)>1e-3){const t=s/c,ty=Y(t);ln(X(1),20,X(1),545,C.g+'88',1.2,[6,5]);ln(cx,cy,X(1),ty,C.g,1.3,[6,4]);ln(cx,cy,cx*2-X(1),cy*2-ty,C.g,1.3,[6,4]);
+   if(ty>14&&ty<548){ln(X(1),cy,X(1),ty,C.g,5);dot(X(1),ty,5,C.g);tx('T',X(1)+10,ty+(t>0?-8:16),{c:C.g,w:'bold',s:15,h:1});tx('tan θ',X(1)+12,(cy+ty)/2+5,{c:C.g,w:'bold',s:15,h:1})}
+   else{const e=t>0?30:540;ln(X(1),cy,X(1),e,C.g,5);tx('tan θ = '+fr(t,2)+'  (hors cadre)',X(1)-8,t>0?60:520,{a:'right',c:C.g,w:'bold',s:14,h:1})}}
+  else if(this.tan)tx('tan θ non définie',X(1)+12,60,{c:C.g,w:'bold',s:14,h:1});
+  ln(X(c),cy,X(c),Y(s),'#888',1.3,[5,4]);ln(cx,Y(s),X(c),Y(s),'#888',1.3,[5,4]);
+  ln(cx,cy,X(c),cy,C.b,6);ln(cx,cy,cx,Y(s),C.r,6);
+  ln(cx,cy,X(c),Y(s),C.p,2.5);dot(X(c),cy,5,C.b);dot(cx,Y(s),5,C.r);dot(X(c),Y(s),7,C.p);
+  tx('cos θ',X(c),cy+(s>=0?40:-32),{a:'center',c:C.b,w:'bold',s:15,h:1});tx('sin θ',cx+(c>=0?-12:12),Y(s)-6,{a:c>=0?'right':'left',c:C.r,w:'bold',s:15,h:1});
+  tx('H',X(c),cy+(s>=0?58:-46),{a:'center',s:13,c:'#555',h:1});
+  tx('M',cx+(R+16)*c,cy-(R+16)*s+5,{a:'center',w:'bold',s:16,c:C.p,h:1});tx('1',cx+.5*R*c-14*s,cy-.5*R*s-14*c+5,{a:'center',s:13,c:C.p,h:1});
+  arcM(cx,cy,.2*R,0,th,C.p,3);tx('θ',cx+.3*R*cos(th/2),cy-.3*R*sin(th/2)+5,{c:C.p,s:15,w:'bold',a:'center',h:1});
+  const ex=this.sp?exact(th):null,px=560,showT=this.tan;
+  tx('θ = '+ang(th)+' rad   ('+deg(th)+')',px,44,{s:22,w:'bold',c:C.p});
+  tx('cos θ = '+(ex?ex.c+'  ≈  ':'')+fr(c,3),px,78,{s:18,w:'bold',c:C.b});tx('sin θ = '+(ex?ex.s+'  ≈  ':'')+fr(s,3),px,106,{s:18,w:'bold',c:C.r});
+  if(showT){const tt=Math.abs(c)<1e-6?'non définie':(ex&&ex.t?ex.t+'  ≈  ':'')+fr(s/c,3);tx('tan θ = sin θ / cos θ = '+tt,px,134,{s:18,w:'bold',c:C.g})}
+  tx('cos² θ + sin² θ = 1',px,172,{s:16,w:'bold',c:'#444'});
+  const bw=400,c2=c*c*bw,s2=s*s*bw;g.fillStyle=C.b+'cc';g.fillRect(px,184,c2,28);g.fillStyle=C.r+'cc';g.fillRect(px+c2,184,s2,28);g.strokeStyle='#333';g.lineWidth=1.5;g.strokeRect(px,184,bw,28);
+  if(c2>50)tx('cos²θ',px+c2/2,203,{a:'center',c:'#fff',w:'bold',s:14});if(s2>50)tx('sin²θ',px+c2+s2/2,203,{a:'center',c:'#fff',w:'bold',s:14});
+  tx(fr(c*c,3)+'  +  '+fr(s*s,3)+'  =  1',px,236,{s:15,c:'#444'});tx('(Pythagore dans OHM)',px+300,236,{s:11.5,c:'#888'});
+  // quadrants
+  if(this.qd){const cols=showT?[px,px+150,px+240,px+330]:[px,px+170,px+280];const hd=showT?['Quadrant','cos θ','sin θ','tan θ']:['Quadrant','cos θ','sin θ'];
+  tx('Signes selon le quadrant',px,266,{s:13,w:'bold',c:'#667'});
+  hd.forEach((h,i)=>tx(h,cols[i],286,{s:13,w:'bold',c:'#444'}));
+  const QR=[['I   ]0 ; π/2[','+','+','+'],['II  ]π/2 ; π[','−','+','−'],['III ]−π ; −π/2[','−','−','+'],['IV  ]−π/2 ; 0[','+','−','−']];
+  QR.forEach((r,i)=>{const y=308+i*22;if(i===q){g.fillStyle='rgba(255,200,60,.35)';g.fillRect(px-6,y-16,showT?400:370,21)}r.slice(0,showT?4:3).forEach((v,j)=>tx(v,cols[j],y,{s:14,c:j?(v==='+'?C.g:C.r):'#333',w:j?'bold':'normal'}))});
+  }
+  const dy=this.qd?0:-148;if(this.sp)tx('Valeurs remarquables'+(ex?'  (angle de référence α = '+ang(ex.ref*PI/12)+')':''),px,414+dy,{s:13,w:'bold',c:'#667'});
+  const c5=showT?[px,px+75,px+150,px+240,px+330]:[px,px+85,px+190,px+300];const h5=showT?['θ','θ (°)','cos','sin','tan']:['θ','θ (°)','cos','sin'];
+  if(this.sp)h5.forEach((h,i)=>tx(h,c5[i],434+dy,{s:13,w:'bold',c:'#444'}));
+  if(this.sp)[[0,'0','0°'],[2,'π/6','30°'],[3,'π/4','45°'],[4,'π/3','60°'],[6,'π/2','90°']].forEach((r,i)=>{const y=456+dy+i*20,m=r[0];if(ex&&ex.ref===m){g.fillStyle='rgba(255,200,60,.35)';g.fillRect(px-6,y-15,showT?400:370,19)}
+   const v=[r[1],r[2],COSX[m],SINX[m],TANX[m]===null?'—':TANX[m]];v.slice(0,showT?5:4).forEach((t,j)=>tx(t,c5[j],y,{s:14,c:'#222'}))})}};
+
+// ====================================================== ONGLET 3
+const dv=x=>Number.isFinite(x)&&Math.abs(x)<1e6?fr(x,3):'non définie';
+const REL={
+ opp:{n:'Angles opposés',e:'−θ',f:t=>-t,c:'cos θ',s:'− sin θ',t:'− tan θ',cf:t=>cos(t),sf:t=>-sin(t),tf:t=>-tan(t),y:'Symétrie par rapport à l\'axe des abscisses'},
+ supp:{n:'Angles supplémentaires',e:'π − θ',f:t=>PI-t,c:'− cos θ',s:'sin θ',t:'− tan θ',cf:t=>-cos(t),sf:t=>sin(t),tf:t=>-tan(t),y:'Symétrie par rapport à l\'axe des ordonnées'},
+ anti:{n:'Angles qui diffèrent de π',e:'π + θ',f:t=>PI+t,c:'− cos θ',s:'− sin θ',t:'tan θ',cf:t=>-cos(t),sf:t=>-sin(t),tf:t=>tan(t),y:'Symétrie centrale de centre O'},
+ compl:{n:'Angles complémentaires',e:'π/2 − θ',f:t=>PI/2-t,c:'sin θ',s:'cos θ',t:'1 / tan θ',cf:t=>sin(t),sf:t=>cos(t),tf:t=>1/tan(t),y:'Symétrie par rapport à la droite y = x'},
+ quart:{n:'Quart de tour',e:'π/2 + θ',f:t=>PI/2+t,c:'− sin θ',s:'cos θ',t:'− 1 / tan θ',cf:t=>-sin(t),sf:t=>cos(t),tf:t=>-1/tan(t),y:'Rotation de centre O, d\'angle + π/2'},
+ tour:{n:'À un tour près',e:'θ + 2π',f:t=>t+TAU,c:'cos θ',s:'sin θ',t:'tan θ',cf:t=>cos(t),sf:t=>sin(t),tf:t=>tan(t),y:'Même point du cercle (périodicité 2π)'}};
+const T3={th:PI/6,rel:'supp',sn:true,
+ ctl:`<span class="grp">${Object.keys(REL).map(k=>`<button class="b" data-k="${k}">${REL[k].e.replace('θ','θ')}</button>`).join('')}</span>${chk('sn','Aimanter sur les valeurs remarquables',1)}<span class="hint">Glisse le point M (bleu) ; M′ (orange) est le point associé.</span>`,
+ bind(){const f=()=>document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===this.rel));document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{this.rel=b.dataset.k;f()});f();$('#sn').onchange=e=>this.sn=e.target.checked},
+ set(x,y){this.th=angTo(this.th,x,y,270,290,this.sn)},
+ down(x,y){if(Math.hypot(x-270,y-290)<240){this.set(x,y);return true}},move(x,y){this.set(x,y)},hit(x,y){return Math.hypot(x-270,y-290)<240},
+ draw(){const cx=270,cy=290,R=185,th=this.th,r=REL[this.rel],ph=r.f(th),X=u=>cx+R*u,Y=v=>cy-R*v,c=cos(th),s=sin(th),c2=cos(ph),s2=sin(ph);
+  disc(cx,cy,R);axes(cx,cy,R,1.28,'x','y');
+  // élément de symétrie
+  const k=this.rel;g.save();
+  if(k==='opp'){ln(cx-R*1.2,cy,cx+R*1.2,cy,C.p+'99',7)}
+  if(k==='supp'){ln(cx,cy-R*1.2,cx,cy+R*1.2,C.p+'99',7)}
+  if(k==='anti'){g.beginPath();g.arc(cx,cy,9,0,TAU);g.fillStyle=C.p;g.fill()}
+  if(k==='compl'){ln(X(-1.15),Y(-1.15),X(1.15),Y(1.15),C.p+'99',2.5,[8,6]);tx('y = x',X(1.12),Y(1.12)-8,{c:C.p,s:13,w:'bold'})}
+  if(k==='quart')arcArrow(cx,cy,R*1.13,th,th+PI/2,C.p,3);
+  if(k==='tour')arcArrow(cx,cy,R*1.13,th,th+TAU-.12,C.p,3);
+  g.restore();
+  if(['opp','supp','anti','compl'].includes(k)){ln(X(c),Y(s),X(c2),Y(s2),C.p,1.8,[6,5])}
+  // triangles
+  g.beginPath();g.moveTo(cx,cy);g.lineTo(X(c),cy);g.lineTo(X(c),Y(s));g.closePath();g.fillStyle='rgba(31,111,209,.12)';g.fill();
+  g.beginPath();g.moveTo(cx,cy);g.lineTo(X(c2),cy);g.lineTo(X(c2),Y(s2));g.closePath();g.fillStyle='rgba(224,138,0,.14)';g.fill();
+  ln(X(c2),cy,X(c2),Y(s2),C.o,1.5,[5,4]);ln(cx,Y(s2),X(c2),Y(s2),C.o,1.5,[5,4]);ln(X(c),cy,X(c),Y(s),C.b,1.5,[5,4]);ln(cx,Y(s),X(c),Y(s),C.b,1.5,[5,4]);
+  ln(cx,cy,X(c2),Y(s2),C.o,3);ln(cx,cy,X(c),Y(s),C.b,3);
+  dot(X(c),cy,4.5,C.b);dot(cx,Y(s),4.5,C.b);dot(X(c2),cy,4.5,C.o);dot(cx,Y(s2),4.5,C.o);dot(X(c),Y(s),7,C.b);dot(X(c2),Y(s2),7,C.o);
+  arcM(cx,cy,.26*R,0,th,C.b,3);tx('θ',cx+.36*R*cos(th/2),cy-.36*R*sin(th/2)+5,{c:C.b,s:15,w:'bold',a:'center',h:1});
+  arcM(cx,cy,.46*R,0,ph,C.o,3);tx('φ',cx+.56*R*cos(ph/2),cy-.56*R*sin(ph/2)+5,{c:C.o,s:15,w:'bold',a:'center',h:1});
+  tx('M',cx+(R+18)*c,cy-(R+18)*s+5,{c:C.b,w:'bold',s:16,a:'center',h:1});tx('M′',cx+(R+20)*c2,cy-(R+20)*s2+5,{c:C.o,w:'bold',s:16,a:'center',h:1});
+  tx('cos θ',X(c),cy+(Math.abs(s)<.05?20:(s2>=0&&s>=0?22:-10)),{c:C.b,s:12.5,a:'center',h:1,w:'bold'});tx('cos φ',X(c2),cy+(s2>=0?36:-24),{c:C.o,s:12.5,a:'center',h:1,w:'bold'});
+  tx('sin θ',cx-8,Y(s)-4,{c:C.b,s:12.5,a:'right',h:1,w:'bold'});tx('sin φ',cx+8,Y(s2)+16,{c:C.o,s:12.5,a:'left',h:1,w:'bold'});
+  const px=570;tx(r.n,px,44,{s:20,w:'bold',c:C.p});tx('φ = '+r.e+'      ('+(fp(ph)!==null?'φ = '+ang(ph)+' rad':'φ ≈ '+fr(ph,3)+' rad')+')',px,72,{s:16,c:C.o,w:'bold'});tx(r.y,px,96,{s:14,c:'#555'});
+  const L=[['cos','c','cf',C.b],['sin','s','sf',C.b],['tan','t','tf',C.g]];
+  L.forEach(([n,key,fk,col],i)=>{const y=134+i*58;tx(n+'('+r.e+')  =  '+r[key],px,y,{s:20,w:'bold',c:col});
+   const lhs=n==='cos'?c2:n==='sin'?s2:tan(ph),rhs=r[fk](th);tx(n+' φ = '+dv(lhs)+'     et     '+r[key]+' = '+dv(rhs),px,y+22,{s:13,c:'#666'})});
+  tx('Récapitulatif',px,322,{s:13,w:'bold',c:'#667'});const cc=[px,px+130,px+230,px+330];['φ','cos φ','sin φ','tan φ'].forEach((h,i)=>tx(h,cc[i],342,{s:13,w:'bold',c:'#444'}));
+  Object.keys(REL).forEach((kk,i)=>{const y=364+i*24,rr=REL[kk];if(kk===this.rel){g.fillStyle='rgba(122,75,209,.14)';g.fillRect(px-6,y-17,400,23)}[rr.e,rr.c,rr.s,rr.t].forEach((v,j)=>tx(v,cc[j],y,{s:14,c:j?[C.b,C.b,C.g][j-1]:'#333'}))})}};
+
+// ====================================================== ONGLET 4
+const T4={th:1,run:true,sp:1,
+ ctl:`<button class="b" id="pl">⏸ Pause</button><button class="b" id="z">Recommencer</button>${sld('sp','vitesse',.3,2.5,.1,1)}<span class="hint">Glisse le point M (ou clique sur la courbe) pour choisir θ.</span>`,
+ bind(){const u=()=>$('#pl').textContent=this.run?'⏸ Pause':'▶ Lecture';u();$('#pl').onclick=()=>{this.run=!this.run;u()};$('#z').onclick=()=>{this.th=0;this.run=true;u()};$('#sp').oninput=e=>{this.sp=+e.target.value;$('#spo').textContent=this.sp.toFixed(1)};$('#spo').textContent='1.0'},
+ update(dt){if(this.run){this.th+=dt*this.sp;if(this.th>=TAU)this.th-=TAU}},
+ set(x,y){this.run=false;$('#pl').textContent='▶ Lecture';const R=130,s=84,x0=410;if(x>x0+60)this.th=Math.max(0,Math.min(TAU,(x-x0)/s));else this.th=wrap(Math.atan2(-(y-290),x-190))},
+ down(x,y){if(Math.hypot(x-190,y-290)<R4+35||(x>400&&x<950&&Math.abs(y-290)<R4+30)){this.set(x,y);return true}},move(x,y){this.set(x,y)},hit(){return true},
+ draw(){const cx=190,cy=290,R=130,s=84,x0=410,th=this.th,c=cos(th),sn=sin(th);
+  disc(cx,cy,R);axes(cx,cy,R,1.3);tx('1',cx+R+3,cy+18,{s:13,c:'#555'});tx('J',cx-16,cy-R+16,{s:13,c:'#555'});
+  arcM(cx,cy,R,0,th,C.o,9);disc(cx,cy,R,'rgba(0,0,0,0)');
+  // graphe
+  arrow(x0-12,cy,x0+TAU*s+36,cy,'#555',1.6);arrow(x0,cy+R+30,x0,cy-R-30,'#555',1.6);tx('θ (rad)',x0+TAU*s+36,cy-10,{a:'right',s:13,c:'#555',w:'italic'});tx('sin θ',x0+8,cy-R-18,{s:14,c:C.r,w:'bold'});
+  [1,-1].forEach(v=>{ln(x0,cy-R*v,x0+TAU*s,cy-R*v,'#ddd',1,[5,5]);tx(v>0?'1':'−1',x0-8,cy-R*v+5,{a:'right',s:13,c:'#555'})});
+  for(let k=1;k<=12;k++){const a=k*PI/6,x=x0+a*s;ln(x,cy-4,x,cy+4,'#555',1.2)}
+  [[PI/2,'π/2'],[PI,'π'],[3*PI/2,'3π/2'],[TAU,'2π']].forEach(([a,l])=>{ln(x0+a*s,cy-R,x0+a*s,cy+R,'#eee',1);ln(x0+a*s,cy-7,x0+a*s,cy+7,'#555',2);tx(l,x0+a*s,cy+24,{a:'center',s:13,c:'#333',h:1})});
+  g.beginPath();for(let i=0;i<=300;i++){const a=i/300*TAU;i?g.lineTo(x0+a*s,cy-R*sin(a)):g.moveTo(x0+a*s,cy-R*sin(a))}g.strokeStyle='#e9b9ab';g.lineWidth=2;g.stroke();
+  g.beginPath();const n=Math.max(2,Math.ceil(th/.02));for(let i=0;i<=n;i++){const a=th*i/n;i?g.lineTo(x0+a*s,cy-R*sin(a)):g.moveTo(x0+a*s,cy-R*sin(a))}g.strokeStyle=C.r;g.lineWidth=4;g.stroke();
+  ln(x0,cy,x0+th*s,cy,C.o,9);
+  const mx=cx+R*c,my=cy-R*sn,gx=x0+th*s;
+  ln(cx,cy,mx,my,C.p,2.5);ln(mx,my,gx,my,C.r,1.5,[6,5]);ln(gx,my,gx,cy,'#999',1.2,[4,4]);ln(cx,my,mx,my,C.r,1.2,[3,3]);ln(cx,cy,cx,my,C.r,6);
+  dot(mx,my,7,C.p);dot(gx,my,6,C.r);tx('M',cx+(R+16)*c,cy-(R+16)*sn+5,{a:'center',c:C.p,w:'bold',s:15,h:1});
+  tx('θ',x0+th*s/2,cy+(th<1?-14:50),{a:'center',c:C.o,w:'bold',s:14,h:1});
+  tx('l\'arc parcouru sur le cercle',cx,cy+R+52,{a:'center',s:13,c:C.o,w:'bold'});tx('est « déroulé » sur l\'axe (θ en rad, R = 1)',cx,cy+R+70,{a:'center',s:13,c:C.o});
+  ln(x0,cy+R+52,x0+TAU*s,cy+R+52,'#555',1.4);ln(x0,cy+R+44,x0,cy+R+60,'#555',1.4);ln(x0+TAU*s,cy+R+44,x0+TAU*s,cy+R+60,'#555',1.4);tx('une période : 2π',x0+TAU*s/2,cy+R+75,{a:'center',s:14,c:'#444',w:'bold'});
+  tx('Génération de la sinusoïde : la hauteur de M (sin θ) est reportée à l\'abscisse θ.',30,38,{s:15,c:'#444'});
+  tx('θ = '+ang(th)+' rad ≈ '+fr(th,2)+' rad = '+deg(th),30,62,{s:15,c:C.p,w:'bold'});tx('sin θ = '+fr(sn,3),400,62,{s:15,c:C.r,w:'bold'});}};
+const R4=130;
+
+// ====================================================== ONGLET 5 (Fresnel)
+const T5={wt:0,run:true,A1:1,T:3,k1:4,two:false,A2:.8,k2:-2,
+ ctl:`<button class="b" id="pl">⏸ Pause</button>${sld('A1','A',3,15,1,10)}${sld('T','T (s)',1.5,6,.5,3)}${sld('k1','φ',-12,12,1,4)}${chk('two','Ajouter une 2ᵉ grandeur (somme)')}${sld('A2','A₂',3,15,1,8)}${sld('k2','φ₂',-12,12,1,-2)}`,
+ bind(){const u=()=>$('#pl').textContent=this.run?'⏸ Pause':'▶ Lecture';u();$('#pl').onclick=()=>{this.run=!this.run;u()};
+  const out=()=>{$('#A1o').textContent=fr(this.A1,1);$('#To').textContent=fr(this.T,1);$('#k1o').textContent=ang(this.k1*PI/12);$('#A2o').textContent=fr(this.A2,1);$('#k2o').textContent=ang(this.k2*PI/12);['A2','k2'].forEach(i=>$('#'+i).disabled=!this.two)};
+  $('#A1').oninput=e=>{this.A1=e.target.value/10;out()};$('#A2').oninput=e=>{this.A2=e.target.value/10;out()};$('#T').oninput=e=>{this.T=+e.target.value;out()};$('#k1').oninput=e=>{this.k1=+e.target.value;out()};$('#k2').oninput=e=>{this.k2=+e.target.value;out()};$('#two').onchange=e=>{this.two=e.target.checked;out()};
+  $('#A1').value=this.A1*10;$('#A2').value=this.A2*10;$('#T').value=this.T;$('#k1').value=this.k1;$('#k2').value=this.k2;$('#two').checked=this.two;out()},
+ update(dt){if(this.run){this.wt+=dt*TAU/this.T;if(this.wt>=2*TAU)this.wt-=2*TAU}},
+ draw(){const cx=190,cy=320,x0=410,sx=530/(2*TAU),two=this.two,U=two?56:100,wt=this.wt,p1=this.k1*PI/12,p2=this.k2*PI/12,A1=this.A1,A2=this.A2;
+  const y1=w=>A1*sin(w+p1),y2=w=>A2*sin(w+p2),ys=w=>y1(w)+y2(w);
+  const ph=p=>(p<0?'− ':'+ ')+ang(Math.abs(p));const Sx=A1*cos(p1)+A2*cos(p2),Sy=A1*sin(p1)+A2*sin(p2),As=Math.hypot(Sx,Sy),ps=Math.atan2(Sy,Sx);
+  const f=two?ys:y1,Amax=two?A1+A2:A1;
+  axes(cx,cy,170,1,'x','y');
+  // graphe
+  arrow(x0-12,cy,x0+2*TAU*sx+30,cy,'#555',1.6);arrow(x0,cy+Amax*U+30,x0,cy-Amax*U-34,'#555',1.6);tx('y',x0+8,cy-Amax*U-22,{s:14,c:'#555',w:'italic'});tx('t',x0+2*TAU*sx+30,cy+20,{a:'right',s:14,c:'#555',w:'italic'});
+  [1,2,3,4].forEach(i=>{const x=x0+i*PI*sx;ln(x,cy-6,x,cy+6,'#555',1.5);tx(['T/2','T','3T/2','2T'][i-1],x,cy+22,{a:'center',s:13,c:'#333'});tx(fr(i*this.T/2,1)+' s',x,cy+38,{a:'center',s:11.5,c:'#888'})});
+  const Ad=two?As:A1;[1,-1].forEach(v=>ln(x0,cy-v*Ad*U,x0+2*TAU*sx,cy-v*Ad*U,'#e5e5e5',1,[5,5]));tx(two?'A (somme)':'A',x0-8,cy-Ad*U+5,{a:'right',s:13,c:'#555'});
+  const curve=(fn,col,w,to)=>{g.beginPath();const n=Math.max(2,Math.ceil(to/.03));for(let i=0;i<=n;i++){const a=to*i/n;const x=x0+a*sx,y=cy-U*fn(a);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=col;g.lineWidth=w;g.stroke()};
+  if(two){curve(y1,'#b9d3f0',1.5,2*TAU);curve(y2,'#bde3cd',1.5,2*TAU);curve(y1,C.b+'99',1.5,wt);curve(y2,C.g+'99',1.5,wt)}
+  curve(f,'#eab9ab',2,2*TAU);curve(f,C.r,4,wt);
+  dot(x0,cy-U*f(0),5,'#555');tx('y(0)',x0-8,cy-U*f(0)-6,{a:'right',s:12.5,c:'#555',h:1});
+  // vecteurs
+  const a1=wt+p1,a2=wt+p2,t1=[cx+U*A1*cos(a1),cy-U*A1*sin(a1)],t2=[cx+U*A2*cos(a2),cy-U*A2*sin(a2)];
+  g.beginPath();g.arc(cx,cy,U*A1,0,TAU);g.strokeStyle='#d8e5f6';g.lineWidth=1.2;g.stroke();if(two){g.beginPath();g.arc(cx,cy,U*A2,0,TAU);g.strokeStyle='#d5ecdd';g.stroke()}
+  ln(cx,cy,cx+U*A1*cos(p1),cy-U*A1*sin(p1),'#9bb',1.2,[5,4]);arcM(cx,cy,28,0,p1,C.p,3);tx('φ',cx+44*cos(p1/2),cy-44*sin(p1/2)+5,{c:C.p,s:14,w:'bold',a:'center',h:1});
+  if(two){const tip=[t1[0]+U*A2*cos(a2),t1[1]-U*A2*sin(a2)];ln(t2[0],t2[1],tip[0],tip[1],C.b+'88',1.2,[5,4]);arrow(t1[0],t1[1],tip[0],tip[1],C.g+'88',2,9);arrow(cx,cy,t2[0],t2[1],C.g,3,11);arrow(cx,cy,t1[0],t1[1],C.b,3,11);arrow(cx,cy,tip[0],tip[1],C.r,4,13);
+   [t1,t2,tip].forEach((t,i)=>ln(t[0],t[1],x0+wt*sx,t[1],['#8fb2dd','#8fcfae',C.r+'aa'][i],1.1,[4,4]));dot(x0+wt*sx,cy-U*y1(wt),4,C.b);dot(x0+wt*sx,cy-U*y2(wt),4,C.g);dot(x0+wt*sx,cy-U*ys(wt),6,C.r);dot(tip[0],tip[1],6,C.r);
+   tx('V₁',t1[0]+10,t1[1]-6,{c:C.b,w:'bold',s:14,h:1});tx('V₂',t2[0]+10,t2[1]-6,{c:C.g,w:'bold',s:14,h:1});tx('V = V₁ + V₂',tip[0]+10,tip[1]-8,{c:C.r,w:'bold',s:14,h:1})}
+  else{arrow(cx,cy,t1[0],t1[1],C.r,4,13);ln(t1[0],t1[1],x0+wt*sx,t1[1],C.r,1.3,[5,5]);dot(t1[0],t1[1],6,C.r);dot(x0+wt*sx,t1[1],6,C.r);ln(t1[0],t1[1],t1[0],cy,'#999',1.1,[3,3]);ln(cx,cy,cx,t1[1],C.r,5);tx('A',cx+U*A1*cos(a1)/2-10,cy-U*A1*sin(a1)/2-8,{c:C.r,w:'bold',s:14,h:1})}
+  // textes
+  const w=TAU/this.T;
+  if(!two){tx('y(t) = A sin(ωt + φ)',30,36,{s:20,w:'bold',c:C.r});tx('A = '+fr(A1,1)+'     T = '+fr(this.T,1)+' s     f = 1/T = '+fr(1/this.T,2)+' Hz     ω = 2π/T = '+fr(w,2)+' rad/s     φ = '+ang(p1)+' rad',30,62,{s:14.5,c:'#444'});tx('Le vecteur tourne à la vitesse angulaire ω ; sa projection sur l\'axe vertical donne y(t).',30,84,{s:13.5,c:'#777'})}
+  else{tx('y₁(t) = '+fr(A1,1)+' sin(ωt '+ph(p1)+')',30,34,{s:15,w:'bold',c:C.b});tx('y₂(t) = '+fr(A2,1)+' sin(ωt '+ph(p2)+')',30,56,{s:15,w:'bold',c:C.g});
+   tx('y₁ + y₂ = '+fr(As,2)+' sin(ωt '+(fp(ps)!==null?ph(ps):(ps<0?'− ':'+ ')+fr(Math.abs(ps),2))+')      (A ≈ '+fr(As,2)+',  φ ≈ '+fr(ps,2)+' rad)',30,80,{s:15,w:'bold',c:C.r});tx('Même ω pour les deux : la somme des vecteurs (règle du parallélogramme) donne la somme des grandeurs.',30,102,{s:13.5,c:'#777'})}}};
+
+// ====================================================== ONGLET 6 (addition)
+const T6={a:PI/6,k:4,sn:true,
+ ctl:`${sld('k','b',-12,12,1,4)}<button class="b" id="eq">b = a</button>${chk('sn','Aimanter a sur les valeurs remarquables',1)}<span class="hint">Glisse le point M(a) sur le cercle ; règle b avec le curseur.</span>`,
+ bind(){const o=()=>$('#ko').textContent=ang(this.k*PI/12);$('#k').value=this.k;o();$('#k').oninput=e=>{this.k=+e.target.value;o()};$('#eq').onclick=()=>{this.k=Math.max(-12,Math.min(12,Math.round(this.a/(PI/12))));$('#k').value=this.k;o()};$('#sn').onchange=e=>this.sn=e.target.checked},
+ set(x,y){this.a=angTo(this.a,x,y,270,300,this.sn)},
+ down(x,y){if(Math.hypot(x-270,y-300)<240){this.set(x,y);return true}},move(x,y){this.set(x,y)},hit(x,y){return Math.hypot(x-270,y-300)<240},
+ draw(){const cx=270,cy=300,R=185,a=this.a,b=this.k*PI/12,ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),X=u=>cx+R*u,Y=v=>cy-R*v;
+  disc(cx,cy,R);axes(cx,cy,R,1.28,'x','y');
+  ln(X(-1.25*ca),Y(-1.25*sa),X(1.25*ca),Y(1.25*sa),'#9aa',1.2,[7,5]);ln(X(1.25*sa),Y(-1.25*ca),X(-1.25*sa),Y(1.25*ca),'#9aa',1.2,[7,5]);
+  tx('u',X(1.3*ca),Y(1.3*sa)+5,{s:14,w:'bold',c:'#667',a:'center',h:1});tx('v',X(-1.3*sa),Y(1.3*ca)+5,{s:14,w:'bold',c:'#667',a:'center',h:1});
+  const c3=cos(a+b),s3=sin(a+b),P1=[X(cb*ca),Y(cb*sa)];
+  arcM(cx,cy,.28*R,0,a,C.b,3);tx('a',cx+.38*R*cos(a/2),cy-.38*R*sin(a/2)+5,{c:C.b,s:15,w:'bold',a:'center',h:1});
+  arcM(cx,cy,.4*R,a,a+b,C.o,3);tx('b',cx+.5*R*cos(a+b/2),cy-.5*R*sin(a+b/2)+5,{c:C.o,s:15,w:'bold',a:'center',h:1});
+  // composantes sur les axes
+  const x1=cb*ca,x2=-sb*sa,y1=cb*sa,y2=sb*ca;
+  ln(X(c3),Y(s3),X(c3),cy,'#999',1.2,[4,4]);ln(X(c3),Y(s3),cx,Y(s3),'#999',1.2,[4,4]);
+  ln(cx,cy+14,X(x1),cy+14,C.b,6);ln(X(x1),cy+14,X(x1+x2),cy+14,C.o,6);ln(cx-14,cy,cx-14,Y(y1),C.b,6);ln(cx-14,Y(y1),cx-14,Y(y1+y2),C.o,6);
+  arrow(cx,cy,P1[0],P1[1],C.b,3,11);arrow(P1[0],P1[1],X(c3),Y(s3),C.o,3,11);ln(cx,cy,X(c3),Y(s3),C.p,2.2);
+  dot(X(ca),Y(sa),5,C.b);dot(X(cos(b)),Y(sin(b)),0,'#fff');dot(X(c3),Y(s3),7.5,C.p);
+  tx('M(a)',X(1.14*ca),Y(1.14*sa)+5,{a:'center',c:C.b,w:'bold',s:14,h:1});tx('M(a+b)',X(1.17*c3),Y(1.17*s3)+5,{a:'center',c:C.p,w:'bold',s:15,h:1});
+  tx('cos b · u',(cx+P1[0])/2+6,(cy+P1[1])/2+34,{c:C.b,s:13,w:'bold',h:1,a:'center'});tx('sin b · v',(P1[0]+X(c3))/2+18,(P1[1]+Y(s3))/2,{c:C.o,s:13,w:'bold',h:1});
+  const px=560;tx('a = '+ang(a)+' rad     b = '+ang(b)+' rad     a + b = '+ang(a+b)+' rad',px,40,{s:14,w:'bold',c:'#444'});
+  tx('M(a+b) = cos b · u  +  sin b · v',px,76,{s:17,w:'bold',c:C.p});
+  tx('où  u = (cos a ; sin a)  et  v = (−sin a ; cos a)  est',px,98,{s:13.5,c:'#555'});tx('le repère (O ; u , v) obtenu en tournant (O ; i , j) de a.',px,116,{s:13.5,c:'#555'});
+  tx('Abscisse :',px,156,{s:14,w:'bold',c:'#667'});tx('cos(a+b) =',px,184,{s:19,w:'bold',c:C.p});tx('cos a · cos b',px+118,184,{s:19,w:'bold',c:C.b});tx('−',px+250,184,{s:19,w:'bold',c:'#333'});tx('sin a · sin b',px+272,184,{s:19,w:'bold',c:C.o});
+  tx(fr(c3,3)+'  =  '+fr(x1,3)+'  '+(x2<0?'−':'+')+'  '+fr(Math.abs(x2),3),px,208,{s:14.5,c:'#444'});
+  tx('Ordonnée :',px,256,{s:14,w:'bold',c:'#667'});tx('sin(a+b) =',px,284,{s:19,w:'bold',c:C.p});tx('sin a · cos b',px+118,284,{s:19,w:'bold',c:C.b});tx('+',px+250,284,{s:19,w:'bold',c:'#333'});tx('cos a · sin b',px+272,284,{s:19,w:'bold',c:C.o});
+  tx(fr(s3,3)+'  =  '+fr(y1,3)+'  '+(y2<0?'−':'+')+'  '+fr(Math.abs(y2),3),px,308,{s:14.5,c:'#444'});
+  tx('Les segments bleu et orange, portés sur les axes, représentent',px,360,{s:13.5,c:'#555'});tx('les deux termes de chaque somme.',px,378,{s:13.5,c:'#555'});
+  tx('Cas particulier b = a (duplication) :',px,420,{s:14,w:'bold',c:'#667'});tx('cos 2a = cos²a − sin²a      sin 2a = 2 sin a cos a',px,446,{s:15,c:'#333'});
+  tx('Ici : cos 2a = '+fr(cos(2*a),3)+'   et   sin 2a = '+fr(sin(2*a),3),px,470,{s:13.5,c:'#777'})}};
+
+// ====================================================== ONGLET 7 (équations)
+const RM={cs:[['1',1],['√3/2',Math.sqrt(3)/2],['√2/2',Math.SQRT1_2],['1/2',.5],['0',0],['−1/2',-.5],['−√2/2',-Math.SQRT1_2],['−√3/2',-Math.sqrt(3)/2],['−1',-1]],tn:[['√3',Math.sqrt(3)],['1',1],['√3/3',Math.sqrt(3)/3],['0',0],['−√3/3',-Math.sqrt(3)/3],['−1',-1],['−√3',-Math.sqrt(3)]]};
+function aStr(a){const v=Math.abs(a);for(const[x,n]of[[0,'0'],[.5,'1/2'],[Math.SQRT1_2,'√2/2'],[Math.sqrt(3)/2,'√3/2'],[1,'1'],[Math.sqrt(3)/3,'√3/3'],[Math.sqrt(3),'√3']])if(Math.abs(v-x)<1e-9)return(a<0&&x?'−':'')+n;return fr(a,2)}
+const T7={type:'cos',a:.5,cmp:'=',
+ ctl:`<span class="grp"><button class="b" data-t="cos">cos x = a</button><button class="b" data-t="sin">sin x = a</button><button class="b" data-t="tan">tan x = a</button></span><label>Relation <select id="cmp"><option value="=">équation  =</option><option value="≥">inéquation  ≥</option><option value="≤">inéquation  ≤</option></select></label><label class="sl">a <input type="range" id="sa" min="-1" max="1" step="0.01" value="0.5"><b id="sao"></b></label><label>a remarquable <select id="rm"></select></label>`,
+ bind(){const lim=()=>this.type==='tan'?1.8:1,list=()=>this.type==='tan'?RM.tn:RM.cs;
+  const sync=()=>{document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===this.type));const L=lim();this.a=Math.max(-L,Math.min(L,this.a));$('#sa').min=-L;$('#sa').max=L;$('#sa').value=this.a;$('#sao').textContent=aStr(this.a);$('#rm').innerHTML='<option value="">choisir…</option>'+list().map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');$('#cmp').value=this.cmp};
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{this.type=b.dataset.t;sync()});
+  $('#cmp').onchange=e=>this.cmp=e.target.value;
+  $('#sa').oninput=e=>{let v=+e.target.value;for(const[,x]of list())if(Math.abs(v-x)<.012)v=x;this.a=v;$('#sao').textContent=aStr(v)};
+  $('#rm').onchange=e=>{if(e.target.value!==''){this.a=list()[+e.target.value][1];$('#sa').value=this.a;$('#sao').textContent=aStr(this.a)}e.target.value=''};sync()},
+ draw(){const cx=230,cy=290,R=150,a=this.a,ty=this.type,cm=this.cmp,X=u=>cx+R*u,Y=v=>cy-R*v;
+  const col=ty==='cos'?C.b:ty==='sin'?C.r:C.g;
+  let arcs=[],sol=[],gen='',set='',pts=[];
+  if(ty==='cos'){const al=Math.acos(a);pts=[al,-al];arcs=cm==='≥'?[[-al,al]]:cm==='≤'?[[al,TAU-al]]:[];
+   gen=Math.abs(a)>1-1e-9?'x = '+ang(al)+' + 2kπ':'x = '+ang(al)+' + 2kπ   ou   x = '+ang(-al)+' + 2kπ';sol=[...new Set([wrap(al),wrap(-al)].map(v=>v.toFixed(9)))].map(Number).sort((p,q)=>p-q);
+   set=cm==='≥'?'[ '+ang(-al)+' ; '+ang(al)+' ] + 2kπ':'[ '+ang(al)+' ; '+ang(TAU-al)+' ] + 2kπ'}
+  if(ty==='sin'){const be=Math.asin(a);pts=[be,PI-be];arcs=cm==='≥'?[[be,PI-be]]:cm==='≤'?[[PI-be,TAU+be]]:[];
+   gen=Math.abs(a)>1-1e-9?'x = '+ang(be)+' + 2kπ':'x = '+ang(be)+' + 2kπ   ou   x = '+ang(PI-be)+' + 2kπ';sol=[...new Set([wrap(be),wrap(PI-be)].map(v=>v.toFixed(9)))].map(Number).sort((p,q)=>p-q);
+   set=cm==='≥'?'[ '+ang(be)+' ; '+ang(PI-be)+' ] + 2kπ':'[ '+ang(PI-be)+' ; '+ang(TAU+be)+' ] + 2kπ'}
+  if(ty==='tan'){const t0=Math.atan(a);pts=[t0,t0+PI];arcs=cm==='≥'?[[t0,PI/2],[t0+PI,3*PI/2]]:cm==='≤'?[[-PI/2,t0],[PI/2,t0+PI]]:[];
+   gen='x = '+ang(t0)+' + kπ';sol=[wrap(t0),wrap(t0+PI)].sort((p,q)=>p-q);set=cm==='≥'?'[ '+ang(t0)+' ; π/2 [ + kπ':'] −π/2 ; '+ang(t0)+' ] + kπ'}
+  disc(cx,cy,R);
+  arcs.forEach(([a0,a1])=>sector(cx,cy,R,a0,a1,col+'22'));disc(cx,cy,R,'rgba(0,0,0,0)');arcs.forEach(([a0,a1])=>arcM(cx,cy,R,a0,a1,col,10));
+  axes(cx,cy,R,1.28,'x','y');
+  if(ty==='tan'){ln(cx,cy-R*1.25,cx,cy+R*1.25,'#c33',1.5,[6,5]);tx('tan non définie',cx-8,cy-R*1.25-4,{a:'right',s:12,c:'#c33'});ln(X(1),20,X(1),545,col+'88',1.3,[6,5]);tx('axe des tangentes',X(1)+8,36,{s:12.5,c:col});
+   const t0=Math.atan(a);ln(X(-1.2*cos(t0)),Y(-1.2*sin(t0)),X(1.2*cos(t0)),Y(1.2*sin(t0)),col,1.6,[7,4]);ln(X(1),cy,X(1),Y(a),col,5);dot(X(1),Y(a),6,col);tx('T',X(1)+10,Y(a)-8,{c:col,w:'bold',s:15,h:1});tx('tan x = a = '+aStr(a),X(1)+12,Y(a)+(a>=0?24:-12),{c:col,w:'bold',s:14,h:1});
+   if(cm!=='=')ln(cx,cy,cx,cy,col,1)}
+  if(ty==='cos'){ln(X(a),Y(1.2),X(a),Y(-1.2),col,2);dot(X(a),cy,5,col);tx(aStr(a),X(a),cy+(Math.abs(a)<.15?36:20),{a:'center',c:col,w:'bold',s:14,h:1})}
+  if(ty==='sin'){ln(X(-1.2),Y(a),X(1.2),Y(a),col,2);dot(cx,Y(a),5,col);tx(aStr(a),cx-10,Y(a)+(Math.abs(a)<.15?20:-6),{a:'right',c:col,w:'bold',s:14,h:1})}
+  const seen=[];pts.forEach((p,i)=>{const x=X(cos(p)),y=Y(sin(p));if(Math.abs(a)>1-1e-9&&i===1&&ty!=='tan')return;dot(x,y,7,col);ln(cx,cy,x,y,col+'88',1.5,[4,4]);tx(ang(p),cx+(ty==='tan'?R-38:R+34)*cos(p),cy-(ty==='tan'?R-38:R+34)*sin(p)+5,{a:'center',c:col,w:'bold',s:14,h:1})});
+  tx('1',X(1)+4,cy+18,{s:13,c:'#555'});
+  const px=560;const rel=cm==='='?'=':cm;
+  tx(ty+' x '+rel+' '+aStr(a),px,50,{s:28,w:'bold',c:col});
+  tx(cm==='='?'Solutions (k entier relatif) :':'Ensemble des solutions (k entier relatif) :',px,92,{s:14,w:'bold',c:'#667'});
+  if(cm==='='){tx(gen,px,124,{s:17,w:'bold',c:'#222'});tx('Dans [0 ; 2π[ :',px,170,{s:14,w:'bold',c:'#667'});tx('x ∈ { '+sol.map(ang).join(' ; ')+' }',px,198,{s:19,w:'bold',c:col});
+   tx(ty==='tan'?'La droite (OT) coupe le cercle en deux points opposés.':ty==='cos'?'La droite verticale x = a coupe le cercle en deux points symétriques.':'La droite horizontale y = a coupe le cercle en deux points symétriques.',px,240,{s:13.5,c:'#666'});
+   if(ty!=='tan'&&Math.abs(a)>1-1e-9)tx('Cas limite : un seul point (la droite est tangente au cercle).',px,262,{s:13.5,c:'#c33'})}
+  else{tx('S = '+set,px,128,{s:18,w:'bold',c:col});tx('(arc épais du cercle : les points M qui conviennent)',px,152,{s:13,c:'#777'});
+   tx('Les bornes sont les solutions de l\'équation correspondante :',px,198,{s:13.5,c:'#666'});tx(gen,px,224,{s:15,c:'#333'})}
+  tx('Pour une valeur a quelconque, on utilise arccos, arcsin ou arctan :',px,330,{s:13,c:'#888'});
+  tx(ty==='cos'?'x = ± arccos(a) + 2kπ,   arccos(a) ∈ [0 ; π]':ty==='sin'?'x = arcsin(a) + 2kπ  ou  x = π − arcsin(a) + 2kπ':'x = arctan(a) + kπ,   arctan(a) ∈ ]−π/2 ; π/2[',px,354,{s:13.5,c:'#444'});
+  const v=ty==='tan'?Math.atan(a):ty==='cos'?Math.acos(a):Math.asin(a);tx('Valeur principale : '+(ty==='cos'?'arccos':ty==='sin'?'arcsin':'arctan')+'('+aStr(a)+') = '+ang(v)+' rad  ≈  '+fr(v,3)+' rad',px,392,{s:14,c:'#444',w:'bold'})}};
+
+// ====================================================== moteur
+const TABS=[
+ {t:T1,n:'Cercle et radian',h:'Le cercle trigonométrique et la mesure d\'un angle en radian',p:'Un angle orienté se mesure par la longueur de l\'arc qu\'il intercepte sur le cercle de rayon 1 : sens direct, sens indirect, valeurs particulières, mesure principale.'},
+ {t:T2,n:'Cosinus, sinus, tangente',h:'Cosinus, sinus et tangente',p:'Les coordonnées de M sont (cos θ ; sin θ). La relation cos²θ + sin²θ = 1, le signe selon le quadrant et les valeurs remarquables.'},
+ {t:T3,n:'Angles associés',h:'Angles associés : complémentaires, supplémentaires…',p:'Chaque relation entre deux angles correspond à une symétrie ou une rotation du cercle, d\'où des relations entre leurs cosinus et sinus.'},
+ {t:T4,n:'Cercle → sinusoïde',h:'De la rotation à la sinusoïde',p:'Quand M parcourt le cercle, la hauteur de M, reportée en fonction de l\'angle θ, dessine la courbe de la fonction sinus.'},
+ {t:T5,n:'Vecteurs de Fresnel',h:'Vecteurs de Fresnel',p:'Une grandeur sinusoïdale y(t) = A sin(ωt + φ) est la projection d\'un vecteur de longueur A qui tourne à la vitesse ω ; on peut ainsi additionner deux grandeurs.'},
+ {t:T6,n:'Formules d\'addition',h:'Formules d\'addition de cos(a+b) et sin(a+b)',p:'Le point M(a+b) se lit dans le repère tourné de a : ses coordonnées donnent les deux formules.'},
+ {t:T7,n:'Équations et inéquations',h:'Équations et inéquations trigonométriques',p:'Lire les solutions de cos x = a, sin x = a, tan x = a (et des inéquations associées) directement sur le cercle.'}];
+let T=TABS[0].t,drag=false;
+function go(i){T=TABS[i].t;drag=false;$('#intro').innerHTML=`<h2>${i+1}. ${TABS[i].h}</h2><p>${TABS[i].p}</p>`;$('#ctl').innerHTML=T.ctl;T.bind();$('#tabs').innerHTML=TABS.map((t,j)=>`<button class="tab${j===i?' on':''}" data-i="${j}">${j+1}. ${t.n}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);if(T.down&&T.down(x,y)){drag=true;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(drag)T.move(x,y);else cv.style.cursor=T.hit&&T.hit(x,y)?'grab':'default'});
+cv.addEventListener('pointerup',()=>drag=false);cv.addEventListener('pointercancel',()=>drag=false);
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;fit();g.fillStyle='#fff';g.fillRect(0,0,W,H);if(T.update)T.update(dt);T.draw();requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

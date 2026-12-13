@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les grandes mesures de l'histoire</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1b2438;--mu:#5d6b88;--ln:#d8dfee;--ac:#2f6df6;--ac2:#1F4E79;--ok:#1f9d55;--ko:#d6393a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--ln)}
+h1{font-size:21px;margin:0}#score{font-size:15px;color:var(--mu)}#score b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14.5px;color:var(--mu);display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.tab:hover{border-color:#9fb4e8;color:var(--tx)}.tab.on{border-color:var(--ac);background:#eef3ff;color:var(--tx);box-shadow:0 0 0 2px rgba(47,109,246,.15)}
+.tab b{font-weight:700;font-size:15px}.tab small{font-size:12px;letter-spacing:.05em}
+.tab.done{border-color:#9bd6b4;background:#f0fbf4}.tab.done b::after{content:' ✓';color:var(--ok)}
+main{padding:14px 22px 30px;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 20px;box-shadow:0 2px 10px rgba(30,50,100,.05)}
+.card h2{margin:0 0 4px;font-size:21px;color:var(--ac2)}.card .lead{margin:0 0 10px;color:var(--mu)}
+canvas#cv{display:block;width:100%;height:470px;border-radius:12px;border:1px solid var(--ln);background:#fff;touch-action:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;padding:10px 14px;background:#fafbff;border:1px solid var(--ln);border-radius:12px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14.5px}.ctl input[type=range]{width:140px}.ctl b{min-width:3em;display:inline-block;text-align:right}
+.btn{font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ac2);background:#fff;color:var(--ac2);padding:8px 14px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.main{background:var(--ac2);color:#fff;font-weight:700}.btn.on{background:#dfe9fb}
+.two{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px 16px;background:#fafbff}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:.3em 0}
+.rd{font-variant-numeric:tabular-nums;line-height:1.75}.rd .u{color:#1F4E79}.rd .v{color:#1f8a4c}.rd .s{color:#c62828}.rd .o{color:#c25b00}
+.hint{color:var(--mu);font-size:14px}
+.rap{background:#FFF8E1;border:1px solid #BF8F00;border-left:8px solid #BF8F00;border-radius:6px;padding:6px 14px;margin:6px 0 12px}.rap summary{cursor:pointer;font-weight:700;color:#8a6500}.rap ul{margin:.3em 0 .3em 1.2em;padding:0}.rap p{margin:.3em 0}
+.fields{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fld{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fld label{flex:1 1 330px;min-width:200px}
+.fld input,.fld select{font:inherit;font-size:17px;padding:5px 8px;border:2px solid #8ea4c0;border-radius:8px;width:9em}.fld select{width:auto;max-width:100%}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:#e8f5e9}.fld input.ko,.fld select.ko{border-color:var(--ko);background:#fdecea}
+.fld .u{min-width:3em;color:var(--mu)}.fld .mk{font-weight:700;min-width:1.2em}.fld .h{flex-basis:100%;font-size:13.5px;color:#8e1f20}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fb{margin-top:8px;font-weight:700}.fb.g{color:#2e7d32}.fb.r{color:#c62828}.fb.o{color:#e65100}
+.corr{margin-top:8px;border-left:6px solid #548235;background:#f1f8ec;padding:6px 14px;border-radius:6px}.corr p{margin:.3em 0}
+.fig{text-align:center;margin:8px 0}.fig svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--ln);border-radius:10px}
+sub{font-size:.7em}
+.note{margin:10px 22px 0;padding:8px 14px;background:#fff8e1;border:1px solid #e0c36a;border-left:6px solid #bf8f00;border-radius:8px;font-size:14px;color:#6b5200}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:10px;padding:5px 10px;background:#fff;cursor:pointer;font-size:14px}.chk input{margin:0}
+</style>
+</head>
+<body>
+<header><h1>📐 Les grandes mesures de l'histoire</h1><div id="score"></div></header>
+<nav id="tabs"></nav>
+<div class="note">🔭 <b>Principe :</b> relève les mesures sur l'animation (règle, curseur, lunette…), puis donne ta réponse dans l'encart « À toi de trouver ». <b>Les valeurs sont celles de l'époque.</b></div>
+<main>
+<section class="card" id="demo">
+ <div id="intro"></div>
+ <canvas id="cv"></canvas>
+ <div class="ctl" id="ctl"></div>
+ <div class="box"><h3>Mesures en direct</h3><div class="rd" id="read"></div>
+  <hr style="border:none;border-top:1px solid #d9e0ee;margin:14px 0">
+  <h3>À toi de trouver</h3>
+  <div id="eint" class="lead"></div>
+  <div class="fields" id="fields"></div>
+  <div class="bar"><button class="btn main" id="ver">✔ Vérifier</button><button class="btn" id="cor">Voir la correction</button></div>
+  <div class="fb" id="fb" aria-live="polite"></div><div class="corr" id="corr" hidden></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R={ri:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick:a=>a[Math.floor(Math.random()*a.length)]};
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const fm=(x,d=2)=>String(+(+x).toFixed(d)).replace('.',',').replace('-','−');
+const cv=$('#cv'),V={W:0,H:0};
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}V.W=w;V.H=h;const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return c}
+function mk(x,y,w,h){const P={x,y,w,h,v:[0,1,0,1]};P.set=v=>{P.v=v;return P};P.X=t=>P.x+(t-P.v[0])/(P.v[1]-P.v[0])*P.w;P.Y=t=>P.y+P.h-(t-P.v[2])/(P.v[3]-P.v[2])*P.h;P.ix=p=>P.v[0]+(p-P.x)/P.w*(P.v[1]-P.v[0]);P.iy=p=>P.v[2]+(P.y+P.h-p)/P.h*(P.v[3]-P.v[2]);return P}
+function panels(n,top=0){const H=V.H-top-30,pad=10;if(n===1)return[mk(46,top+8,V.W-46-pad,H-8)];const sw=(V.W-pad-14)/2;return[mk(46,top+8,sw-46,H-8),mk(sw+14+46,top+8,sw-46-4,H-8)]}
+function nice(r){const s=r/6,p=Math.pow(10,Math.floor(Math.log10(s))),m=s/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function ticks(a,b){const st=nice(b-a),o=[];for(let t=Math.ceil(a/st-1e-9)*st;t<=b+1e-9;t+=st)o.push(+t.toFixed(10));return o}
+function axes(c,P,o={}){c.save();c.fillStyle='#fff';c.fillRect(P.x,P.y,P.w,P.h);c.beginPath();c.rect(P.x,P.y,P.w,P.h);c.clip();c.lineWidth=1;c.strokeStyle='#e6ebf5';c.beginPath();ticks(P.v[0],P.v[1]).forEach(t=>{c.moveTo(P.X(t),P.y);c.lineTo(P.X(t),P.y+P.h)});ticks(P.v[2],P.v[3]).forEach(t=>{c.moveTo(P.x,P.Y(t));c.lineTo(P.x+P.w,P.Y(t))});c.stroke();
+ c.strokeStyle='#8795ab';c.lineWidth=1.6;c.beginPath();if(P.v[2]<0&&P.v[3]>0){c.moveTo(P.x,P.Y(0));c.lineTo(P.x+P.w,P.Y(0))}if(P.v[0]<0&&P.v[1]>0){c.moveTo(P.X(0),P.y);c.lineTo(P.X(0),P.y+P.h)}c.stroke();c.restore();
+ c.fillStyle='#6b7893';c.font='11px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='top';ticks(P.v[0],P.v[1]).forEach(t=>c.fillText(String(+t.toFixed(6)).replace('.',','),P.X(t),P.y+P.h+4));c.textAlign='right';c.textBaseline='middle';ticks(P.v[2],P.v[3]).forEach(t=>c.fillText(String(+t.toFixed(6)).replace('.',','),P.x-5,P.Y(t)));
+ c.strokeStyle='#b7c2d6';c.lineWidth=1;c.strokeRect(P.x+.5,P.y+.5,P.w-1,P.h-1);if(o.t){c.font='700 14px Space Grotesk,sans-serif';c.fillStyle='#1F4E79';c.textAlign='left';c.textBaseline='top';c.fillText(o.t,P.x+8,P.y+6)}
+ if(o.xl){c.font='italic 12px Space Grotesk,sans-serif';c.fillStyle='#5d6b88';c.textAlign='right';c.textBaseline='bottom';c.fillText(o.xl,P.x+P.w-6,P.y+P.h-4)}}
+function clipP(c,P,fn){c.save();c.beginPath();c.rect(P.x,P.y,P.w,P.h);c.clip();fn();c.restore()}
+function curve(c,P,f,col,w=2.5,a,b,dash){clipP(c,P,()=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';if(dash)c.setLineDash(dash);c.beginPath();let st=false;a=a??P.v[0];b=b??P.v[1];for(let i=0;i<=360;i++){const x=a+(b-a)*i/360,y=f(x);if(!isFinite(y)){st=false;continue}st?c.lineTo(P.X(x),P.Y(y)):c.moveTo(P.X(x),P.Y(y));st=true}c.stroke()})}
+function sline(c,P,x0,y0,m,col,w=2,dash,a,b){clipP(c,P,()=>{a=a??P.v[0];b=b??P.v[1];c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(P.X(a),P.Y(y0+m*(a-x0)));c.lineTo(P.X(b),P.Y(y0+m*(b-x0)));c.stroke()})}
+function seg(c,P,x0,y0,x1,y1,col,w=1.6,dash){clipP(c,P,()=>{c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(P.X(x0),P.Y(y0));c.lineTo(P.X(x1),P.Y(y1));c.stroke()})}
+function pt(c,P,x,y,r,fill,stroke='#1b2438'){c.beginPath();c.arc(P.X(x),P.Y(y),r,0,7);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}
+function tx(c,t,x,y,col='#1b2438',f='700 14px Space Grotesk,sans-serif',al='center'){c.save();c.fillStyle=col;c.font=f;c.textAlign=al;c.textBaseline='middle';c.fillText(t,x,y);c.restore()}
+let dragging=false;
+function pp(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{if(DEMOS[cur].tap)DEMOS[cur].tap(...pp(e));if(DEMOS[cur].drag){dragging=true;cv.setPointerCapture(e.pointerId);DEMOS[cur].drag(...pp(e))}});
+cv.addEventListener('pointermove',e=>{if(dragging)DEMOS[cur].drag(...pp(e))});
+const endD=()=>{dragging=false};cv.addEventListener('pointerup',endD);cv.addEventListener('pointercancel',endD);
+/* courbe SVG pour les exercices */
+function curveSVG(f,v,items,W=540,H=300){const L=44,B=26,T=10,Rr=10,X=x=>L+(x-v[0])/(v[1]-v[0])*(W-L-Rr),Y=y=>H-B-(y-v[2])/(v[3]-v[2])*(H-B-T);let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Space Grotesk,sans-serif"><defs><clipPath id="cl"><rect x="${L}" y="${T}" width="${W-L-Rr}" height="${H-B-T}"/></clipPath></defs>`;
+ ticks(v[0],v[1]).forEach(t=>s+=`<line x1="${X(t)}" y1="${T}" x2="${X(t)}" y2="${H-B}" stroke="#e6ebf5"/><text x="${X(t)}" y="${H-B+14}" font-size="11" fill="#6b7893" text-anchor="middle">${String(+t.toFixed(5)).replace('.',',')}</text>`);
+ ticks(v[2],v[3]).forEach(t=>s+=`<line x1="${L}" y1="${Y(t)}" x2="${W-Rr}" y2="${Y(t)}" stroke="#e6ebf5"/><text x="${L-5}" y="${Y(t)+4}" font-size="11" fill="#6b7893" text-anchor="end">${String(+t.toFixed(5)).replace('.',',')}</text>`);
+ s+=`<rect x="${L}" y="${T}" width="${W-L-Rr}" height="${H-B-T}" fill="none" stroke="#b7c2d6"/><g clip-path="url(#cl)">`;
+ items.forEach(it=>{if(it.t==='ln')s+=`<line x1="${X(v[0])}" y1="${Y(it.y0+it.m*(v[0]-it.x0))}" x2="${X(v[1])}" y2="${Y(it.y0+it.m*(v[1]-it.x0))}" stroke="${it.c}" stroke-width="2.2" ${it.d?'stroke-dasharray="6 4"':''}/>`});
+ let d='';for(let i=0;i<=200;i++){const x=v[0]+(v[1]-v[0])*i/200,y=f(x);if(isFinite(y))d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+ s+=`<path d="${d}" fill="none" stroke="#1F4E79" stroke-width="3"/></g>`;
+ items.forEach(it=>{if(it.t==='pt')s+=`<circle cx="${X(it.x)}" cy="${Y(it.y)}" r="5" fill="${it.c||'#c62828'}"/><text x="${X(it.x)+8}" y="${Y(it.y)-8}" font-size="14" font-weight="700" fill="${it.c||'#c62828'}">${it.n}</text>`});
+ if(items.xl)s+=`<text x="${W-Rr-4}" y="${H-B-5}" font-size="12" font-style="italic" fill="#5d6b88" text-anchor="end">${items.xl}</text>`;return s+'</svg>'}
+
+const f0=x=>Math.round(x).toLocaleString('fr-FR');
+const tl=(a,r=.01)=>Math.max(1e-9,Math.abs(a)*r);
+function polyL(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function polyAt(p,u){u=((u%1)+1)%1;const L=polyL(p);let d=u*L;for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=l){const t=l?d/l:0;return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]}d-=l}return p[p.length-1]}
+function wire(c,pts,col='#44536e',w=4){c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore()}
+function flow(c,pts,u0,n,col='#f5a623',r=4){for(let i=0;i<n;i++){const p=polyAt(pts,u0+i/n);c.beginPath();c.arc(p[0],p[1],r,0,7);c.fillStyle=col;c.fill();c.strokeStyle='rgba(120,70,0,.6)';c.lineWidth=1;c.stroke()}}
+function resistor(c,x,y,w,h,glow,ver){c.save();c.translate(x,y);if(ver)c.rotate(Math.PI/2);if(glow>0.02){const g=c.createRadialGradient(0,0,4,0,0,Math.max(w,h)*.95);const a=Math.min(1,glow);g.addColorStop(0,`rgba(255,140,30,${.75*a})`);g.addColorStop(1,'rgba(255,140,30,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,Math.max(w,h)*.95,0,7);c.fill()}c.fillStyle='#fff';c.strokeStyle='#1b2438';c.lineWidth=2.5;c.beginPath();c.roundRect(-w/2,-h/2,w,h,6);c.fill();c.stroke();c.strokeStyle=glow>.05?`rgb(${200+Math.min(55,glow*55)},${90-Math.min(60,glow*60)},30)`:'#44536e';c.lineWidth=2.2;c.beginPath();const n=6;c.moveTo(-w/2+6,0);for(let i=0;i<n;i++)c.lineTo(-w/2+6+(w-12)*(i+.5)/n,(i%2?1:-1)*h*.28);c.lineTo(w/2-6,0);c.stroke();c.restore()}
+function battery(c,x,y,lab){c.save();c.strokeStyle='#1b2438';c.lineWidth=3;c.beginPath();c.moveTo(x-22,y-8);c.lineTo(x+22,y-8);c.stroke();c.lineWidth=6;c.beginPath();c.moveTo(x-12,y+8);c.lineTo(x+12,y+8);c.stroke();c.restore();tx(c,'+',x+34,y-9,'#d6393a','700 16px Space Grotesk,sans-serif');tx(c,'−',x+34,y+9,'#1F4E79','700 16px Space Grotesk,sans-serif');if(lab)tx(c,lab,x-30,y,'#1F4E79','700 14px Space Grotesk,sans-serif','right')}
+function switchSym(c,x,y,open,lab){c.save();c.fillStyle='#fff';c.fillRect(x-24,y-8,48,16);c.strokeStyle='#1b2438';c.lineWidth=3;c.beginPath();c.moveTo(x-24,y);c.lineTo(x-18,y);c.moveTo(x+18,y);c.lineTo(x+24,y);c.stroke();c.fillStyle='#1b2438';[-18,18].forEach(d=>{c.beginPath();c.arc(x+d,y,3.5,0,7);c.fill()});c.strokeStyle=open?'#d6393a':'#1f9d55';c.lineWidth=3.5;c.beginPath();c.moveTo(x-18,y);if(open)c.lineTo(x+12,y-20);else c.lineTo(x+18,y);c.stroke();c.restore();if(lab)tx(c,lab,x,y+22,'#44536e','600 12px Space Grotesk,sans-serif')}
+function meterSym(c,x,y,l,val,col){c.save();c.fillStyle='#fff';c.strokeStyle=col||'#1b2438';c.lineWidth=2.5;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.stroke();c.restore();tx(c,l,x,y,col||'#1b2438','700 17px Space Grotesk,sans-serif');if(val)tx(c,val,x,y+31,col||'#1b2438','700 13px Space Grotesk,sans-serif')}
+function lcd(c,x,y,w,h,t,sub){c.save();c.fillStyle='#d9e6c8';c.strokeStyle='#44536e';c.lineWidth=3;c.beginPath();c.roundRect(x,y,w,h,8);c.fill();c.stroke();c.restore();tx(c,t,x+w/2,y+h/2-(sub?6:0),'#223018',`700 ${Math.min(38,h*.5)}px 'Courier New',monospace`);if(sub)tx(c,sub,x+w/2,y+h-12,'#223018','700 12px Space Grotesk,sans-serif')}
+
+function mixc(T,a=0,b=80){const t=Math.max(0,Math.min(1,(T-a)/(b-a)));return `rgb(${Math.round(70+185*t)},${Math.round(150-40*t)},${Math.round(235-190*t)})`}
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,F=(w,s)=>`${w} ${s}px Space Grotesk,sans-serif`;
+function arrowL(c,x0,y0,x1,y1,col,w=2,dash){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.setLineDash([]);const a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-9*Math.cos(a-.4),y1-9*Math.sin(a-.4));c.lineTo(x1-9*Math.cos(a+.4),y1-9*Math.sin(a+.4));c.closePath();c.fill();c.restore()}
+function lineA(c,x0,y0,x1,y1,col,w=2,dash){c.save();c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.restore()}
+function arcA(c,x,y,r,a0,a1,col,w=2){c.save();c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(x,y,r,a0,a1);c.stroke();c.restore()}
+function hnd(c,x,y,col='#d6393a'){c.save();c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();c.restore()}
+function rsq(c,x,y,w,h,f,s,lw=1.5){c.save();c.fillStyle=f;c.strokeStyle=s;c.lineWidth=lw;c.beginPath();c.roundRect(x,y,w,h,8);c.fill();if(s)c.stroke();c.restore()}
+const DEMOS=[
+/* 1. Ératosthène */
+(()=>{const S={d:5000,al:rad(7.2),yaw:-.5,cur:.05,act:null,lx:0,h:1};
+ 
+ const sh=()=>S.h*Math.tan(S.al);
+ const P3=(la,lo)=>{const l=lo+S.yaw,x=Math.cos(la)*Math.sin(l),y=Math.sin(la),z=Math.cos(la)*Math.cos(l),p=.35,y2=y*Math.cos(p)-z*Math.sin(p),z2=y*Math.sin(p)+z*Math.cos(p);return[x,y2,z2]};
+ const lay=()=>{const W=V.W,gr=Math.min(125,W*.12),ls=(W-440)/.4;return{W,gr,gcx:gr+40,gcy:150,ecx:(gr*2+80+W)/2,ecy:170,Rc:125,ls,x0:380}};
+ return{S,ctl:`<span class="hint">Glisse sur le globe pour le faire tourner. En bas, glisse le curseur rouge jusqu'au bout de l'ombre du gnomon (loupe).</span>`,
+ idea:`<h3>L'idée (Ératosthène, vers −240)</h3><p>Le jour du solstice d'été, à midi, le Soleil éclaire le fond d'un puits à <b>Syène</b> : il est au zénith, un bâton vertical n'a pas d'ombre. Au même instant, à <b>Alexandrie</b>, plus au nord sur le même méridien, un gnomon vertical donne une ombre : le Soleil n'est plus au zénith.</p><p>Le Soleil est si loin que ses rayons sont <b>parallèles</b>. L'angle α entre le gnomon et le rayon (tan α = s/h) est alors le même que l'angle <b>au centre de la Terre</b> entre Syène et Alexandrie (angles alternes-internes). La distance d = 5 000 stades (mesurée par les arpenteurs) est l'arc qui correspond à l'angle α : <b>d = R·α</b>, α en radians. Quelle fraction de tour est α ? En déduire R.</p><p class="hint">Mise en garde : la longueur du stade est incertaine (157,5 m ou 185 m selon les historiens) ; on prend 157,5 m. Le schéma est exagéré : sur la vraie Terre, α est petit.</p>`,
+ bind(){},
+ tap(px,py){const L=lay();S.act=py>300?'cur':px<L.gr*2+90?'yaw':null;S.lx=px},
+ drag(px,py){const L=lay();if(S.act==='yaw'){S.yaw+=(px-S.lx)*.012;S.lx=px}else if(S.act==='cur'){S.cur=cl(Math.round((px-L.x0)/L.ls*1000)/1000,0,.4)}},
+ update(dt){},
+ draw(c){const L=lay(),{W,gr,gcx,gcy,ecx,ecy,Rc,ls,x0}=L;tx(c,'Vue 3D (glisse pour tourner)',gcx,14,'#1F4E79',F(700,13));
+  let g=c.createRadialGradient(gcx-gr*.35,gcy-gr*.35,gr*.1,gcx,gcy,gr);g.addColorStop(0,'#9fd0ff');g.addColorStop(1,'#2d6fb8');c.fillStyle=g;c.beginPath();c.arc(gcx,gcy,gr,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1;
+  for(let la=-60;la<=60;la+=30){c.beginPath();let st=false;for(let lo=-180;lo<=180;lo+=4){const p=P3(rad(la),rad(lo));if(p[2]>0){const X=gcx+gr*p[0],Y=gcy-gr*p[1];st?c.lineTo(X,Y):c.moveTo(X,Y);st=true}else st=false}c.stroke()}
+  for(let lo=-180;lo<180;lo+=30){c.beginPath();let st=false;for(let la=-90;la<=90;la+=4){const p=P3(rad(la),rad(lo));if(p[2]>0){const X=gcx+gr*p[0],Y=gcy-gr*p[1];st?c.lineTo(X,Y):c.moveTo(X,Y);st=true}else st=false}c.stroke()}
+  [['Syène',24],['Alexandrie',24+deg(S.al)]].forEach((m,k)=>{const la=rad(m[1]),p=P3(la,0),q=P3(la+.02,0),dx=(q[0]-p[0]),dy=(q[1]-p[1]);if(p[2]<0)return;const X=gcx+gr*p[0],Y=gcy-gr*p[1],u=P3(rad(24),0),ux=u[0],uy=u[1];
+   arrowL(c,X+ux*140,Y-uy*140,X,Y,'#f5a623',2.5);arrowL(c,X+ux*140+8*uy,Y-uy*140+8*ux,X+8*uy,Y+8*ux,'rgba(245,166,35,.55)',1.5);
+   const nx=p[0],ny=p[1],nl=Math.hypot(nx,ny)||1;lineA(c,X,Y,X+nx*28/ (nl)*Math.min(1,nl*2),Y-ny*28/nl*Math.min(1,nl*2),'#1b2438',3);c.fillStyle='#d6393a';c.beginPath();c.arc(X,Y,4.5,0,7);c.fill();c.save();c.font=F(700,12);c.lineWidth=3;c.strokeStyle='rgba(0,40,90,.85)';c.fillStyle='#fff';c.textBaseline='middle';const lx=X+12,ly=Y+(k?-14:14);c.strokeText(m[0],lx,ly);c.fillText(m[0],lx,ly);c.restore()});
+  tx(c,'Rayons du Soleil (parallèles)',gcx,gcy+gr+16,'#c77d00',F(700,12));
+  /* coupe */
+  const alD=rad(36);tx(c,'Coupe dans le plan du méridien — angle α exagéré',ecx,14,'#1F4E79',F(700,13));c.fillStyle='#dcecff';c.strokeStyle='#2d6fb8';c.lineWidth=3;c.beginPath();c.arc(ecx,ecy,Rc,0,7);c.fill();c.stroke();
+  const Sx=ecx-Rc,Sy=ecy,Ax=ecx-Rc*Math.cos(alD),Ay=ecy-Rc*Math.sin(alD),gl=50,Gx=Ax-gl*Math.cos(alD),Gy=Ay-gl*Math.sin(alD),Qx=ecx-Math.sqrt(Rc*Rc-(ecy-Gy)**2);
+  arrowL(c,Sx-gl-110,Sy,Sx,Sy,'#f5a623',2.5);lineA(c,Sx,Sy,Sx-gl,Sy,'#1b2438',4);tx(c,'Syène : pas d\'ombre',Sx-gl-110,Sy+18,'#c77d00',F(600,11),'left');
+  arrowL(c,Gx-110,Gy,Gx,Gy,'#f5a623',2.5);lineA(c,Gx,Gy,Qx,Gy,'#f5a623',2.5);lineA(c,Ax,Ay,Gx,Gy,'#1b2438',4);lineA(c,Ax,Ay,Qx,Gy,'#555',4);
+  lineA(c,ecx,ecy,Sx,Sy,'#44536e',1.8,[5,4]);lineA(c,ecx,ecy,Ax,Ay,'#44536e',1.8,[5,4]);
+  arcA(c,ecx,ecy,62,Math.PI,Math.PI+alD,'#d6393a',3.5);tx(c,'α',ecx-84*Math.cos(alD/2),ecy-84*Math.sin(alD/2),'#d6393a',F(700,22));
+  arcA(c,Gx,Gy,38,0,alD,'#d6393a',3.5);tx(c,'α',Gx+56,Gy+18,'#d6393a',F(700,22));
+  tx(c,'α est le même angle en O et en A',ecx-Rc+28,ecy+Rc*.55,'#d6393a',F(700,12),'left');tx(c,'(angles alternes-internes)',ecx-Rc+28,ecy+Rc*.55+16,'#d6393a',F(600,11),'left');
+  c.fillStyle='#d6393a';[[Sx,Sy],[Ax,Ay]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],5.5,0,7);c.fill()});tx(c,'S (Syène)',Sx+12,Sy+16,'#1b2438',F(700,13),'left');tx(c,'A (Alexandrie)',Ax+14,Ay+16,'#1b2438',F(700,13),'left');tx(c,'O',ecx+14,ecy+4,'#1b2438',F(700,14));
+  arcA(c,ecx,ecy,Rc+12,Math.PI,Math.PI+alD,'#1F4E79',3);tx(c,'arc SA : d = 5 000 stades',ecx-Rc-24,(Sy+Ay)/2-6,'#1F4E79',F(700,12),'right');
+  /* scène + loupe */
+  const gy=425,px=90;rsq(c,12,306,300,150,'#fbfcff','#c8d0de');tx(c,'Alexandrie, à midi (échelle réelle)',160,322,'#1F4E79',F(700,12));c.fillStyle='#e9d9b3';c.fillRect(20,gy,280,22);lineA(c,60,gy,60,gy-S.h*px,'#1b2438',4);c.fillStyle='#444';c.fillRect(60,gy-3,sh()*px+1,3);tx(c,'gnomon h = 1 m',110,gy-S.h*px+30,'#1b2438',F(600,12),'left');
+  rsq(c,340,306,W-352,150,'#fbfcff','#c8d0de');tx(c,'Loupe sur l\'ombre (graduations : 1 mm)',(340+W-12)/2+60,322,'#1F4E79',F(700,12));
+  const gy2=392;c.fillStyle='#e9d9b3';c.fillRect(x0-14,gy2,W-x0-4,12);c.fillStyle='#555';c.fillRect(x0,gy2-12,sh()*ls,12);lineA(c,x0,gy2-60,x0,gy2,'#1b2438',4);tx(c,'pied du gnomon',x0+10,gy2-30,'#1b2438',F(600,11),'left');
+  c.fillStyle='#fff';c.fillRect(x0,gy2+12,W-x0-20,36);c.strokeStyle='#1b2438';c.lineWidth=1;c.strokeRect(x0,gy2+12,W-x0-20,36);for(let mm=0;mm<=400;mm++){const X=x0+mm/1000*ls,L2=mm%10===0?18:mm%5===0?12:7;lineA(c,X,gy2+12,X,gy2+12+L2,'#1b2438',mm%10===0?1.4:.8);if(mm%50===0)tx(c,String(mm/10)+' cm',X,gy2+40,'#1b2438',F(600,10))}
+  const cx=x0+S.cur*ls;lineA(c,cx,330,cx,gy2+48,'#d6393a',2);hnd(c,cx,340);tx(c,'x = '+fm(S.cur,3)+' m',cx+14,340,'#d6393a',F(700,13),'left')},
+ read(){return `Gnomon : h = <b>1,00 m</b> ; distance Syène–Alexandrie : d = <b>5 000 stades</b><br>Curseur placé à <span class="u"><b>${fm(S.cur,3)} m</b></span> du pied du gnomon.`}}})(),
+/* 2. Khéops et Thalès */
+(()=>{const S={b:230.4,H:146.6,h:2,e:30,m1:1,m2:20,act:null};
+ 
+ const sT=()=>S.h/Math.tan(rad(S.e)),Lt=()=>S.H/Math.tan(rad(S.e))-S.b/2;
+ const lay=()=>{const W=V.W,sc=W*.58/(S.b/2+30+S.H/Math.tan(rad(20))),p0=36+(S.b/2+10)*sc,gy=345;return{W,sc,p0,gy,ix:W-330,iy:150,is:48}};
+ return{S,ctl:`<label>hauteur du Soleil (l'heure qui passe) <input type="range" id="e2e" min="20" max="60" step="1" value="${S.e}"><b id="e2ev">${S.e}°</b></label><span class="hint">Fais passer le temps jusqu'à ce que l'ombre du bâton soit égale à sa hauteur, puis mesure l'ombre de la pyramide (curseur rouge).</span>`,
+ idea:`<h3>L'idée (Thalès, vers −600)</h3><p>À un même instant, les rayons du Soleil sont parallèles : le bâton et la pyramide, avec leurs ombres, forment deux <b>triangles rectangles semblables</b> (même angle e). Donc <b>H / (L + b/2) = h / s</b>.</p><p>Thalès attend l'instant où l'ombre du bâton est <b>égale à sa hauteur</b> (s = h). Que peut-on dire alors du triangle du bâton, puis de celui de la pyramide ? Il ne reste qu'à mesurer L.</p><p class="hint">Mise en garde : le centre de la base est inaccessible, on mesure L depuis le <b>bord</b> de la base et on ajoute la demi-base (b = 230,4 m connue).</p>`,
+ bind(){$('#e2e').value=S.e;$('#e2ev').textContent=S.e+'°';$('#e2e').oninput=e=>{S.e=+e.target.value;$('#e2ev').textContent=S.e+'°'};},
+ tap(px,py){const L=lay();S.act=px>L.ix-10&&py<L.iy+60&&py<250?'m1':'m2'},
+ drag(px,py){const L=lay();if(S.act==='m1')S.m1=cl(Math.round((px-(L.ix+14))/L.is*100)/100,0,5.8);else S.m2=cl(Math.round((px-(L.p0+S.b/2*L.sc))/L.sc*2)/2,0,320)},
+ update(){},
+ draw(c){const{W,sc,p0,gy,ix,iy,is}=lay();c.fillStyle='#f1e2b8';c.fillRect(0,gy,W,V.H-gy);lineA(c,0,gy,W,gy,'#8a7440',2);
+  const ap=gy-S.H*sc,bl=p0-S.b/2*sc,br=p0+S.b/2*sc,tip=p0+S.H/Math.tan(rad(S.e))*sc;
+  c.fillStyle='rgba(60,50,20,.45)';c.fillRect(br,gy,tip-br,10);
+  c.fillStyle='rgba(31,157,85,.22)';c.beginPath();c.moveTo(p0,ap);c.lineTo(p0,gy);c.lineTo(tip,gy);c.closePath();c.fill();c.fillStyle='#d9b45a';c.strokeStyle='#8a6a1e';c.lineWidth=2.5;c.beginPath();c.moveTo(bl,gy);c.lineTo(p0,ap);c.lineTo(br,gy);c.closePath();c.fill();c.stroke();lineA(c,p0,ap,p0,gy,'#8a6a1e',1.5,[5,4]);
+  const dx=Math.cos(rad(S.e)),dy=Math.sin(rad(S.e));
+  arrowL(c,p0-170*dx,ap-170*dy,p0,ap,'#f5a623',2.5);arrowL(c,p0-170*dx-60,ap-170*dy,p0-60,ap,'rgba(245,166,35,.5)',1.5);lineA(c,p0,ap,tip,gy,'#f5a623',2,[6,4]);
+  c.fillStyle='#f5c518';c.beginPath();c.arc(p0-200*dx,ap-200*dy,18,0,7);c.fill();arcA(c,tip,gy,34,Math.PI,Math.PI+rad(S.e),'#d6393a',2.5);tx(c,'e',tip-46,gy-10,'#d6393a',F(700,14));
+  tx(c,'H = ?',p0-62,(ap+gy)/2+10,'#8a3b12',F(700,15),'left');tx(c,'b = 230,4 m',p0,gy+22,'#1b2438',F(700,13));arrowL(c,p0,gy+36,bl,gy+36,'#44536e',1.5);arrowL(c,p0,gy+36,br,gy+36,'#44536e',1.5);tx(c,'b/2',(p0+br)/2,gy+52,'#44536e',F(700,12));
+  const mx=br+S.m2*sc;lineA(c,mx,gy-70,mx,gy+14,'#d6393a',2);hnd(c,mx,gy-70);tx(c,'L = '+fm(S.m2,1)+' m',mx+12,gy-70,'#d6393a',F(700,13),'left');arrowL(c,br,gy+30,Math.max(br+4,tip),gy+30,'#d6393a',1.5);tx(c,'L',(br+tip)/2,gy+44,'#d6393a',F(700,12));arrowL(c,p0,gy+66,tip,gy+66,'#1F4E79',1.8);arrowL(c,tip,gy+66,p0,gy+66,'#1F4E79',1.8);tx(c,'de l\'axe de la pyramide au bout de l\'ombre',(p0+tip)/2,gy+82,'#1F4E79',F(700,12));
+  /* bâton sur le sol, plus loin */
+  const bx=Math.max(tip+70,br+110),bh=34,bs=bh/Math.tan(rad(S.e));lineA(c,bx,gy,bx,gy-bh,'#1b2438',4);c.fillStyle='rgba(60,50,20,.5)';c.fillRect(bx,gy,bs,6);lineA(c,bx,gy-bh,bx+bs,gy,'#f5a623',1.6,[5,4]);tx(c,'bâton (h = 2 m, non à l\'échelle)',bx,gy-bh-14,'#1b2438',F(700,11));
+  /* loupe bâton, petite fenêtre */
+  const wx=ix-10,wy=10,ww=320,wh=196;lineA(c,bx,gy-bh,wx+ww/2,wy+wh,'rgba(100,100,120,.45)',1.2,[3,4]);rsq(c,wx,wy,ww,wh,'#fbfcff','#c8d0de');tx(c,'Zoom sur le bâton (h = '+fm(S.h,2)+' m)',wx+ww/2,wy+14,'#1F4E79',F(700,12));
+  const gy2=iy,sx=ix+14;c.fillStyle='#f1e2b8';c.fillRect(wx+4,gy2,ww-8,26);c.fillStyle='rgba(31,157,85,.22)';c.beginPath();c.moveTo(sx,gy2-S.h*is);c.lineTo(sx,gy2);c.lineTo(sx+sT()*is,gy2);c.closePath();c.fill();lineA(c,sx,gy2,sx,gy2-S.h*is,'#1b2438',5);c.fillStyle='rgba(60,50,20,.5)';c.fillRect(sx,gy2,sT()*is,6);lineA(c,sx,gy2-S.h*is,sx+sT()*is,gy2,'#f5a623',2,[6,4]);arcA(c,sx+sT()*is,gy2,26,Math.PI,Math.PI+rad(S.e),'#d6393a',2.5);tx(c,'e',sx+sT()*is-36,gy2-8,'#d6393a',F(700,13));
+  for(let m=0;m<=60;m++){const X=sx+m*is/10,hh=m%10===0?11:m%5===0?8:5;lineA(c,X,gy2+8,X,gy2+8+hh,'#1b2438',m%10===0?1.3:.7);if(m%10===0)tx(c,m/10+' m',X,gy2+30,'#1b2438',F(600,10))}
+  const cx=sx+S.m1*is;lineA(c,cx,gy2-S.h*is-8,cx,gy2+10,'#d6393a',2);hnd(c,cx,gy2-S.h*is-12);tx(c,'s = '+fm(S.m1,2)+' m',cx+12,gy2-S.h*is-12,'#d6393a',F(700,12),'left')},
+ read(){return `Bâton : h = <b>${fm(S.h,2)} m</b> ; base de la pyramide : b = <b>230,4 m</b><br>Mesures : s = <b>${fm(S.m1,2)} m</b> (bâton) ; L = <b>${fm(S.m2,1)} m</b> (depuis le bord)`}}})(),
+/* 3. Al-Biruni */
+(()=>{const S={h:321.5,th:34,cur:15,act:null};
+ const K=3.6,lay=()=>{const W=V.W;return{W,ix:W*.56,iw:W*.44-20,y0:60}};
+ return{S,ctl:`<span class="hint">Dans la lunette (à droite), glisse le trait rouge verticalement jusqu'à l'horizon : tu lis l'angle de dépression θ en minutes d'arc (1° = 60′).</span>`,
+ idea:`<h3>L'idée (Al-Biruni, vers 1020)</h3><p>Près de Nandana (Pakistan actuel), Al-Biruni mesure la hauteur d'une montagne (652 coudées 3′18″ ≈ <b>321,5 m</b>) puis, depuis son sommet, l'angle θ dont l'horizon apparaît <b>sous l'horizontale</b> (à mesurer dans la lunette).</p><p>La ligne de visée est tangente à la Terre en H : le triangle O-H-T est <b>rectangle en H</b> (OH = R, OT = R + h). Donc <b>cos θ = R/(R + h)</b>, d'où <b>R = h·cos θ / (1 − cos θ)</b>. Pythagore donne la distance à l'horizon TH.</p><p class="hint">Mise en garde : θ est si petit que 1′ d'erreur change R de 6 % environ. Le calcul demande beaucoup de décimales.</p>`,
+ bind(){},
+ tap(){S.act='c'},drag(px,py){const L=lay();S.cur=cl(Math.round((py-L.y0)/K),0,60)},update(){},
+ draw(c){const{W,ix,iw,y0}=lay(),cx=W*.27,Rr=190,cy=440,hh=44,Ty=cy-Rr-hh,phi=Math.acos(Rr/(Rr+hh));
+  c.fillStyle='#cfe6fb';c.strokeStyle='#2d6fb8';c.lineWidth=3;c.beginPath();c.arc(cx,cy,Rr,0,7);c.fill();c.stroke();tx(c,'Schéma exagéré (en vrai θ est minuscule)',cx,20,'#d6393a',F(700,12));
+  const Hx=cx+Rr*Math.sin(phi),Hy=cy-Rr*Math.cos(phi);c.fillStyle='#8a7a5a';c.beginPath();c.moveTo(cx-24,cy-Rr+3);c.lineTo(cx,Ty);c.lineTo(cx+24,cy-Rr+3);c.fill();
+  lineA(c,cx,cy,cx,Ty,'#44536e',1.6,[5,4]);lineA(c,cx,cy,Hx,Hy,'#44536e',1.6,[5,4]);lineA(c,cx,Ty,Hx,Hy,'#d6393a',2.6);lineA(c,cx,Ty,cx+Rr*1.05,Ty,'#1b2438',2,[7,5]);
+  arcA(c,cx,Ty,60,0,Math.atan2(Hy-Ty,Hx-cx),'#d6393a',2.5);tx(c,'θ',cx+78,Ty+18,'#d6393a',F(700,17));c.strokeStyle='#1b2438';c.lineWidth=1.5;const ux=(cx-Hx)/Rr,uy=(cy-Hy)/Rr;c.strokeRect(Hx-0,Hy,0,0);
+  tx(c,'R',cx+Rr*.5*Math.sin(phi)-14,cy-Rr*.5*Math.cos(phi)+10,'#1b2438',F(700,14));tx(c,'R + h',cx-34,(Ty+cy)/2-40,'#1b2438',F(700,14));tx(c,'T (sommet de la montagne)',cx-20,Ty-12,'#1b2438',F(700,13),'right');tx(c,'H (horizon)',Hx+14,Hy+14,'#1b2438',F(700,13),'left');tx(c,'O',cx+14,cy-12,'#1b2438',F(700,13));tx(c,'angle droit en H',Hx+20,Hy-24,'#44536e',F(600,11),'left');
+  rsq(c,ix-6,6,iw+12,300,'#fbfcff','#c8d0de');tx(c,'Vue dans la lunette (zoom)',ix+iw/2,22,'#1F4E79',F(700,12));
+  c.save();c.beginPath();c.rect(ix,34,iw,262);c.clip();c.fillStyle='#bfe0ff';c.fillRect(ix,34,iw,y0+S.th*K-34);c.fillStyle='#2d6fb8';c.fillRect(ix,y0+S.th*K,iw,300);const g=c.createLinearGradient(0,y0+S.th*K-14,0,y0+S.th*K+10);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(ix,y0+S.th*K-14,iw,24);
+  lineA(c,ix,y0,ix+iw,y0,'#1b2438',1.5,[8,5]);tx(c,'horizontale (0°)',ix+8,y0-10,'#1b2438',F(600,11),'left');
+  for(let t=0;t<=60;t+=2){const Y=y0+t*K;lineA(c,ix+iw-40,Y,ix+iw-(t%10===0?8:22),Y,'#1b2438',1);if(t%10===0)tx(c,t+'′',ix+iw-62,Y,'#1b2438',F(600,10))}
+  const Y=y0+S.cur*K;lineA(c,ix,Y,ix+iw-70,Y,'#d6393a',2);hnd(c,ix+30,Y);c.restore();
+  tx(c,'θ lu = '+S.cur+'′',ix+iw/2,Y-12<50?Y+16:Y-12,'#d6393a',F(700,14))},
+ read(){return `Hauteur de la montagne : <b>652,055 coudées</b><br>Angle lu : θ = <span class="u"><b>${S.cur}′</b></span> = ${fm(S.cur/60,3)}°`}}})(),
+];
+let cur=0;
+const TITLES=[['Ératosthène mesure la Terre (≈ −240)','Le jour du solstice, un puits éclairé à Syène, une ombre à Alexandrie : de la longueur d\'un arc au rayon de la Terre.','Les schémas sont exagérés pour la lisibilité. La longueur exacte du stade est incertaine : on prend 157,5 m.'],['Thalès mesure la pyramide de Khéops (≈ −600)','Triangles semblables : attendre l\'heure où l\'ombre d\'un bâton égale sa hauteur.','Le centre de la base est inaccessible : l\'ombre de la pyramide se mesure depuis le bord de la base.'],['Al-Biruni mesure la Terre depuis une montagne (≈ 1020)','L\'angle de dépression de l\'horizon et un triangle rectangle.','Le schéma de la Terre est très exagéré : en réalité l\'angle est minuscule, donc très sensible à la mesure.']];
+const NAMES=['Ératosthène','Khéops','Al-Biruni'],STARS=['★★','★★','★★★'];
+const G=i=>DEMOS[i].S,RT=6370,dLm=2*RT/3.5;
+const sel3=(l,a,o)=>({l,a,sel:o,u:''});
+function ex1(){const km=5000*.1575,al=rad(7.2),s=Math.tan(al);return{intro:`<b>Données :</b> à Syène, le jour du solstice à midi, le Soleil est au zénith. À Alexandrie, au même instant, un gnomon vertical de hauteur 1,00 m donne une ombre que <b>tu mesures dans l'animation</b>. Distance Syène–Alexandrie : <b>5 000 stades</b> ; 1 stade = 157,5 m.`,fig:'',
+ fields:[{l:'Rayon de la Terre',a:km/al,tol:km/al*.04,u:'km',hn:v=>v>1e5?'Vérifie que l\'angle est en radians (pas en degrés).':v<1000?'Vérifie la conversion stades → km.':''}],
+ corr:`s = h·tan α = 1,00 × tan 7,2° ≈ 0,126 m ; α = 7,2° = 0,1257 rad = 1/50 de tour.<br>d = 5 000 × 0,1575 = 787,5 km ; R = d/α = 787,5 / 0,1257 ≈ 6 270 km ; périmètre = 50 × 787,5 ≈ 39 400 km (valeur actuelle : 40 075 km).<br>Ératosthène avait seulement arrondi : 7,2° ≈ 1/50 de cercle et 5 000 stades.`}}
+function ex2(){return{intro:`<b>Données :</b> base carrée de la pyramide : 230,4 m ; bâton vertical de hauteur 2,00 m. Fais passer le temps comme Thalès, puis <b>mesure dans l'animation</b> ce qu'il faut.`,fig:'',
+ fields:[{l:'Hauteur de la pyramide',a:146.6,tol:2.5,u:'m'}],
+ corr:`Quand s = h, tan e = 1 : e = 45°, et le triangle de la pyramide (semblable) est aussi rectangle isocèle : H = (L + b/2).<br>L ≈ 31,4 m ; L + b/2 = 31,4 + 115,2 = 146,6 m, soit H ≈ 146,6 m (hauteur d'origine de la pyramide).`}}
+function ex3(){const h=652.055*.493/1000,th=rad(34/60),c=Math.cos(th),R=h*c/(1-c),TH=Math.sqrt((R+h)**2-R**2);return{intro:`<b>Données :</b> hauteur de la montagne : 652,055 coudées ; 1 coudée = 0,493 m. Depuis le sommet, <b>mesure dans la lunette</b> l'angle dont l'horizon apparaît sous l'horizontale (1° = 60′).`,fig:'',
+ fields:[{l:'Rayon de la Terre',a:R,tol:R*.04,u:'km',hn:v=>v<100?'Vérifie que h et R sont dans la même unité.':''}],
+ corr:`θ = 34′ = 0,5667° ; cos θ = ${fm(c,7)}.<br>R = 0,3215 × ${fm(c,6)} / ${fm(1-c,7)} ≈ ${f0(R)} km. Al-Biruni trouve 6 339,6 km avec ses tables (le calcul est très sensible à θ : 1′ d'écart change R de 6 %).<br>TH = √((R+h)² − R²) ≈ ${fm(TH,1)} km.`}}
+function ex4(){return{intro:`<b>Données :</b> rayon de la Terre : 6 370 km ; diamètre du disque d'Archimède : 1,0 cm. <b>Mesure dans l'animation</b> ce qu'il faut sur la figure de l'éclipse et avec le disque.`,fig:'',
+ fields:[{l:'Distance Terre–Lune',a:dLm/rad(.5),tol:dLm/rad(.5)*.05,u:'km'}],
+ corr:`k = 180/72 = 2,5 ; d<sub>L</sub> = 2×6370/3,5 ≈ ${f0(dLm)} km.<br>L ≈ 1,146 m ; α = 0,010/1,146 ≈ 0,00873 rad (≈ ½°).<br>D = d<sub>L</sub>/α ≈ ${f0(dLm/rad(.5))} km (valeur actuelle : 384 400 km ; Hipparque avait trouvé environ 67 R<sub>T</sub> ≈ 430 000 km).`}}
+function ex5(){const c=Math.cos(rad(87)),r=1/c;return{intro:`<b>Donnée :</b> distance Terre–Lune : 417 000 km. À la demi-lune, <b>mesure dans l'animation</b> l'angle entre la Lune et le Soleil.`,fig:'',
+ fields:[{l:'Distance Terre–Soleil',a:417000*r,tol:417000*r*.06,u:'km'}],
+ corr:`cos 87° ≈ 0,0523 ; TS/TM = 1/0,0523 ≈ 19 (Aristarque : entre 18 et 20) ; TS ≈ 19,1 × 417 000 ≈ ${f0(417000*r)} km.<br>Avec 89,85° : 1/cos ≈ 382 (valeur exacte ≈ 390). Aristarque ne pouvait pas mesurer cet angle à moins de 1° près : la méthode est juste, l'ordre de grandeur du Soleil était sous-estimé.`}}
+const GEN=[ex1,ex2,ex3];
+const RAP=[`<ul><li>Triangle rectangle : tan α = côté opposé / côté adjacent = s/h.</li><li>Longueur d'un arc : d = R·α, avec α en <b>radians</b> (180° = π rad).</li><li>Périmètre d'un cercle : 2πR.</li></ul>`,`<ul><li>Triangles semblables : mêmes angles, côtés proportionnels : H/(L + b/2) = h/s.</li><li>Si s = h, tan e = 1, e = 45° : triangle rectangle isocèle.</li></ul>`,`<ul><li>Dans le triangle O-H-T rectangle en H : cos θ = OH/OT = R/(R + h).</li><li>Pythagore : TH² = (R + h)² − R².</li><li>1° = 60′ ; garde assez de décimales pour cos θ.</li></ul>`,`<ul><li>Éclipse : 2R<sub>T</sub> = d<sub>L</sub> + (ombre) = (1 + k)·d<sub>L</sub>.</li><li>Petit angle : α (rad) = diamètre/distance.</li><li>Thalès : d/L = d<sub>L</sub>/D.</li></ul>`,`<ul><li>Triangle rectangle en M : cos α = TM/TS.</li><li>TS/TM = 1/cos α : si α → 90°, le rapport devient très grand.</li></ul>`];
+const solved=new Set();let X=null;
+const num=s=>{s=String(s).trim().replace(/[\s  ]/g,'').replace('−','-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+function buildTabs(){$('#tabs').innerHTML=NAMES.map((n,i)=>`<button class="tab${i===cur?' on':''}${solved.has(i)?' done':''}" data-i="${i}"><b>${i+1}. ${n}</b><small>${STARS[i]}</small></button>`).join('');$$('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));$('#score').innerHTML=`Exercices réussis : <b>${solved.size} / ${NAMES.length}</b>`}
+function newEx(){X=GEN[cur]();$('#eint').innerHTML=X.intro;$('#fb').textContent='';$('#fb').className='fb';$('#corr').hidden=true;
+ $('#fields').innerHTML=X.fields.map((f,i)=>`<div class="fld"><label for="f${i}">${f.l}</label>${f.sel?`<select id="f${i}"><option value="">—</option>${f.sel.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="f${i}" inputmode="decimal" autocomplete="off">`}<span class="u">${f.u||''}</span><span class="mk" id="k${i}"></span><div class="h" id="h${i}" hidden></div></div>`).join('')}
+function go(i){cur=i;const D=DEMOS[cur];$('#intro').innerHTML=`<h2>${i+1}. ${TITLES[i][0]}</h2><p class="lead">${TITLES[i][1]}</p><p class="hint">${TITLES[i][2]}</p>`;$('#ctl').innerHTML=D.ctl;D.bind();$('#read').dataset.l='';newEx();buildTabs()}
+function verify(){let ok=0;X.fields.forEach((f,i)=>{const el=$('#f'+i),k=$('#k'+i),h=$('#h'+i);let good;h.hidden=true;if(f.sel)good=el.value===f.a;else{const v=num(el.value),t=f.tol||.01;good=!isNaN(v)&&Math.abs(v-f.a)<=t+1e-9;if(!good){let m='';if(isNaN(v)){if(el.value.trim())m='Écris un nombre (virgule acceptée).'}else{if(f.hn)m=f.hn(v);if(!m&&f.a!==0&&v!==0&&(Math.abs(v*1000-f.a)<=Math.max(t,Math.abs(f.a)*.003)||Math.abs(v/1000-f.a)<=Math.max(t,Math.abs(f.a)*.003)))m='Vérifie les unités (J ou kJ, g ou kg).';if(!m&&f.a!==0&&Math.abs(v+f.a)<=t+1e-9)m='Attention au signe.'}if(m){h.textContent=m;h.hidden=false}}}
+  el.classList.toggle('ok',good);el.classList.toggle('ko',!good);k.textContent=good?'✓':'✗';k.style.color=good?'#1f9d55':'#d6393a';if(good)ok++});
+ const n=X.fields.length,fb=$('#fb');if(ok===n){fb.textContent='🎉 Bravo, tout est correct !';fb.className='fb g';if(!solved.has(cur)){solved.add(cur);buildTabs()}}else{fb.textContent=`${ok} réponse(s) correcte(s) sur ${n}. Corrige celles marquées ✗.`;fb.className='fb '+(ok?'o':'r')}}
+$('#ver').onclick=verify;$('#cor').onclick=()=>{const c=$('#corr');c.innerHTML='<b>Correction</b><p>'+X.corr+'</p>';c.hidden=false};
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const c=fit(),D=DEMOS[cur];c.fillStyle='#fff';c.fillRect(0,0,V.W,V.H);D.update(dt);D.draw(c);const r=D.read();if($('#read').dataset.l!==r){$('#read').innerHTML=r;$('#read').dataset.l=r}requestAnimationFrame(loop)}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

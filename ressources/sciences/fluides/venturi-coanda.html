@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venturi &amp; Coandă</title>
+<meta name="claude:search" content="Animation interactive de physique des fluides en français expliquant l'effet Venturi (accélération dans un étranglement, dépression) et l'effet Coandă (écoulement plaqué sur une surface courbe). Page sur fond blanc pensée pour la projection en classe, organisée en onglets : un onglet par cas traité (pistolet à peinture, ventouse à vide, débitmètre Venturi, sonde Pitot, aile d'avion, tuiles de toiture arrachées par le vent), chacun avec un schéma animé sur canvas à fond sombre façon instrument de mesure. Curseurs réglables, lectures chiffrées en temps réel. Outil pédagogique BTS physique-mécanique des fluides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ Design tokens ============
+     Direction : fond blanc pour la projection en classe ("instrument de mesure
+     posé sur une page claire") — les cartes et le texte sont en thème clair,
+     mais chaque schéma animé reste présenté dans un encart sombre façon écran
+     d'oscilloscope / visualisation schlieren, pour que les filets de courant
+     restent lisibles et contrastés.
+     Display : Space Mono (titres, lectures d'instruments) / Body : IBM Plex Sans.
+  */
+  :root{
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --panel-2:#f2f4f8;
+    --line:#e1e5eb;
+    --line-soft:#edf0f4;
+    --ink:#141a26;
+    --ink-dim:#54627a;
+    --ink-faint:#8d99ac;
+    --accent:#c15a0f;
+    --accent-soft:#fdeee0;
+    --hot-ui:#c15a0f;
+    --cold-ui:#0d7693;
+    --good:#1f8a52;
+    --radius:14px;
+
+    --inset-bg:#ffffff;
+    --inset-line:#e1e5eb;
+    --inset-ink:#141a26;
+    --inset-ink-dim:#54627a;
+    --hot:#c15a0f;
+    --cold:#0d7693;
+
+    --font-display:'Space Mono', 'JetBrains Mono', monospace;
+    --font-body:'IBM Plex Sans', 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent);}
+
+  h1,h2,h3{
+    font-family:var(--font-display);
+    font-weight:700;
+    letter-spacing:-0.01em;
+    text-wrap:balance;
+    margin:0;
+  }
+  p{margin:0;}
+  a{color:var(--accent);}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- top nav ---------- */
+  .topnav{
+    position:sticky;top:0;z-index:40;
+    backdrop-filter:blur(10px);
+    background:rgba(255,255,255,0.88);
+    border-bottom:1px solid var(--line);
+  }
+  .topnav .wrap{display:flex;align-items:center;gap:18px;height:54px;}
+  .brand{font-family:var(--font-display);font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink);text-decoration:none;}
+  .brand span{color:var(--accent);}
+  .brand-sub{margin-left:auto;font-family:var(--font-display);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:48px 0 30px;}
+  .hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:38px;align-items:center;}
+  .kicker{
+    font-family:var(--font-display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:14px;display:block;
+  }
+  h1.title{font-size:clamp(30px,4vw,46px);line-height:1.08;margin-bottom:16px;}
+  .lede{color:var(--ink-dim);font-size:16.5px;max-width:54ch;}
+  .hero-note{margin-top:18px;font-size:13.5px;color:var(--ink-faint);}
+
+  .hero-canvas-card{
+    background:var(--inset-bg);border:1px solid var(--inset-line);border-radius:var(--radius);
+    padding:14px 14px 10px;
+  }
+  .hero-canvas-card canvas{width:100%;height:170px;display:block;border-radius:8px;background:var(--inset-bg);}
+  .hero-cap{display:flex;justify-content:space-between;font-family:var(--font-display);font-size:11px;color:var(--inset-ink-dim);margin-top:8px;padding:0 2px;}
+
+  /* ---------- sections ---------- */
+  section{padding:46px 0;border-top:1px solid var(--line-soft);}
+  .section-head{max-width:70ch;margin-bottom:26px;}
+  .eyebrow{
+    font-family:var(--font-display);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-faint);display:block;margin-bottom:10px;
+  }
+  h2.h2{font-size:clamp(22px,3vw,30px);margin-bottom:10px;}
+  .section-head p{color:var(--ink-dim);font-size:15.5px;}
+
+  /* ---------- principle banner ---------- */
+  .principle{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .formula-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px 18px;box-shadow:0 1px 2px rgba(20,26,38,0.04);
+  }
+  .formula-card h3{font-size:13px;color:var(--ink-dim);font-weight:600;font-family:var(--font-body);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em;}
+  .formula{
+    font-family:var(--font-display);font-size:18px;color:var(--inset-ink);
+    background:var(--inset-bg);border:1px solid var(--inset-line);border-radius:8px;
+    padding:12px 14px;display:inline-block;
+  }
+  .formula sup{font-size:.68em;position:relative;top:-0.55em;}
+  .formula-card .legend{margin-top:12px;font-size:13px;color:var(--ink-faint);}
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    display:flex;gap:7px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:26px;
+    border-bottom:1px solid var(--line);scrollbar-width:thin;
+  }
+  .tabbtn{
+    font-family:var(--font-display);font-size:12.5px;white-space:nowrap;
+    color:var(--ink-dim);background:#fff;border:1px solid var(--line);
+    padding:9px 15px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  }
+  .tabbtn:hover{border-color:var(--ink-faint);color:var(--ink);}
+  .tabbtn.active{color:#fff;background:var(--ink);border-color:var(--ink);}
+  .tabbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--hot-ui);flex:none;}
+  .tabbtn .dot.c{background:var(--cold-ui);}
+  .tabbtn.active .dot{background:#fff;}
+
+  .tabpanel[hidden]{display:none;}
+
+  /* ---------- main interactive panel ---------- */
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:22px;box-shadow:0 1px 3px rgba(20,26,38,0.05);
+  }
+  .panel-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+  .panel-top h3{font-size:15px;font-family:var(--font-body);font-weight:700;}
+  .disclaimer{font-size:12px;color:var(--ink-faint);font-style:italic;}
+
+  .stage{
+    background:var(--inset-bg);border:1px solid var(--inset-line);border-radius:12px;overflow:hidden;
+    margin-bottom:16px;
+  }
+  .stage canvas{display:block;width:100%;height:270px;}
+
+  .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:16px;}
+  .ctrl label{display:flex;justify-content:space-between;font-family:var(--font-display);font-size:12px;color:var(--ink-dim);margin-bottom:8px;}
+  .ctrl label b{color:var(--ink);font-weight:700;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,var(--cold-ui),var(--hot-ui));outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--line);cursor:pointer;
+  }
+
+  .readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .readout{
+    background:var(--panel-2);border:1px solid var(--line-soft);border-radius:10px;
+    padding:10px 12px;
+  }
+  .readout .lab{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+  .readout .val{font-family:var(--font-display);font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .readout .val.hot{color:var(--hot-ui);}
+  .readout .val.cold{color:var(--cold-ui);}
+  .readout .sub{font-size:11px;color:var(--ink-faint);margin-top:2px;}
+
+  /* ---------- case (application) layout, inside a tabpanel ---------- */
+  .case{max-width:900px;}
+  .case .stage canvas{height:260px;}
+  .case-tag{
+    display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:10.5px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px;
+  }
+  .case-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--hot-ui);}
+  .case-tag .dot.c{background:var(--cold-ui);}
+  .case h3{font-family:var(--font-body);font-weight:700;font-size:21px;margin-bottom:12px;color:var(--ink);}
+  .case p{font-size:15px;color:var(--ink-dim);max-width:70ch;}
+  .case p + p{margin-top:10px;}
+  .mini-formula{
+    font-family:var(--font-display);font-size:12.5px;color:var(--inset-ink);background:var(--inset-bg);
+    border:1px solid var(--inset-line);border-radius:6px;padding:7px 10px;display:inline-block;margin-top:10px;
+  }
+
+  .callout{
+    border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel-2);
+    border-radius:0 12px 12px 0;padding:16px 18px;margin-top:18px;
+  }
+  .callout h4{font-family:var(--font-body);font-size:14.5px;font-weight:700;margin-bottom:8px;color:var(--ink);}
+  .callout p{font-size:14px;color:var(--ink-dim);}
+  .callout p + p{margin-top:8px;}
+  .callout .tight{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;}
+  .callout .tight > div{background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;}
+  .callout .tight b{display:block;font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+  .callout .tight p{font-size:13px;}
+
+  /* ---------- recap table ---------- */
+  table.recap{width:100%;border-collapse:collapse;font-size:14px;}
+  table.recap th{
+    text-align:left;font-family:var(--font-display);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-faint);padding:10px 14px;border-bottom:1px solid var(--line);
+  }
+  table.recap td{padding:13px 14px;border-bottom:1px solid var(--line-soft);color:var(--ink-dim);vertical-align:top;}
+  table.recap tr:last-child td{border-bottom:0;}
+  table.recap td.name{color:var(--ink);font-weight:600;}
+  .pill{display:inline-block;font-family:var(--font-display);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin:1px 4px 1px 0;white-space:nowrap;}
+  .pill.v{color:var(--hot-ui);border-color:#ecc9a8;background:var(--accent-soft);}
+  .pill.c{color:var(--cold-ui);border-color:#b9e2ec;background:#e9f7fb;}
+
+  .table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 6px;box-shadow:0 1px 3px rgba(20,26,38,0.05);}
+
+  footer{padding:36px 0 56px;}
+  .foot-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start;}
+  .further h4{font-family:var(--font-body);font-size:13px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+  .further ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .further a{font-size:14px;color:var(--ink-dim);text-decoration:none;border-bottom:1px dotted var(--line);}
+  .further a:hover{color:var(--accent);border-color:var(--accent);}
+  .credit{font-size:12.5px;color:var(--ink-faint);}
+
+  @media (max-width:880px){
+    .hero-grid{grid-template-columns:1fr;}
+    .principle{grid-template-columns:1fr;}
+    .controls{grid-template-columns:1fr;}
+    .readouts{grid-template-columns:repeat(2,1fr);}
+    .callout .tight{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a class="brand" href="#panel-venturi">écoulements<span>.</span></a>
+    <span class="brand-sub">BTS — mécanique des fluides</span>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Mécanique des fluides — BTS</span>
+      <h1 class="title">Pourquoi un fluide qui accélère fait baisser la pression</h1>
+      <p class="lede">Deux effets, une seule idée commune : un écoulement rapide crée une dépression locale. L'effet <b>Venturi</b> l'obtient en resserrant la conduite ; l'effet <b>Coandă</b> l'obtient en gardant l'écoulement plaqué contre une surface courbe. Ensemble, ils expliquent le pistolet à peinture, la ventouse à vide, la sonde Pitot, l'aile d'avion ou les tuiles qui s'envolent par grand vent.</p>
+      <p class="hero-note">Un onglet par cas traité : chaque schéma est animé et réglable au curseur.</p>
+    </div>
+    <div class="hero-canvas-card">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-cap"><span>écoulement d'air — amont → col → aval</span><span>lent <span style="color:var(--cold)">●</span> → rapide <span style="color:var(--hot)">●</span></span></div>
+    </div>
+  </div>
+</header>
+
+<section id="principe">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Le socle commun</span>
+      <h2 class="h2">Une seule équation derrière les deux effets</h2>
+      <p>Pour un fluide parfait, incompressible, en écoulement permanent le long d'une ligne de courant, deux relations suffisent à tout expliquer ici : la conservation du débit (continuité) et le théorème de Bernoulli.</p>
+    </div>
+    <div class="principle">
+      <div class="formula-card">
+        <h3>Continuité (conservation du débit)</h3>
+        <div class="formula">A<sub>1</sub>·v<sub>1</sub> = A<sub>2</sub>·v<sub>2</sub></div>
+        <div class="legend">Si la section A diminue, la vitesse v augmente dans les mêmes proportions : c'est le resserrement qui pilote l'accélération.</div>
+      </div>
+      <div class="formula-card">
+        <h3>Théorème de Bernoulli</h3>
+        <div class="formula">p + ½·ρ·v<sup>2</sup> + ρ·g·z = constante</div>
+        <div class="legend">Le long d'une même ligne de courant, à altitude z quasi constante : si v augmente, p diminue. Vitesse et pression se compensent.</div>
+      </div>
+      <div class="formula-card">
+        <h3>Conséquence directe</h3>
+        <div class="formula">p<sub>1</sub> − p<sub>2</sub> = ½·ρ·(v<sub>2</sub><sup>2</sup> − v<sub>1</sub><sup>2</sup>)</div>
+        <div class="legend">Là où le fluide va plus vite (col du Venturi, extrados d'une aile, crête d'un toit), la pression chute. C'est cette dépression locale qui est exploitée — ou qui pose problème.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="wrap">
+    <div class="tabbar" role="tablist" aria-label="Cas traités">
+      <button class="tabbtn" role="tab" data-target="panel-venturi"><span class="dot"></span>Effet Venturi</button>
+      <button class="tabbtn" role="tab" data-target="panel-spray"><span class="dot"></span>Pistolet à peinture</button>
+      <button class="tabbtn" role="tab" data-target="panel-vacuum"><span class="dot"></span>Ventouse à vide</button>
+      <button class="tabbtn" role="tab" data-target="panel-flow"><span class="dot"></span>Débitmètre Venturi</button>
+      <button class="tabbtn" role="tab" data-target="panel-pitot"><span class="dot"></span>Sonde Pitot</button>
+      <button class="tabbtn" role="tab" data-target="panel-coanda"><span class="dot c"></span>Effet Coandă</button>
+      <button class="tabbtn" role="tab" data-target="panel-wing"><span class="dot c"></span>Aile d'avion</button>
+      <button class="tabbtn" role="tab" data-target="panel-roof"><span class="dot c"></span>Toiture</button>
+      <button class="tabbtn" role="tab" data-target="panel-sailboat"><span class="dot c"></span>Voilier au près</button>
+    </div>
+
+    <div class="tabpanels">
+
+      <div class="tabpanel" id="panel-venturi" data-canvases="venturiMain">
+        <div class="section-head">
+          <span class="eyebrow">Mécanisme</span>
+          <h2 class="h2">L'effet Venturi : resserrer pour accélérer</h2>
+          <p>Dans une conduite qui se rétrécit puis se rouvre, le fluide doit accélérer au niveau du col pour laisser passer le même débit. D'après Bernoulli, cette survitesse s'accompagne d'une chute de pression locale — parfois suffisante pour créer une véritable aspiration.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-top">
+            <h3>Conduit Venturi — réglez le débit et l'étranglement</h3>
+            <span class="disclaimer">Modèle simplifié 1D (fluide parfait, hypothèses de Bernoulli) — pas une simulation numérique.</span>
+          </div>
+          <div class="stage"><canvas id="venturiMain"></canvas></div>
+          <div class="controls">
+            <div class="ctrl">
+              <label>Vitesse en entrée v<sub>1</sub> <b id="vInLabel">8 m/s</b></label>
+              <input type="range" id="vInRange" min="2" max="22" step="0.5" value="8">
+            </div>
+            <div class="ctrl">
+              <label>Étranglement A<sub>2</sub>/A<sub>1</sub> <b id="throatLabel">40 %</b></label>
+              <input type="range" id="throatRange" min="15" max="85" step="1" value="40">
+            </div>
+          </div>
+          <div class="readouts">
+            <div class="readout"><div class="lab">Vitesse amont v₁</div><div class="val cold" id="r-v1">—</div><div class="sub">section pleine</div></div>
+            <div class="readout"><div class="lab">Vitesse au col v₂</div><div class="val hot" id="r-v2">—</div><div class="sub">continuité : v₂ = v₁ / (A₂/A₁)</div></div>
+            <div class="readout"><div class="lab">Chute de pression</div><div class="val" id="r-dp">—</div><div class="sub" id="r-dp-mbar">—</div></div>
+            <div class="readout"><div class="lab">Pression au col p₂</div><div class="val" id="r-p2">—</div><div class="sub">relative à l'amont (p₁ = 0)</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-spray" data-canvases="appSpray" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot"></span>Venturi — atomisation</span>
+          <h3>Pistolet à peinture</h3>
+          <div class="stage"><canvas id="appSpray"></canvas></div>
+          <p>L'air comprimé jaillit à grande vitesse par une buse étroite. Au niveau de cette buse, la pression chute en dessous de la pression atmosphérique qui règne dans le réservoir de peinture : celle-ci est donc poussée et aspirée par le tube plongeur, puis cisaillée par le jet d'air qui la pulvérise en fines gouttelettes.</p>
+          <span class="mini-formula">p<sub>buse</sub> &lt; p<sub>atm</sub> → aspiration de la peinture</span>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-vacuum" data-canvases="appVacuum" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot"></span>Venturi — éjecteur à vide</span>
+          <h3>Ventouse industrielle (générateur de vide Venturi)</h3>
+          <div class="stage"><canvas id="appVacuum"></canvas></div>
+          <p>De l'air comprimé traverse une tuyère convergente-divergente et entraîne par cisaillement l'air d'une chambre latérale reliée à la ventouse. Cet air est « emporté » avec le jet principal : une dépression s'installe sous la ventouse, et la pression atmosphérique plaque la pièce contre elle.</p>
+          <p>Aucune pièce mobile : c'est l'équivalent pneumatique d'une pompe à vide, très utilisé en préhension robotisée (BTS CPI, Systèmes Numériques...).</p>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-flow" data-canvases="appFlow" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot"></span>Venturi — mesure</span>
+          <h3>Débitmètre Venturi</h3>
+          <div class="stage"><canvas id="appFlow"></canvas></div>
+          <p>Deux prises de pression — une en section pleine, une au col — alimentent un manomètre différentiel à colonnes de liquide. On retrouve ici la loi de l'hydrostatique : la différence de hauteur h entre les deux colonnes donne directement Δp.</p>
+          <span class="mini-formula">Δp = ρ·g·h &nbsp;→&nbsp; v<sub>2</sub> &nbsp;→&nbsp; Q<sub>v</sub> = A<sub>2</sub>·v<sub>2</sub></span>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-pitot" data-canvases="appPitot" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot"></span>Bernoulli — cousin du Venturi</span>
+          <h3>Sonde Pitot</h3>
+          <div class="stage"><canvas id="appPitot"></canvas></div>
+          <p>Pas d'étranglement ici : un orifice face à l'écoulement capte la pression totale (le fluide y est arrêté, v = 0), un orifice latéral capte la pression statique. Le même théorème de Bernoulli relie leur différence à la vitesse de l'écoulement — c'est ainsi qu'un avion mesure sa vitesse.</p>
+          <span class="mini-formula">p<sub>totale</sub> − p<sub>statique</sub> = ½·ρ·v<sup>2</sup> → v = √(2Δp / ρ)</span>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-coanda" data-canvases="coandaMain" hidden>
+        <div class="section-head">
+          <span class="eyebrow">Mécanisme</span>
+          <h2 class="h2">L'effet Coandă : un jet qui colle à la paroi</h2>
+          <p>Un jet de fluide qui longe une surface convexe a tendance à rester « plaqué » contre elle plutôt qu'à continuer tout droit, tant que la courbure n'est pas trop serrée. Au-delà d'un certain angle, la couche limite décolle et le jet repart en ligne droite.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-top">
+            <h3>Jet sur obstacle courbe — réglez le rayon de courbure</h3>
+            <span class="disclaimer">Représentation cinématique pédagogique — pas une résolution des équations de Navier-Stokes.</span>
+          </div>
+          <div class="stage"><canvas id="coandaMain"></canvas></div>
+          <div class="controls">
+            <div class="ctrl">
+              <label>Rayon de courbure relatif <b id="radiusLabel">1.2</b></label>
+              <input type="range" id="radiusRange" min="30" max="300" step="1" value="120">
+            </div>
+            <div class="ctrl">
+              <label>Vitesse du jet <b id="jetSpeedLabel">10 m/s</b></label>
+              <input type="range" id="jetSpeedRange" min="4" max="20" step="0.5" value="10">
+            </div>
+          </div>
+          <div class="readouts">
+            <div class="readout"><div class="lab">Angle de décollement</div><div class="val" id="r-angle">—</div><div class="sub">mesuré depuis le sommet amont de l'obstacle</div></div>
+            <div class="readout"><div class="lab">État de l'écoulement</div><div class="val" id="r-state" style="font-size:14px;">—</div><div class="sub">qualitatif</div></div>
+            <div class="readout" style="grid-column:span 2;"><div class="lab">Lecture</div><div class="sub" id="r-coanda-note" style="font-size:12.5px;color:var(--ink-dim);line-height:1.5;">Plus le rayon est grand (courbure douce), plus loin le jet reste attaché à la paroi.</div></div>
+          </div>
+        </div>
+        <div class="callout">
+          <h4>Bernoulli ou Coandă : qui fait quoi ?</h4>
+          <p>Les deux cas qui suivent sont souvent résumés par un seul mot — à tort. En réalité ils combinent une <b>accélération de l'air au-dessus d'une surface courbe</b> (effet Bernoulli, qui fait chuter la pression) et un <b>maintien de l'écoulement contre cette surface</b> (effet Coandă, qui l'empêche de décoller trop tôt et rend la dépression efficace sur toute la longueur du profil).</p>
+          <div class="tight">
+            <div><b>Idée reçue à éviter</b><p>« Les filets d'air se rejoignent au bord de fuite en même temps » (temps de transit égal) — c'est faux : l'air passant par l'extrados arrive en avance, et cet écart de vitesse suffit largement à expliquer la dépression, sans qu'il soit besoin de cette hypothèse.</p></div>
+            <div><b>Ce qui est solide</b><p>Survitesse à l'extrados → dépression (Bernoulli) ; écoulement maintenu plaqué par effet Coandă ; réaction du fluide dévié vers le bas (3<sup>e</sup> loi de Newton). La portance résulte des trois, pas d'un seul.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-wing" data-canvases="appWing" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot c"></span>Bernoulli + Coandă</span>
+          <h3>Aile d'avion</h3>
+          <div class="stage"><canvas id="appWing"></canvas></div>
+          <p>L'extrados (dessus) est plus bombé que l'intrados (dessous) : l'air y accélère, la pression y chute. L'effet Coandă maintient l'écoulement plaqué contre cette courbure au lieu de décoller, ce qui rend la dépression efficace sur toute la corde du profil. Résultat : une force verticale nette vers le haut, la portance.</p>
+          <span class="mini-formula">p<sub>intrados</sub> &gt; p<sub>extrados</sub> → portance ∝ (p<sub>intrados</sub> − p<sub>extrados</sub>) · S</span>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-roof" data-canvases="appRoof" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot c"></span>Bernoulli + Coandă</span>
+          <h3>Tuiles de toiture arrachées par le vent</h3>
+          <div class="stage"><canvas id="appRoof"></canvas></div>
+          <p>Le vent qui passe au-dessus d'un versant de toit accélère en suivant la pente, exactement comme sur l'extrados d'une aile — l'effet Coandă le garde plaqué contre la pente. La pression au-dessus des tuiles chute, alors que sous la toiture l'air reste proche de la pression atmosphérique : la différence crée une force qui aspire les tuiles vers l'extérieur.</p>
+          <p>Elle est souvent aggravée par une surpression intérieure, quand une fenêtre côté au vent reste ouverte pendant la tempête.</p>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="panel-sailboat" data-canvases="appSailboat" hidden>
+        <div class="case">
+          <span class="case-tag"><span class="dot c"></span>Bernoulli + Coandă</span>
+          <h3>Voilier remontant au vent</h3>
+          <div class="stage"><canvas id="appSailboat"></canvas></div>
+          <p>La voile se comporte comme une aile verticale : sur sa face sous le vent (convexe), l'air accélère et la pression chute, comme à l'extrados d'une aile ; sur sa face au vent, l'air ralentit et la pression reste plus élevée. Cette différence crée une force aérodynamique globale, à peu près perpendiculaire à la voile.</p>
+          <p>Cette force se décompose en une composante propulsive, dans l'axe du bateau, et une composante de dérive, perpendiculaire à cet axe. C'est la quille (ou la dérive) — une véritable aile immergée — qui génère une portance hydrodynamique équilibrant la dérive : il ne reste alors que la composante propulsive pour faire avancer le bateau, y compris en remontant au vent, dans les limites d'une zone interdite d'environ 40 à 45° de part et d'autre de l'axe du vent.</p>
+          <p>Comme pour l'aile ou le toit, l'effet Coandă maintient l'écoulement plaqué sur la voile tant que l'incidence n'est pas trop grande : border la voile trop près de l'axe du vent provoque un décollement — la voile « fasseye », bat au vent — et une perte brutale de portance.</p>
+          <span class="mini-formula">F<sub>aéro</sub> = F<sub>propulsive</sub> + F<sub>dérive</sub> &nbsp;·&nbsp; F<sub>dérive</sub> compensée par la portance de la quille</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="recap">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Synthèse</span>
+      <h2 class="h2">Six applications, un même mécanisme de fond</h2>
+      <p>De quoi réviser d'un coup d'œil avant de ranger les curseurs.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="recap">
+        <thead>
+          <tr><th>Application</th><th>Effet(s)</th><th>Grandeur clé</th><th>À retenir</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name">Pistolet à peinture</td>
+            <td><span class="pill v">Venturi</span></td>
+            <td>Δp au col de la buse</td>
+            <td>Dépression → aspiration puis cisaillement/atomisation du liquide</td>
+          </tr>
+          <tr>
+            <td class="name">Ventouse à vide (éjecteur)</td>
+            <td><span class="pill v">Venturi</span></td>
+            <td>Entraînement par cisaillement</td>
+            <td>Vide généré sans aucune pièce mobile</td>
+          </tr>
+          <tr>
+            <td class="name">Débitmètre Venturi</td>
+            <td><span class="pill v">Venturi</span> <span class="pill c">Hydrostatique</span></td>
+            <td>Δp ↔ Q<sub>v</sub> (continuité)</td>
+            <td>Δp lu par une hauteur de colonne : Δp = ρ·g·h</td>
+          </tr>
+          <tr>
+            <td class="name">Sonde Pitot</td>
+            <td><span class="pill c">Bernoulli</span></td>
+            <td>p<sub>totale</sub> − p<sub>statique</sub></td>
+            <td>Pas d'étranglement géométrique, même équation</td>
+          </tr>
+          <tr>
+            <td class="name">Aile d'avion</td>
+            <td><span class="pill c">Bernoulli</span> <span class="pill c">Coandă</span></td>
+            <td>p<sub>intrados</sub> − p<sub>extrados</sub></td>
+            <td>+ réaction (3<sup>e</sup> loi de Newton) ; le « temps de transit égal » est un mythe</td>
+          </tr>
+          <tr>
+            <td class="name">Tuiles de toiture</td>
+            <td><span class="pill c">Bernoulli</span> <span class="pill c">Coandă</span></td>
+            <td>Dépression au-dessus du versant</td>
+            <td>Aggravée par une éventuelle surpression intérieure</td>
+          </tr>
+          <tr>
+            <td class="name">Voilier remontant au vent</td>
+            <td><span class="pill c">Bernoulli</span> <span class="pill c">Coandă</span></td>
+            <td>Décomposition de la force aérodynamique</td>
+            <td>La quille équilibre la dérive ; zone interdite ≈ 40–45° face au vent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="further">
+      <h4>Pour aller plus loin — simulations interactives</h4>
+      <ul>
+        <li><a href="https://phet.colorado.edu/fr/simulations/under-pressure" target="_blank" rel="noopener">PhET — Sous pression</a></li>
+        <li><a href="https://phet.colorado.edu/fr/simulations/fluid-pressure-and-flow" target="_blank" rel="noopener">PhET — Pression et débit des fluides</a></li>
+        <li><a href="https://phet.colorado.edu/fr/simulations/buoyancy-basics" target="_blank" rel="noopener">PhET — Poussée d'Archimède (bases)</a></li>
+        <li><a href="https://phet.colorado.edu/fr/simulations/density" target="_blank" rel="noopener">PhET — Densité</a></li>
+      </ul>
+    </div>
+    <div class="credit">BTS 2<sup>e</sup> année — mécanique des fluides — document pédagogique, modèles simplifiés à des fins d'illustration.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============ utils ============ */
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const smoothstep=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+  function flowColor(t){ // t 0..1 slow->fast (colours tuned for a white instrument background)
+    t=clamp(t,0,1);
+    const c0=[13,118,147], c1=[193,90,15];
+    const r=Math.round(lerp(c0[0],c1[0],t));
+    const g=Math.round(lerp(c0[1],c1[1],t));
+    const b=Math.round(lerp(c0[2],c1[2],t));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  /* generic rAF-driven canvas; resize() is registered so a tab can force a
+     re-measure the moment its panel stops being [hidden] */
+  const canvasResizers={};
+  function mount(id, draw){
+    const canvas=document.getElementById(id);
+    if(!canvas) return null;
+    const ctx=canvas.getContext('2d');
+    let w=0,h=0;
+    function resize(){
+      const r=canvas.getBoundingClientRect();
+      const dpr=window.devicePixelRatio||1;
+      canvas.width=Math.max(1,Math.round(r.width*dpr));
+      canvas.height=Math.max(1,Math.round(r.height*dpr));
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      w=r.width; h=r.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    canvasResizers[id]=resize;
+    let last=performance.now(), t=0;
+    function loop(now){
+      const dt=Math.min(0.04,(now-last)/1000); last=now;
+      if(!reduceMotion) t+=dt;
+      draw(ctx,w,h,t,dt);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    return {get w(){return w;}, get h(){return h;}};
+  }
+
+  function clearStage(ctx,w,h){
+    ctx.clearRect(0,0,w,h);
+  }
+
+  /* ============ duct profile (Venturi-style) ============ */
+  function ductHalfHeight(xFrac, throatRatio){
+    const a=0.22, b=0.40, c=0.60, d=0.78;
+    if(xFrac<a) return 1;
+    if(xFrac<b) return lerp(1,throatRatio, smoothstep(a,b,xFrac));
+    if(xFrac<c) return throatRatio;
+    if(xFrac<d) return lerp(throatRatio,1, smoothstep(c,d,xFrac));
+    return 1;
+  }
+  function ductLocalSpeedFactor(xFrac, throatRatio){
+    return 1/ductHalfHeight(xFrac, throatRatio);
+  }
+
+  function drawDuctWalls(ctx,w,h,throatRatio, margin){
+    const my=margin||10;
+    const midY=h/2;
+    const maxHalf=h/2-my;
+    ctx.beginPath();
+    for(let i=0;i<=60;i++){
+      const xf=i/60;
+      const hh=ductHalfHeight(xf,throatRatio)*maxHalf;
+      const x=xf*w, y=midY-hh;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.beginPath();
+    for(let i=0;i<=60;i++){
+      const xf=i/60;
+      const hh=ductHalfHeight(xf,throatRatio)*maxHalf;
+      const x=xf*w, y=midY+hh;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2.5; ctx.stroke();
+  }
+
+  function makeDuctParticles(n){
+    const arr=[];
+    for(let i=0;i<n;i++){
+      arr.push({x:Math.random(), y:(Math.random()*2-1)*0.82, speedK:0.55+Math.random()*0.35});
+    }
+    return arr;
+  }
+
+  function stepAndDrawDuctParticles(ctx,w,h,particles,throatRatio,speedScale,dt,margin){
+    const my=margin||10;
+    const midY=h/2;
+    const maxHalf=h/2-my;
+    const maxSpeedFactor=1/Math.max(0.12,throatRatio);
+    for(const p of particles){
+      const localFactor=ductLocalSpeedFactor(p.x,throatRatio);
+      p.x += localFactor*p.speedK*speedScale*dt*0.12;
+      if(p.x>1){ p.x=0; p.y=(Math.random()*2-1)*0.82; }
+      const hh=ductHalfHeight(p.x,throatRatio)*maxHalf;
+      const y=midY+p.y*hh*0.9;
+      const x=p.x*w;
+      const norm=clamp((localFactor-1)/(maxSpeedFactor-1+0.0001),0,1);
+      const col=flowColor(norm);
+      ctx.strokeStyle=col; ctx.lineWidth=2; ctx.lineCap='round';
+      ctx.globalAlpha=0.85;
+      ctx.beginPath();
+      ctx.moveTo(x-(6+norm*10),y);
+      ctx.lineTo(x,y);
+      ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+  }
+
+  /* ============ HERO strip ============ */
+  (function(){
+    const particles=makeDuctParticles(46);
+    const throat=0.42;
+    mount('heroCanvas',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      drawDuctWalls(ctx,w,h,throat,8);
+      stepAndDrawDuctParticles(ctx,w,h,particles,throat,9,dt,8);
+    });
+  })();
+
+  /* ============ MAIN VENTURI PANEL ============ */
+  (function(){
+    const state={vIn:8, throatPct:40};
+    const particles=makeDuctParticles(90);
+    const RHO_AIR=1.2;
+
+    const vInRange=document.getElementById('vInRange');
+    const throatRange=document.getElementById('throatRange');
+    const vInLabel=document.getElementById('vInLabel');
+    const throatLabel=document.getElementById('throatLabel');
+    const rV1=document.getElementById('r-v1');
+    const rV2=document.getElementById('r-v2');
+    const rDp=document.getElementById('r-dp');
+    const rDpMbar=document.getElementById('r-dp-mbar');
+    const rP2=document.getElementById('r-p2');
+
+    function updateReadouts(){
+      const v1=state.vIn;
+      const ratio=state.throatPct/100;
+      const v2=v1/ratio;
+      const dp=0.5*RHO_AIR*(v2*v2-v1*v1);
+      rV1.textContent=v1.toFixed(1)+' m/s';
+      rV2.textContent=v2.toFixed(1)+' m/s';
+      rDp.textContent='−'+dp.toFixed(0)+' Pa';
+      rDpMbar.textContent=(dp/100).toFixed(2)+' mbar de dépression';
+      rP2.textContent='−'+dp.toFixed(0)+' Pa';
+      vInLabel.textContent=v1.toFixed(1)+' m/s';
+      throatLabel.textContent=state.throatPct.toFixed(0)+' %';
+    }
+    vInRange.addEventListener('input',()=>{state.vIn=parseFloat(vInRange.value); updateReadouts();});
+    throatRange.addEventListener('input',()=>{state.throatPct=parseFloat(throatRange.value); updateReadouts();});
+    updateReadouts();
+
+    mount('venturiMain',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const ratio=state.throatPct/100;
+      drawDuctWalls(ctx,w,h,ratio,16);
+      stepAndDrawDuctParticles(ctx,w,h,particles,ratio,state.vIn*1.1,dt,16);
+    });
+  })();
+
+  /* ============ APPLICATION: paint spray gun ============ */
+  (function(){
+    const airP=makeDuctParticles(40);
+    const throat=0.30;
+    const paintParticles=[];
+    for(let i=0;i<16;i++) paintParticles.push({y:Math.random(), vy:0, active:false, x:0});
+
+    mount('appSpray',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const midY=h*0.42;
+      ctx.save();
+      const dh=h*0.68;
+      const margin=14;
+      const maxHalf=dh/2-margin;
+      ctx.beginPath();
+      for(let i=0;i<=50;i++){
+        const xf=i/50;
+        const hh=ductHalfHeight(xf,throat)*maxHalf;
+        const x=xf*w, y=midY-hh;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath();
+      for(let i=0;i<=50;i++){
+        const xf=i/50;
+        const hh=ductHalfHeight(xf,throat)*maxHalf;
+        const x=xf*w, y=midY+hh;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2; ctx.stroke();
+
+      for(const p of airP){
+        const factor=ductLocalSpeedFactor(p.x,throat);
+        p.x += factor*p.speedK*8*dt*0.12;
+        if(p.x>1){p.x=0; p.y=(Math.random()*2-1)*0.82;}
+        const hh=ductHalfHeight(p.x,throat)*maxHalf;
+        const y=midY+p.y*hh*0.9, x=p.x*w;
+        const norm=clamp((factor-1)/3,0,1);
+        ctx.strokeStyle=flowColor(norm); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.moveTo(x-7,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+
+      const tubeX=w*0.5;
+      ctx.strokeStyle='#394d68'; ctx.lineWidth=10; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(tubeX,midY); ctx.lineTo(tubeX,h-14); ctx.stroke();
+      ctx.fillStyle='#161d29'; ctx.strokeStyle='#394d68';
+      ctx.beginPath(); ctx.roundRect(tubeX-22,h-30,44,20,4); ctx.fill(); ctx.stroke();
+
+      for(const pp of paintParticles){
+        if(!pp.active && Math.random()<0.02*dt*60){ pp.active=true; pp.y=h-18; }
+        if(pp.active){
+          pp.y -= 100*dt;
+          if(pp.y<midY-2){ pp.active=false; }
+        }
+        if(pp.active){
+          ctx.fillStyle='#d6447e';
+          ctx.beginPath(); ctx.arc(tubeX+(Math.sin(pp.y*0.2)*2),pp.y,2.6,0,7); ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('dépression au col → aspiration', 10, 16);
+    });
+  })();
+
+  /* ============ APPLICATION: vacuum generator / suction cup ============ */
+  (function(){
+    let phase=0;
+    const entrained=[];
+    for(let i=0;i<10;i++) entrained.push({a:Math.random(), active:false});
+    mount('appVacuum',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      phase+=dt;
+      const mainY=h*0.3;
+      ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(0,mainY-16); ctx.lineTo(w*0.55,mainY-16);
+      ctx.lineTo(w*0.72,mainY+10); ctx.lineTo(w,mainY+10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,mainY+16); ctx.lineTo(w*0.55,mainY+16);
+      ctx.lineTo(w*0.72,mainY+42); ctx.lineTo(w,mainY+42); ctx.stroke();
+
+      for(let i=0;i<26;i++){
+        const xf=((phase*0.55)+i/26)%1;
+        const x=xf*w;
+        const converge = xf<0.55?0: (xf<0.72? (xf-0.55)/0.17 : 1);
+        const y=mainY + lerp(0,13,converge) + (i%2? -16:16)*(1-converge*0.3);
+        const norm=clamp(xf*1.3,0,1);
+        ctx.fillStyle=flowColor(0.4+norm*0.6);
+        ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.arc(x,y,2.2,0,7); ctx.fill();
+        ctx.globalAlpha=1;
+      }
+
+      const cupX=w*0.28, cupY=h-18;
+      ctx.strokeStyle='#394d68'; ctx.lineWidth=8; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(cupX,mainY+28); ctx.lineTo(cupX,cupY-18); ctx.stroke();
+      ctx.fillStyle='#161d29'; ctx.strokeStyle='#4a5f7d'; ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(cupX-26,cupY-16);
+      ctx.quadraticCurveTo(cupX,cupY+10,cupX+26,cupY-16);
+      ctx.lineTo(cupX+18,cupY-16);
+      ctx.quadraticCurveTo(cupX,cupY-2,cupX-18,cupY-16);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#223044';
+      ctx.fillRect(cupX-34,cupY-18,68,6);
+
+      for(const e of entrained){
+        if(!e.active && Math.random()<0.012*dt*60){ e.active=true; e.x=cupX+(Math.random()*18-9); e.y=cupY-20; }
+        if(e.active){
+          e.y -= 55*dt; e.x += (cupX- e.x)*0.02;
+          if(e.y<mainY+30) e.active=false;
+        }
+        if(e.active){ ctx.fillStyle='#0d7693'; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(e.x,e.y,1.8,0,7); ctx.fill(); ctx.globalAlpha=1; }
+      }
+
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('air entraîné depuis la ventouse', 10, 16);
+    });
+  })();
+
+  /* ============ APPLICATION: venturi flowmeter ============ */
+  (function(){
+    const particles=makeDuctParticles(34);
+    const throat=0.45;
+    mount('appFlow',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const ductTop=h*0.08, ductH=h*0.34;
+      const midY=ductTop+ductH/2;
+      const margin=6, maxHalf=ductH/2-margin;
+      ctx.beginPath();
+      for(let i=0;i<=50;i++){ const xf=i/50; const hh=ductHalfHeight(xf,throat)*maxHalf; const x=xf*w, y=midY-hh; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath();
+      for(let i=0;i<=50;i++){ const xf=i/50; const hh=ductHalfHeight(xf,throat)*maxHalf; const x=xf*w, y=midY+hh; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.strokeStyle='#2a3b52'; ctx.lineWidth=2; ctx.stroke();
+
+      for(const p of particles){
+        const factor=ductLocalSpeedFactor(p.x,throat);
+        p.x += factor*p.speedK*8*dt*0.12;
+        if(p.x>1){p.x=0;p.y=(Math.random()*2-1)*0.82;}
+        const hh=ductHalfHeight(p.x,throat)*maxHalf;
+        const y=midY+p.y*hh*0.9, x=p.x*w;
+        const norm=clamp((factor-1)/2.5,0,1);
+        ctx.strokeStyle=flowColor(norm); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.moveTo(x-6,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+
+      const xs=[0.15,0.5];
+      const base=h-10;
+      const levels=[0.52, 0.30+Math.sin(t*0.6)*0.015];
+      xs.forEach((xf,idx)=>{
+        const x=xf*w;
+        ctx.strokeStyle='#394d68'; ctx.lineWidth=7; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x, midY+maxHalf*0.3); ctx.lineTo(x, base); ctx.stroke();
+        const liqTop= base - levels[idx]*(base-(ductTop+ductH+6));
+        ctx.fillStyle='#355576';
+        ctx.fillRect(x-6, liqTop, 12, base-liqTop);
+      });
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('h', xs[1]*w-20, h-16);
+      ctx.fillText('niveaux lus : Δp = ρ·g·h', 10, h-4);
+    });
+  })();
+
+  /* ============ APPLICATION: pitot tube ============ */
+  (function(){
+    const streamParticles=[];
+    for(let i=0;i<30;i++) streamParticles.push({x:Math.random(), y:Math.random()*0.7+0.08});
+    mount('appPitot',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const tubeY=h*0.42;
+      const tipX=w*0.42;
+      for(const p of streamParticles){
+        p.x += 0.09*dt*60*0.016;
+        if(p.x>1.05) p.x=-0.05;
+        let x=p.x*w, y=p.y*h*0.85+6;
+        const dx=x-tipX;
+        if(Math.abs(y-tubeY)<14 && dx<0 && dx>-40){
+          y += (y<tubeY? -1:1)* (40-Math.abs(dx))*0.25;
+        }
+        const norm=clamp(1-Math.abs(y-tubeY)/40,0,1)*0.5+0.25;
+        ctx.strokeStyle=flowColor(norm); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.8;
+        ctx.beginPath(); ctx.moveTo(x-7,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+      ctx.strokeStyle='#4a5f7d'; ctx.lineWidth=7; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(tipX, tubeY); ctx.lineTo(w*0.78, tubeY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w*0.78,tubeY); ctx.lineTo(w*0.78,h-16); ctx.stroke();
+
+      // total-pressure orifice: a single axial hole right at the nose, facing the oncoming flow
+      ctx.fillStyle='#c15a0f';
+      ctx.beginPath(); ctx.arc(tipX,tubeY,2.8,0,7); ctx.fill();
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=1; ctx.stroke();
+
+      // static-pressure orifices: a pair of holes on the side of the tube, a little downstream of the nose
+      const spX=tipX+20;
+      [-1,1].forEach(side=>{
+        const py=tubeY+side*3.5;
+        ctx.fillStyle='#0d7693';
+        ctx.beginPath(); ctx.arc(spX,py,2.2,0,7); ctx.fill();
+        ctx.strokeStyle='#ffffff'; ctx.lineWidth=1; ctx.stroke();
+      });
+
+      ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillStyle='#c15a0f'; ctx.beginPath(); ctx.arc(14,13,3,0,7); ctx.fill();
+      ctx.fillStyle='#54627a'; ctx.fillText('pression totale — au nez, face à l’écoulement', 22, 16.5);
+      ctx.fillStyle='#0d7693'; ctx.beginPath(); ctx.arc(14,29,3,0,7); ctx.fill();
+      ctx.fillStyle='#54627a'; ctx.fillText('pression statique — orifices latéraux', 22, 32.5);
+    });
+  })();
+
+  /* ============ MAIN COANDA PANEL ============ */
+  (function(){
+    const state={radius:120, jetSpeed:10};
+    const radiusRange=document.getElementById('radiusRange');
+    const jetSpeedRange=document.getElementById('jetSpeedRange');
+    const radiusLabel=document.getElementById('radiusLabel');
+    const jetSpeedLabel=document.getElementById('jetSpeedLabel');
+    const rAngle=document.getElementById('r-angle');
+    const rState=document.getElementById('r-state');
+    const rNote=document.getElementById('r-coanda-note');
+
+    function sepAngleDeg(){
+      const r=state.radius;
+      return clamp(lerp(35,175,(r-30)/(300-30)),35,175);
+    }
+    function updateReadouts(){
+      const ang=sepAngleDeg();
+      rAngle.textContent=ang.toFixed(0)+'°';
+      radiusLabel.textContent=(state.radius/100).toFixed(1);
+      jetSpeedLabel.textContent=state.jetSpeed.toFixed(1)+' m/s';
+      let label, note;
+      if(ang<75){ label='Décollement précoce'; note='La courbure est trop serrée : le jet quitte la paroi presque immédiatement et repart en ligne droite.'; }
+      else if(ang<145){ label='Partiellement plaqué'; note='Le jet suit la paroi sur une partie de sa courbure avant de décoller.'; }
+      else { label='Bien plaqué (Coandă marqué)'; note='Le jet reste attaché quasiment tout le long de l\'obstacle : l\'effet Coandă domine.'; }
+      rState.textContent=label;
+      rNote.textContent=note;
+    }
+    radiusRange.addEventListener('input',()=>{state.radius=parseFloat(radiusRange.value);updateReadouts();});
+    jetSpeedRange.addEventListener('input',()=>{state.jetSpeed=parseFloat(jetSpeedRange.value);updateReadouts();});
+    updateReadouts();
+
+    const particles=[];
+    for(let i=0;i<70;i++) particles.push({p:Math.random()*1.3, lane:Math.random()*2-1, sep:false});
+
+    // Obstacle = a full cylinder (circle), mounted on a short stem. Particles that stay
+    // "attached" are parametrised as points on THIS SAME circle (x=cx+R sin(θ), y=cy-R cos(θ),
+    // θ=0 at the top, increasing clockwise), so whatever angle they reach before separating,
+    // they are guaranteed to still be sitting exactly on the drawn surface, never inside it.
+    mount('coandaMain',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const cx=w*0.46, cy=h*0.5, R=h*0.28;
+
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+      ctx.fillStyle='#121a24'; ctx.fill();
+      ctx.strokeStyle='#394d68'; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.strokeStyle='#394d68'; ctx.lineWidth=6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(cx,cy+R-2); ctx.lineTo(cx,h-4); ctx.stroke();
+
+      const sepAngle=sepAngleDeg()*Math.PI/180;
+      const maxWrap=Math.PI*1.05;
+      const nozzleY=cy-R-16;
+      const topX=cx, topY=cy-R;
+
+      for(const p of particles){
+        p.p += (0.2+state.jetSpeed*0.028)*dt;
+        if(p.p>1.7){ p.p=0; p.lane=Math.random()*2-1; p.sep=false; }
+        let x,y,speedNorm;
+        if(p.p<0.5){
+          const prog=p.p/0.5;
+          x=lerp(0, topX, prog);
+          y=lerp(nozzleY + p.lane*8, topY, prog);
+          speedNorm=0.25;
+        } else {
+          const arcProg=(p.p-0.5)/1.2;
+          const travelled=arcProg*maxWrap;
+          if(travelled<sepAngle){
+            x=cx+R*Math.sin(travelled);
+            y=cy-R*Math.cos(travelled);
+            speedNorm=clamp(0.35+travelled/2.4,0,1);
+          } else {
+            if(!p.sep){
+              p.sep=true;
+              p.sepX=cx+R*Math.sin(sepAngle);
+              p.sepY=cy-R*Math.cos(sepAngle);
+              p.sepDX=Math.cos(sepAngle);
+              p.sepDY=Math.sin(sepAngle);
+            }
+            x=p.sepX + p.sepDX*arcProg*R*1.6;
+            y=p.sepY + p.sepDY*arcProg*R*1.6;
+            speedNorm=clamp(0.35+sepAngle/2.4,0,1);
+          }
+        }
+        if(x>w+10 || x<-10 || y>h+10) {p.p=1.65;}
+        ctx.strokeStyle=flowColor(speedNorm); ctx.globalAlpha=0.85; ctx.lineWidth=2; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x-6,y-1); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+
+      ctx.fillStyle='#1b2635'; ctx.fillRect(0,nozzleY-9,26,18);
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('buse', 4, nozzleY+26);
+    });
+  })();
+
+  /* ============ APPLICATION: wing ============ */
+  (function(){
+    const upper=[], lower=[];
+    for(let i=0;i<26;i++) upper.push({x:Math.random()});
+    for(let i=0;i<18;i++) lower.push({x:Math.random()});
+    function wingTop(xf){ return Math.sin(xf*Math.PI)*0.85; }
+    function wingBot(xf){ return Math.sin(xf*Math.PI)*0.22; }
+    mount('appWing',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const midY=h*0.58, scale=h*0.3;
+      ctx.beginPath();
+      for(let i=0;i<=40;i++){ const xf=i/40; const y=midY-wingTop(xf)*scale*0.55; const x=xf*w; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);}
+      for(let i=40;i>=0;i--){ const xf=i/40; const y=midY+wingBot(xf)*scale*0.35; const x=xf*w; ctx.lineTo(x,y);}
+      ctx.closePath();
+      ctx.fillStyle='#1b2635'; ctx.fill(); ctx.strokeStyle='#394d68'; ctx.lineWidth=1.5; ctx.stroke();
+
+      for(const p of upper){
+        p.x += (0.5+ 0.012*dt*60)*dt;
+        if(p.x>1.1) p.x=-0.1;
+        const xf=clamp(p.x,0,1);
+        const y=midY-wingTop(xf)*scale*0.55-6;
+        const x=p.x*w;
+        ctx.strokeStyle=flowColor(0.55+Math.sin(xf*Math.PI)*0.4); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.moveTo(x-8,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+      for(const p of lower){
+        p.x += 0.28*dt*60*0.016;
+        if(p.x>1.1) p.x=-0.1;
+        const xf=clamp(p.x,0,1);
+        const y=midY+wingBot(xf)*scale*0.35+7;
+        const x=p.x*w;
+        ctx.strokeStyle=flowColor(0.15); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.8;
+        ctx.beginPath(); ctx.moveTo(x-6,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+      ctx.strokeStyle='#1f8a52'; ctx.lineWidth=2.5;
+      const ax=w*0.5, ay1=midY-scale*0.7, ay2=midY-scale*1.05;
+      ctx.beginPath(); ctx.moveTo(ax,ay1); ctx.lineTo(ax,ay2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax-5,ay2+8); ctx.lineTo(ax,ay2); ctx.lineTo(ax+5,ay2+8); ctx.stroke();
+      ctx.fillStyle='#1f8a52'; ctx.font='11px IBM Plex Sans, sans-serif'; ctx.fillText('portance', ax+8, ay2+6);
+    });
+  })();
+
+  /* ============ APPLICATION: roof tiles ============ */
+  (function(){
+    const windParticles=[];
+    for(let i=0;i<30;i++) windParticles.push({x:Math.random()});
+    const tiles=[0.42,0.5,0.58,0.66];
+    let liftPhase=0;
+    function roofY(xf,w,h){
+      const ridgeX=0.42, baseY=h*0.86, ridgeY=h*0.3;
+      if(xf<ridgeX) return lerp(baseY,ridgeY, xf/ridgeX);
+      return lerp(ridgeY,baseY-h*0.12,(xf-ridgeX)/(1-ridgeX));
+    }
+    mount('appRoof',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      liftPhase+=dt;
+      ctx.beginPath();
+      ctx.moveTo(w*0.08,h*0.95);
+      for(let i=0;i<=40;i++){ const xf=0.08+ i/40*0.76; ctx.lineTo(xf*w, roofY((xf-0.08)/0.76,w,h)); }
+      ctx.lineTo(w*0.84,h*0.95);
+      ctx.closePath();
+      ctx.fillStyle='#1b2635'; ctx.fill(); ctx.strokeStyle='#394d68'; ctx.lineWidth=1.5; ctx.stroke();
+
+      for(const p of windParticles){
+        p.x += (0.45+0.01*dt*60)*dt;
+        if(p.x>1.3) p.x=-0.15;
+        const xf=clamp(p.x,0,1);
+        const localRoof=roofY(xf,w,h);
+        const liftAbove = 14 + Math.sin(xf*Math.PI)*10;
+        const y= p.x<1? localRoof-liftAbove : localRoof-liftAbove-(p.x-1)*60;
+        const x=(0.08+p.x*0.76)*w;
+        const speedNorm=clamp(Math.sin(xf*Math.PI*0.9)*1.1,0.1,1);
+        ctx.strokeStyle=flowColor(speedNorm); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.moveTo(x-8,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+
+      for(const txf of tiles){
+        const ry=roofY(txf,w,h);
+        const x=(0.08+txf*0.76)*w;
+        const jitter=Math.sin(liftPhase*3+txf*10)*1.5*smoothstep(0.3,0.5,txf)*smoothstep(0.7,0.5,txf);
+        ctx.save();
+        ctx.translate(x,ry-jitter-3);
+        ctx.fillStyle='#4a5f7d';
+        ctx.fillRect(-9,-3,18,6);
+        ctx.restore();
+        if(txf>0.4 && txf<0.62){
+          ctx.strokeStyle='#a66a00'; ctx.lineWidth=1.5; ctx.globalAlpha=0.7;
+          ctx.beginPath(); ctx.moveTo(x,ry-8); ctx.lineTo(x,ry-16-jitter); ctx.stroke();
+          ctx.globalAlpha=1;
+        }
+      }
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('dépression maximale près du faîtage', 10, 16);
+    });
+  })();
+
+  /* ============ APPLICATION: sailboat close-hauled ============ */
+  (function(){
+    // Two linked schematics in one canvas: (top) a plan-view cut of the sail itself,
+    // flow left->right, exactly like the wing's camber/particle logic ; (bottom) a
+    // top-down view of the whole hull with the aerodynamic force on the sail resolved
+    // into a propulsive and a leeway component, balanced by the keel's lift.
+    const lee=[], wind=[];
+    for(let i=0;i<20;i++) lee.push({x:Math.random()});
+    for(let i=0;i<14;i++) wind.push({x:Math.random()});
+    function sailLee(xf){ return Math.sin(xf*Math.PI)*1.0; }
+    function sailWind(xf){ return Math.sin(xf*Math.PI)*0.25; }
+    function rot(x,y,ang){ return [x*Math.cos(ang)-y*Math.sin(ang), x*Math.sin(ang)+y*Math.cos(ang)]; }
+
+    mount('appSailboat',(ctx,w,h,t,dt)=>{
+      clearStage(ctx,w,h);
+      const splitY=h*0.46;
+
+      /* ---- top: sail cross-section, apparent wind flowing left -> right ---- */
+      const sailY=splitY*0.56, sailScale=splitY*0.46, x0=w*0.10, xSpan=w*0.42;
+      ctx.beginPath();
+      for(let i=0;i<=30;i++){ const xf=i/30; const y=sailY-sailLee(xf)*sailScale; const x=x0+xf*xSpan; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      for(let i=30;i>=0;i--){ const xf=i/30; const y=sailY+sailWind(xf)*sailScale*0.45; const x=x0+xf*xSpan; ctx.lineTo(x,y); }
+      ctx.closePath();
+      ctx.fillStyle='#1b2635'; ctx.fill(); ctx.strokeStyle='#394d68'; ctx.lineWidth=1.3; ctx.stroke();
+
+      for(const p of lee){
+        p.x += (0.5+0.012*dt*60)*dt;
+        if(p.x>1.1) p.x=-0.1;
+        const xf=clamp(p.x,0,1);
+        const y=sailY-sailLee(xf)*sailScale-6, x=x0+p.x*xSpan;
+        ctx.strokeStyle=flowColor(0.55+Math.sin(xf*Math.PI)*0.4); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.85;
+        ctx.beginPath(); ctx.moveTo(x-8,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+      for(const p of wind){
+        p.x += 0.28*dt*60*0.016;
+        if(p.x>1.1) p.x=-0.1;
+        const xf=clamp(p.x,0,1);
+        const y=sailY+sailWind(xf)*sailScale*0.45+6, x=x0+p.x*xSpan;
+        ctx.strokeStyle=flowColor(0.15); ctx.lineWidth=2; ctx.lineCap='round'; ctx.globalAlpha=0.8;
+        ctx.beginPath(); ctx.moveTo(x-6,y); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha=1;
+      }
+      ctx.strokeStyle='#54627a'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(6,sailY); ctx.lineTo(x0-6,sailY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0-12,sailY-4); ctx.lineTo(x0-6,sailY); ctx.lineTo(x0-12,sailY+4); ctx.stroke();
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('vent apparent — coupe de la voile', 10, splitY-10);
+
+      /* ---- bottom: top-down view of the hull, forces at the mast ---- */
+      ctx.strokeStyle='#e1e5eb'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,splitY); ctx.lineTo(w,splitY); ctx.stroke();
+
+      const theta=15*Math.PI/180;
+      const Hx=Math.sin(theta), Hy=-Math.cos(theta);     // boat heading (propulsive direction)
+      const Px=-Hy, Py=Hx;                                // perpendicular (leeway direction)
+      const hullCX=w*0.46, hullCY=splitY+ (h-splitY)*0.56;
+      const L=(h-splitY)*0.42, Bm=(h-splitY)*0.17;
+      const hullPts=[[0,-L],[Bm*0.8,-L*0.5],[Bm,L*0.1],[Bm*0.55,L*0.85],[0,L],
+                     [-Bm*0.55,L*0.85],[-Bm,L*0.1],[-Bm*0.8,-L*0.5]];
+      ctx.beginPath();
+      hullPts.forEach((pt,i)=>{ const [rx,ry]=rot(pt[0],pt[1],theta); const x=hullCX+rx, y=hullCY+ry; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.closePath();
+      ctx.fillStyle='#1b2635'; ctx.fill(); ctx.strokeStyle='#394d68'; ctx.lineWidth=1.5; ctx.stroke();
+
+      const [mx0,my0]=rot(0,-L*0.3,theta); const mastX=hullCX+mx0, mastY=hullCY+my0;
+      const [kx0,ky0]=rot(0,L*0.15,theta); const keelX=hullCX+kx0, keelY=hullCY+ky0;
+      ctx.fillStyle='#394d68'; ctx.beginPath(); ctx.arc(mastX,mastY,2.6,0,7); ctx.fill();
+      ctx.strokeStyle='#394d68'; ctx.lineWidth=1; ctx.strokeRect(keelX-3,keelY-7,6,14);
+
+      function arrow(fromX,fromY,dx,dy,len,color,dashed){
+        const tx=fromX+dx*len, ty=fromY+dy*len;
+        ctx.save();
+        ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
+        if(dashed) ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(fromX,fromY); ctx.lineTo(tx,ty); ctx.stroke();
+        ctx.setLineDash([]);
+        const ang=Math.atan2(dy,dx);
+        ctx.beginPath(); ctx.moveTo(tx,ty);
+        ctx.lineTo(tx-7*Math.cos(ang-0.4), ty-7*Math.sin(ang-0.4));
+        ctx.lineTo(tx-7*Math.cos(ang+0.4), ty-7*Math.sin(ang+0.4));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return [tx,ty];
+      }
+
+      // wind: blows from forward-and-windward, across toward leeward
+      const windDirX=Hx*0.4+Px*0.75, windDirY=Hy*0.4+Py*0.75;
+      const wMag=Math.hypot(windDirX,windDirY);
+      const wx=windDirX/wMag, wy=windDirY/wMag;
+      const windLen=(h-splitY)*0.5;
+      arrow(mastX-wx*windLen-10, mastY-wy*windLen-6, wx, wy, windLen*0.62, '#8d99ac', false);
+      ctx.fillStyle='#8d99ac'; ctx.font='10.5px IBM Plex Sans, sans-serif';
+      ctx.fillText('vent réel', mastX-wx*windLen-8, mastY-wy*windLen-10);
+
+      // aerodynamic force on the sail, and its two components
+      const faLen=(h-splitY)*0.34;
+      const faDirX=Hx*0.4+Px*0.92, faDirY=Hy*0.4+Py*0.92;
+      const faMag=Math.hypot(faDirX,faDirY);
+      arrow(mastX,mastY,faDirX/faMag,faDirY/faMag,faLen,'#c15a0f',false);
+      arrow(mastX,mastY,Hx,Hy,faLen*0.42,'#1f8a52',true);
+      arrow(mastX,mastY,Px,Py,faLen*0.92,'#a66a00',true);
+      // keel lift, opposing the leeway component
+      arrow(keelX,keelY,-Px,-Py,faLen*0.75,'#0d7693',false);
+
+      ctx.fillStyle='#54627a'; ctx.font='11px IBM Plex Sans, sans-serif';
+      ctx.fillText('vue de dessus — forces à hauteur du mât', 10, h-6);
+    });
+  })();
+
+  /* ============ TAB CONTROLLER ============ */
+  (function(){
+    const buttons=Array.from(document.querySelectorAll('.tabbar [role=tab]'));
+    const panels=Array.from(document.querySelectorAll('.tabpanel'));
+    function activate(id, pushHash){
+      let matched=false;
+      buttons.forEach(b=>{
+        const on=b.dataset.target===id;
+        if(on) matched=true;
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-selected', on?'true':'false');
+      });
+      if(!matched) return;
+      panels.forEach(p=>{
+        const on=p.id===id;
+        p.hidden=!on;
+        if(on){
+          const ids=(p.dataset.canvases||'').split(',').map(s=>s.trim()).filter(Boolean);
+          ids.forEach(cid=>{ const fn=canvasResizers[cid]; if(fn) fn(); });
+        }
+      });
+      if(pushHash!==false) history.replaceState(null,'','#'+id);
+    }
+    buttons.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.target)));
+    window.addEventListener('hashchange',()=>{
+      const id=location.hash.slice(1);
+      if(id && document.getElementById(id)) activate(id,false);
+    });
+    const startId=(location.hash && document.getElementById(location.hash.slice(1))) ? location.hash.slice(1) : 'panel-venturi';
+    activate(startId,false);
+  })();
+
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Maths-Sciences LP, version 25 */
+/* Maths-Sciences LP, version 26 */
 /*
  * Affichage commun : en-tête, pied de page, listes de ressources.
  * Chaque page HTML indique sur <body> :

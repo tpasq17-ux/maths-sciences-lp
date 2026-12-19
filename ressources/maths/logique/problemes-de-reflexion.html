@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problèmes de réflexion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : une colonne de fiches, chacune avec un énoncé et son illustration, sans aide */
+:root {
+  --bg: #f4f1ea; --panel: #fffdf8; --ink: #1d2733; --muted: #5d6877; --line: #d9d3c4;
+  --accent: #1f4e8c; --red: #b3372f;
+  --water: #cfe0ea; --land: #e8dcc0; --gold: #d9a441; --door: #c9b48f; --robe: #8a4b2b; --skin: #f0d3b4;
+  --road: #c9ccd1; --car: #1f5fae; --sand: #d9a441; --flame: #e8742c;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Source Sans 3", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a22; --panel: #1b232d; --ink: #e8e4da; --muted: #9aa5b3; --line: #2f3a47;
+    --accent: #7fb0ee; --red: #ef7d73;
+    --water: #1d3447; --land: #3a3524; --gold: #e0b04f; --door: #6d5d42; --robe: #b9784f; --skin: #d9b894;
+    --road: #3a414b; --car: #7fb0ee; --sand: #e0b04f; --flame: #f08a45; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a22; --panel: #1b232d; --ink: #e8e4da; --muted: #9aa5b3; --line: #2f3a47;
+  --accent: #7fb0ee; --red: #ef7d73;
+  --water: #1d3447; --land: #3a3524; --gold: #e0b04f; --door: #6d5d42; --robe: #b9784f; --skin: #d9b894;
+  --road: #3a414b; --car: #7fb0ee; --sand: #e0b04f; --flame: #f08a45; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+h1 { font-family: var(--font-display); font-size: 2rem; margin: 0 0 18px; text-wrap: balance; }
+.pb { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 20px; break-inside: avoid; }
+.pb h2 { font-family: var(--font-display); font-size: 1.15rem; color: var(--accent); margin: 0 0 8px; }
+.pb p { margin: 0 0 10px; max-width: 62ch; }
+.pb p.q { font-weight: 600; }
+figure { margin: 12px 0 0; }
+svg { display: block; width: 100%; height: auto; }
+.s { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.t { fill: var(--ink); font: 600 15px var(--font-body); }
+.tm { fill: var(--muted); font: 15px var(--font-body); }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.tiles span { width: 56px; height: 64px; display: grid; place-items: center; font: 700 2rem var(--font-display); color: var(--accent); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+.tiles.col { flex-direction: column; align-items: center; }
+.tiles.col span { width: auto; min-width: 240px; height: 52px; padding: 0 20px; font-variant-numeric: tabular-nums; }
+.tiles span.q { color: var(--red); border-style: dashed; }
+details.sol { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; }
+details.sol summary { cursor: pointer; font-weight: 600; color: var(--accent); width: fit-content; border-radius: 4px; }
+details.sol summary:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.solbody { margin-top: 10px; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--bg); border-radius: 4px; }
+.solbody p { margin: 0 0 8px; max-width: 62ch; } .solbody p:last-child { margin-bottom: 0; }
+.solbody ol { margin: 0 0 8px 20px; padding: 0; max-width: 62ch; }
+.solbody svg { margin-top: 8px; }
+@media print { body { background: #fff; } .pb { border-color: #bbb; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Problèmes de réflexion</h1>
+
+  <section class="pb" aria-labelledby="p1">
+    <h2 id="p1">Problème 1</h2>
+    <p>On me trouve à la fin du matin, au milieu de la journée et au début de la nuit.</p>
+    <p class="q">Qui suis-je ?</p>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="Le soleil au sommet de sa course, la lune à l'horizon">
+      <line class="s" x1="20" y1="150" x2="620" y2="150"/>
+      <path class="s" d="M60 150 A260 120 0 0 1 580 150" stroke-dasharray="3 9" style="stroke:var(--muted)"/>
+      <g class="s" style="stroke:var(--gold)"><line x1="320" y1="4" x2="320" y2="12"/><line x1="296" y1="14" x2="302" y2="20"/><line x1="344" y1="14" x2="338" y2="20"/><line x1="286" y1="38" x2="294" y2="38"/><line x1="354" y1="38" x2="346" y2="38"/></g>
+      <circle cx="320" cy="38" r="17" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M572 112 a20 20 0 1 0 16 34 a15 15 0 1 1 -16 -34z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="64" cy="146" r="9" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>La lettre <b>N</b> : c'est la dernière lettre de « matin », celle qui se trouve au milieu de « jour-N-ée » et la première lettre de « nuit ».</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p2">
+    <h2 id="p2">Problème 2</h2>
+    <p class="q">« Louis XVI est mort sur l'échafaud ». Écris cela en 4 lettres.</p>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="Une couronne royale">
+      <polygon points="250,140 250,72 285,102 320,56 355,102 390,72 390,140" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="246" y="140" width="148" height="22" rx="4" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="250" cy="66" r="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="320" cy="50" r="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="390" cy="66" r="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="280" cy="151" r="5" fill="var(--red)"/><circle cx="320" cy="151" r="5" fill="var(--accent)"/><circle cx="360" cy="151" r="5" fill="var(--red)"/>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Il faut écrire le mot <b>« cela »</b> : C, E, L, A. La consigne demande d'écrire « cela » en 4 lettres, pas de résumer la phrase de Louis XVI.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p3">
+    <h2 id="p3">Problème 3</h2>
+    <p class="q">Quelle lettre vient après cette suite ?</p>
+    <div class="tiles" aria-label="Suite de lettres : J, F, M, A, M, point d'interrogation"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span class="q">?</span></div>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>La lettre <b>J</b>. Ce sont les initiales des mois : Janvier, Février, Mars, Avril, Mai, <b>Juin</b>.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p4">
+    <h2 id="p4">Problème 4</h2>
+    <p class="q">Quelle lettre vient après cette suite ?</p>
+    <div class="tiles" aria-label="Suite de lettres : U, D, T, Q, C, S, point d'interrogation"><span>U</span><span>D</span><span>T</span><span>Q</span><span>C</span><span>S</span><span class="q">?</span></div>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>La lettre <b>S</b>. Ce sont les initiales des nombres : Un, Deux, Trois, Quatre, Cinq, Six, <b>Sept</b>.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p5">
+    <h2 id="p5">Problème 5</h2>
+    <p>Un moine monte une montagne par un sentier : départ à 7 h, arrivée au sommet à 19 h, avec des pauses et des vitesses variables. Le lendemain, il redescend par le même sentier, de 7 h à 12 h, avec une allure tout aussi irrégulière.</p>
+    <p class="q">Existe-t-il un point du sentier où il se trouve exactement à la même heure les deux jours ?</p>
+    <figure><svg viewBox="0 0 640 352" role="img" aria-label="Une montagne avec un sentier qui monte au sommet">
+      <path d="M10 322 L250 172 L330 216 L470 70 L630 322 Z" fill="var(--land)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M330 316 C400 300 360 270 420 255 S450 215 430 190 S470 150 450 126 S478 100 470 78" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="330" cy="296" r="6" fill="var(--robe)" stroke="var(--ink)" stroke-width="2"/><path d="M319 316 L330 303 L341 316 Z" fill="var(--robe)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+      <text class="t" x="352" y="342">départ 7 h</text>
+      <text class="t" x="486" y="58">arrivée 19 h</text>
+      <text class="tm" x="20" y="28">Jour 1 : montée, de 7 h à 19 h</text>
+      <text class="tm" x="20" y="50">Jour 2 : descente, de 7 h à 12 h</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Oui, il existe toujours un tel point. Imaginez deux moines qui partent à 7 h le même jour : l'un du bas du sentier, l'autre du sommet, chacun suivant le trajet de l'un des deux jours. Le premier n'a pas encore atteint le sommet à 12 h, alors que le second est déjà arrivé en bas. Ils marchent en sens inverse sur le même sentier : ils se croisent forcément avant midi.</p><p>Le lieu et l'heure de ce croisement sont aussi ceux où le moine, le premier et le deuxième jour, est au même endroit à la même heure.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p6">
+    <h2 id="p6">Problème 6</h2>
+    <p>Deux portes : l'une mène à la liberté, l'autre à un piège. Devant chacune se tient un gardien. L'un dit toujours la vérité, l'autre ment toujours, et vous ne savez pas lequel est lequel.</p>
+    <p class="q">Vous avez le droit de poser une seule question à un seul des deux gardiens. Laquelle ?</p>
+    <figure><svg viewBox="0 0 640 290" role="img" aria-label="Deux portes identiques, chacune gardée par un gardien">
+      <line class="s" x1="20" y1="256" x2="620" y2="256"/>
+      <g id="porte"><path d="M120 256 V120 a50 50 0 0 1 100 0 V256 Z" fill="var(--door)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></g>
+      <path d="M420 256 V120 a50 50 0 0 1 100 0 V256 Z" fill="var(--door)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="206" cy="196" r="5" fill="var(--ink)"/><circle cx="434" cy="196" r="5" fill="var(--ink)"/>
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <circle cx="170" cy="170" r="15" fill="var(--skin)"/><path d="M142 256 C142 200 198 200 198 256 Z" fill="var(--robe)"/><rect x="156" y="150" width="28" height="9" rx="3" fill="var(--ink)"/>
+        <circle cx="470" cy="170" r="15" fill="var(--skin)"/><path d="M442 256 C442 200 498 200 498 256 Z" fill="var(--robe)"/><rect x="456" y="150" width="28" height="9" rx="3" fill="var(--ink)"/>
+      </g>
+      <text class="tm" x="170" y="280" text-anchor="middle">porte</text><text class="tm" x="470" y="280" text-anchor="middle">porte</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Posez à l'un des gardiens : <b>« Si je demandais à l'autre gardien quelle porte mène à la liberté, que dirait-il ? »</b> Puis prenez l'autre porte que celle qu'il vous indique. Si vous interrogez le gardien honnête, il rapporte fidèlement le mensonge de l'autre. Si vous interrogez le menteur, il déforme ce que dirait l'honnête. Dans les deux cas, la porte désignée est celle du piège.</p><p>Autre solution : « Que répondrais-tu si je te demandais quelle porte mène à la liberté ? » On prend alors la porte indiquée, car les deux mensonges du menteur s'annulent.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p7">
+    <h2 id="p7">Problème 7</h2>
+    <p class="q">Avec un sablier de 4 minutes et un sablier de 7 minutes, comment mesurer exactement 9 minutes ?</p>
+    <figure><svg viewBox="0 0 640 300" role="img" aria-label="Un sablier de 4 minutes et un sablier de 7 minutes">
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <rect x="162" y="88" width="76" height="8" rx="2" fill="var(--door)"/><polygon points="170,96 230,96 200,152" fill="var(--sand)"/><polygon points="200,152 230,208 170,208" fill="none"/><rect x="162" y="208" width="76" height="8" rx="2" fill="var(--door)"/>
+        <rect x="402" y="40" width="76" height="8" rx="2" fill="var(--door)"/><polygon points="410,48 470,48 440,152" fill="var(--sand)"/><polygon points="440,152 470,256 410,256" fill="none"/><rect x="402" y="256" width="76" height="8" rx="2" fill="var(--door)"/>
+      </g>
+      <text class="t" x="200" y="288" text-anchor="middle">4 minutes</text><text class="t" x="440" y="288" text-anchor="middle">7 minutes</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Lancez les deux sabliers ensemble.</p><ol><li>À 4 min, le petit sablier est vide : retournez-le.</li><li>À 7 min, le grand sablier est vide : retournez-le aussitôt. Il reste 1 min dans le petit.</li><li>À 8 min, le petit est vide : le grand a coulé 1 min depuis son retournement. Retournez-le à nouveau : il reste exactement 1 min de sable à couler.</li><li>À 9 min, le grand sablier est vide.</li></ol></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p8">
+    <h2 id="p8">Problème 8</h2>
+    <p>Un pompier part du point A pour éteindre un incendie en B. Il doit d'abord remplir son seau dans la rivière, en n'importe quel point de la rive, puis courir jusqu'au feu.</p>
+    <p class="q">Où doit-il puiser l'eau pour que son trajet soit le plus court ?</p>
+    <figure><svg viewBox="0 0 640 345" role="img" aria-label="Une large rivière en haut, le pompier A loin de la rive, l'incendie B plus près">
+      <rect x="0" y="8" width="640" height="102" fill="var(--water)"/>
+      <line class="s" x1="0" y1="110" x2="640" y2="110"/>
+      <text class="tm" x="14" y="64">rivière</text>
+      <circle cx="110" cy="300" r="17" fill="var(--accent)" stroke="var(--panel)" stroke-width="3"/><text x="110" y="306" text-anchor="middle" style="fill:#fff;font:700 16px var(--font-body)">A</text>
+      <text class="tm" x="110" y="336" text-anchor="middle">pompier</text>
+      <path d="M520 133 c-18 20 -24 36 -6 54 c-5 -12 3 -20 10 -26 c1 12 12 18 12 30 c18 -20 4 -44 -16 -58z" fill="var(--flame)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="520" cy="205" r="17" fill="var(--red)" stroke="var(--panel)" stroke-width="3"/><text x="520" y="211" text-anchor="middle" style="fill:#fff;font:700 16px var(--font-body)">B</text>
+      <text class="tm" x="520" y="244" text-anchor="middle">incendie</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Appelez B′ le symétrique de B par rapport à la rive. Pour tout point P de la rive, PB = PB′. Le trajet A → P → B a donc la même longueur que A → P → B′.</p><p>Le plus court chemin de A à B′ est la ligne droite : le point d'eau idéal est l'intersection du segment [AB′] avec la rive. L'angle d'arrivée sur la rive est alors égal à l'angle de départ, comme un rayon de lumière sur un miroir.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p9">
+    <h2 id="p9">Problème 9</h2>
+    <p>Un roi, très juste et reconnu comme tel par tout le monde, doit choisir son premier ministre parmi trois prétendants. Il dispose de cinq boules, trois noires et deux blanches. Il fixe une boule sur le front de chaque prétendant : chacun voit celles des deux autres, mais pas la sienne. Le premier qui devinera la couleur de sa boule sera nommé.</p>
+    <p>Après un long silence, l'un des prétendants s'écrie : « Ma boule est noire ! »</p>
+    <p class="q">Comment a-t-il raisonné ?</p>
+    <figure><svg viewBox="0 0 640 310" role="img" aria-label="Le roi et trois prétendants portant chacun une boule noire sur le front, devant cinq boules : trois noires et deux blanches">
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M30 260 L42 160 H98 L110 260 Z" fill="var(--robe)"/><circle cx="70" cy="132" r="22" fill="var(--skin)"/>
+        <polygon points="47,112 47,88 58,98 70,80 82,98 93,88 93,112" fill="var(--gold)"/>
+        <path d="M212 260 C212 170 288 170 288 260 Z" fill="var(--accent)"/><circle cx="250" cy="130" r="22" fill="var(--skin)"/><circle cx="250" cy="122" r="7" fill="var(--ink)"/>
+        <path d="M342 260 C342 170 418 170 418 260 Z" fill="var(--accent)"/><circle cx="380" cy="130" r="22" fill="var(--skin)"/><circle cx="380" cy="122" r="7" fill="var(--ink)"/>
+        <path d="M472 260 C472 170 548 170 548 260 Z" fill="var(--accent)"/><circle cx="510" cy="130" r="22" fill="var(--skin)"/><circle cx="510" cy="122" r="7" fill="var(--ink)"/>
+      </g>
+      <text class="tm" x="70" y="280" text-anchor="middle">le roi</text>
+      <text class="tm" x="380" y="280" text-anchor="middle">les trois prétendants</text>
+      <g stroke="var(--ink)" stroke-width="2.5">
+        <circle cx="200" cy="30" r="12" fill="var(--ink)"/><circle cx="240" cy="30" r="12" fill="var(--ink)"/><circle cx="280" cy="30" r="12" fill="var(--ink)"/><circle cx="320" cy="30" r="12" fill="var(--panel)"/><circle cx="360" cy="30" r="12" fill="var(--panel)"/>
+      </g>
+      <text class="tm" x="410" y="35">les cinq boules du roi</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Appelons-les A, B et C. A voit deux boules noires. Pour savoir s'il est noir, il imagine qu'il est blanc. Dans ce cas, B verrait une boule blanche (celle de A) et une noire (celle de C). B se dirait : « Si j'étais blanc aussi, C verrait deux boules blanches. Comme il n'y a que deux boules blanches en tout, C saurait aussitôt qu'il est noir et répondrait tout de suite. »</p><p>Or personne n'a répondu. B en conclurait donc qu'il est noir, et le dirait à son tour après un petit délai. Mais B se tait aussi, longtemps. A en déduit que son hypothèse était fausse : sa boule est noire. Les trois peuvent faire ce raisonnement, et le plus rapide parle le premier.</p><p>Comme le roi est juste et que tout le monde le sait, personne ne soupçonne un piège ou une faveur : chacun peut compter sur le silence des autres comme sur une information.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p10">
+    <h2 id="p10">Problème 10</h2>
+    <p>Un piéton, habillé tout en noir, traverse une route. Les lampadaires sont éteints, il n'y a pas de lune et la voiture qui arrive n'a pas allumé ses phares.</p>
+    <p class="q">Pourtant, le conducteur n'écrase pas le piéton. Comment est-ce possible ?</p>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Il fait jour. L'énoncé ne dit jamais qu'il fait nuit : il décrit seulement ce qui est éteint ou absent (lampadaires, lune, phares), et on suppose à tort qu'il fait nuit. En plein jour, le conducteur voit très bien un piéton habillé en noir.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p11">
+    <h2 id="p11">Problème 11</h2>
+    <p>Voici trois carrés assemblés en forme de L.</p>
+    <p class="q">Découpe cette figure en 2 parties identiques (même forme, même taille), puis en 3, puis en 4.</p>
+    <figure><svg viewBox="0 0 640 210" role="img" aria-label="Trois fois la même figure : trois carrés assemblés en L, à découper en 2, en 3 puis en 4 parties identiques">
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+        <path d="M40 20 H110 V90 H180 V160 H40 Z"/><path d="M250 20 H320 V90 H390 V160 H250 Z"/><path d="M460 20 H530 V90 H600 V160 H460 Z"/>
+      </g>
+      <text class="t" x="110" y="190" text-anchor="middle">en 2 parties</text><text class="t" x="320" y="190" text-anchor="middle">en 3 parties</text><text class="t" x="530" y="190" text-anchor="middle">en 4 parties</text>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p><b>En 2 :</b> on coupe le carré du bas selon sa diagonale, du coin en bas à gauche vers l'angle intérieur du L. On obtient deux trapèzes identiques.</p><p><b>En 3 :</b> on sépare simplement les trois carrés.</p><p><b>En 4 :</b> on coupe chaque carré en 4 petits carrés. Le L devient alors un L deux fois plus grand qu'un L de 3 petits carrés, et on peut le recouvrir avec 4 petits L identiques.</p><svg viewBox="0 0 640 190" role="img" aria-label="Découpes du L en 2, 3 et 4 parties identiques"><polygon points="40.0,10.0 110.0,10.0 110.0,80.0 40.0,150.0" fill="var(--accent)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="110.0,80.0 180.0,80.0 180.0,150.0 40.0,150.0" fill="var(--gold)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="250.0,10.0 320.0,10.0 320.0,80.0 250.0,80.0" fill="var(--accent)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="250.0,80.0 320.0,80.0 320.0,150.0 250.0,150.0" fill="var(--gold)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="320.0,80.0 390.0,80.0 390.0,150.0 320.0,150.0" fill="var(--red)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="460.0,10.0 530.0,10.0 530.0,45.0 495.0,45.0 495.0,80.0 460.0,80.0" fill="var(--accent)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="495.0,45.0 530.0,45.0 530.0,80.0 565.0,80.0 565.0,115.0 495.0,115.0" fill="var(--gold)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="460.0,80.0 495.0,80.0 495.0,115.0 530.0,115.0 530.0,150.0 460.0,150.0" fill="var(--red)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><polygon points="565.0,80.0 600.0,80.0 600.0,150.0 530.0,150.0 530.0,115.0 565.0,115.0" fill="var(--land)" fill-opacity="0.35" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><text class="t" x="110" y="178" text-anchor="middle">2 parties</text><text class="t" x="320" y="178" text-anchor="middle">3 parties</text><text class="t" x="530" y="178" text-anchor="middle">4 parties</text></svg></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p12">
+    <h2 id="p12">Problème 12</h2>
+    <p>Voici un carré.</p>
+    <p class="q">Découpe-le en 5 parties égales.</p>
+    <figure><svg viewBox="0 0 640 260" role="img" aria-label="Un carré"><rect x="210" y="20" width="220" height="220" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Il suffit de tracer <b>quatre traits parallèles à un côté</b>, régulièrement espacés, qui partagent ce côté en 5 longueurs égales. On obtient 5 bandes rectangulaires identiques, chacune de largeur un cinquième du côté et de hauteur le côté entier.</p><svg viewBox="0 0 240 240" style="max-width:200px" role="img" aria-label="Un carré découpé en cinq bandes"><rect x="10" y="10" width="44" height="220" fill="var(--accent)" fill-opacity="0.4" stroke="var(--ink)" stroke-width="2.5"/><rect x="54" y="10" width="44" height="220" fill="var(--gold)" fill-opacity="0.4" stroke="var(--ink)" stroke-width="2.5"/><rect x="98" y="10" width="44" height="220" fill="var(--red)" fill-opacity="0.4" stroke="var(--ink)" stroke-width="2.5"/><rect x="142" y="10" width="44" height="220" fill="var(--water)" fill-opacity="0.4" stroke="var(--ink)" stroke-width="2.5"/><rect x="186" y="10" width="44" height="220" fill="var(--land)" fill-opacity="0.4" stroke="var(--ink)" stroke-width="2.5"/></svg></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p13">
+    <h2 id="p13">Problème 13</h2>
+    <p>Un train part de La Rochelle en direction de Paris, à la vitesse de 120 km/h. Les deux villes sont distantes de 480 km. Au même moment, un oiseau ultravitaminé part de Paris à la rencontre du train, à 200 km/h. Dès qu'il touche le train, il fait demi-tour jusqu'à Paris, puis repart vers le train, et ainsi de suite jusqu'à l'arrivée du train à Paris.</p>
+    <p class="q">Combien de kilomètres l'oiseau parcourt-il en tout ?</p>
+    <figure><svg viewBox="0 0 640 230" role="img" aria-label="Un train qui part de La Rochelle vers Paris, un oiseau qui part de Paris à sa rencontre">
+      <line class="s" x1="40" y1="150" x2="600" y2="150"/>
+      <g stroke="var(--ink)" stroke-width="2"><line x1="70" y1="150" x2="70" y2="158"/><line x1="110" y1="150" x2="110" y2="158"/><line x1="150" y1="150" x2="150" y2="158"/><line x1="190" y1="150" x2="190" y2="158"/><line x1="230" y1="150" x2="230" y2="158"/><line x1="270" y1="150" x2="270" y2="158"/><line x1="310" y1="150" x2="310" y2="158"/><line x1="350" y1="150" x2="350" y2="158"/><line x1="390" y1="150" x2="390" y2="158"/><line x1="430" y1="150" x2="430" y2="158"/><line x1="470" y1="150" x2="470" y2="158"/><line x1="510" y1="150" x2="510" y2="158"/><line x1="550" y1="150" x2="550" y2="158"/></g>
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <rect x="56" y="112" width="74" height="34" rx="6" fill="var(--car)"/><rect x="64" y="120" width="14" height="12" rx="2" fill="var(--panel)"/><rect x="84" y="120" width="14" height="12" rx="2" fill="var(--panel)"/><rect x="104" y="120" width="14" height="12" rx="2" fill="var(--panel)"/>
+        <circle cx="76" cy="148" r="5" fill="var(--panel)"/><circle cx="110" cy="148" r="5" fill="var(--panel)"/>
+      </g>
+      <path d="M144 128 h34 m-8 -7 l8 7 l-8 7" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="t" x="60" y="190">La Rochelle</text><text class="tm" x="60" y="212">train : 120 km/h</text>
+      <text class="t" x="600" y="190" text-anchor="end">Paris</text>
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="556" cy="96" rx="20" ry="12" fill="var(--gold)"/><circle cx="534" cy="88" r="8" fill="var(--gold)"/><path d="M527 88 l-9 3 l9 3" fill="var(--flame)"/>
+        <path d="M552 90 q10 -26 28 -30 q-4 18 -12 32" fill="var(--panel)"/><path d="M574 96 l14 -4 l-8 12" fill="var(--gold)"/>
+      </g>
+      <circle cx="532" cy="86" r="2" fill="var(--ink)"/>
+      <text class="tm" x="600" y="212" text-anchor="end">oiseau : 200 km/h</text>
+      <path d="M262 66 H458 M272 59 l-10 7 l10 7 M448 59 l10 7 l-10 7" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="tm" x="335" y="20" text-anchor="middle">480 km</text>
+      <path d="M70 30 H600" stroke="var(--muted)" stroke-width="2" fill="none"/><line x1="70" y1="24" x2="70" y2="36" stroke="var(--muted)" stroke-width="2"/><line x1="600" y1="24" x2="600" y2="36" stroke="var(--muted)" stroke-width="2"/>
+    </svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Le train roule à 120 km/h sur 480 km : il met 480 ÷ 120 = 4 heures. L'oiseau vole pendant tout ce temps, à 200 km/h : 200 × 4 = <b>800 km</b>.</p><p>Inutile de calculer chaque aller-retour : seule compte la durée totale du vol.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p14">
+    <h2 id="p14">Problème 14</h2>
+    <p>Trois missionnaires et trois cannibales doivent traverser une rivière avec une barque qui ne peut porter que deux personnes à la fois, et qu'il faut obligatoirement quelqu'un pour conduire. Sur chaque rive, s'il y a au moins un missionnaire, il ne doit jamais y avoir plus de cannibales que de missionnaires : sinon, les missionnaires sont mangés.</p>
+    <p class="q">Comment faire traverser tout le monde sans qu'aucun missionnaire soit mangé ?</p>
+    <figure><svg viewBox="0 20 640 320" role="img" aria-label="Trois missionnaires et trois cannibales sur une rive, une barque, la rive d'en face vide"><rect x="0" y="200" width="200" height="140" fill="var(--land)"/><rect x="440" y="200" width="200" height="140" fill="var(--land)"/><rect x="200" y="210" width="240" height="130" fill="var(--water)"/><path class="s" d="M0 200 H200 V210 H440 V200 H640"/><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32.5 250 L37.1 221.5 H50.9 L55.5 250 Z" fill="var(--accent)"/><circle cx="44" cy="212.1" r="7.4" fill="var(--skin)"/><path d="M44 226.5 v10.1 M39 226.1 h10" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="46.6" cy="212.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32.5 314 L37.1 285.5 H50.9 L55.5 314 Z" fill="var(--robe)"/><circle cx="44" cy="276.1" r="7.4" fill="var(--skin)"/><path d="M36.6 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M41.0 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M45.4 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><circle cx="46.6" cy="276.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M88.5 250 L93.1 221.5 H106.9 L111.5 250 Z" fill="var(--accent)"/><circle cx="100" cy="212.1" r="7.4" fill="var(--skin)"/><path d="M100 226.5 v10.1 M95 226.1 h10" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="102.6" cy="212.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M88.5 314 L93.1 285.5 H106.9 L111.5 314 Z" fill="var(--robe)"/><circle cx="100" cy="276.1" r="7.4" fill="var(--skin)"/><path d="M92.6 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M97.0 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M101.4 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><circle cx="102.6" cy="276.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M144.5 250 L149.1 221.5 H162.9 L167.5 250 Z" fill="var(--accent)"/><circle cx="156" cy="212.1" r="7.4" fill="var(--skin)"/><path d="M156 226.5 v10.1 M151 226.1 h10" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="158.6" cy="212.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M144.5 314 L149.1 285.5 H162.9 L167.5 314 Z" fill="var(--robe)"/><circle cx="156" cy="276.1" r="7.4" fill="var(--skin)"/><path d="M148.6 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M153.0 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M157.4 269.8 l3 -7 l3 7 z" fill="var(--ink)"/><circle cx="158.6" cy="276.1" r="1.6" fill="var(--ink)" stroke="none"/></g><path d="M205 215 H300 L288 242 H218 Z" fill="var(--door)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><text class="tm" x="252" y="268" text-anchor="middle">barque : 2 places</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20.0 70 L24.0 45.2 H36.0 L40.0 70 Z" fill="var(--accent)"/><circle cx="30" cy="36.8" r="6.4" fill="var(--skin)"/><path d="M30 50.2 v8.8 M25 49.2 h10" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="32.2" cy="36.8" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="t" x="52" y="56">missionnaire</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M190.0 70 L194.0 45.2 H206.0 L210.0 70 Z" fill="var(--robe)"/><circle cx="200" cy="36.8" r="6.4" fill="var(--skin)"/><path d="M193.2 31.4 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M197.0 31.4 l3 -7 l3 7 z" fill="var(--ink)"/><path d="M200.8 31.4 l3 -7 l3 7 z" fill="var(--ink)"/><circle cx="202.2" cy="36.8" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="t" x="222" y="56">cannibale</text><text class="tm" x="540" y="270" text-anchor="middle">rive d'en face</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Voici une solution en 11 traversées (M pour missionnaire, C pour cannibale) :</p><ol><li>Deux C traversent. Ils sont maintenant sur l'autre rive.</li><li>Un C revient.</li><li>Deux C traversent. Tous les C sont de l'autre côté.</li><li>Un C revient.</li><li>Deux M traversent. Rive de départ : 1 M et 1 C. Rive d'arrivée : 2 M et 2 C.</li><li>Un M et un C reviennent.</li><li>Deux M traversent. Rive de départ : 2 C. Rive d'arrivée : 3 M et 1 C.</li><li>Un C revient.</li><li>Deux C traversent.</li><li>Un C revient.</li><li>Deux C traversent : tout le monde est passé.</li></ol></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p15">
+    <h2 id="p15">Problème 15</h2>
+    <p>Vous disposez de deux mèches. Chacune met exactement 1 heure à brûler, mais pas de façon régulière : la moitié de sa longueur ne correspond pas forcément à une demi-heure. Vous avez un briquet.</p>
+    <p class="q">Comment mesurer exactement 45 minutes ?</p>
+    <figure><svg viewBox="0 0 640 220" role="img" aria-label="Deux mèches de longueur égale et un briquet">
+<path d="M80 70 q25 -16 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="var(--robe)" stroke-width="11" stroke-linecap="round"/>
+<path d="M80 140 q25 -16 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="var(--robe)" stroke-width="11" stroke-linecap="round"/>
+<text class="t" x="80" y="40">mèche 1 : 1 h</text><text class="t" x="80" y="112">mèche 2 : 1 h</text>
+<g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"><rect x="552" y="108" width="34" height="66" rx="6" fill="var(--accent)"/><rect x="560" y="96" width="18" height="12" fill="var(--door)"/>
+<path d="M569 94 c-9 -10 -6 -20 0 -28 c3 7 12 12 0 28z" fill="var(--flame)"/></g>
+<text class="tm" x="569" y="196" text-anchor="middle">briquet</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Allumez la première mèche <b>par ses deux bouts</b> et la seconde par un seul bout. La première brûle alors en 30 minutes. À cet instant, la seconde a brûlé pendant 30 minutes : il lui reste 30 minutes de mèche. Allumez son autre bout. Elle brûle maintenant par les deux bouts et se consume en 15 minutes. Au total : 30 + 15 = <b>45 minutes</b>.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p16">
+    <h2 id="p16">Problème 16</h2>
+    <p>Quatre personnes doivent traverser un pont de nuit. Elles n'ont qu'une seule lampe, et le pont ne peut porter que deux personnes à la fois. Elles mettent respectivement 1, 2, 5 et 10 minutes pour traverser. Quand deux personnes traversent ensemble, elles avancent à la vitesse de la plus lente, et la lampe doit toujours être avec elles.</p>
+    <p class="q">Quel est le temps minimal pour que les quatre soient de l'autre côté ?</p>
+    <figure><svg viewBox="0 0 640 270" role="img" aria-label="Quatre personnes de nuit devant un pont, avec une seule lampe"><rect x="0" y="150" width="200" height="120" fill="var(--land)"/><rect x="440" y="150" width="200" height="120" fill="var(--land)"/><rect x="200" y="152" width="240" height="118" fill="var(--water)"/><path class="s" d="M0 150 H640" /><g class="s" stroke-width="3"><path d="M200 150 H440"/><path d="M200 128 H440"/><path d="M215 128 V150 M260 128 V150 M305 128 V150 M350 128 V150 M395 128 V150 M432 128 V150"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M17.5 150 L22.5 119.0 H37.5 L42.5 150 Z" fill="var(--accent)"/><circle cx="30" cy="109.0" r="8.0" fill="var(--skin)"/><circle cx="32.8" cy="109.0" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="tm" x="30" y="176" text-anchor="middle" style="font-size:13px">1 min</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M63.5 150 L68.5 119.0 H83.5 L88.5 150 Z" fill="var(--accent)"/><circle cx="76" cy="109.0" r="8.0" fill="var(--skin)"/><circle cx="78.8" cy="109.0" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="tm" x="76" y="176" text-anchor="middle" style="font-size:13px">2 min</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M109.5 150 L114.5 119.0 H129.5 L134.5 150 Z" fill="var(--accent)"/><circle cx="122" cy="109.0" r="8.0" fill="var(--skin)"/><circle cx="124.8" cy="109.0" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="tm" x="122" y="176" text-anchor="middle" style="font-size:13px">5 min</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M155.5 150 L160.5 119.0 H175.5 L180.5 150 Z" fill="var(--accent)"/><circle cx="168" cy="109.0" r="8.0" fill="var(--skin)"/><circle cx="170.8" cy="109.0" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="tm" x="168" y="176" text-anchor="middle" style="font-size:13px">10 min</text><g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"><path d="M96 52 h18 v6 h-18z" fill="var(--door)"/><rect x="94" y="58" width="22" height="30" rx="5" fill="var(--gold)"/><path d="M105 52 v-10" fill="none"/></g><text class="tm" x="124" y="76">une seule lampe</text><text class="tm" x="320" y="236" text-anchor="middle">pont : 2 personnes au maximum</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Le minimum est <b>17 minutes</b> :</p><ol><li>Le 1 et le 2 traversent ensemble : 2 min.</li><li>Le 1 revient avec la lampe : 1 min.</li><li>Le 5 et le 10 traversent ensemble : 10 min.</li><li>Le 2 revient avec la lampe : 2 min.</li><li>Le 1 et le 2 traversent de nouveau : 2 min.</li></ol><p>Total : 2 + 1 + 10 + 2 + 2 = 17 min. L'idée est de faire traverser les deux plus lents ensemble.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p17">
+    <h2 id="p17">Problème 17</h2>
+    <p>Douze pièces ont l'air identiques, mais l'une d'elles est fausse : elle est un peu plus lourde ou un peu plus légère que les autres, et on ne sait pas laquelle. Vous disposez d'une balance à deux plateaux, sans poids.</p>
+    <p class="q">Comment trouver la fausse pièce, et savoir si elle est plus lourde ou plus légère, en trois pesées seulement ?</p>
+    <figure><svg viewBox="0 0 640 330" role="img" aria-label="Douze pièces numérotées et une balance à deux plateaux"><circle cx="70" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="70" y="50" text-anchor="middle" class="t" style="font-size:17px">1</text><circle cx="170" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="170" y="50" text-anchor="middle" class="t" style="font-size:17px">2</text><circle cx="270" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="270" y="50" text-anchor="middle" class="t" style="font-size:17px">3</text><circle cx="370" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="370" y="50" text-anchor="middle" class="t" style="font-size:17px">4</text><circle cx="470" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="470" y="50" text-anchor="middle" class="t" style="font-size:17px">5</text><circle cx="570" cy="44" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="570" y="50" text-anchor="middle" class="t" style="font-size:17px">6</text><circle cx="70" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="70" y="114" text-anchor="middle" class="t" style="font-size:17px">7</text><circle cx="170" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="170" y="114" text-anchor="middle" class="t" style="font-size:17px">8</text><circle cx="270" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="270" y="114" text-anchor="middle" class="t" style="font-size:17px">9</text><circle cx="370" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="370" y="114" text-anchor="middle" class="t" style="font-size:17px">10</text><circle cx="470" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="470" y="114" text-anchor="middle" class="t" style="font-size:17px">11</text><circle cx="570" cy="108" r="24" fill="var(--gold)" stroke="var(--ink)" stroke-width="2.5"/><text x="570" y="114" text-anchor="middle" class="t" style="font-size:17px">12</text><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M320 300 V190"/><path d="M250 300 H390" /><path d="M190 190 H450"/><path d="M190 190 L160 250 M190 190 L220 250 M450 190 L420 250 M450 190 L480 250"/><path d="M150 250 Q190 276 230 250 Z" fill="var(--door)"/><path d="M410 250 Q450 276 490 250 Z" fill="var(--door)"/></g><circle cx="320" cy="190" r="8" fill="var(--ink)"/></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p><b>1re pesée :</b> pièces 1 à 4 contre pièces 5 à 8.</p><p><b>Si la balance est équilibrée</b>, la fausse est parmi 9 à 12 et 1 à 8 sont bonnes. 2e pesée : 9, 10, 11 contre trois bonnes pièces. Si elle est équilibrée, la fausse est la 12 (3e pesée : 12 contre une bonne pièce, pour savoir si elle est plus lourde ou plus légère). Sinon, on sait si la fausse est plus lourde ou plus légère ; 3e pesée : 9 contre 10 désigne la fausse, et si elles s'équilibrent, c'est la 11.</p><p><b>Si 1-4 est plus lourd que 5-8</b> (l'autre cas est symétrique), la fausse est soit une des pièces 1 à 4 plus lourde, soit une des pièces 5 à 8 plus légère. 2e pesée : 1, 2, 5 contre 3, 6, 9 (9 est une bonne pièce).</p><p>– Si le côté 1-2-5 est plus lourd : la fausse est 1 ou 2 (plus lourde) ou 6 (plus légère). 3e pesée : 1 contre 2. La plus lourde est la fausse ; si elles s'équilibrent, c'est la 6, plus légère.</p><p>– Si le côté 3-6-9 est plus lourd : c'est 3 (plus lourde) ou 5 (plus légère). 3e pesée : 3 contre une bonne pièce. Si 3 est plus lourde, c'est elle ; sinon, c'est la 5.</p><p>– Si la balance est équilibrée : c'est 4 (plus lourde), 7 ou 8 (plus légères). 3e pesée : 7 contre 8. La plus légère est la fausse ; si elles s'équilibrent, c'est la 4.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p18">
+    <h2 id="p18">Problème 18</h2>
+    <p>Cent prisonniers sont placés en file indienne, tous tournés dans le même sens : chacun voit tous ceux qui sont devant lui, mais ni ceux qui sont derrière, ni son propre chapeau. Un gardien pose sur la tête de chacun un chapeau noir ou blanc, au hasard, sans qu'ils connaissent le nombre de chapeaux de chaque couleur.</p>
+    <p>En commençant par le dernier de la file, qui voit les 99 autres, chaque prisonnier doit dire à voix haute un seul mot : « noir » ou « blanc ». S'il a deviné la couleur de son propre chapeau, il est libéré ; sinon, il reste en prison. Tous entendent les réponses. Les prisonniers ont le droit de se concerter avant que le gardien ne place les chapeaux.</p>
+    <p class="q">Quelle stratégie leur permet d'en libérer le plus possible ? Combien d'entre eux peuvent être sûrs d'être libérés ?</p>
+    <figure><svg viewBox="0 100 640 160" role="img" aria-label="Une file de prisonniers, chacun portant un chapeau noir ou blanc"><line class="s" x1="20" y1="200" x2="620" y2="200"/><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M24.0 200 L30.4 160.3 H49.6 L56.0 200 Z" fill="var(--accent)"/><circle cx="40" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="29.8" y="130.8" width="20.5" height="8" rx="2" fill="var(--ink)"/><circle cx="43.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M82.0 200 L88.4 160.3 H107.6 L114.0 200 Z" fill="var(--accent)"/><circle cx="98" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="87.8" y="130.8" width="20.5" height="8" rx="2" fill="#fff"/><circle cx="101.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M140.0 200 L146.4 160.3 H165.6 L172.0 200 Z" fill="var(--accent)"/><circle cx="156" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="145.8" y="130.8" width="20.5" height="8" rx="2" fill="#fff"/><circle cx="159.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M198.0 200 L204.4 160.3 H223.6 L230.0 200 Z" fill="var(--accent)"/><circle cx="214" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="203.8" y="130.8" width="20.5" height="8" rx="2" fill="var(--ink)"/><circle cx="217.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M256.0 200 L262.4 160.3 H281.6 L288.0 200 Z" fill="var(--accent)"/><circle cx="272" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="261.8" y="130.8" width="20.5" height="8" rx="2" fill="#fff"/><circle cx="275.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M314.0 200 L320.4 160.3 H339.6 L346.0 200 Z" fill="var(--accent)"/><circle cx="330" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="319.8" y="130.8" width="20.5" height="8" rx="2" fill="var(--ink)"/><circle cx="333.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M372.0 200 L378.4 160.3 H397.6 L404.0 200 Z" fill="var(--accent)"/><circle cx="388" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="377.8" y="130.8" width="20.5" height="8" rx="2" fill="var(--ink)"/><circle cx="391.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="t" x="470" y="160" style="font-size:28px">…</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M574.0 200 L580.4 160.3 H599.6 L606.0 200 Z" fill="var(--accent)"/><circle cx="590" cy="148.1" r="10.2" fill="var(--skin)"/><rect x="579.8" y="130.8" width="20.5" height="8" rx="2" fill="var(--ink)"/><circle cx="593.6" cy="148.1" r="1.6" fill="var(--ink)" stroke="none"/></g><path d="M60 232 H560 m-12 -7 l12 7 l-12 7" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text class="tm" x="310" y="226" text-anchor="middle" style="display:none"></text><text class="tm" x="320" y="124" text-anchor="middle">100 prisonniers en file indienne, tous tournés vers la droite</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Avant le début, ils conviennent d'un code : « noir » signifie que le nombre de chapeaux noirs qu'on voit est pair, « blanc » qu'il est impair.</p><p>Le dernier de la file compte les chapeaux noirs devant lui et annonce la parité selon le code. Il a une chance sur deux de tomber juste, mais il sacrifie sa chance pour donner l'information.</p><p>Le suivant entend cette parité. Il compte les chapeaux noirs devant lui : si c'est la même parité, son chapeau est blanc, sinon il est noir. Il annonce sa couleur, et chacun des suivants, qui connaît la parité de départ et les couleurs déjà annoncées, déduit la sienne de la même façon.</p><p>Au moins <b>99 prisonniers sur 100</b> sont donc sûrs d'être libérés, et le dernier a une chance sur deux.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p19">
+    <h2 id="p19">Problème 19</h2>
+    <p>Dans un jeu télévisé, il y a trois portes : derrière l'une se trouve une voiture, derrière chacune des deux autres, une chèvre. Vous choisissez une porte, par exemple la numéro 1. L'animateur, qui sait où est la voiture, ouvre alors une des deux portes que vous n'avez pas choisies, toujours une porte derrière laquelle se trouve une chèvre, par exemple la numéro 3. Puis il vous demande : « Voulez-vous changer de porte ? »</p>
+    <p class="q">Vaut-il mieux garder la porte 1 ou prendre la porte 2 ? Quelle est la probabilité de gagner la voiture dans chaque cas ?</p>
+    <figure><svg viewBox="0 0 640 300" role="img" aria-label="Trois portes : la porte 1 choisie, la porte 2 fermée, la porte 3 ouverte sur une chèvre">
+<g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+<rect x="75" y="60" width="110" height="170" rx="4" fill="var(--door)"/><rect x="265" y="60" width="110" height="170" rx="4" fill="var(--door)"/>
+<rect x="455" y="60" width="110" height="170" rx="4" fill="var(--ink)"/>
+<polygon points="455,60 428,76 428,216 455,230" fill="var(--door)"/>
+<circle cx="170" cy="150" r="5" fill="var(--ink)"/><circle cx="360" cy="150" r="5" fill="var(--ink)"/>
+
+</g><g stroke="var(--panel)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="var(--panel)"><ellipse cx="508" cy="190" rx="30" ry="17"/><circle cx="544" cy="166" r="11"/><path d="M492 206 v22 M506 206 v22 M524 206 v22 M538 206 v22" fill="none"/><path d="M480 184 q-10 -4 -12 -14" fill="none"/><path d="M538 157 l-5 -13 M550 157 l5 -13" fill="none" stroke-width="3"/></g><circle cx="548" cy="164" r="2" fill="var(--ink)"/>
+<g class="t" style="font:700 34px var(--font-display)"><text x="130" y="120" text-anchor="middle" style="fill:var(--ink)">1</text><text x="320" y="120" text-anchor="middle" style="fill:var(--ink)">2</text></g>
+<text x="475" y="46" class="tm">3</text>
+<path d="M130 262 v-14 m-6 7 l6 -8 l6 8" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="t" x="130" y="286" text-anchor="middle">votre choix</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Il vaut mieux <b>changer de porte</b> : on gagne alors la voiture dans 2 cas sur 3, contre 1 cas sur 3 si on garde la porte 1.</p><p>Au départ, la porte 1 a 1 chance sur 3 d'être la bonne. Les deux autres portes ont donc ensemble 2 chances sur 3. L'animateur, qui sait où est la voiture, ouvre toujours une porte perdante parmi elles : cette probabilité de 2 sur 3 se concentre alors sur la porte restante.</p><p>Avec 100 portes, c'est plus frappant : vous choisissez la porte 1, puis l'animateur ouvre 98 portes perdantes. La porte restante a 99 chances sur 100 d'être la bonne.</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p20">
+    <h2 id="p20">Problème 20</h2>
+    <p>Deux amis se retrouvent. Le premier dit : « J'ai trois enfants. Le produit de leurs âges est 36, et la somme de leurs âges est égale au numéro de la maison d'en face. » Le second regarde le numéro de la maison, réfléchit, puis répond : « Il me manque une information. » Le premier ajoute : « Mon aîné joue du piano. » Le second s'écrie alors : « Maintenant, je sais ! »</p>
+    <p>Les âges sont des nombres entiers.</p>
+    <p class="q">Quel âge ont les trois enfants ?</p>
+    <figure><svg viewBox="0 0 640 260" role="img" aria-label="Trois enfants devant une maison dont le numéro est caché"><line class="s" x1="20" y1="220" x2="620" y2="220"/><g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"><rect x="270" y="110" width="200" height="110" fill="var(--land)"/><polygon points="250,110 370,40 490,110" fill="var(--robe)"/><rect x="300" y="150" width="46" height="70" fill="var(--door)"/><rect x="390" y="140" width="52" height="38" rx="3" fill="var(--panel)"/></g><circle cx="338" cy="188" r="3" fill="var(--ink)"/><text x="416" y="168" text-anchor="middle" class="t" style="font:700 24px var(--font-display)">?</text><text class="tm" x="370" y="244" text-anchor="middle">la maison d'en face</text><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M57.5 220 L62.5 189.0 H77.5 L82.5 220 Z" fill="var(--accent)"/><circle cx="70" cy="179.0" r="8.0" fill="var(--skin)"/><circle cx="72.8" cy="179.0" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M112.5 220 L117.5 189.0 H132.5 L137.5 220 Z" fill="var(--accent)"/><circle cx="125" cy="179.0" r="8.0" fill="var(--skin)"/><circle cx="127.8" cy="179.0" r="1.6" fill="var(--ink)" stroke="none"/></g><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M167.5 220 L172.5 189.0 H187.5 L192.5 220 Z" fill="var(--accent)"/><circle cx="180" cy="179.0" r="8.0" fill="var(--skin)"/><circle cx="182.8" cy="179.0" r="1.6" fill="var(--ink)" stroke="none"/></g><text class="tm" x="125" y="244" text-anchor="middle">les trois enfants</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>On cherche les triplets d'âges dont le produit vaut 36 et on calcule leur somme :</p><ol><li>1, 1, 36 : somme 38</li><li>1, 2, 18 : somme 21</li><li>1, 3, 12 : somme 16</li><li>1, 4, 9 : somme 14</li><li>1, 6, 6 : somme 13</li><li>2, 2, 9 : somme 13</li><li>2, 3, 6 : somme 11</li><li>3, 3, 4 : somme 10</li></ol><p>Le second ami voit le numéro de la maison. Il lui manque une information : le numéro est donc <b>13</b>, la seule somme qui apparaît deux fois (1, 6, 6 ou 2, 2, 9). « Mon aîné » suppose qu'il y a un seul aîné : l'aîné ne peut pas avoir le même âge qu'un autre enfant, ce qui exclut 1, 6, 6. Les enfants ont <b>2 ans, 2 ans et 9 ans</b> (des jumeaux et un aîné).</p></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p21">
+    <h2 id="p21">Problème 21</h2>
+    <p class="q">Quel nombre vient après cette suite ?</p>
+    <div class="tiles col" aria-label="Suite de nombres : 1, 11, 21, 1211, 111221, 312211, point d'interrogation"><span>1</span><span>11</span><span>21</span><span>1211</span><span>111221</span><span>312211</span><span class="q">?</span></div>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Chaque nombre <b>décrit le précédent</b>, en lisant ses chiffres de gauche à droite :</p><ol><li>1 : « un 1 », donc 11</li><li>11 : « deux 1 », donc 21</li><li>21 : « un 2, un 1 », donc 1211</li><li>1211 : « un 1, un 2, deux 1 », donc 111221</li><li>111221 : « trois 1, deux 2, un 1 », donc 312211</li><li>312211 : « un 3, un 1, deux 2, deux 1 », donc <b>13112221</b></li></ol></div></details>
+  </section>
+
+  <section class="pb" aria-labelledby="p22">
+    <h2 id="p22">Problème 22</h2>
+    <figure><svg viewBox="0 0 640 170" role="img" aria-label="Les chiffres 1, 2, 3, 4 et 5, chacun collé à son symétrique vertical, puis un sixième symbole à trouver"><g fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"><g transform="translate(70 0)"><path d="M3 52 L19 34 V124 M3 124 H34"/><path d="M3 52 L19 34 V124 M3 124 H34" transform="scale(-1 1)"/></g><g transform="translate(170 0)"><path d="M3 34 H34 V79 H3 V124 H34"/><path d="M3 34 H34 V79 H3 V124 H34" transform="scale(-1 1)"/></g><g transform="translate(270 0)"><path d="M3 34 H34 V124 H3 M12 79 H34"/><path d="M3 34 H34 V124 H3 M12 79 H34" transform="scale(-1 1)"/></g><g transform="translate(370 0)"><path d="M3 34 V79 H34 M34 34 V124"/><path d="M3 34 V79 H34 M34 34 V124" transform="scale(-1 1)"/></g><g transform="translate(470 0)"><path d="M34 34 H3 V79 H34 V124 H3"/><path d="M34 34 H3 V79 H34 V124 H3" transform="scale(-1 1)"/></g></g><rect x="550" y="30" width="76" height="104" rx="8" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 6"/><text x="588" y="102" text-anchor="middle" style="font:700 56px var(--font-display);fill:var(--red)">?</text></svg></figure>
+    <details class="sol"><summary>Voir la solution</summary><div class="solbody"><p>Chaque symbole est un chiffre de la suite 1, 2, 3, 4, 5, collé à son symétrique par rapport à un axe vertical (son reflet dans un miroir). Le sixième symbole est donc le chiffre <b>6</b>, précédé de son symétrique vertical et collé à lui.</p></div></details>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le GPS : mesurer sa position grâce aux satellites (3D)</title>
+<meta name="claude:search" content="Animation 3D paramétrable du GPS : durée de trajet du signal et distance, trilatération avec 1 à 4 satellites, erreur d'horloge du récepteur, constellation de 24 satellites, période et vitesse orbitales, effets relativistes">
+<style>
+:root{--ink:#1c2433;--mut:#5c6678;--ln:#d5dbe6;--bg:#f1f4fb;--ac:#1f4e79}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:1100px;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:12px 18px}
+h1{margin:0;font-size:21px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px 0}
+.tab{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tab.on{border-color:var(--ac);background:#e3eefb;font-weight:600;box-shadow:0 0 0 2px #b9d3f0}
+main{padding:10px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.card{min-width:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px 12px}
+.card h2{margin:0 0 2px;font-size:16px;color:var(--ac)}
+#en{margin:0 0 8px;color:#333;font-size:15px;background:#f4f8fd;border-left:4px solid var(--ac);padding:6px 10px;border-radius:6px}
+canvas{touch-action:pan-y;cursor:grab;display:block;width:100%;max-width:100%;border:1px solid var(--ln);border-radius:10px;background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+
+
+.ctl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:4px}
+@media not all{.ctl{grid-template-columns:1fr}}
+fieldset.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
+@media not all{fieldset.gr{grid-template-columns:1fr}}
+fieldset{margin:0;min-width:0;border:1px solid var(--ln);border-radius:10px;background:#f7f9fd;padding:4px 10px 8px;font-size:13.5px}
+legend{font-weight:600;color:var(--ac);padding:0 6px;font-size:13px}
+.r2{margin:6px 0 8px}.r2 .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.r2 .h>label:first-child{flex:1;min-width:110px}
+.r2 input[type=range]{width:100%;margin:2px 0 0}.r2 output{font-weight:600}
+.r{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+.chk{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+.chk.m{border:1px dashed #b7871a;border-radius:8px;padding:1px 7px;color:#8a6410;background:#fff8e6;font-size:12px}
+.b{border:1px solid var(--ac);background:#fff;color:var(--ac);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.b:hover{background:#e3eefb}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--ln);padding:4px 8px;text-align:center}
+th{background:#eef3fb;color:var(--ac)}
+td.q{color:#b7871a;font-weight:700}
+tr.k td{background:#fff3cf}
+.qq{color:#b7871a}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+sub{font-size:.75em}
+.r2[hidden]{display:none!important}</style>
+</head>
+<body>
+<header><h1>🛰️ Le GPS : mesurer sa position avec les satellites (3D)</h1></header>
+<nav id="tabs"></nav>
+<main>
+<section class="card">
+ <p id="en"></p>
+ <canvas id="cv"></canvas>
+ <div class="bar"><label class="chk"><input type="checkbox" id="o_grad" checked> Graduations</label><label class="chk"><input type="checkbox" id="o_cons" checked> Tracés de construction</label><label class="chk"><input type="checkbox" id="o_bg" checked> Image de fond</label><label class="chk"><input type="checkbox" id="o_ar"> Rotation automatique</label><label class="chk">Zoom <input type="range" id="zm" min="60" max="450" value="100" style="width:90px"></label><span style="flex:1"></span><button class="b" id="pre">↺ Valeurs initiales</button><button class="b" id="all">👁 Tout afficher</button></div>
+ <p class="hint">Fais glisser la figure pour la tourner. Coche « à déterminer » pour cacher une grandeur et la retrouver : la figure reste là pour la lire.</p>
+</section>
+<section class="card"><h2>Réglages</h2><div class="ctl" id="ctl"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=1000,H=420;
+const FONT='"Segoe UI",system-ui,-apple-system,"DejaVu Sans",Arial,sans-serif';
+const NF=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+const fn=x=>{x=Math.round(x*100)/100;if(Object.is(x,-0))x=0;return NF.format(x).replace(/ /g,' ').replace('-','−')};
+const fsg=(x,k=4)=>new Intl.NumberFormat('fr-FR',{maximumSignificantDigits:k}).format(x).replace(/ /g,' ').replace('-','−');
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).replace('-','⁻').replace(/\d/g,d=>SUP[d]);
+const sci=x=>{if(!x)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return (e<-2||e>5)?fsg(x/Math.pow(10,e),3)+'×10'+sup(e):fsg(x,4)};
+const tF=t=>{if(t<1)return t>=1e-3?fsg(t*1e3,4)+' ms':fsg(t*1e6,4)+' µs';if(t<60)return fsg(t,4)+' s';if(t<3600){const m=Math.floor(t/60),s=t-m*60;return m+' min'+(s>=.5?' '+fsg(s,3)+' s':'')}
+ if(t<86400){const h=Math.floor(t/3600),m=Math.round((t-h*3600)/60);return h+' h'+(m?' '+m+' min':'')}const j=t/86400;return j>=365?fsg(j/365.25,4)+(j/365.25>=2?' années':' année'):fsg(j,4)+' jours'};
+const dF=d=>d>=1000?fsg(d/1000,5)+' km':fsg(d,5)+' m';
+const hms=s=>{s=Math.round(s);return '14 h '+String(Math.floor(s/60)).padStart(2,'0')+' min '+String(s%60).padStart(2,'0')+' s'};
+const DW=1100;function rz(){document.body.style.zoom=Math.max(.35,Math.min(1,innerWidth/DW))}addEventListener('resize',rz);rz();
+function fit(){const w=cv.clientWidth,z=cv.getBoundingClientRect().width/(w+2)||1,d=(window.devicePixelRatio||1)*z,s=w/W,pw=Math.round(w*d),ph=Math.round(H*s*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}cv.style.height=(H*s)+'px';g.setTransform(pw/W,0,0,ph/H,0,0)}
+function tx(s,x,y,o={}){g.font=`${o.w||'normal'} ${o.s||14}px ${FONT}`;g.textAlign=o.a||'left';g.textBaseline='alphabetic';if(o.h!==0){g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.92)';g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=o.c||'#222';g.fillText(s,x,y)}
+function ln(x1,y1,x2,y2,c='#333',w=1.5,d){g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+function rr(x,y,w,h,r,f,st,lw=1.5){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.stroke()}}
+function arrow(x1,y1,x2,y2,c,w=3){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,L*.45);ln(x1,y1,x2-Math.cos(a)*h*.6,y2-Math.sin(a)*h*.6,c,w);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));g.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));g.closePath();g.fillStyle=c;g.fill()}
+function dbl(x1,y1,x2,y2,c='#333',w=2){const mx=(x1+x2)/2,my=(y1+y2)/2;arrow(mx,my,x1,y1,c,w);arrow(mx,my,x2,y2,c,w)}
+function pill(t,x,y,c,al='center'){g.font='bold 14px '+FONT;const w=g.measureText(t).width+14,x0=al==='center'?x-w/2:al==='left'?x:x-w;rr(x0,y-16,w,23,6,'rgba(255,255,255,.95)','rgba(0,0,0,.2)',1);tx(t,x0+7,y,{a:'left',s:14,w:'bold',c,h:0})}
+const dot=(x,y,c,r=5)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke()};
+const now=()=>performance.now()/1000;
+const q=(m,k,s)=>m[k]?'?':s;
+const BX=30,BY=6,BW=W-40,BH=H-32;
+function grad(c0,c1,y0=BY,y1=BY+BH){const gd=g.createLinearGradient(0,y0,0,y1);gd.addColorStop(0,c0);gd.addColorStop(1,c1);g.fillStyle=gd;g.fillRect(BX,y0,BW,y1-y0)}
+// ---------------------------------------------------------------- 3D
+const R=6371,MU=398600.4418,C=299792.458,WE=7.2921159e-5,D2R=Math.PI/180,LAT0=49,LON0=2;
+let T=0;
+const V={phi:.5,el:.3,k:.0072,zoom:1,cx:500,cy:208,F:[0,0,0],drag:0};
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul3=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],len3=a=>Math.hypot(a[0],a[1],a[2]),nrm3=a=>mul3(a,1/len3(a)),crs3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vdir=()=>[Math.cos(V.el)*Math.cos(V.phi),Math.cos(V.el)*Math.sin(V.phi),Math.sin(V.el)];
+function cam(p){const x=p[0]-V.F[0],y=p[1]-V.F[1],z=p[2]-V.F[2],cp=Math.cos(V.phi),sp=Math.sin(V.phi),ce=Math.cos(V.el),se=Math.sin(V.el);
+ const X=-sp*x+cp*y,Yu=-se*cp*x-se*sp*y+ce*z,Zt=ce*cp*x+ce*sp*y+se*z,k=V.k*V.zoom,f=120000/(120000-Zt);
+ return[V.cx+X*k*f,V.cy-Yu*k*f,ce*cp*p[0]+ce*sp*p[1]+se*p[2],k*f]}
+const ecef=(la,lo,r=R)=>{la*=D2R;lo=lo*D2R+WE*T;return[r*Math.cos(la)*Math.cos(lo),r*Math.cos(la)*Math.sin(lo),r*Math.sin(la)]};
+function orb(p,u,a){const Om=p*60*D2R,inc=55*D2R,cu=Math.cos(u),su=Math.sin(u),co=Math.cos(Om),so=Math.sin(Om),ci=Math.cos(inc),si=Math.sin(inc);return[a*(co*cu-so*ci*su),a*(so*cu+co*ci*su),a*si*su]}
+const satP=(j,a,t)=>{const p=Math.floor(j/4),s=j%4;return orb(p,(s*90+p*30+(p%2)*15)*D2R+Math.sqrt(MU/(a*a*a))*t,a)};
+const orbPts=(p,a)=>Array.from({length:91},(_,i)=>orb(p,i*4*D2R,a));
+const elev=(r,s)=>{const d=sub3(s,r);return Math.asin(dot3(d,nrm3(r))/len3(d))};
+function pick(rec,a,t,n,minEl){const all=[];for(let j=0;j<24;j++){const P=satP(j,a,t),e=elev(rec,P);if(e>=minEl*D2R)all.push({j,P,e})}all.sort((x,y)=>Math.abs(x.e-.7)-Math.abs(y.e-.7));if(!all.length)return[];const ch=[all[0]];
+ while(ch.length<n&&ch.length<all.length){let best=null,bs=-9;all.forEach(c=>{if(ch.includes(c))return;const u=nrm3(sub3(c.P,rec)),sc=Math.min(...ch.map(h=>1-dot3(u,nrm3(sub3(h.P,rec)))));if(sc>bs){bs=sc;best=c}});ch.push(best)}return ch}
+function gauss(A,y){const n=y.length,M=A.map((r,i)=>[...r,y[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])}
+function solve(S,rho,x0,clk){let x=[...x0],b=0;for(let it=0;it<40;it++){const A=[],f=[];for(let i=0;i<S.length;i++){const d=sub3(x,S[i]),r=len3(d);f.push(r+(clk?b:0)-rho[i]);const row=[d[0]/r,d[1]/r,d[2]/r];if(clk)row.push(1);A.push(row)}
+  const dx=gauss(A,f.map(v=>-v));if(!dx)return null;x=[x[0]+dx[0],x[1]+dx[1],x[2]+dx[2]];if(clk)b+=dx[3];if(Math.hypot(dx[0],dx[1],dx[2])<1e-9)break}return{x,b}}
+// file de dessin : arrière / Terre / avant
+const Qb=[],Qf=[];const sch=(z,f)=>(z<0?Qb:Qf).push([z,f]);
+function flush(earth){const so=(a,b)=>a[0]-b[0];Qb.sort(so).forEach(e=>e[1]());earth();Qf.sort(so).forEach(e=>e[1]());Qb.length=Qf.length=0}
+const tl=(s,x,y,o={})=>tx(s,x,y,Object.assign({h:O.bg?0:1,c:O.bg?'#dbe8ff':'#222'},o));
+function path(P,col,w,dash){g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])}
+function curve(pts,col,w,dash){const P=pts.map(cam);let run=[],fr=null;const fl=()=>{if(run.length>1){const r=run.slice(),f=fr;sch(f?.5:-.5,()=>path(r,col,w,dash))}};
+ P.forEach(q=>{const f=q[2]>=0;if(fr===null||f!==fr){const last=run[run.length-1];fl();run=last?[last]:[];fr=f}run.push(q)});fl()}
+function sline(pts,col,w,dash,raise){const vd=vdir(),out=[];let run=[];pts.forEach(p=>{if(dot3(p,vd)>0)run.push(cam(raise?mul3(p,raise):p));else{if(run.length>1)out.push(run);run=[]}});if(run.length>1)out.push(run);out.forEach(r=>path(r,col,w,dash))}
+function wire(c,r,col){const n=72,A=[],B=[],D=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,ca=Math.cos(a)*r,sa=Math.sin(a)*r;A.push([c[0]+ca,c[1]+sa,c[2]]);B.push([c[0]+ca,c[1],c[2]+sa]);D.push([c[0],c[1]+ca,c[2]+sa])}[A,B,D].forEach(P=>curve(P,col,1,[2,3]))}
+function seg(a,b,col,w,dash){const A=cam(a),B=cam(b);sch((A[2]+B[2])/2,()=>path([A,B],col,w,dash))}
+function circ(c,th){const e1=nrm3(crs3(c,Math.abs(c[2])>.95?[1,0,0]:[0,0,1])),e2=crs3(c,e1),P=[];for(let i=0;i<=120;i++){const a=i/120*2*Math.PI;P.push(add3(mul3(c,R*Math.cos(th)),mul3(add3(mul3(e1,Math.cos(a)),mul3(e2,Math.sin(a))),R*Math.sin(th))))}return P}
+function cone(S,pts,col,fill){const vd=vdir(),A=cam(S),P=pts.map(p=>[cam(mul3(p,1.002)),dot3(p,vd)>0]);sch(.3,()=>{g.fillStyle=fill;for(let i=0;i<P.length-1;i++){if(!P[i][1]||!P[i+1][1])continue;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(P[i][0][0],P[i][0][1]);g.lineTo(P[i+1][0][0],P[i+1][0][1]);g.closePath();g.fill()}
+ for(let i=0;i<P.length;i+=6)if(P[i][1])path([A,P[i][0]],col.replace('.3)','.8)'),1.1)})}
+const SC=['#ff9a3c','#3fe0a5','#62adff','#ff6fb0'],SCa=['rgba(255,154,60,.3)','rgba(63,224,165,.3)','rgba(98,173,255,.3)','rgba(255,111,176,.3)'];
+function sat2(p,col,lab){const q=cam(p);sch(q[2],()=>{g.save();g.translate(q[0],q[1]);g.fillStyle='#d8a83a';g.fillRect(-14,-2.5,9,5);g.fillRect(5,-2.5,9,5);g.fillStyle=col;g.beginPath();g.arc(0,0,4.8,0,7);g.fill();g.lineWidth=1.2;g.strokeStyle='#fff';g.stroke();g.restore();if(lab)tl(lab,q[0]+10,q[1]-8,{s:12,w:'bold',c:col})})}
+function rec2(p,lab,col='#ff3b3b'){const q=cam(p);sch(q[2],()=>{g.beginPath();g.arc(q[0],q[1],5.5,0,7);g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();if(lab)tl(lab,q[0]+9,q[1]+16,{s:12,w:'bold',c:'#ffb0b0'})})}
+function ghost(p,lab){const q=cam(p);sch(q[2],()=>{g.beginPath();g.arc(q[0],q[1],6,0,7);g.setLineDash([3,3]);g.strokeStyle='#cfd8e8';g.lineWidth=1.8;g.stroke();g.setLineDash([]);ln(q[0]-4,q[1]-4,q[0]+4,q[1]+4,'#cfd8e8',1.8);ln(q[0]-4,q[1]+4,q[0]+4,q[1]-4,'#cfd8e8',1.8);if(lab)tl(lab,q[0]+10,q[1]-9,{s:11.5,c:'#cfd8e8'})})}
+function pulse(a,b,col){const u=(now()/2.4)%1;for(let i=0;i<4;i++){const w=u-i*.035;if(w<0)continue;const p=add3(a,mul3(sub3(b,a),w)),q=cam(p);sch(q[2]+1,()=>{g.beginPath();g.arc(q[0],q[1],5-i,0,7);g.fillStyle=i?'rgba(255,255,255,'+(.55-i*.12)+')':'#fff';g.fill();if(!i){g.lineWidth=2;g.strokeStyle=col;g.stroke()}})}}
+// ---------------------------------------------------------------- Terre
+const LAND=[[[-168,66],[-155,71],[-125,70],[-95,72],[-80,63],[-64,60],[-55,50],[-67,44],[-76,36],[-81,30],[-80,25],[-90,30],[-97,27],[-97,20],[-90,21],[-87,16],[-83,10],[-78,8],[-80,7],[-86,11],[-92,15],[-105,20],[-112,30],[-115,31],[-124,40],[-124,48],[-135,58],[-150,60],[-165,55]],
+ [[-78,8],[-72,12],[-62,10],[-52,5],[-35,-5],[-39,-15],[-48,-26],[-58,-38],[-65,-42],[-68,-52],[-73,-50],[-73,-38],[-71,-20],[-76,-14],[-81,-5],[-79,2]],
+ [[-10,36],[-9,43],[-2,47],[-5,49],[3,51],[8,55],[10,59],[5,62],[15,69],[30,71],[60,69],[80,73],[110,76],[140,72],[170,70],[180,65],[160,58],[155,50],[140,52],[142,46],[130,42],[122,40],[121,31],[117,23],[108,21],[106,10],[100,13],[98,8],[103,1],[98,16],[92,22],[80,15],[77,8],[72,20],[66,25],[57,25],[52,28],[48,30],[55,22],[44,13],[35,28],[35,35],[27,37],[22,36],[18,40],[12,44],[16,40],[8,44],[3,43],[-2,37]],
+ [[-17,21],[-9,32],[-6,36],[10,37],[20,32],[32,31],[43,12],[51,12],[41,-3],[40,-15],[33,-26],[20,-35],[14,-25],[12,-5],[9,4],[-8,4],[-17,14]],
+ [[114,-22],[130,-12],[142,-11],[153,-26],[148,-38],[135,-35],[115,-34]],[[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-70,76]]];
+const LM=(()=>{const c=document.createElement('canvas');c.width=720;c.height=360;const k=c.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,720,360);k.fillStyle='#fff';LAND.forEach(poly=>{k.beginPath();poly.forEach((a,i)=>{const X=(a[0]+180)*2,Y=(90-a[1])*2;i?k.lineTo(X,Y):k.moveTo(X,Y)});k.closePath();k.fill()});const d=k.getImageData(0,0,720,360).data,m=new Uint8Array(720*360);for(let i=0;i<m.length;i++)m[i]=d[i*4]>127?1:0;return m})();
+const TX={key:'',cv:null};
+function earthTex(Rs){const res=Math.min(1.6,420/(2*Rs)),n=Math.max(8,Math.ceil(2*Rs*res)),key=[n,V.phi.toFixed(3),V.el.toFixed(3),T.toFixed(1)].join();if(TX.key===key)return TX.cv;TX.key=key;
+ const cv2=TX.cv||(TX.cv=document.createElement('canvas'));cv2.width=cv2.height=n;const c2=cv2.getContext('2d'),im=c2.createImageData(n,n),d=im.data,cp=Math.cos(V.phi),sp=Math.sin(V.phi),ce=Math.cos(V.el),se=Math.sin(V.el),a0=WE*T*180/Math.PI,h=n/2,R2D=180/Math.PI;
+ const rx=-sp,ry=cp,ux=-se*cp,uy=-se*sp,uz=ce,vx=ce*cp,vy=ce*sp,vz=se;
+ for(let j=0;j<n;j++){const ny=-(j+.5-h)/h;for(let i=0;i<n;i++){const nx=(i+.5-h)/h,r2=nx*nx+ny*ny;if(r2>=1)continue;const nz=Math.sqrt(1-r2),X=nx*rx+ny*ux+nz*vx,Y=nx*ry+ny*uy+nz*vy,Z=ny*uz+nz*vz;
+  const lon=((Math.atan2(Y,X)*R2D-a0+180)%360+360)%360,lat=Math.asin(Z)*R2D,land=LM[Math.min(359,Math.floor((90-lat)*2))*720+Math.min(719,Math.floor(lon*2))],s=.2+.8*Math.max(0,-.45*nx+.45*ny+.77*nz),o=(j*n+i)*4;
+  if(land){d[o]=28+92*s;d[o+1]=85+105*s;d[o+2]=42+60*s}else{d[o]=18+62*s;d[o+1]=55+95*s;d[o+2]=110+110*s}
+  const e=Math.sqrt(r2);d[o+3]=e>.985?255*(1-e)/.015:255}}
+ c2.putImageData(im,0,0);return cv2}
+function drawEarth(){const c=cam([0,0,0]),Rs=R*c[3],x=c[0],y=c[1],vd=vdir();let gr=g.createRadialGradient(x,y,Rs*.96,x,y,Rs*1.2);gr.addColorStop(0,'rgba(120,180,255,.55)');gr.addColorStop(1,'rgba(120,180,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,Rs*1.2,0,7);g.fill();
+ g.drawImage(earthTex(Rs),x-Rs,y-Rs,2*Rs,2*Rs);
+ if(O.grad){for(let la=-60;la<=60;la+=30)sline(Array.from({length:73},(_,i)=>ecef(la,i*5)),'rgba(255,255,255,.3)',1,null,1.001);for(let lo=0;lo<360;lo+=30)sline(Array.from({length:73},(_,i)=>ecef(-90+i*2.5,lo)),'rgba(255,255,255,.3)',1,null,1.001);sline(Array.from({length:73},(_,i)=>ecef(0,i*5)),'rgba(255,255,255,.55)',1.4,null,1.001)}}
+const STARS=Array.from({length:110},(_,i)=>{const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*12345.6789,c=Math.sin(i*39.346)*9876.5;return[(a-Math.floor(a))*W,(b-Math.floor(b))*H,.5+(c-Math.floor(c))*1.2]});
+function bgSpace(){const gd=g.createLinearGradient(0,0,0,H);gd.addColorStop(0,'#030818');gd.addColorStop(1,'#0e2347');g.fillStyle=gd;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.75)';STARS.forEach(s=>{g.beginPath();g.arc(s[0],s[1],s[2]*.7,0,7);g.fill()})}
+const sig=(v,k)=>fsg(v,k);
+// ---------------------------------------------------------------- 1 durée de trajet
+function geo0(s){const rec=ecef(LAT0,LON0),n=nrm3(rec),la=LAT0*D2R,lo=LON0*D2R,nn=[-Math.sin(la)*Math.cos(lo),-Math.sin(la)*Math.sin(lo),Math.cos(la)],d=C*s.dt/1000,e=s.el*D2R,sat=add3(rec,mul3(add3(mul3(nn,-Math.cos(e)),mul3(n,Math.sin(e))),d));return{rec,d,sat,h:len3(sat)-R}}
+function dT0(s,m){const G=geo0(s);V.F=mul3(add3(G.rec,G.sat),.5);
+ if(O.cons)wire(G.sat,G.d,'rgba(255,200,90,.5)');seg(G.sat,G.rec,'#ffd25a',2);pulse(G.sat,G.rec,'#ffd25a');sat2(G.sat,'#ffd25a','satellite');rec2(G.rec,'récepteur');flush(drawEarth);
+ tl('Le signal radio se propage à la vitesse c = 299 792 km/s',20,34,{s:14,w:'bold'});
+ tl('Δt = '+q(m,'dt',fn(s.dt)+' ms'),20,58,{s:15,c:'#ffd25a',w:'bold'});tl('d = c × Δt = '+q(m,'d',sig(G.d,5)+' km'),20,80,{s:15,c:'#ffd25a',w:'bold'});tl('altitude du satellite : '+q(m,'h',sig(G.h,5)+' km'),20,102,{s:14});tl('élévation : '+q(m,'el',s.el+'°'),20,122,{s:14})}
+// ---------------------------------------------------------------- 2 trilatération
+const ENS=['une sphère : une infinité de positions','un cercle de positions','deux points (un seul est sur Terre)','un seul point (et l’heure exacte)'];
+function dT1(s,m){const rec=ecef(s.lat,s.lon),a=R+20200,ch=pick(rec,a,0,s.n,10),n=Math.min(s.n,ch.length),ds=[];V.F=ch.length?mul3(ch.slice(0,n).reduce((u,c)=>add3(u,c.P),[0,0,0]),.5/Math.max(1,n)):[0,0,0];
+ ch.slice(0,n).forEach((c,i)=>{const d=len3(sub3(c.P,rec));ds.push(d);seg(c.P,rec,SC[i],1.4,[5,4]);sat2(c.P,SC[i],'S'+'₁₂₃₄'[i]);
+  const r=len3(c.P),th=Math.acos(Math.max(-1,Math.min(1,(R*R+r*r-d*d)/(2*R*r)))),pts=circ(nrm3(c.P),th);cone(c.P,pts,SCa[i],SCa[i].replace('.3)','.26)'));sch(.6,()=>sline(pts,SC[i],3.4,null,1.003))});
+ if(n===2){const nu=nrm3(crs3(ch[0].P,ch[1].P));ghost(sub3(rec,mul3(nu,2*dot3(rec,nu))),'autre point')}
+ if(n===3){const nu=nrm3(crs3(sub3(ch[1].P,ch[0].P),sub3(ch[2].P,ch[0].P)));ghost(sub3(rec,mul3(nu,2*dot3(sub3(rec,ch[0].P),nu))),'solution écartée (dans l’espace)')}
+ rec2(rec,'récepteur');if(n)pulse(ch[0].P,rec,SC[0]);flush(drawEarth);
+ ds.forEach((d,i)=>tl('S'+'₁₂₃₄'[i]+'  d = '+q(m,'dist',sig(d,5)+' km')+'   (Δt = '+q(m,'dist',fn(d/C*1000)+' ms')+')',20,34+i*22,{s:14,w:'bold',c:SC[i]}));
+ pill(q(m,'ens',ENS[n-1]),500,404,'#111')}
+// ---------------------------------------------------------------- 3 horloge
+function geo3(s){const rec=ecef(LAT0,LON0),a=R+20200,ch=pick(rec,a,0,4,10),S=ch.map(c=>c.P),b=C*s.dtb/1e6,rho=S.map(P=>len3(sub3(P,rec))+b),cor=s.cor==='oui',sol=cor?solve(S,rho,rec,true):solve(S.slice(0,3),rho.slice(0,3),rec,false);return{rec,S,b,rho,cor,sol,err:sol?len3(sub3(sol.x,rec)):null}}
+function dT3(s,m){const G=geo3(s),k=G.cor?4:3;
+ G.S.slice(0,k).forEach((P,i)=>{const d=len3(sub3(P,G.rec)),r=len3(P),c0=nrm3(P),rho=G.cor?d:G.rho[i],ct=(R*R+r*r-rho*rho)/(2*R*r);
+  if(O.cons){const t0=Math.acos((R*R+r*r-d*d)/(2*R*r)),p0=circ(c0,t0);sch(.55,()=>sline(p0,'rgba(255,255,255,.7)',1.3,[4,4],1.003))}
+  if(Math.abs(ct)<1){const pts=circ(c0,Math.acos(ct));sch(.6,()=>sline(pts,SC[i],2.8,null,1.003))}});
+ rec2(G.rec,'position réelle');if(G.sol&&G.err>.05){const P=G.sol.x;ghost(P,'position calculée')}
+ flush(drawEarth);
+ G.S.slice(0,k).forEach((P,i)=>tl('S'+'₁₂₃₄'[i]+'  '+(G.cor?'ρ − c·δt = d':'ρ = d + c·δt')+' = '+q(m,'ecart',sig(len3(sub3(P,G.rec))+(G.cor?0:G.b),6)+' km'),20,34+i*22,{s:14,w:'bold',c:SC[i]}));
+ tl('c·δt = '+q(m,'ecart',sig(G.b,4)+' km'),20,34+k*22+6,{s:14,w:'bold'});
+ pill(G.cor?'4ᵉ satellite : le récepteur calcule aussi δt, les 4 cercles se coupent en un point':'3 satellites : les cercles ne se coupent plus en un point',500,404,G.cor?'#0a7a4b':'#a02a12')}
+// ---------------------------------------------------------------- 4 constellation
+function dT2(s,m){const a=R+s.h;V.k=185/a;const rec=ecef(s.lat,LON0);
+ if(O.cons)for(let p=0;p<6;p++)curve(orbPts(p,a),'hsla('+(p*60+20)+',80%,65%,.55)',1.2);
+ let nv=0;for(let j=0;j<24;j++){const P=satP(j,a,T),ok=elev(rec,P)>=s.mask*D2R;if(ok){nv++;seg(P,rec,'rgba(120,255,190,.8)',1.2)}sat2(P,ok?'#5dffb0':'#9aa7bd',null)}
+ rec2(rec,null);flush(drawEarth);
+ tl('24 satellites · 6 plans orbitaux inclinés de 55°',20,34,{s:14,w:'bold'});tl('satellites visibles (au-dessus de '+s.mask+'°) : '+q(m,'vis',String(nv)),20,58,{s:14,w:'bold',c:'#5dffb0'});
+ if(O.grad){const c=cam([0,0,0]);tl('rayon de l’orbite a = '+q(m,'a',sig(a,5)+' km'),20,80,{s:14})}}
+const nvis=s=>{const a=R+s.h,rec=ecef(s.lat,LON0);let n=0;for(let j=0;j<24;j++)if(elev(rec,satP(j,a,T))>=s.mask*D2R)n++;return n};
+// ---------------------------------------------------------------- 5 relativité
+const rel=(h)=>{const a=R+h,v=Math.sqrt(MU/a);return{rs:-(v/C)*(v/C)/2*86400e6,rg:MU/(C*C)*(1/R-1/a)*86400e6}};
+function dT4(s,m){V.cx=270;const a=R+s.h;V.k=170/a;for(let i=0;i<1;i++)curve(orbPts(2,a),'rgba(255,255,255,.5)',1.2);sat2(satP(8,a,T),'#ffd25a','');rec2(ecef(LAT0,LON0),null);flush(drawEarth);
+ const r=rel(s.h),net=r.rs+r.rg,x0=725,sc=2.2;rr(560,24,420,300,12,'rgba(8,18,40,.78)','rgba(255,255,255,.25)',1);
+ tl('Horloge du satellite par rapport au sol',770,48,{a:'center',s:14,w:'bold'});
+ const bar=(y,v,col,lab,key)=>{const w=v*sc;g.fillStyle=col;g.fillRect(Math.min(x0,x0+w),y,Math.abs(w),26);tl(lab,580,y-6,{s:13});tl(q(m,key,(v>0?'+':'−')+fn(Math.abs(v))+' µs/jour'),v>0?x0+w+8:x0+w-8,y+19,{a:v>0?'left':'right',s:14,w:'bold',c:col})};
+ bar(86,r.rs,'#ff7a7a','Vitesse du satellite (relativité restreinte)','rs');bar(150,r.rg,'#5dffb0','Gravité plus faible (relativité générale)','rg');bar(214,net,'#62adff','Bilan : le satellite avance','net');
+ ln(x0,76,x0,250,'rgba(255,255,255,.7)',1.5);if(O.grad)for(let v=-10;v<=50;v+=10){ln(x0+v*sc,250,x0+v*sc,256,'#9fb0cc',1);tl(String(v),x0+v*sc,270,{a:'center',s:11,c:'#9fb0cc'})}tl('µs par jour',x0+120,288,{a:'center',s:11,c:'#9fb0cc'});
+ pill('Sans correction : '+q(m,'err',sig(C*net*1e-6*s.j,3)+' km')+' d’erreur après '+s.j+' jour'+(s.j>1?'s':''),270,404,'#a02a12')}
+
+const P=(key,l,min,max,step,val,fmt,o)=>Object.assign({key,l,min,max,step,val,fmt:fmt||fn},o||{});
+const L_=(key,l,val,list,o)=>P(key,l,0,0,1,val,v=>v,Object.assign({list},o||{}));
+const TABS=[
+{n:'Durée du trajet',view:()=>({phi:(LON0+90)*D2R,el:.12,ar:0}),ar:0,
+ params:[P('dt','Retard mesuré Δt',10,140,.5,71,v=>fn(v)+' ms'),P('el','Élévation du satellite',10,90,1,60,v=>v+'°')],
+ rows:{d:'Distance satellite–récepteur d = c × Δt',h:'Altitude du satellite'},
+ vals:s=>{const G=geo0(s);return{d:sig(G.d,5)+' km',h:sig(G.h,5)+' km'}},
+ en:v=>`Le signal du satellite met Δt = ${v.dt} pour atteindre le récepteur : la distance est d = c × Δt = ${v.d} (c = 299 792 km/s). Le satellite, vu sous ${v.el} d’élévation, est à l’altitude ${v.h}.`,draw:dT0},
+{n:'Trilatération',view:()=>({phi:LON0*D2R+1.3,el:.35,zoom:1.1,ar:0}),ar:0,
+ params:[P('n','Nombre de satellites utilisés',1,4,1,3),P('lat','Latitude du récepteur',-60,70,1,LAT0,v=>v+'°',{onset:s=>{V.phi=s.lon*D2R+1.3;V.el=.35}}),P('lon','Longitude du récepteur',-180,180,1,LON0,v=>v+'°',{onset:s=>{V.phi=s.lon*D2R+1.3}})],
+ rows:{ens:'Positions possibles du récepteur',dist:'Distances mesurées d = c × Δt'},
+ vals:s=>{const rec=ecef(s.lat,s.lon),ch=pick(rec,R+20200,0,s.n,10);return{ens:ENS[Math.min(s.n,ch.length)-1]||'aucun satellite visible',dist:ch.slice(0,s.n).map(c=>sig(len3(sub3(c.P,rec)),5)).join(' ; ')+' km'}},
+ en:v=>`Chaque satellite donne une distance d = c × Δt : le récepteur est sur une sphère centrée sur ce satellite (son intersection avec la Terre est un cercle). Avec ${v.n} satellite(s) : ${v.ens}.`,draw:dT1},
+{n:'Horloge du récepteur',view:()=>({phi:LON0*D2R,el:LAT0*D2R,zoom:3.1,ar:0}),ar:0,
+ params:[P('dtb','Erreur d’horloge du récepteur δt',1,10000,1,1000,v=>tF(v/1e6),{log:[1,10000]}),L_('cor','Correction avec un 4ᵉ satellite','non',['non','oui'])],
+ rows:{ecart:'Erreur sur les distances c × δt',err:'Erreur sur la position calculée'},
+ vals:s=>{const G=geo3(s);return{ecart:sig(G.b,4)+' km',err:G.sol?(G.err<1?sig(G.err*1000,3)+' m':sig(G.err,4)+' km'):'pas de solution'}},
+ en:v=>`L’horloge du récepteur (quartz) est décalée de δt = ${v.dtb} : toutes les distances mesurées sont faussées de c × δt = ${v.ecart}. Avec 3 satellites la position calculée est fausse (erreur : ${v.err}) ; un 4ᵉ satellite permet de calculer aussi δt.`,draw:dT3},
+{n:'Constellation',view:()=>({phi:.6,el:.45}),
+ params:[P('h','Altitude des satellites h',1000,36000,100,20200,v=>sig(v,5)+' km'),P('mask','Élévation minimale de réception',0,40,1,10,v=>v+'°'),P('lat','Latitude du récepteur',-80,80,1,LAT0,v=>v+'°'),L_('sp','Vitesse du temps','10 min/s',['figé','1 min/s','10 min/s','1 h/s'])],
+ rows:{a:'Rayon de l’orbite a = R + h',T:'Période de révolution',v:'Vitesse du satellite',vis:'Satellites visibles du récepteur'},
+ vals:s=>{const a=R+s.h;return{a:sig(a,5)+' km',T:tF(2*Math.PI*Math.sqrt(a*a*a/MU)),v:sig(Math.sqrt(MU/a),3)+' km/s',vis:String(nvis(s))}},
+ speed:s=>({'figé':0,'1 min/s':60,'10 min/s':600,'1 h/s':3600})[s.sp],live:1,
+ en:v=>`24 satellites sur 6 orbites circulaires de rayon a = ${v.a} (altitude ${v.h}) : période ${v.T}, vitesse ${v.v}. Depuis le récepteur, ${v.vis} satellites sont visibles au-dessus de ${v.mask}.`,draw:dT2},
+{n:'Relativité',view:()=>({phi:LON0*D2R+1.2,el:.4}),
+ params:[P('h','Altitude des satellites h',1000,36000,100,20200,v=>sig(v,5)+' km'),P('j','Durée sans correction',1,30,1,1,v=>v+(v>1?' jours':' jour'))],
+ rows:{rs:'Effet de la vitesse (restreinte)',rg:'Effet de la gravité (générale)',net:'Bilan de l’horloge du satellite',err:'Erreur de position cumulée'},
+ vals:s=>{const r=rel(s.h),n=r.rs+r.rg;return{rs:fn(r.rs)+' µs/jour',rg:'+'+fn(r.rg)+' µs/jour',net:(n>0?'+':'')+fn(n)+' µs/jour',err:sig(C*n*1e-6*s.j,3)+' km'}},
+ speed:()=>900,
+ en:v=>`À l’altitude ${v.h}, l’horloge du satellite avance de ${v.net} par rapport au sol (vitesse : ${v.rs}, gravité : ${v.rg}). Non corrigée, cette dérive fausse la position de ${v.err} après ${v.j} jour(s).`,draw:dT4}
+];
+const BGS=[bgSpace,bgSpace,bgSpace,bgSpace,bgSpace];
+
+// ---------------------------------------------------------------- moteur
+let cur=0,S,Mk,O={grad:1,cons:1,bg:1};const el=id=>document.getElementById(id);
+const sv=(p,v)=>p.list?p.list.indexOf(v):p.log?Math.round(1000*Math.log(v/p.log[0])/Math.log(p.log[1]/p.log[0])):v;
+const vs=(p,x)=>p.list?p.list[x]:p.log?+(p.log[0]*Math.pow(p.log[1]/p.log[0],x/1000)).toPrecision(3):x;
+function init(i){S={};TABS[i].params.forEach(p=>S[p.key]=p.val);Mk={}}
+function build(){const t=TABS[cur];
+ const mk=key=>`<label class="chk m"><input type="checkbox" id="m_${key}"> à déterminer</label>`;
+ const sl=p=>{const mn=p.list||p.log?0:p.min,mx=p.list?p.list.length-1:p.log?1000:p.max,st=p.list||p.log?1:p.step;return `<div class="r2"><div class="h"><label>${p.l}</label><output id="o_${p.key}"></output>${mk(p.key)}</div><input type="range" id="${p.key}" min="${mn}" max="${mx}" step="${st}" value="${sv(p,S[p.key])}"></div>`};
+ const dv=k=>`<div class="r2"><div class="h"><label>${t.rows[k]}</label><output id="o_${k}"></output>${mk(k)}</div></div>`;
+ $('#ctl').innerHTML=`<fieldset class="gr"><legend>Données de la situation</legend>${t.params.map(sl).join('')}</fieldset><fieldset><legend>Grandeurs à observer</legend>${Object.keys(t.rows).map(dv).join('')}</fieldset>`;
+ t.params.forEach(p=>{el(p.key).oninput=e=>{S[p.key]=vs(p,+e.target.value);if(p.onset)p.onset(S,S[p.key]);sync()}});
+ [...t.params.map(p=>p.key),...Object.keys(t.rows)].forEach(k=>{el('m_'+k).onchange=e=>{Mk[k]=e.target.checked?1:0;sync()}});
+ sync()}
+function sync(){const t=TABS[cur],V=t.vals(S),hd=t.hide?t.hide(S):[];
+ t.params.forEach(p=>{const i=el(p.key);i.value=sv(p,S[p.key]);i.hidden=!!Mk[p.key];el('o_'+p.key).textContent=Mk[p.key]?'?':p.fmt(S[p.key]);el('m_'+p.key).checked=!!Mk[p.key];i.closest('.r2').hidden=hd.includes(p.key)});
+ Object.keys(t.rows).forEach(k=>{el('o_'+k).textContent=Mk[k]?'?':V[k];el('m_'+k).checked=!!Mk[k];el('o_'+k).closest('.r2').hidden=hd.includes(k)});
+ const vv={};t.params.forEach(p=>vv[p.key]=Mk[p.key]?'<b class="qq">?</b>':'<b>'+p.fmt(S[p.key])+'</b>');Object.keys(V).forEach(k=>vv[k]=Mk[k]?'<b class="qq">?</b>':'<b>'+V[k]+'</b>');
+ $('#en').innerHTML=t.en(vv,S)}
+function go(i){cur=i;init(i);T=0;const t0=TABS[i];Object.assign(V,{phi:.5,el:.3,k:.0072,zoom:1,cx:500,cy:208,F:[0,0,0]},t0.view?t0.view():{});el('zm').value=Math.round(V.zoom*100);el('o_ar').checked=t0.ar!==0;$('#tabs').innerHTML=TABS.map((t,j)=>`<button class="tab${j===i?' on':''}" data-i="${j}">${j+1}. ${t.n}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i));build()}
+$('#pre').onclick=()=>{init(cur);build()};$('#all').onclick=()=>{Mk={};build()};
+['grad','cons','bg'].forEach(k=>el('o_'+k).onchange=e=>{O[k]=e.target.checked?1:0});
+function draw(){g.fillStyle='#fff';g.fillRect(0,0,W,H);const t=TABS[cur];g.save();if(O.bg)BGS[cur]();g.restore();g.save();g.beginPath();g.rect(0,0,W,H);g.clip();t.draw(S,Mk);g.restore()}
+let last=now(),ls=0;
+function loop(){fit();const n=now(),dt=Math.min(.05,n-last);last=n;const t=TABS[cur];if(t.speed)T+=dt*t.speed(S);if(el('o_ar').checked&&!V.drag)V.phi+=.12*dt;draw();if(t.live&&n-ls>.5){ls=n;sync()}requestAnimationFrame(loop)}
+el('zm').oninput=e=>{V.zoom=e.target.value/100};
+let dr=null;cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY};V.drag=1;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!dr)return;V.phi-=(e.clientX-dr.x)*.008;V.el=Math.max(-1.45,Math.min(1.45,V.el+(e.clientY-dr.y)*.008));dr={x:e.clientX,y:e.clientY}});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{dr=null;V.drag=0;cv.style.cursor='grab'}));
+go(0);requestAnimationFrame(loop);
+</script></body></html>

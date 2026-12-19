@@ -459,6 +459,53 @@ window.CATALOGUE = {
    "resume": "Animation de freinage : mesurer distances de réaction et de freinage sur la règle."
   },
   {
+   "id": "gps-satellites-3d",
+   "titre": "Le GPS : mesurer sa position grâce aux satellites (3D)",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-univers",
+   "mobile": false,
+   "url": "ressources/sciences/univers/gps-satellites-3d.html",
+   "resume": "Figure 3D : durée du trajet du signal, trilatération, horloge du récepteur, constellation, relativité."
+  },
+  {
+   "id": "gps-3d-simplifie",
+   "titre": "Le GPS en 3D : version simplifiée",
+   "types": [
+    "simulation",
+    "exerciseur"
+   ],
+   "chapitre": "s-univers",
+   "mobile": false,
+   "url": "ressources/sciences/univers/gps-3d-simplifie.html",
+   "resume": "Version simplifiée de la figure 3D du GPS : on cache une grandeur et on la retrouve."
+  },
+  {
+   "id": "venturi-coanda",
+   "titre": "Venturi et Coandă",
+   "types": [
+    "simulation",
+    "cours"
+   ],
+   "chapitre": "s-fluides",
+   "mobile": false,
+   "url": "ressources/sciences/fluides/venturi-coanda.html",
+   "resume": "Effets Venturi et Coandă : schémas animés et réglables (pistolet à peinture, Pitot, aile d'avion…)."
+  },
+  {
+   "id": "problemes-de-reflexion",
+   "titre": "Problèmes de réflexion",
+   "types": [
+    "exerciseur"
+   ],
+   "chapitre": "m-logique",
+   "mobile": false,
+   "url": "ressources/maths/logique/problemes-de-reflexion.html",
+   "resume": "Énigmes et problèmes de logique, avec solution à afficher."
+  },
+  {
    "id": "chimie-solution-situations-concretes",
    "titre": "La chimie en solution : situations concrètes",
    "types": [
